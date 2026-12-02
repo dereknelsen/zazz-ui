@@ -1,4 +1,4 @@
-This repo is the Zazz design framework. When writing or editing HTML, use the Zazz markup syntax (0.5 and later) described in [packages/core/AUTHORING.md](../packages/core/AUTHORING.md): `data-ui` identities, `data-<identity>-<key>` presets and slots, and utilities in `style=""`. Never style with classes. Build and test with Vite+ (`vp`), as described in [AGENTS.md](../AGENTS.md).
+This repo is the Zazz design system. When writing or editing HTML, use the Zazz markup syntax (0.5 and later) described in [packages/core/AUTHORING.md](../packages/core/AUTHORING.md): `data-ui` identities, `data-<identity>-<key>` presets and slots, and utilities in `style=""`. Never style with classes. Build and test with Vite+ (`vp`), as described in [AGENTS.md](../AGENTS.md).
 
 <!--VITE PLUS START-->
 

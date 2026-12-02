@@ -1,4 +1,4 @@
-# Zazz Design Framework
+# Zazz Design System
 
 Shared language for the Zazz monorepo: the `@zazz-ui/core` package (`packages/core`), its CLI and editor tooling, and the documentation site (`apps/docs`, Astro + Markdoc, which generates its API reference from the kit's own data).
 

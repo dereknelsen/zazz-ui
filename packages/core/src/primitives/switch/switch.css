@@ -57,6 +57,11 @@
     --ui-switch-thumb-shadow: var(--shadow-xs);
     --ui-switch-thumb-translate: var(--ui-switch-track-p), -50%;
     --ui-switch-thumb-scale: 1;
+    --ui-switch-thumb-scale--hover: 1.1;
+    --ui-switch-thumb-scale--active: 0.98;
+    --ui-switch-thumb-scale--checked: 1;
+    --ui-switch-thumb-scale--checked-hover: 1.1;
+    --ui-switch-thumb-scale--checked-active: 0.98;
 
     --ui-switch-track-bg: var(--color-input);
     --ui-switch-track-bg--hover: oklch(from var(--color-muted) l c h / calc(alpha * 1.5));
@@ -161,7 +166,8 @@
       background-color: var(--ui-switch-thumb-bg);
       box-shadow: var(--ui-switch-thumb-shadow);
       pointer-events: none;
-      transform: translate(var(--ui-switch-thumb-translate)) scale(var(--ui-switch-thumb-scale));
+      --_switch-thumb-scale: var(--ui-switch-thumb-scale);
+      transform: translate(var(--ui-switch-thumb-translate)) scale(var(--_switch-thumb-scale));
       transition: var(--default-transition);
       z-index: 1;
     }
@@ -169,6 +175,7 @@
     &:has(> input[role="switch"]:checked)::after {
       background-color: var(--ui-switch-thumb-bg--checked);
       border-color: var(--ui-switch-thumb-border-color--checked);
+      --_switch-thumb-scale: var(--ui-switch-thumb-scale--checked);
       /* the far end less the gap and the thumb, so a thumb-w hook still lands there:
          (track-w + grow) − p − (thumb-w + grow / 2) − both thumb borders */
       --ui-switch-thumb-translate:
@@ -182,18 +189,24 @@
     @media (hover: hover) {
       &:has(> input[role="switch"]:hover:not(:disabled))::after {
         border-color: var(--ui-switch-thumb-border-color--hover);
-        --ui-switch-thumb-scale: 1.1;
+        --_switch-thumb-scale: var(--ui-switch-thumb-scale--hover);
       }
 
       /* more specific than the plain hover, so a checked thumb keeps its own color */
       &:has(> input[role="switch"]:hover:checked:not(:disabled))::after {
         border-color: var(--ui-switch-thumb-border-color--checked-hover);
+        --_switch-thumb-scale: var(--ui-switch-thumb-scale--checked-hover);
       }
     }
 
     &:has(> input[role="switch"]:active:not(:disabled))::after {
       --ui-switch-thumb-shadow: none;
-      --ui-switch-thumb-scale: 0.98;
+      --_switch-thumb-scale: var(--ui-switch-thumb-scale--active);
+    }
+
+    /* after the checked hover and as specific, so pressing wins while hovering */
+    &:has(> input[role="switch"]:active:checked:not(:disabled))::after {
+      --_switch-thumb-scale: var(--ui-switch-thumb-scale--checked-active);
     }
   }
 

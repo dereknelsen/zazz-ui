@@ -7,19 +7,19 @@
   "tags": [],
   "hooks": {
     "Box Model & Sizing": {
-      "--ui-meter-h": "var(--ui-progress-h)",
-      "--ui-meter-w": "var(--ui-progress-w)"
+      "--ui-meter-h": "var(--ui-field-track-h)",
+      "--ui-meter-w": "100%"
     },
     "Color & Backgrounds": {
       "--ui-meter-bar-bg": "var(--color-success-foreground)",
       "--ui-meter-bar-bg--even-less-good": "var(--color-destructive-foreground)",
       "--ui-meter-bar-bg--suboptimum": "var(--color-warning-foreground)",
-      "--ui-meter-bg": "var(--ui-progress-bg)"
+      "--ui-meter-bg": "var(--ui-field-track-bg)"
     },
     "Borders & Outlines": {
-      "--ui-meter-corner-shape": "var(--ui-progress-corner-shape)",
-      "--ui-meter-radius": "var(--ui-progress-radius)",
-      "--ui-meter-track-border": "var(--ui-progress-track-border)"
+      "--ui-meter-corner-shape": "var(--ui-field-track-corner-shape)",
+      "--ui-meter-radius": "var(--ui-field-track-radius)",
+      "--ui-meter-track-border": "var(--ui-field-track-border-width) var(--ui-field-track-border-style) var(--ui-field-track-border-color)"
     }
   },
   "attributes": {},

@@ -2,7 +2,7 @@
  * slider.css — Range input (input[type="range"])
  *
  * @layer      variables, reset
- * @requires   _layers.css, _variables.css
+ * @requires   _layers.css, _variables.css, fields.css (--ui-field-track-*)
  * @uses       appearance: none — redraws track + thumb from theme tokens
  * @uses       --_touch-min (touch screens): the transparent input grows to the touch floor
  *             and so does the thumb's box, through a transparent border, while the visible
@@ -40,25 +40,25 @@
   :root {
     --ui-slider-ring-color: var(--color-ring);
 
-    --ui-slider-track-h: max(calc(var(--spacing) * 1.5), calc(var(--spacing-control-min) * 0.375));
-    --ui-slider-track-bg: var(--color-muted);
-    --ui-slider-track-border-width: var(--ui-field-border-width);
-    --ui-slider-track-border-color: transparent;
-    --ui-slider-track-radius: var(--radius-full);
-    --ui-slider-track-corner-shape: var(--ui-field-corner-shape);
+    --ui-slider-track-h: var(--ui-field-track-h);
+    --ui-slider-track-bg: var(--ui-field-track-bg);
+    --ui-slider-track-border-width: var(--ui-field-track-border-width);
+    --ui-slider-track-border-color: var(--ui-field-track-border-color);
+    --ui-slider-track-radius: var(--ui-field-track-radius);
+    --ui-slider-track-corner-shape: var(--ui-field-track-corner-shape);
     /* the part of the track between its start and the thumb; `end` fills from the thumb
        to the end of the track instead */
-    --ui-slider-fill-bg: var(--color-primary);
+    --ui-slider-fill-bg: var(--ui-field-track-fill-bg);
     --ui-slider-fill-side: start;
 
     --ui-slider-thumb-size: max(calc(var(--spacing) * 4), var(--spacing-control-min));
-    --ui-slider-thumb-bg: var(--color-primary);
+    --ui-slider-thumb-bg: var(--color-card);
 
     /* composes into the thumb's box-shadow list with its border and ring: use a
        transparent shadow, never `none` */
     --ui-slider-thumb-shadow: var(--shadow-xs);
     --ui-slider-thumb-border-width: 1px;
-    --ui-slider-thumb-border-color: var(--ui-field-border-color);
+    --ui-slider-thumb-border-color: var(--ui-field-track-fill-bg);
     --ui-slider-thumb-radius: var(--radius-full);
     --ui-slider-thumb-corner-shape: var(--ui-field-corner-shape);
   }

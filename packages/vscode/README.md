@@ -1,6 +1,6 @@
 # Zazz for VS Code
 
-Editor support for the [Zazz Design Framework](https://zazz.sh) in HTML. It runs
+Editor support for the [Zazz Design System](https://zazz.sh) in HTML. It runs
 the kit's own code (`@zazz-ui/core`) in a language server
 (`@zazz-ui/language-server`), so the editor, `<ui-debug>`, and
 `vp run lint:html` agree.

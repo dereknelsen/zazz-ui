@@ -2,7 +2,8 @@
  * meter.css: Meter ([data-ui~="meter"] on native <meter>)
  *
  * @layer      variables, reset
- * @requires   _layers.css, _variables.css, _reset.css, _properties.css (--_*-resolved), progress.css
+ * @requires   _layers.css, _variables.css, _reset.css, _properties.css (--_*-resolved),
+ *             fields.css (--ui-field-track-*)
  * @uses       appearance: none: element box becomes the track; only the fill
  *             needs vendor pseudo-elements (::-webkit-meter-*-value,
  *             ::-moz-meter-bar + :-moz-meter-* state classes); never combine
@@ -21,19 +22,20 @@
  *             if(). Only Chromium and Safari draw corner-shape, and both support if(); where if()
  *             is missing the private is invalid and its round fallback draws. The
  *             --corner-shape utility still sets any shape, and the fill inherits the track's.
- * @tokens     --ui-meter-* (@layer variables); geometry aliases --ui-progress-*
+ * @tokens     --ui-meter-* (@layer variables); the track aliases --ui-field-track-*
  */
 
 @layer variables {
   :root {
-    /* Geometry rides the progress family so the two bars read identically;
-       retune a --ui-progress-* token and both follow. */
-    --ui-meter-w: var(--ui-progress-w);
-    --ui-meter-h: var(--ui-progress-h);
-    --ui-meter-radius: var(--ui-progress-radius);
-    --ui-meter-corner-shape: var(--ui-progress-corner-shape);
-    --ui-meter-bg: var(--ui-progress-bg);
-    --ui-meter-track-border: var(--ui-progress-track-border);
+    /* The track rides the shared --ui-field-track-* family, as slider and progress do,
+       so the bars read identically; retune a field track token and all follow. */
+    --ui-meter-w: 100%;
+    --ui-meter-h: var(--ui-field-track-h);
+    --ui-meter-radius: var(--ui-field-track-radius);
+    --ui-meter-corner-shape: var(--ui-field-track-corner-shape);
+    --ui-meter-bg: var(--ui-field-track-bg);
+    --ui-meter-track-border: var(--ui-field-track-border-width) var(--ui-field-track-border-style)
+      var(--ui-field-track-border-color);
 
     /* Fills are semantic: a meter communicates good/bad, not completion */
     --ui-meter-bar-bg: var(--color-success-foreground);
@@ -52,7 +54,7 @@
 @layer reset {
   /* ===========================================================================
   METER: native <meter> fill redraw
-  - Same track-on-the-element strategy as progress.css. WebKit exposes one
+  - Same track-on-the-element strategy as progress.css, with its own hooks. WebKit exposes one
     pseudo per state; Firefox exposes one fill pseudo colored by :-moz-meter-*
     state classes. One rule per vendor pseudo, by necessity.
   =========================================================================== */

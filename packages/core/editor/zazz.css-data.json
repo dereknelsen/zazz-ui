@@ -130334,6 +130334,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-field-kbd-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-field-label-text",
       "description": "Primitive hook: the public override surface."
     },
@@ -130371,6 +130375,38 @@
     },
     {
       "name": "--ui-field-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-border-style",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-border-width",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-fill-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-track-radius",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -131523,6 +131559,26 @@
     },
     {
       "name": "--ui-switch-thumb-scale",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-switch-thumb-scale--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-switch-thumb-scale--checked",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-switch-thumb-scale--checked-active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-switch-thumb-scale--checked-hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-switch-thumb-scale--hover",
       "description": "Primitive hook: the public override surface."
     },
     {

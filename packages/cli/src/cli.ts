@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { version } = require("../package.json") as { version: string };
 
 const program = new Command("zazz-ui")
-  .description("Vendor Zazz Design Framework primitives into your project")
+  .description("Vendor Zazz Design System primitives into your project")
   .version(version)
   .option("-c, --cwd <path>", "run as if started in <path>", process.cwd())
   .option("-y, --yes", "answer prompts with their defaults; never block")

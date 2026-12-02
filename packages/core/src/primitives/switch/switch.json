@@ -46,6 +46,11 @@
     },
     "Transforms & Animation": {
       "--ui-switch-thumb-scale": "1",
+      "--ui-switch-thumb-scale--active": "0.98",
+      "--ui-switch-thumb-scale--checked": "1",
+      "--ui-switch-thumb-scale--checked-active": "0.98",
+      "--ui-switch-thumb-scale--checked-hover": "1.1",
+      "--ui-switch-thumb-scale--hover": "1.1",
       "--ui-switch-thumb-translate": "var(--ui-switch-track-p), -50%"
     },
     "Interaction & UI": {

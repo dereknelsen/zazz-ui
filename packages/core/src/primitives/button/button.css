@@ -622,12 +622,12 @@
   :where([data-ui~="button"]):has(
     > :where(kbd, ui-kbd-group, [data-ui~="kbd-group"]):last-child:not(:only-child)
   ) {
-    padding-inline-end: calc(var(--spacing) * 1.5 + var(--_touch-px));
+    padding-inline-end: calc(var(--ui-field-kbd-px) + var(--_touch-px));
   }
 
   :where([data-ui~="button"]):has(
     > :where(kbd, ui-kbd-group, [data-ui~="kbd-group"]):first-child:not(:only-child)
   ) {
-    padding-inline-start: calc(var(--spacing) * 1.5 + var(--_touch-px));
+    padding-inline-start: calc(var(--ui-field-kbd-px) + var(--_touch-px));
   }
 }

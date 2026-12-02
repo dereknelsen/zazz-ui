@@ -108,7 +108,7 @@ describe("input group", () => {
     expect(getComputedStyle(item, "::after").content).not.toBe('""');
   });
 
-  it("keeps a nested button inset on a touch screen and gives it a touch-sized hit area", () => {
+  it("keeps a nested button's inset on a touch screen, grown with the addon, with a touch-sized hit area", () => {
     const root = document.documentElement.style;
     root.setProperty("--_touch-min", "var(--spacing-touch-min)");
     try {
@@ -121,11 +121,44 @@ describe("input group", () => {
         </span>
       </label>`);
       const button = shell.querySelector<HTMLElement>("button")!;
-      expect(button.getBoundingClientRect().height).toBeCloseTo(inset(), 0);
+      const touchInset = lengthPx(
+        "calc(max(var(--ui-field-h), var(--spacing-touch-min)) - 2 * var(--ui-field-inset-p))",
+      );
+      expect(button.getBoundingClientRect().height).toBeCloseTo(touchInset, 0);
+      const addon = shell.querySelector("[data-input-group-slot]")!.getBoundingClientRect();
+      expect(addon.height - button.getBoundingClientRect().height).toBeCloseTo(
+        lengthPx("calc(2 * var(--ui-field-inset-p))"),
+        0,
+      );
       const after = getComputedStyle(button, "::after");
       expect(after.content).toBe('""');
       expect(Number.parseFloat(after.height)).toBeGreaterThanOrEqual(
         lengthPx("var(--spacing-touch-min)") - 0.5,
+      );
+    } finally {
+      root.removeProperty("--_touch-min");
+    }
+  });
+
+  it("pads a nested text button and its kbd end for the touch floor", () => {
+    const root = document.documentElement.style;
+    root.setProperty("--_touch-min", "var(--spacing-touch-min)");
+    try {
+      const shell = mount(`<label data-ui="input-group">
+        <input data-ui="input" name="q" />
+        <span data-input-group-slot="addon" data-input-group-align="inline-end">
+          <button data-ui="button" type="button"><span>Go</span><kbd>K</kbd></button>
+        </span>
+      </label>`);
+      const button = shell.querySelector("button")!;
+      const grow = lengthPx("max(0px, (var(--spacing-touch-min) - var(--ui-field-h)) / 2)");
+      expect(Number.parseFloat(style(button, "padding-inline-start"))).toBeCloseTo(
+        lengthPx("var(--ui-field-px)") + grow,
+        0,
+      );
+      expect(Number.parseFloat(style(button, "padding-inline-end"))).toBeCloseTo(
+        lengthPx("var(--ui-field-kbd-px)") + grow,
+        0,
       );
     } finally {
       root.removeProperty("--_touch-min");

@@ -243,6 +243,8 @@ describe("corner shape", () => {
     ["password-group", `<div data-ui="password-group"></div>`],
     ["popover", `<div popover></div>`],
     ["select", `<select data-ui="select"></select>`],
+    ["meter", `<meter data-ui="meter"></meter>`],
+    ["progress", `<progress data-ui="progress"></progress>`],
     ["slider", `<input type="range" />`],
     ["switch", `<input type="checkbox" role="switch" />`],
     [
@@ -273,8 +275,6 @@ describe("corner shape", () => {
   /** Circles and pills: their hooks default to round. */
   const ROUND: readonly (readonly [string, string])[] = [
     ["avatar", `<span data-ui="avatar"></span>`],
-    ["meter", `<meter data-ui="meter"></meter>`],
-    ["progress", `<progress data-ui="progress"></progress>`],
     ["radio", `<input data-ui="radio" type="radio" />`],
   ];
 
@@ -388,12 +388,13 @@ describe("corner shape floor", () => {
   describe("with a concave theme shape on :root", () => {
     useCss(`:root { --radius-corner-shape: superellipse(-infinity); }`);
 
-    it("the slider and switch, which follow the field shape, draw round", () => {
+    it("the slider, meter, progress and switch, which follow the field shape, draw round", () => {
       const expected = computed("round");
       const root = mount(
-        `<div><input type="range" /><label><input type="checkbox" role="switch" /></label></div>`,
+        `<div><input type="range" /><meter data-ui="meter"></meter><progress data-ui="progress"></progress><label><input type="checkbox" role="switch" /></label></div>`,
       );
-      for (const input of root.querySelectorAll("input")) expect(shape(input)).toBe(expected);
+      for (const el of root.querySelectorAll("input, meter, progress"))
+        expect(shape(el)).toBe(expected);
       expect(shape(root.querySelector("label")!, "::after")).toBe(expected);
     });
   });

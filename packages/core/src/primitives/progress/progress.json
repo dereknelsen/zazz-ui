@@ -7,17 +7,17 @@
   "tags": [],
   "hooks": {
     "Box Model & Sizing": {
-      "--ui-progress-h": "calc(var(--spacing) * 1.5)",
+      "--ui-progress-h": "var(--ui-field-track-h)",
       "--ui-progress-w": "100%"
     },
     "Color & Backgrounds": {
-      "--ui-progress-bar-bg": "var(--color-primary)",
-      "--ui-progress-bg": "var(--color-muted)"
+      "--ui-progress-bar-bg": "var(--ui-field-track-fill-bg)",
+      "--ui-progress-bg": "var(--ui-field-track-bg)"
     },
     "Borders & Outlines": {
-      "--ui-progress-corner-shape": "round",
-      "--ui-progress-radius": "var(--radius-full)",
-      "--ui-progress-track-border": "1px solid transparent"
+      "--ui-progress-corner-shape": "var(--ui-field-track-corner-shape)",
+      "--ui-progress-radius": "var(--ui-field-track-radius)",
+      "--ui-progress-track-border": "var(--ui-field-track-border-width) var(--ui-field-track-border-style) var(--ui-field-track-border-color)"
     },
     "Transforms & Animation": {
       "--ui-progress-indeterminate-duration": "1s"

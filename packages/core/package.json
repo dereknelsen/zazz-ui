@@ -1,7 +1,7 @@
 {
   "name": "@zazz-ui/core",
   "version": "0.16.0",
-  "description": "Zazz Design Framework — a zero-build, semantic-token CSS + vanilla JS UI kit built on modern web standards.",
+  "description": "Zazz Design System — a zero-build, semantic-token CSS + vanilla JS UI kit built on modern web standards.",
   "keywords": [
     "cascade-layers",
     "css",

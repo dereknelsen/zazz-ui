@@ -367,6 +367,10 @@
        however small --spacing is */
     --spacing-control-min: 1rem;
 
+    /* scales the height of every track (slider, progress, meter) at once, floor included;
+       2 doubles it, 1 leaves it unchanged */
+    --track-h-coefficient: 1;
+
     /* the utility scale unit: `--p: 4` is 4 × --spacing. Fluid between its
        min and max across the fluid range (--fluid comes from the FLUID TYPE SCALE block below);
        set them equal, or pin `:root { --spacing: 0.25rem }`, for a fixed scale. */

@@ -9,23 +9,23 @@
     },
     "Box Model & Sizing": {
       "--ui-slider-thumb-size": "max(calc(var(--spacing) * 4), var(--spacing-control-min))",
-      "--ui-slider-track-h": "max(calc(var(--spacing) * 1.5), calc(var(--spacing-control-min) * 0.375))"
+      "--ui-slider-track-h": "var(--ui-field-track-h)"
     },
     "Color & Backgrounds": {
-      "--ui-slider-fill-bg": "var(--color-primary)",
+      "--ui-slider-fill-bg": "var(--ui-field-track-fill-bg)",
       "--ui-slider-fill-side": "start",
-      "--ui-slider-thumb-bg": "var(--color-primary)",
-      "--ui-slider-track-bg": "var(--color-muted)"
+      "--ui-slider-thumb-bg": "var(--color-card)",
+      "--ui-slider-track-bg": "var(--ui-field-track-bg)"
     },
     "Borders & Outlines": {
-      "--ui-slider-thumb-border-color": "var(--ui-field-border-color)",
+      "--ui-slider-thumb-border-color": "var(--ui-field-track-fill-bg)",
       "--ui-slider-thumb-border-width": "1px",
       "--ui-slider-thumb-corner-shape": "var(--ui-field-corner-shape)",
       "--ui-slider-thumb-radius": "var(--radius-full)",
-      "--ui-slider-track-border-color": "transparent",
-      "--ui-slider-track-border-width": "var(--ui-field-border-width)",
-      "--ui-slider-track-corner-shape": "var(--ui-field-corner-shape)",
-      "--ui-slider-track-radius": "var(--radius-full)"
+      "--ui-slider-track-border-color": "var(--ui-field-track-border-color)",
+      "--ui-slider-track-border-width": "var(--ui-field-track-border-width)",
+      "--ui-slider-track-corner-shape": "var(--ui-field-track-corner-shape)",
+      "--ui-slider-track-radius": "var(--ui-field-track-radius)"
     },
     "Visual Effects": {
       "--ui-slider-ring-color": "var(--color-ring)",

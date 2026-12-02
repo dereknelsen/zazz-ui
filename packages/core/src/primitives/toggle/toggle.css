@@ -624,7 +624,7 @@
         :nth-child(1 of :not(input))
       )
   ) {
-    padding-inline-end: calc(var(--spacing) * 1.5 + var(--_touch-px));
+    padding-inline-end: calc(var(--ui-field-kbd-px) + var(--_touch-px));
   }
 
   :where([data-ui~="toggle"]):has(
@@ -632,6 +632,6 @@
         :nth-last-child(1 of :not(input))
       )
   ) {
-    padding-inline-start: calc(var(--spacing) * 1.5 + var(--_touch-px));
+    padding-inline-start: calc(var(--ui-field-kbd-px) + var(--_touch-px));
   }
 }

@@ -576,7 +576,7 @@
           "--ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)"
         ],
         "consumedby": [
-          "input.css, textarea.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), tabs.css (same metrics), badge.css (border/ring), menu.css (option gap)"
+          "input.css, textarea.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), tabs.css (same metrics), badge.css (border/ring), menu.css (option gap)"
         ]
       }
     },
@@ -767,7 +767,7 @@
           "variables, reset"
         ],
         "requires": [
-          "_layers.css, _variables.css, _reset.css, _properties.css (--_*-resolved), progress.css"
+          "_layers.css, _variables.css, _reset.css, _properties.css (--_*-resolved), fields.css (--ui-field-track-*)"
         ],
         "uses": [
           "appearance: none: element box becomes the track; only the fill needs vendor pseudo-elements (::-webkit-meter-*-value, ::-moz-meter-bar + :-moz-meter-* state classes); never combine the two vendors in one selector list",
@@ -776,7 +776,7 @@
           "corner-shape — round by default, so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's."
         ],
         "tokens": [
-          "--ui-meter-* (@layer variables); geometry aliases --ui-progress-*"
+          "--ui-meter-* (@layer variables); the track aliases --ui-field-track-*"
         ]
       }
     },
@@ -908,18 +908,15 @@
           "variables, reset, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, _reset.css, _properties.css (--_*-resolved)"
+          "_layers.css, _variables.css, _reset.css, _properties.css (--_*-resolved), fields.css (--ui-field-track-*, shared with slider and meter)"
         ],
         "uses": [
           "appearance: none — element box becomes the track; only the fill needs vendor pseudo-elements (::-webkit-progress-value, ::-moz-progress-bar) — never combine the two vendors in one selector list (an unknown pseudo invalidates the whole rule)",
           ":indeterminate — animated stripe on the element background",
-          "corner-shape — round by default, so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's."
+          "corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's."
         ],
         "tokens": [
-          "--ui-progress-* (@layer variables)"
-        ],
-        "consumedby": [
-          "meter.css"
+          "--ui-progress-* (@layer variables; default to the --ui-field-track-* family)"
         ]
       }
     },
@@ -1056,7 +1053,7 @@
           "variables, reset"
         ],
         "requires": [
-          "_layers.css, _variables.css"
+          "_layers.css, _variables.css, fields.css (--ui-field-track-*)"
         ],
         "uses": [
           "appearance: none — redraws track + thumb from theme tokens",
@@ -2229,6 +2226,10 @@
       "value": "max( 0px, var(--ui-field-radius) - var(--ui-field-border-width) - var(--ui-field-inset-p) )",
       "file": "primitives/fields/fields.css"
     },
+    "--ui-field-kbd-px": {
+      "value": "calc(var(--spacing) * 1.5)",
+      "file": "primitives/fields/fields.css"
+    },
     "--ui-field-label-text": {
       "value": "inherit",
       "file": "primitives/fields/fields.css"
@@ -2267,6 +2268,38 @@
     },
     "--ui-field-text": {
       "value": "var(--color-input-foreground)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-bg": {
+      "value": "var(--color-muted)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-border-color": {
+      "value": "transparent",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-border-style": {
+      "value": "solid",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-border-width": {
+      "value": "0px",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-corner-shape": {
+      "value": "var(--ui-field-corner-shape)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-fill-bg": {
+      "value": "var(--color-primary)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-h": {
+      "value": "calc( max(calc(var(--spacing) * 1.5), calc(var(--spacing-control-min) * 0.375)) * var(--track-h-coefficient) )",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-track-radius": {
+      "value": "var(--radius-full)",
       "file": "primitives/fields/fields.css"
     },
     "--ui-field-w": {
@@ -2614,27 +2647,27 @@
       "file": "primitives/meter/meter.css"
     },
     "--ui-meter-bg": {
-      "value": "var(--ui-progress-bg)",
+      "value": "var(--ui-field-track-bg)",
       "file": "primitives/meter/meter.css"
     },
     "--ui-meter-corner-shape": {
-      "value": "var(--ui-progress-corner-shape)",
+      "value": "var(--ui-field-track-corner-shape)",
       "file": "primitives/meter/meter.css"
     },
     "--ui-meter-h": {
-      "value": "var(--ui-progress-h)",
+      "value": "var(--ui-field-track-h)",
       "file": "primitives/meter/meter.css"
     },
     "--ui-meter-radius": {
-      "value": "var(--ui-progress-radius)",
+      "value": "var(--ui-field-track-radius)",
       "file": "primitives/meter/meter.css"
     },
     "--ui-meter-track-border": {
-      "value": "var(--ui-progress-track-border)",
+      "value": "var(--ui-field-track-border-width) var(--ui-field-track-border-style) var(--ui-field-track-border-color)",
       "file": "primitives/meter/meter.css"
     },
     "--ui-meter-w": {
-      "value": "var(--ui-progress-w)",
+      "value": "100%",
       "file": "primitives/meter/meter.css"
     },
     "--ui-mobile-menu-backdrop-color": {
@@ -3058,19 +3091,19 @@
       "file": "primitives/popover/popover.css"
     },
     "--ui-progress-bar-bg": {
-      "value": "var(--color-primary)",
+      "value": "var(--ui-field-track-fill-bg)",
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-bg": {
-      "value": "var(--color-muted)",
+      "value": "var(--ui-field-track-bg)",
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-corner-shape": {
-      "value": "round",
+      "value": "var(--ui-field-track-corner-shape)",
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-h": {
-      "value": "calc(var(--spacing) * 1.5)",
+      "value": "var(--ui-field-track-h)",
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-indeterminate-duration": {
@@ -3078,11 +3111,11 @@
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-radius": {
-      "value": "var(--radius-full)",
+      "value": "var(--ui-field-track-radius)",
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-track-border": {
-      "value": "1px solid transparent",
+      "value": "var(--ui-field-track-border-width) var(--ui-field-track-border-style) var(--ui-field-track-border-color)",
       "file": "primitives/progress/progress.css"
     },
     "--ui-progress-w": {
@@ -3290,7 +3323,7 @@
       "file": "primitives/separator/separator.css"
     },
     "--ui-slider-fill-bg": {
-      "value": "var(--color-primary)",
+      "value": "var(--ui-field-track-fill-bg)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-fill-side": {
@@ -3302,11 +3335,11 @@
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-thumb-bg": {
-      "value": "var(--color-primary)",
+      "value": "var(--color-card)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-thumb-border-color": {
-      "value": "var(--ui-field-border-color)",
+      "value": "var(--ui-field-track-fill-bg)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-thumb-border-width": {
@@ -3334,27 +3367,27 @@
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-track-bg": {
-      "value": "var(--color-muted)",
+      "value": "var(--ui-field-track-bg)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-track-border-color": {
-      "value": "transparent",
+      "value": "var(--ui-field-track-border-color)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-track-border-width": {
-      "value": "var(--ui-field-border-width)",
+      "value": "var(--ui-field-track-border-width)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-track-corner-shape": {
-      "value": "var(--ui-field-corner-shape)",
+      "value": "var(--ui-field-track-corner-shape)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-track-h": {
-      "value": "max(calc(var(--spacing) * 1.5), calc(var(--spacing-control-min) * 0.375))",
+      "value": "var(--ui-field-track-h)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-track-radius": {
-      "value": "var(--radius-full)",
+      "value": "var(--ui-field-track-radius)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-switch-corner-shape": {
@@ -3419,6 +3452,26 @@
     },
     "--ui-switch-thumb-scale": {
       "value": "1",
+      "file": "primitives/switch/switch.css"
+    },
+    "--ui-switch-thumb-scale--active": {
+      "value": "0.98",
+      "file": "primitives/switch/switch.css"
+    },
+    "--ui-switch-thumb-scale--checked": {
+      "value": "1",
+      "file": "primitives/switch/switch.css"
+    },
+    "--ui-switch-thumb-scale--checked-active": {
+      "value": "0.98",
+      "file": "primitives/switch/switch.css"
+    },
+    "--ui-switch-thumb-scale--checked-hover": {
+      "value": "1.1",
+      "file": "primitives/switch/switch.css"
+    },
+    "--ui-switch-thumb-scale--hover": {
+      "value": "1.1",
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-shadow": {
@@ -5768,6 +5821,12 @@
       "file": "base/_variables.css",
       "light": "linear( 0, 0.005 1.1%, 0.02 2.3%, 0.044 3.6%, 0.082 5.1%, 0.16 7.7%, 0.364 13.8%, 0.462 16.9%, 0.556 20.2%, 0.637 23.4%, 0.706 26.8%, 0.766 30.1%, 0.818 33.8%, 0.861 37.5%, 0.899 42%, 0.93 46.9%, 0.954 52.3%, 0.971 58.6%, 0.983 65.5%, 0.991 73.8%, 1 )",
       "dark": "linear( 0, 0.005 1.1%, 0.02 2.3%, 0.044 3.6%, 0.082 5.1%, 0.16 7.7%, 0.364 13.8%, 0.462 16.9%, 0.556 20.2%, 0.637 23.4%, 0.706 26.8%, 0.766 30.1%, 0.818 33.8%, 0.861 37.5%, 0.899 42%, 0.93 46.9%, 0.954 52.3%, 0.971 58.6%, 0.983 65.5%, 0.991 73.8%, 1 )"
+    },
+    "--track-h-coefficient": {
+      "value": "1",
+      "file": "base/_variables.css",
+      "light": "1",
+      "dark": "1"
     },
     "--tracking-2xl": {
       "value": "calc(-0.01em + var(--tracking-body-modifier))",

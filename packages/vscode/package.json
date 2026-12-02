@@ -3,7 +3,7 @@
   "displayName": "Zazz",
   "version": "0.0.0",
   "private": true,
-  "description": "Zazz Design Framework support for HTML: diagnostics, completions, hover, inlay hints, highlighting, formatting, snippets, and page templates.",
+  "description": "Zazz Design System support for HTML: diagnostics, completions, hover, inlay hints, highlighting, formatting, snippets, and page templates.",
   "categories": [
     "Formatters",
     "Linters",

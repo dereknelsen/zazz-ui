@@ -1,6 +1,6 @@
 # Zazz docs
 
-The documentation site for the [Zazz Design Framework](../../packages/core): Astro 7, Markdoc content, Pagefind search, styled with Zazz itself.
+The documentation site for the [Zazz Design System](../../packages/core): Astro 7, Markdoc content, Pagefind search, styled with Zazz itself.
 
 ## How it fits together
 
