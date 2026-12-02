@@ -155,8 +155,10 @@ describe("touch targets", () => {
       "[data-input]",
       "[data-tab]",
       "[data-summary-button]",
+      // a button in an input-group addon grows with the addon, keeping its inset
+      "[data-sm]",
     ].concat(server.browser === "webkit" ? [] : ["[data-select]"]);
-    const KEEPS = ["[data-link]", "[data-sm]"];
+    const KEEPS = ["[data-link]"];
     const measure = () => {
       const root = mount(FIXTURE);
       const read = (selector: string) => {

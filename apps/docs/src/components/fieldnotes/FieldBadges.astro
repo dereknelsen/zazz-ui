@@ -3,40 +3,40 @@
  * Badges earned on the record, adapted from the badge fragments: earned ones
  * alternate the secondary and tertiary variants, the next ones wait in outline.
  */
-import { AlarmClock, CircleCheck, Lock, Moon, PawPrint, Share2 } from '@lucide/astro';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
+import { AlarmClock, CircleCheck, Lock, Moon, PawPrint, Share2 } from "@lucide/astro";
+import Card from "./Card.astro";
+import CardHeader from "./CardHeader.astro";
 
 const earned = [
-  { label: 'Dodo finder', icon: PawPrint, variant: 'secondary' },
-  { label: 'First confirmed', icon: CircleCheck, variant: 'tertiary' },
-  { label: 'Early riser', icon: AlarmClock, variant: 'secondary' },
-  { label: 'Night watch', icon: Moon, variant: 'tertiary' },
+  { label: "Dodo finder", icon: PawPrint, variant: "secondary" },
+  { label: "First confirmed", icon: CircleCheck, variant: "tertiary" },
+  { label: "Early riser", icon: AlarmClock, variant: "secondary" },
+  { label: "Night watch", icon: Moon, variant: "tertiary" },
 ];
-const next = ['Island hopper', 'Full life list'];
+const next = ["Island hopper", "Full life list"];
 ---
 
-<Card labelledby='fn-badges-title'>
+<Card labelledby="fn-badges-title">
   <CardHeader
-    id='fn-badges-title'
-    title='Field badges'
-    description='Four earned. Two left on the list.'
+    id="fn-badges-title"
+    title="Field badges"
+    description="Four earned. Two left on the list."
   />
-  <div style='
+  <div style="
       --display: grid;
       --gap: 2;
-    '>
-    <h4 data-font='eyebrow' style='--text: var(--color-muted-foreground)'>Earned</h4>
-    <ul style='
+    ">
+    <h4 data-font="eyebrow" style="--text: var(--color-muted-foreground)">Earned</h4>
+    <ul style="
         --display: flex;
         --flex-wrap: wrap;
         --gap: 2;
-      '>
+      ">
       {
         earned.map(({ label, icon: Icon, variant }) => (
           <li>
-            <span data-ui='badge' data-badge-variant={variant}>
-              <Icon aria-hidden='true' />
+            <span data-ui="badge" data-badge-variant={variant}>
+              <Icon aria-hidden="true" />
               {label}
             </span>
           </li>
@@ -44,21 +44,21 @@ const next = ['Island hopper', 'Full life list'];
       }
     </ul>
   </div>
-  <div style='
+  <div style="
       --display: grid;
       --gap: 2;
-    '>
-    <h4 data-font='eyebrow' style='--text: var(--color-muted-foreground)'>Next up</h4>
-    <ul style='
+    ">
+    <h4 data-font="eyebrow" style="--text: var(--color-muted-foreground)">Next up</h4>
+    <ul style="
         --display: flex;
         --flex-wrap: wrap;
         --gap: 2;
-      '>
+      ">
       {
         next.map((label) => (
           <li>
-            <span data-ui='badge' data-badge-variant='outline'>
-              <Lock aria-hidden='true' />
+            <span data-ui="badge" data-badge-variant="outline">
+              <Lock aria-hidden="true" />
               {label}
             </span>
           </li>
@@ -66,7 +66,7 @@ const next = ['Island hopper', 'Full life list'];
       }
     </ul>
   </div>
-  <button data-ui='button' data-button-variant='tertiary' type='button'>
-    <Share2 aria-hidden='true' /> Share badges
+  <button data-ui="button" data-button-variant="tertiary" type="button">
+    <Share2 aria-hidden="true" /> Share badges
   </button>
 </Card>

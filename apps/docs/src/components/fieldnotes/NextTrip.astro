@@ -3,66 +3,66 @@
  * The next trip: habitat filters adapted from the multiple toggle-group
  * fragment, the party in the avatar pile, and secondary and tertiary actions.
  */
-import { Bookmark, Users } from '@lucide/astro';
-import { spotters } from '../../lib/fieldnotes.ts';
-import Avatars from './Avatars.astro';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
+import { Bookmark, Users } from "@lucide/astro";
+import { spotters } from "../../lib/fieldnotes.ts";
+import Avatars from "./Avatars.astro";
+import Card from "./Card.astro";
+import CardHeader from "./CardHeader.astro";
 
 const habitats = [
-  { value: 'forest', label: 'Forest', checked: true },
-  { value: 'coast', label: 'Coast', checked: true },
-  { value: 'wetland', label: 'Wetland', checked: false },
-  { value: 'upland', label: 'Upland', checked: false },
+  { value: "forest", label: "Forest", checked: true },
+  { value: "coast", label: "Coast", checked: true },
+  { value: "wetland", label: "Wetland", checked: false },
+  { value: "upland", label: "Upland", checked: false },
 ];
-const party = spotters.filter((s) => ['YO', 'JA', 'VE'].includes(s.initials));
+const party = spotters.filter((s) => ["YO", "JA", "VE"].includes(s.initials));
 ---
 
-<Card labelledby='fn-trip-title' gap={5}>
+<Card labelledby="fn-trip-title" gap={5}>
   <CardHeader
-    id='fn-trip-title'
-    title='Next trip'
-    description='Mauritius, March 14 to 21. Dodo country.'
+    id="fn-trip-title"
+    title="Next trip"
+    description="Mauritius, March 14 to 21. Dodo country."
   />
-  <div style='
+  <div style="
       --display: grid;
       --gap: 2;
-    '>
-    <span id='fn-trip-habitats' data-font='sm' style='--font-weight: strong'>Habitats</span>
-    <ui-toggle-group role='group' aria-labelledby='fn-trip-habitats'>
+    ">
+    <span id="fn-trip-habitats" data-font="sm" style="--font-weight: strong">Habitats</span>
+    <ui-toggle-group role="group" aria-labelledby="fn-trip-habitats">
       {
         habitats.map((h) => (
-          <label data-ui='toggle'>
-            <input type='checkbox' name='trip-habitat' value={h.value} checked={h.checked} />
+          <label data-ui="toggle">
+            <input type="checkbox" name="trip-habitat" value={h.value} checked={h.checked} />
             <span>{h.label}</span>
           </label>
         ))
       }
     </ui-toggle-group>
   </div>
-  <div style='
+  <div style="
       --display: flex;
       --items: center;
       --gap: 3;
-    '>
+    ">
     <Avatars
       initials={party.map((p) => p.initials)}
-      label={`Going: ${party.map((p) => p.name).join(', ')}`}
+      label={`Going: ${party.map((p) => p.name).join(", ")}`}
     />
-    <span data-font='sm' style='--text: var(--color-muted-foreground)'>
+    <span data-font="sm" style="--text: var(--color-muted-foreground)">
       {party.length} going
     </span>
   </div>
-  <div style='
+  <div style="
       --display: grid;
       --grid-cols: 2;
       --gap: 2;
-    '>
-    <button data-ui='button' data-button-variant='secondary' type='button'>
-      <Bookmark aria-hidden='true' /> Save trip
+    ">
+    <button data-ui="button" data-button-variant="secondary" type="button">
+      <Bookmark aria-hidden="true" /> Save trip
     </button>
-    <button data-ui='button' data-button-variant='tertiary' type='button'>
-      <Users aria-hidden='true' /> Invite
+    <button data-ui="button" data-button-variant="tertiary" type="button">
+      <Users aria-hidden="true" /> Invite
     </button>
   </div>
 </Card>

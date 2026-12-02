@@ -26,7 +26,9 @@
   "attributes": {},
   "slots": {},
   "states": {},
-  "requires": [],
+  "requires": [
+    "fields"
+  ],
   "files": {
     "css": [
       "primitives/progress/progress.css"

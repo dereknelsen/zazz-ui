@@ -17,12 +17,12 @@ const { slug, size = 8, alt = "", eager = false } = Astro.props;
 ---
 
 <img
-  class='sprite'
+  class="sprite"
   src={sprite(slug)}
   alt={alt}
-  width='512'
-  height='512'
+  width="512"
+  height="512"
   loading={eager ? "eager" : "lazy"}
-  decoding='async'
+  decoding="async"
   style={`--size: ${size}; --shrink: 0; --object-fit: contain`}
 />

@@ -357,7 +357,7 @@ were removed from the kit, so don't write them and don't rebuild them with utili
   row doesn't fit, fix the layout: wrap it, move actions into a menu, or drop a control.
 - **Inside an input group or a password group**, a button or toggle takes no size. The group
   sizes it to sit `--ui-field-inset-p` inside the field's border, so it never makes the field
-  taller. An icon-only one keeps `"icon"` and comes out square. A menu or popover opened from
+  taller, on a touch screen too, where it grows with the group. An icon-only one keeps `"icon"` and comes out square. A menu or popover opened from
   the addon keeps its own sizes.
 
 ```html

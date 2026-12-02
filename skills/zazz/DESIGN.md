@@ -459,7 +459,7 @@ CSS-first grouped radio inputs wrapped in `<ui-tabs>`. Segmented control with a 
 
 ### Forms
 
-Shared `--ui-field-*` hooks unify `input`, `textarea`, `select`, `input-group`, and `password-group` — and feed the defaults for button/toggle/tabs metrics, checkbox/radio surface+border, and badge border/ring, so grouped controls read as one family. Validation via `:user-invalid` (surfaces after blur/submit, never while typing). `data-ui="field"` wrapper (`data-field-slot`: label, description, hint, error). Password visibility uses `<ui-password>` around `data-ui="password-group"`; checkbox, switch, and radio are restyled native inputs.
+Shared `--ui-field-*` hooks unify `input`, `textarea`, `select`, `input-group`, and `password-group` — and feed the defaults for button/toggle/tabs metrics, checkbox/radio surface+border, and badge border/ring, so grouped controls read as one family. Tracks share `--ui-field-track-*` (height, background, border, radius, corner shape, `-fill-bg`): the slider, progress, and meter read it, and `--track-h-coefficient` scales every track's height. Validation via `:user-invalid` (surfaces after blur/submit, never while typing). `data-ui="field"` wrapper (`data-field-slot`: label, description, hint, error). Password visibility uses `<ui-password>` around `data-ui="password-group"`; checkbox, switch, and radio are restyled native inputs.
 
 ---
 

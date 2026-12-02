@@ -15,7 +15,7 @@
  * @uses       Engines without typed attr() keep the vendor-pseudo fill;
  *             recorded degradation in Blink pre-133: themed track + thin
  *             centered fill (browser policy exception)
- * @uses       corner-shape — round by default, so circles stay circles. A concave shape at a
+ * @uses       corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a
  *             full radius can empty the bar, and CSS can't read the number in superellipse(), so
  *             the hook keeps a convex shape from this list (round, squircle, square,
  *             superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an

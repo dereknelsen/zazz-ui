@@ -5,56 +5,56 @@
  * from the popover, menu, and alert-dialog fragments. The dialog is the card's
  * sibling, like the species cards' (the grid's packing skips dialogs).
  */
-import { Circle, CircleCheck, ChevronDown, TriangleExclamationPoint } from '@lucide/astro';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
+import { Circle, CircleCheck, ChevronDown, TriangleExclamationPoint } from "@lucide/astro";
+import Card from "./Card.astro";
+import CardHeader from "./CardHeader.astro";
 
 const steps = [
-  { label: 'Submitted', detail: 'October 14', done: true },
-  { label: 'Photo check', detail: 'No photo attached', done: false },
-  { label: 'Committee vote', detail: 'Next meeting in January', done: false },
+  { label: "Submitted", detail: "October 14", done: true },
+  { label: "Photo check", detail: "No photo attached", done: false },
+  { label: "Committee vote", detail: "Next meeting in January", done: false },
 ];
-const WHY = 'fn-review-why';
-const MENU = 'fn-review-menu';
-const WITHDRAW = 'fn-review-withdraw';
+const WHY = "fn-review-why";
+const MENU = "fn-review-menu";
+const WITHDRAW = "fn-review-withdraw";
 ---
 
-<Card labelledby='fn-review-title'>
+<Card labelledby="fn-review-title">
   <CardHeader
-    id='fn-review-title'
-    title='Pending review'
-    description='Your dodo report from the backyard feeder.'
+    id="fn-review-title"
+    title="Pending review"
+    description="Your dodo report from the backyard feeder."
   />
-  <ol style='
+  <ol style="
       --display: grid;
       --divide-y: 1;
-    '>
+    ">
     {
       steps.map(({ label, detail, done }) => {
         const Icon = done ? CircleCheck : Circle;
         return (
           <li
-            style='
+            style="
               --display: flex;
               --items: center;
               --py: 3;
               --gap: 3;
-            '
+            "
           >
             <Icon
-              aria-hidden='true'
+              aria-hidden="true"
               style={`
                 --shrink: 0;
                 --size: 5;
-                --text: var(--color-${done ? 'success-foreground' : 'muted-foreground'});
+                --text: var(--color-${done ? "success-foreground" : "muted-foreground"});
               `}
             />
-            <span style='--display: grid'>
-              <span data-font='sm' style='--font-weight: strong'>
+            <span style="--display: grid">
+              <span data-font="sm" style="--font-weight: strong">
                 {label}
-                <span style='--sr: only'>{done ? '(done)' : '(waiting)'}</span>
+                <span style="--sr: only">{done ? "(done)" : "(waiting)"}</span>
               </span>
-              <span data-font='sm' style='--text: var(--color-muted-foreground)'>
+              <span data-font="sm" style="--text: var(--color-muted-foreground)">
                 {detail}
               </span>
             </span>
@@ -64,29 +64,29 @@ const WITHDRAW = 'fn-review-withdraw';
     }
   </ol>
   <footer
-    style='
+    style="
       --display: flex;
       --flex-wrap: wrap;
       --items: center;
       --justify: space-between;
       --gap: 2;
-    '
+    "
   >
     <div>
-      <button data-ui='button' data-button-variant='ghost' type='button' popovertarget={WHY}>
+      <button data-ui="button" data-button-variant="ghost" type="button" popovertarget={WHY}>
         Why the wait?
       </button>
-      <div id={WHY} popover='auto' data-popover-side='top' data-popover-align='start'>
+      <div id={WHY} popover="auto" data-popover-side="top" data-popover-align="start">
         <div
-          style='
+          style="
             --display: flex-col;
             --p: 3;
             --gap: 2;
             --max-w: 72;
-          '
+          "
         >
           <strong>Two reviewers per record</strong>
-          <p data-font='sm' style='--text: var(--color-muted-foreground)'>
+          <p data-font="sm" style="--text: var(--color-muted-foreground)">
             Each must have seen the species in person. For the dodo, the last
             one retired in 1662.
           </p>
@@ -94,60 +94,60 @@ const WITHDRAW = 'fn-review-withdraw';
       </div>
     </div>
     <ui-menu>
-      <button data-ui='button' data-button-variant='outline' type='button' popovertarget={MENU}>
-        Manage <ChevronDown aria-hidden='true' />
+      <button data-ui="button" data-button-variant="outline" type="button" popovertarget={MENU}>
+        Manage <ChevronDown aria-hidden="true" />
       </button>
       <div
         id={MENU}
-        data-menu-slot='popover'
-        data-popover-side='bottom'
-        data-popover-align='end'
-        popover='auto'
+        data-menu-slot="popover"
+        data-popover-side="bottom"
+        data-popover-align="end"
+        popover="auto"
       >
         <menu>
           <li>
             <button
-              data-ui='button'
-              data-button-variant='ghost'
-              type='button'
+              data-ui="button"
+              data-button-variant="ghost"
+              type="button"
               popovertarget={MENU}
-              popovertargetaction='hide'
-              style='
+              popovertargetaction="hide"
+              style="
                 --justify: start;
                 --w: 100%;
-              '
+              "
             >
               Edit report
             </button>
           </li>
           <li>
             <button
-              data-ui='button'
-              data-button-variant='ghost'
-              type='button'
+              data-ui="button"
+              data-button-variant="ghost"
+              type="button"
               popovertarget={MENU}
-              popovertargetaction='hide'
-              style='
+              popovertargetaction="hide"
+              style="
                 --justify: start;
                 --w: 100%;
-              '
+              "
             >
               Add a photo
             </button>
           </li>
-          <hr data-ui='separator' style='--my: 2' />
+          <hr data-ui="separator" style="--my: 2" />
           <li>
             <button
-              data-ui='button'
-              data-button-variant='ghost'
-              type='button'
-              command='show-modal'
+              data-ui="button"
+              data-button-variant="ghost"
+              type="button"
+              command="show-modal"
               commandfor={WITHDRAW}
-              style='
+              style="
                 --justify: start;
                 --w: 100%;
                 --text: var(--color-destructive-foreground);
-              '
+              "
             >
               Withdraw report…
             </button>
@@ -160,49 +160,49 @@ const WITHDRAW = 'fn-review-withdraw';
 
 <dialog
   id={WITHDRAW}
-  data-ui='dialog alert-dialog'
-  role='alertdialog'
+  data-ui="dialog alert-dialog"
+  role="alertdialog"
   aria-labelledby={`${WITHDRAW}-title`}
   aria-describedby={`${WITHDRAW}-body`}
-  closedby='none'
+  closedby="none"
 >
-  <div data-dialog-slot='content'>
+  <div data-dialog-slot="content">
     <header
-      data-dialog-slot='header'
-      style='
+      data-dialog-slot="header"
+      style="
         --display: flex;
         --items: center;
         --gap: 2;
-      '
+      "
     >
-      <TriangleExclamationPoint aria-hidden='true' style='--size: 6' />
+      <TriangleExclamationPoint aria-hidden="true" style="--size: 6" />
       <h2
         id={`${WITHDRAW}-title`}
-        style='
+        style="
           --font-size: var(--font-size-lg);
           --font-weight: strong;
           --font-family: var(--font-family-heading);
-        '
+        "
       >
         Withdraw this report?
       </h2>
     </header>
-    <div data-dialog-slot='body'>
+    <div data-dialog-slot="body">
       <p id={`${WITHDRAW}-body`}>
         The sighting comes off your record and your notes are deleted. You
         can't undo this.
       </p>
     </div>
-    <footer data-dialog-slot='footer'>
-      <button data-ui='button' type='button' commandfor={WITHDRAW} command='close'>
+    <footer data-dialog-slot="footer">
+      <button data-ui="button" type="button" commandfor={WITHDRAW} command="close">
         Keep report
       </button>
       <button
-        data-ui='button'
-        data-button-variant='destructive'
-        type='button'
+        data-ui="button"
+        data-button-variant="destructive"
+        type="button"
         commandfor={WITHDRAW}
-        command='close'
+        command="close"
       >
         Withdraw report
       </button>

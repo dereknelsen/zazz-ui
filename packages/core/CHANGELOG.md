@@ -1,5 +1,50 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
+## 0.17.0 (2026-12-02)
+
+### fields
+
+- New `--ui-field-track-*` family for every control with a track: `--ui-field-track-h`, `-bg`, `-border-width`, `-border-style`, `-border-color`, `-radius`, `-corner-shape`, and `--ui-field-track-fill-bg` for the filled part. The slider, progress, and meter read it, so one override retunes all three.
+- New `--ui-field-kbd-px`: the inline padding on the side of a button or toggle that ends in a `<kbd>` or kbd group. It was a fixed `1.5` spacing steps. A touch screen adds half of what the control's height grew, as it does for the other side.
+
+### base
+
+- New `--track-h-coefficient` (default `1`) multiplies `--ui-field-track-h`, floor included, so `2` doubles every track.
+
+### slider
+
+- The track and fill hooks default to the `--ui-field-track-*` family. The defaults resolve as before, except the track has no border (`--ui-field-track-border-width` is `0px`).
+- The thumb is a card-colored disc with a border in the fill color (`--ui-slider-thumb-bg` is `--color-card`, `--ui-slider-thumb-border-color` is `--ui-field-track-fill-bg`). It was a solid primary disc.
+
+### progress
+
+- The track and bar take the slider's settings through the `--ui-field-track-*` family. The height is floored at `--spacing-control-min * 0.375`, the border is `0px`, and the corner shape follows the field shape (`--radius-corner-shape`, a superellipse by default) where it was always `round`. Set `--ui-progress-corner-shape: round` to keep the old ends.
+
+### meter
+
+- **BREAKING** The meter no longer follows the progress hooks: `--ui-meter-h`, `-radius`, `-corner-shape`, `-bg`, and `-track-border` default to the `--ui-field-track-*` family, and `--ui-meter-w` is `100%`. A theme that set `--ui-progress-*` to restyle both bars sets the matching `--ui-meter-*` hooks too, or sets `--ui-field-track-*` to restyle both with the slider.
+- The track takes the slider's settings as the progress bar does (height floor, no border, field corner shape). Set `--ui-meter-corner-shape: round` to keep the old ends.
+
+### switch
+
+- New per-state thumb scale hooks: `--ui-switch-thumb-scale--hover`, `--active`, `--checked`, `--checked-hover`, and `--checked-active`. `--ui-switch-thumb-scale` is now the unchecked resting scale only; the states no longer overwrite it, so a value you set on it no longer leaks into hover or press. A checked switch pressed while hovered takes `--checked-active`.
+
+### input-group
+
+- On a touch screen, a button or toggle in an addon grows with the addon, so it keeps its `--ui-field-inset-p` inset from the shell instead of floating in the taller addon. Its inline padding, and the padding at a kbd end, gain half of what the addon grew. Its inline padding is `--ui-field-px` (it was `2` spacing steps).
+
+### password-group
+
+- The toggle in an addon behaves as in the input group on a touch screen: it keeps its inset and gains touch padding. Its inline padding is `--ui-field-px` (it was `2` spacing steps).
+
+### button
+
+- The padding at a kbd end reads `--ui-field-kbd-px`.
+
+### toggle
+
+- The padding at a kbd end reads `--ui-field-kbd-px`.
+
 ## 0.16.0 (2026-11-27)
 
 ### button

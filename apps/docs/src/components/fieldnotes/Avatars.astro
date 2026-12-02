@@ -3,7 +3,7 @@
  * An overlapping row of initials avatars, named as a group by `label`. The
  * roles are solid, so an overlapped avatar never shows through.
  */
-import Avatar from './Avatar.astro';
+import Avatar from "./Avatar.astro";
 
 interface Props {
   initials: string[];
@@ -12,6 +12,6 @@ interface Props {
 const { initials, label } = Astro.props;
 ---
 
-<div role='img' aria-label={label} style='--display: flex'>
+<div role="img" aria-label={label} style="--display: flex">
   {initials.map((text, i) => <Avatar initials={text} stacked overlap={i > 0} />)}
 </div>

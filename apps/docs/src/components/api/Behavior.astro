@@ -29,7 +29,7 @@ function blocks(lines: string[]): { kind: "p" | "ul"; items: string[] }[] {
       current = null;
       continue;
     }
-    if (line.startsWith('- ')) {
+    if (line.startsWith("- ")) {
       if (current?.kind !== "ul") out.push((current = { kind: "ul", items: [] }));
       current.items.push(line.replace(/^- /, ""));
     } else if (/^\s+\S/.test(line) && current?.kind === "ul") {

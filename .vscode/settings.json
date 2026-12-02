@@ -43,6 +43,11 @@
   "[astro]": {
     "editor.defaultFormatter": "astro-build.astro-vscode"
   },
+  // The Astro formatter runs Prettier, and with no Prettier config in the repo it falls back
+  // to the editor's prettier.* settings. Pin the repo's double quotes so a user-level
+  // singleQuote doesn't rewrite .astro files.
+  "prettier.singleQuote": false,
+  "prettier.jsxSingleQuote": false,
   "js/ts.experimental.useTsgo": false,
   "oxc.disableNestedConfig": true,
   "oxc.fmt.disableNestedConfig": true

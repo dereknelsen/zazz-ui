@@ -5,14 +5,14 @@
  * already in that element's opening state (newest first, the first page shown,
  * the rest `hidden`), so nothing moves when it upgrades.
  */
-import { ArrowUpDown } from '@lucide/astro';
+import { ArrowUpDown } from "@lucide/astro";
 import {
   STATUS_VARIANT,
   bySlug,
   sightings,
-} from '../../lib/fieldnotes.ts';
-import CardHeader from './CardHeader.astro';
-import Sprite from './Sprite.astro';
+} from "../../lib/fieldnotes.ts";
+import CardHeader from "./CardHeader.astro";
+import Sprite from "./Sprite.astro";
 
 const PAGE_SIZE = 5;
 // The order and page <fieldnotes-sightings> opens on: date, descending, page one.
@@ -21,20 +21,20 @@ const paged = rows.length > PAGE_SIZE;
 const formatDate = (date: string) =>
   date.length === 4 ?
     date
-  : new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
+  : new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
     });
 ---
 
 <fieldnotes-sightings
-  data-ui='card'
-  data-card-variant='outline'
+  data-ui="card"
+  data-card-variant="outline"
   data-page-size={PAGE_SIZE}
-  aria-labelledby='fn-table-title'
-  style='
+  aria-labelledby="fn-table-title"
+  style="
     --display: grid;
     --position: relative;
     --col-span: 3;
@@ -42,59 +42,59 @@ const formatDate = (date: string) =>
     --min-w: 0;
     --bg: var(--color-card);
     --elevation: 1.5;
-  '
+  "
 >
   <CardHeader
-    id='fn-table-title'
-    title='Recent sightings'
-    description='Yours and the historical record, newest first.'
+    id="fn-table-title"
+    title="Recent sightings"
+    description="Yours and the historical record, newest first."
   >
     <select
-      data-ui='select'
+      data-ui="select"
       data-select-align="end"
-      name='status'
-      aria-label='Filter by status'
+      name="status"
+      aria-label="Filter by status"
       data-fieldnotes-filter
-      style='--w: auto'
+      style="--w: auto"
     >
       <button><selectedcontent></selectedcontent></button>
-      <option value='' selected>All sightings</option>
-      <option value='Confirmed'>Confirmed</option>
-      <option value='Pending review'>Pending review</option>
-      <option value='this-year'>Confirmed this year</option>
+      <option value="" selected>All sightings</option>
+      <option value="Confirmed">Confirmed</option>
+      <option value="Pending review">Pending review</option>
+      <option value="this-year">Confirmed this year</option>
     </select>
   </CardHeader>
 
-  <div style='
+  <div style="
       --min-w: 0;
       --overflow-x: auto;
-    '>
-    <table class='fieldnotes__table' data-ui='table'>
+    ">
+    <table class="fieldnotes__table" data-ui="table">
       <thead>
         <tr>
-          <th aria-sort='none' data-sort-key='species'>
+          <th aria-sort="none" data-sort-key="species">
             <button
-              data-ui='button'
-              data-button-variant='ghost'
-              type='button'
-              style='--ml: -2'
+              data-ui="button"
+              data-button-variant="ghost"
+              type="button"
+              style="--ml: -2"
             >
-              Species <ArrowUpDown aria-hidden='true' />
+              Species <ArrowUpDown aria-hidden="true" />
             </button>
           </th>
           <th>Location</th>
-          <th aria-sort='descending' data-sort-key='date'>
+          <th aria-sort="descending" data-sort-key="date">
             <button
-              data-ui='button'
-              data-button-variant='ghost'
-              type='button'
-              style='--ml: -2'
+              data-ui="button"
+              data-button-variant="ghost"
+              type="button"
+              style="--ml: -2"
             >
-              Date <ArrowUpDown aria-hidden='true' />
+              Date <ArrowUpDown aria-hidden="true" />
             </button>
           </th>
           <th>Observer</th>
-          <th style='--text-align: end'>Count</th>
+          <th style="--text-align: end">Count</th>
           <th>Status</th>
         </tr>
       </thead>
@@ -113,48 +113,48 @@ const formatDate = (date: string) =>
               >
                 <td>
                   <span
-                    style='
+                    style="
                       --display: flex;
                       --items: center;
                       --gap: 2;
                       --whitespace: nowrap;
-                    '
+                    "
                   >
                     <ui-tooltip>
                       <button
-                        type='button'
+                        type="button"
                         interestfor={tip}
                         aria-label={`${s.name}, ${s.scientific}`}
-                        style='
+                        style="
                           --display: grid;
                           --p: 0;
                           --bg: transparent;
                           --radius: 1.5;
-                        '
+                        "
                       >
                         <Sprite slug={s.slug} />
                       </button>
-                      <div data-tooltip-slot='content' id={tip} popover='hint'>
+                      <div data-tooltip-slot="content" id={tip} popover="hint">
                         <i>{s.scientific}</i>
-                        <span data-tooltip-slot='arrow' aria-hidden='true' />
+                        <span data-tooltip-slot="arrow" aria-hidden="true" />
                       </div>
                     </ui-tooltip>
                     {s.name}
                   </span>
                 </td>
-                <td style='--whitespace: nowrap'>{row.location}</td>
-                <td class='fieldnotes__num' style='--whitespace: nowrap'>
+                <td style="--whitespace: nowrap">{row.location}</td>
+                <td class="fieldnotes__num" style="--whitespace: nowrap">
                   <time datetime={row.date}>{formatDate(row.date)}</time>
                 </td>
-                <td style='--whitespace: nowrap'>{row.observer}</td>
-                <td class='fieldnotes__num' style='--text-align: end'>
+                <td style="--whitespace: nowrap">{row.observer}</td>
+                <td class="fieldnotes__num" style="--text-align: end">
                   {row.count}
                 </td>
                 <td>
                   <span
-                    data-ui='badge'
+                    data-ui="badge"
                     data-badge-variant={STATUS_VARIANT[row.status]}
-                    style='--whitespace: nowrap'
+                    style="--whitespace: nowrap"
                   >
                     {row.status}
                   </span>
@@ -170,36 +170,36 @@ const formatDate = (date: string) =>
   <div
     data-fieldnotes-empty
     hidden
-    style='
+    style="
       --display: grid;
       --place-items: center;
       --py: 6;
       --gap: 2;
       --text-align: center;
-    '
+    "
   >
-    <Sprite slug='binoculars' size={32} />
-    <p style='--font-weight: strong'>No sightings match.</p>
-    <p data-font='sm' style='--text: var(--color-muted-foreground)'>
+    <Sprite slug="binoculars" size={32} />
+    <p style="--font-weight: strong">No sightings match.</p>
+    <p data-font="sm" style="--text: var(--color-muted-foreground)">
       Keep looking.
     </p>
   </div>
 
   <footer
     data-fieldnotes-pager
-    style='
+    style="
       --display: flex;
       --flex-wrap: wrap;
       --items: center;
       --justify: space-between;
       --gap: 4;
-    '
+    "
   >
     <p
-      data-font='sm'
+      data-font="sm"
       data-fieldnotes-range
-      aria-live='polite'
-      style='--text: var(--color-muted-foreground)'
+      aria-live="polite"
+      style="--text: var(--color-muted-foreground)"
     >
       {
         paged ?
@@ -207,20 +207,20 @@ const formatDate = (date: string) =>
         : `${rows.length} sightings`
       }
     </p>
-    <ui-button-group role='group' aria-label='Pages'>
+    <ui-button-group role="group" aria-label="Pages">
       <button
-        data-ui='button'
-        data-button-variant='outline'
-        type='button'
+        data-ui="button"
+        data-button-variant="outline"
+        type="button"
         disabled
-        data-fieldnotes-page='prev'>Previous</button
+        data-fieldnotes-page="prev">Previous</button
       >
       <button
-        data-ui='button'
-        data-button-variant='outline'
-        type='button'
+        data-ui="button"
+        data-button-variant="outline"
+        type="button"
         disabled={!paged}
-        data-fieldnotes-page='next'>Next</button
+        data-fieldnotes-page="next">Next</button
       >
     </ui-button-group>
   </footer>

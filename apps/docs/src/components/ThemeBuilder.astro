@@ -291,7 +291,7 @@ const packScript = await inlineScript(
   "fieldnotes-pack.ts",
   `const script = document.currentScript;
   if (!new URLSearchParams(location.search).has(${JSON.stringify(PRESET_PARAM)})) {
-    script.closest('fieldnotes-demo')?.setAttribute('data-fieldnotes-packed', '');
+    script.closest("fieldnotes-demo")?.setAttribute("data-fieldnotes-packed", "");
   }
   packGrid(script.previousElementSibling);`,
 );
@@ -568,7 +568,7 @@ const packScript = await inlineScript(
               --radius: 2.5;
               --overflow: auto;
             "
-          ><code class='theme-builder__css' data-theme-css>/* No changes yet */</code></pre>
+          ><code class="theme-builder__css" data-theme-css>/* No changes yet */</code></pre>
         </div>
         <footer data-dialog-slot="footer">
           <button

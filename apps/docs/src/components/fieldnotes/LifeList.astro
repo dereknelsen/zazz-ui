@@ -1,7 +1,7 @@
 ---
-import { species, todayByHour } from '../../lib/fieldnotes.ts';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
+import { species, todayByHour } from "../../lib/fieldnotes.ts";
+import Card from "./Card.astro";
+import CardHeader from "./CardHeader.astro";
 
 const total = species.length;
 const peak = Math.max(...todayByHour.map((d) => d.count));
@@ -12,56 +12,56 @@ const newest = Math.max(...species.map((s) => s.lastSeen));
 
 const panels = [
   {
-    id: 'today',
-    label: 'Today',
+    id: "today",
+    label: "Today",
     value: 0,
     caption: `${logged} sightings logged, all pending review`,
   },
   {
-    id: 'season',
-    label: 'Season',
+    id: "season",
+    label: "Season",
     value: 0,
-    caption: 'Reviews are taking longer than usual',
+    caption: "Reviews are taking longer than usual",
   },
   {
-    id: 'all',
-    label: 'All time',
+    id: "all",
+    label: "All time",
     value: total,
     caption: `Last confirmed between ${oldest} and ${newest}`,
   },
 ];
 ---
 
-<Card labelledby='fn-life-title' span={2}>
+<Card labelledby="fn-life-title" span={2}>
   <CardHeader
-    id='fn-life-title'
-    title='Life list'
+    id="fn-life-title"
+    title="Life list"
     description={`${total} species on your watch list`}
   />
 
   <div
-    style='
+    style="
       --display: grid;
       --items: start;
       --template-cols: repeat(2, minmax(min-content, 1fr));
       --gap: 6;
-    '
+    "
   >
-    <ui-tabs style='--w: 100%'>
-      <div data-tabs-slot='list' role='tablist'>
-        <div data-tabs-slot='indicator' aria-hidden='true'></div>
+    <ui-tabs style="--w: 100%">
+      <div data-tabs-slot="list" role="tablist">
+        <div data-tabs-slot="indicator" aria-hidden="true"></div>
         {
           panels.map((p, i) => (
             <>
               <input
-                type='radio'
-                role='tab'
-                name='fn-life-range'
+                type="radio"
+                role="tab"
+                name="fn-life-range"
                 id={`fn-life-${p.id}`}
                 checked={i === 0}
               />
-              <label for={`fn-life-${p.id}`} data-tabs-slot='label'>
-                <span data-tabs-slot='label-text'>{p.label}</span>
+              <label for={`fn-life-${p.id}`} data-tabs-slot="label">
+                <span data-tabs-slot="label-text">{p.label}</span>
               </label>
             </>
           ))
@@ -70,38 +70,38 @@ const panels = [
       {
         panels.map((p) => (
           <div
-            data-tabs-slot='panel'
-            role='tabpanel'
-            style='
+            data-tabs-slot="panel"
+            role="tabpanel"
+            style="
               --display: grid;
               --pt: 4;
               --gap: 3;
-            '
+            "
           >
             <p
-              style='
+              style="
                 --display: flex;
                 --items: baseline;
                 --gap: 1;
-              '
+              "
             >
-              <span class='fieldnotes__num' data-font='h2'>
+              <span class="fieldnotes__num" data-font="h2">
                 {p.value}
               </span>
-              <span style='--text: var(--color-muted-foreground)'>
+              <span style="--text: var(--color-muted-foreground)">
                 of {total} confirmed
               </span>
             </p>
             <progress
-              data-ui='progress'
-              style='--w: 100%'
+              data-ui="progress"
+              style="--w: 100%"
               max={total}
               value={p.value}
               aria-label={`${p.label}: ${p.value} of ${total} species confirmed`}
             >
               {p.value} of {total}
             </progress>
-            <p data-font='sm' style='--text: var(--color-muted-foreground)'>
+            <p data-font="sm" style="--text: var(--color-muted-foreground)">
               {p.caption}
             </p>
           </div>
@@ -110,37 +110,37 @@ const panels = [
     </ui-tabs>
 
     <figure
-      style='
+      style="
         --display: grid;
         --place-content: space-between stretch;
         --self: stretch;
         --gap: 3;
-      '
+      "
     >
       <figcaption
-        style='
+        style="
           --display: flex;
           --justify: space-between;
           --gap: 4;
-        '
+        "
       >
-        <span data-font='sm' style='--font-weight: strong'
+        <span data-font="sm" style="--font-weight: strong"
           >Today by hour</span
         >
-        <span data-font='sm' style='--text: var(--color-muted-foreground)'
+        <span data-font="sm" style="--text: var(--color-muted-foreground)"
           >Busiest at {busiest.hour}m</span
         >
       </figcaption>
       <div
-        role='img'
-        aria-label={`Sightings by hour today: ${todayByHour.map((d) => `${d.hour}m ${d.count}`).join(', ')}`}
-        style='
+        role="img"
+        aria-label={`Sightings by hour today: ${todayByHour.map((d) => `${d.hour}m ${d.count}`).join(", ")}`}
+        style="
           --display: grid;
           --gap: 1;
-        '
+        "
       >
         <div
-          aria-hidden='true'
+          aria-hidden="true"
           style={`
             --display: grid;
             --grid-cols: ${todayByHour.length};
@@ -155,9 +155,9 @@ const panels = [
                 style={`
                   --h: ${Math.max(4, Math.round((d.count / peak) * 100))}%;
                   --bg: ${
-                    d.count === peak ? 'var(--color-primary)'
-                    : d.count ? 'var(--color-primary-300)'
-                    : 'var(--color-muted)'
+                    d.count === peak ? "var(--color-primary)"
+                    : d.count ? "var(--color-primary-300)"
+                    : "var(--color-muted)"
                   };
                   --radius-t: 1;
                 `}
@@ -166,8 +166,8 @@ const panels = [
           }
         </div>
         <div
-          aria-hidden='true'
-          data-font='2xs'
+          aria-hidden="true"
+          data-font="2xs"
           style={`
             --display: grid;
             --grid-cols: ${todayByHour.length};
@@ -176,7 +176,7 @@ const panels = [
             --text: var(--color-muted-foreground);
           `}
         >
-          {todayByHour.map((d, i) => <span>{i % 3 === 0 ? d.hour : ''}</span>)}
+          {todayByHour.map((d, i) => <span>{i % 3 === 0 ? d.hour : ""}</span>)}
         </div>
       </div>
     </figure>

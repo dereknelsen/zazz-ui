@@ -8,7 +8,7 @@
  * card is a form or an article.
  */
 interface Props {
-  as?: 'section' | 'form' | 'article';
+  as?: "section" | "form" | "article";
   /** The id of the card's heading. */
   labelledby: string;
   /** Columns the card spans in the demo grid. */
@@ -17,16 +17,16 @@ interface Props {
   gap?: number;
   [attribute: `data-${string}`]: string | number | boolean | undefined;
 }
-const { as: Tag = 'section', labelledby, span = 1, gap = 4, ...attributes } = Astro.props;
+const { as: Tag = "section", labelledby, span = 1, gap = 4, ...attributes } = Astro.props;
 ---
 
 <Tag
-  data-ui='card'
-  data-card-variant='outline'
+  data-ui="card"
+  data-card-variant="outline"
   aria-labelledby={labelledby}
   {...attributes}
   style={`
-    ${span > 1 ? `--col-span: ${span};` : ''}
+    ${span > 1 ? `--col-span: ${span};` : ""}
     --template-cols: minmax(min-content, 1fr);
     --gap: ${gap};
     --bg: var(--color-card);

@@ -4,7 +4,7 @@
  * accent role (`avatarRole`). Decorative: the name is always written beside
  * it, or carried by the pile's label (Avatars.astro).
  */
-import { avatarRole } from '../../lib/fieldnotes.ts';
+import { avatarRole } from "../../lib/fieldnotes.ts";
 
 interface Props {
   initials: string;
@@ -20,17 +20,17 @@ const role = avatarRole(initials);
 ---
 
 <span
-  data-ui='avatar'
-  aria-hidden='true'
-  data-font={size > 8 ? 'xs' : '2xs'}
+  data-ui="avatar"
+  aria-hidden="true"
+  data-font={size > 8 ? "xs" : "2xs"}
   style={`
     --size: ${size};
-    ${overlap ? '--ml: -2;' : ''}
+    ${overlap ? "--ml: -2;" : ""}
     --border-width: 0;
     --ui-avatar-fallback-text: var(--color-${role}-foreground);
     --ui-avatar-fallback-bg: var(--color-${role});
-    ${stacked ? '--ring: 2; --ring-color: var(--color-card);' : ''}
+    ${stacked ? "--ring: 2; --ring-color: var(--color-card);" : ""}
   `}
 >
-  <span data-avatar-slot='fallback'>{initials}</span>
+  <span data-avatar-slot="fallback">{initials}</span>
 </span>

@@ -1,46 +1,46 @@
 ---
-import { spotters } from '../../lib/fieldnotes.ts';
-import Avatar from './Avatar.astro';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
+import { spotters } from "../../lib/fieldnotes.ts";
+import Avatar from "./Avatar.astro";
+import Card from "./Card.astro";
+import CardHeader from "./CardHeader.astro";
 ---
 
-<Card labelledby='fn-spotters-title'>
+<Card labelledby="fn-spotters-title">
   <CardHeader
-    id='fn-spotters-title'
-    title='Spotters'
-    description='People on the record for your species.'
+    id="fn-spotters-title"
+    title="Spotters"
+    description="People on the record for your species."
   />
-  <ul style='
+  <ul style="
       --display: grid;
       --divide-y: 1;
-    '>
+    ">
     {
       spotters.map((p) => (
         <li
-          style='
+          style="
             --display: flex;
             --items: center;
             --py: 3;
             --gap: 3;
-          '
+          "
         >
           <Avatar initials={p.initials} size={9} />
           <span
-            style='
+            style="
               --display: grid;
               --min-w: 0;
-            '
+            "
           >
-            <span data-font='sm' style='--font-weight: strong'>
+            <span data-font="sm" style="--font-weight: strong">
               {p.name}
             </span>
             <span
-              data-font='sm'
-              style='
+              data-font="sm"
+              style="
                 --text-wrap: truncate;
                 --text: var(--color-muted-foreground);
-              '
+              "
             >
               {p.detail}
             </span>

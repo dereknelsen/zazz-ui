@@ -1,86 +1,86 @@
 ---
-import { Bell } from '@lucide/astro';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
+import { Bell } from "@lucide/astro";
+import Card from "./Card.astro";
+import CardHeader from "./CardHeader.astro";
 
 const alerts = [
   {
-    name: 'alert-dodo',
-    label: 'Notify me when a dodo is spotted',
-    hint: 'Push and email',
+    name: "alert-dodo",
+    label: "Notify me when a dodo is spotted",
+    hint: "Push and email",
     checked: true,
   },
   {
-    name: 'alert-rare',
-    label: 'Rare species near me',
-    hint: 'Within 50 miles',
+    name: "alert-rare",
+    label: "Rare species near me",
+    hint: "Within 50 miles",
     checked: true,
   },
   {
-    name: 'alert-confirmed',
-    label: 'Life list milestones',
-    hint: 'When a sighting of yours is confirmed',
+    name: "alert-confirmed",
+    label: "Life list milestones",
+    hint: "When a sighting of yours is confirmed",
     checked: true,
   },
   {
-    name: 'alert-digest',
-    label: 'Weekly digest',
-    hint: 'Sundays at 8 a.m.',
+    name: "alert-digest",
+    label: "Weekly digest",
+    hint: "Sundays at 8 a.m.",
     checked: false,
   },
 ];
 ---
 
-<Card labelledby='fn-alerts-title' span={2}>
+<Card labelledby="fn-alerts-title" span={2}>
   <CardHeader
-    id='fn-alerts-title'
-    title='Alerts'
-    description='Choose what reaches your phone.'
+    id="fn-alerts-title"
+    title="Alerts"
+    description="Choose what reaches your phone."
   />
   <div
-    style='
+    style="
       --display: grid;
       --items: start;
       --template-cols: repeat(2, minmax(min-content, 1fr));
       --gap: 8;
-    '
+    "
   >
-    <fieldset data-ui='field-group'>
-      <legend style='--sr: only'>Alerts</legend>
-      <div style='
+    <fieldset data-ui="field-group">
+      <legend style="--sr: only">Alerts</legend>
+      <div style="
           --display: grid;
           --gap: 4;
-        '>
+        ">
         {
           alerts.map((a) => (
             <div
-              data-ui='field'
-              data-field-orientation='horizontal'
-              style='
+              data-ui="field"
+              data-field-orientation="horizontal"
+              style="
                 --justify: space-between;
                 --gap: 4;
-              '
+              "
             >
-              <div style='--display: grid'>
-                <label data-field-slot='label' for={`fn-${a.name}`}>
+              <div style="--display: grid">
+                <label data-field-slot="label" for={`fn-${a.name}`}>
                   {a.label}
                 </label>
                 <span
-                  data-font='sm'
-                  style='--text: var(--color-muted-foreground)'
+                  data-font="sm"
+                  style="--text: var(--color-muted-foreground)"
                 >
                   {a.hint}
                 </span>
               </div>
               <label
-                style='
+                style="
                   --display: inline-flex;
                   --shrink: 0;
-                '
+                "
               >
                 <input
-                  type='checkbox'
-                  role='switch'
+                  type="checkbox"
+                  role="switch"
                   id={`fn-${a.name}`}
                   name={a.name}
                   checked={a.checked}
@@ -92,69 +92,69 @@ const alerts = [
       </div>
     </fieldset>
 
-    <div style='
+    <div style="
         --display: grid;
         --gap: 4;
-      '>
-      <fieldset data-ui='field-group'>
+      ">
+      <fieldset data-ui="field-group">
         <legend>Quiet hours</legend>
         <div
-          style='
+          style="
             --display: grid;
             --template-cols: repeat(2, minmax(min-content, 1fr));
             --gap: 4;
-          '
+          "
         >
-          <div data-ui='field'>
-            <label data-field-slot='label' for='fn-quiet-from'>From</label>
+          <div data-ui="field">
+            <label data-field-slot="label" for="fn-quiet-from">From</label>
             <input
-              data-ui='input'
-              id='fn-quiet-from'
-              name='quiet-from'
-              type='time'
-              value='22:00'
+              data-ui="input"
+              id="fn-quiet-from"
+              name="quiet-from"
+              type="time"
+              value="22:00"
             />
           </div>
-          <div data-ui='field'>
-            <label data-field-slot='label' for='fn-quiet-to'>To</label>
+          <div data-ui="field">
+            <label data-field-slot="label" for="fn-quiet-to">To</label>
             <input
-              data-ui='input'
-              id='fn-quiet-to'
-              name='quiet-to'
-              type='time'
-              value='06:00'
+              data-ui="input"
+              id="fn-quiet-to"
+              name="quiet-to"
+              type="time"
+              value="06:00"
             />
           </div>
         </div>
-        <p data-font='sm' style='--text: var(--color-muted-foreground)'>
+        <p data-font="sm" style="--text: var(--color-muted-foreground)">
           Anything spotted overnight waits for the morning.
         </p>
       </fieldset>
       <aside
-        data-ui='callout'
-        data-callout-variant='info'
-        aria-labelledby='fn-alerts-quiet'
+        data-ui="callout"
+        data-callout-variant="info"
+        aria-labelledby="fn-alerts-quiet"
       >
         <p
-          id='fn-alerts-quiet'
-          data-font='sm'
-          style='
+          id="fn-alerts-quiet"
+          data-font="sm"
+          style="
             --display: flex;
             --items: center;
             --gap: 2;
             --font-weight: strong;
-          '
+          "
         >
           <Bell
-            aria-hidden='true'
-            style='
+            aria-hidden="true"
+            style="
               --shrink: 0;
               --size: 4;
-            '
+            "
           />
           All quiet
         </p>
-        <p data-font='sm'>
+        <p data-font="sm">
           No alerts have fired since 1918. We'll keep listening.
         </p>
       </aside>
