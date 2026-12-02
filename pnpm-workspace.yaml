@@ -59,6 +59,14 @@ catalog:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
+  # Security floors for transitive dependencies whose parents' ranges stop below the fix
+  # (Dependabot alerts): glob/minimatch via the npmcli packages, eslint, and
+  # @vscode/test-cli, serialize-javascript/diff via mocha 11. Not tar: pacote 22 breaks on tar 8
+  # (`this.dest.on is not a function`), so tar stays on 7 until pacote supports 8.
+  glob@>=13.0.5 <14.0.6: ^14.0.7
+  minimatch@>=7.0.0 <11.0.1: ^11.0.10
+  serialize-javascript@<7.1.3: ^7.1.4
+  diff@>=6.0.0 <8.0.3: ^8.0.3
 # astro2tsx (under @astrojs/check) is WASM-only and pins @emnapi/core 1.x, but leaves
 # @napi-rs/wasm-runtime's @emnapi/runtime peer to resolution, which picks the 2.0 beta that
 # rolldown's WASM fallback brings in. The 1.x core and 2.0 runtime don't share a bridge API
