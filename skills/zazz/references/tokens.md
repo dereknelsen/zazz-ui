@@ -48,6 +48,9 @@ Use the `--color-*` roles in utilities and CSS; they are also the **theme inputs
 - **Dim / fade (paired):** `--color-muted`/`--color-muted-foreground` (darker than its surface),
   `--color-faded`/`--color-faded-foreground` (lighter than its surface).
 - **Brand:** `--color-primary` `--color-secondary` `--color-tertiary` (+ `-foreground`).
+  Hover and active fills for a custom opaque surface with near-white or near-black text:
+  `lch(from var(--color-primary) var(--state-l-hover) c h)` (and `--state-l-active`); every state
+  keeps 4.5:1 with its text. Not for the status roles.
 - **Selection:** `--color-selection`/`--color-selection-foreground` (default: the primary pair),
   the text-selection highlight. Set them on `:root` only; a subtree override does nothing.
 - **Status:** `--color-info` `--color-success` `--color-warning` `--color-destructive`

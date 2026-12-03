@@ -1,6 +1,6 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
-## Unreleased
+## 0.17.1 (2026-12-03)
 
 ### base
 
@@ -22,6 +22,19 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### switch
 
 - `--ui-switch-track-bg--checked-hover` is `lch(from var(--color-primary) var(--state-l-hover) c h)`. It was plain primary.
+
+### slider
+
+- New `--ui-slider-thumb-border-color--hover` and `--ui-slider-thumb-border-color--active` (default: primary). Hover used to overwrite `--ui-slider-thumb-border-color` itself, so a custom thumb border was lost on hover; it now holds, and active has its own color.
+- The thumb defaults to a `--color-background` fill with a `--color-foreground` border. It was the card color with the track fill's color as its border.
+
+### navigation-menu
+
+- The megamenu example pads its link grid on all sides (`--p`), not just top and bottom.
+
+### utilities
+
+- New example fragment for the mask utilities: a list that fades out through `--mask-linear` and `--mask-stops`.
 
 ## 0.17.0 (2026-12-02)
 
