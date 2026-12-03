@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { buildSidebar, hrefFor } from "./sidebar.ts";
+import { buildSidebar, hrefFor, sectionStarts } from "./sidebar.ts";
 
 describe("hrefFor", () => {
   it("maps index to the base and nests the rest with a trailing slash", () => {
@@ -40,6 +40,22 @@ describe("buildSidebar", () => {
     const accordion = sidebar[2].links.find((l) => l.title === "Accordion");
     expect(accordion?.anchors).toEqual([
       { label: "Hooks", href: "/api/primitives/accordion/#hooks" },
+    ]);
+  });
+});
+
+describe("sectionStarts", () => {
+  const entries = [
+    { id: "index", title: "Overview", section: "Start", order: 0, sectionOrder: 0 },
+    { id: "utilities/spacing", title: "Spacing", section: "Utilities", order: 2, sectionOrder: 1 },
+    { id: "utilities/layout", title: "Layout", section: "Utilities", order: 1 },
+  ];
+
+  it("links each section to its first page and marks the section holding the current page", () => {
+    const sidebar = buildSidebar(entries, "/api", "/api/utilities/spacing/");
+    expect(sectionStarts(sidebar)).toEqual([
+      { title: "Start", href: "/api/", current: false },
+      { title: "Utilities", href: "/api/utilities/layout/", current: true },
     ]);
   });
 });

@@ -1,7 +1,8 @@
 ---
 import Icon from "./Icon.astro";
 import { getCollection } from "astro:content";
-import { links, nav } from "../site.config.ts";
+import { links, nav, navMenus } from "../site.config.ts";
+import NavMenuPanel from "./NavMenuPanel.astro";
 import GithubIcon from "./GithubIcon.astro";
 import Logo from "./Logo.astro";
 import Search from "./Search.astro";
@@ -9,6 +10,7 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
+const hasMenu = (label: string): label is keyof typeof navMenus => label in navMenus;
 const latest = (
   await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
@@ -65,7 +67,9 @@ const latest = (
       >
         <menu data-navigation-menu-slot="list">
           {
-            nav.map((item) => (
+            nav.map((item) => hasMenu(item.label) ? (
+              <NavMenuPanel label={item.label} />
+            ) : (
               <li data-navigation-menu-slot="item">
                 <a
                   href={item.href}
@@ -157,7 +161,7 @@ const latest = (
             --display--lg: none;
           "
         >
-          <Icon name="bars" size={18} aria-hidden="true" />
+          <Icon name="bars" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -191,7 +195,7 @@ const latest = (
         command="close"
         aria-label="Close menu"
       >
-        <Icon name="times" size={18} aria-hidden="true" />
+        <Icon name="times" aria-hidden="true" />
       </button>
     </div>
 

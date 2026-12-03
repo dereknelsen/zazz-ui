@@ -85,6 +85,10 @@
 @property --_space-x-md { syntax: "*"; inherits: false; }
 @property --space-y--md { syntax: "*"; inherits: false; }
 @property --_space-y-md { syntax: "*"; inherits: false; }
+@property --scroll-m--md { syntax: "*"; inherits: false; }
+@property --_scroll-m-md { syntax: "*"; inherits: false; }
+@property --scroll-p--md { syntax: "*"; inherits: false; }
+@property --_scroll-p-md { syntax: "*"; inherits: false; }
 @property --inset--md { syntax: "*"; inherits: false; }
 @property --_inset-md { syntax: "*"; inherits: false; }
 @property --inset-x--md { syntax: "*"; inherits: false; }

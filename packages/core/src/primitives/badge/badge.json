@@ -24,8 +24,8 @@
     "Color & Backgrounds": {
       "--ui-badge-background-clip": "border-box",
       "--ui-badge-bg": "var(--color-background)",
-      "--ui-badge-bg--active": "oklch(from var(--ui-badge-bg--hover) l c h / calc(alpha * 1.5))",
-      "--ui-badge-bg--hover": "var(--color-muted)",
+      "--ui-badge-bg--active": "lch(from var(--color-background) var(--state-l-active) c h)",
+      "--ui-badge-bg--hover": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "--ui-badge-text": "var(--color-foreground)",
       "--ui-badge-text--active": "var(--color-foreground)",
       "--ui-badge-text--hover": "var(--color-foreground)"

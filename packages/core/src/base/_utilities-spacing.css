@@ -184,6 +184,26 @@
     :where(:not(:last-child, dialog, [popover])) { --_space-y-b: inherit; margin-block-end: var(--_space-y-b); }
   }
 
+  :where([style*="--scroll-m:"], [style*="--scroll-m--"]) {
+    --_scroll-m-resolved: var(--_scroll-m-2xl, var(--_scroll-m-xl, var(--_scroll-m-lg, var(--_scroll-m-md, var(--_scroll-m-sm, var(--_scroll-m))))));
+  }
+  :where([style*="--scroll-m:"]) {
+    --_scroll-m: var(--scroll-m);
+    --_scroll-m-len: var(--_scroll-m-resolved);
+    --_scroll-m-num: var(--_scroll-m-resolved);
+    scroll-margin: calc(var(--_scroll-m-len) + var(--_scroll-m-num) * var(--spacing));
+  }
+
+  :where([style*="--scroll-p:"], [style*="--scroll-p--"]) {
+    --_scroll-p-resolved: var(--_scroll-p-2xl, var(--_scroll-p-xl, var(--_scroll-p-lg, var(--_scroll-p-md, var(--_scroll-p-sm, var(--_scroll-p))))));
+  }
+  :where([style*="--scroll-p:"]) {
+    --_scroll-p: var(--scroll-p);
+    --_scroll-p-len: var(--_scroll-p-resolved);
+    --_scroll-p-num: var(--_scroll-p-resolved);
+    scroll-padding: calc(var(--_scroll-p-len) + var(--_scroll-p-num) * var(--spacing));
+  }
+
   :where([style*="--inset:"], [style*="--inset--"]) {
     --_inset-resolved: var(--_inset-2xl, var(--_inset-xl, var(--_inset-lg, var(--_inset-md, var(--_inset-sm, var(--_inset))))));
   }

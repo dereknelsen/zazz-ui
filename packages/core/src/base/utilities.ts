@@ -671,6 +671,10 @@ export const UTILITIES: readonly Utility[] = [
     emit: "space",
     tiers: "both",
   },
+  // snap and anchor offsets: scroll-padding on the scroller, scroll-margin on the
+  // target. Shorthands only; no `auto` (the initial value) and no pseudo.
+  { name: "scroll-m", properties: ["scroll-margin"], mode: "dual", family: "spacing" },
+  { name: "scroll-p", properties: ["scroll-padding"], mode: "dual", family: "spacing" },
   {
     name: "inset",
     pseudo: true,

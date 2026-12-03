@@ -37,8 +37,8 @@
     --ui-toggle-bg--active: var(--ui-button-bg--active);
 
     --ui-toggle-bg--checked: var(--color-primary);
-    --ui-toggle-bg--checked-hover: oklch(from var(--color-primary) l c h / 0.9);
-    --ui-toggle-bg--checked-active: oklch(from var(--color-primary) l c h / 0.8);
+    --ui-toggle-bg--checked-hover: lch(from var(--color-primary) var(--state-l-hover) c h);
+    --ui-toggle-bg--checked-active: lch(from var(--color-primary) var(--state-l-active) c h);
 
     --ui-toggle-text: var(--ui-button-text);
     --ui-toggle-text--hover: var(--ui-button-text--hover);
@@ -472,14 +472,8 @@
 
   :where([data-ui~="toggle"][data-toggle-variant="primary"]) {
     --_toggle-bg: var(--color-primary);
-    --_toggle-bg--hover: light-dark(
-      oklch(from var(--color-primary) calc(l + (1 - l) * 0.2) c h),
-      oklch(from var(--color-primary) calc(l * 0.8) c h)
-    );
-    --_toggle-bg--active: light-dark(
-      oklch(from var(--color-primary) calc(l + (1 - l) * 0.3) c h),
-      oklch(from var(--color-primary) calc(l * 0.7) c h)
-    );
+    --_toggle-bg--hover: lch(from var(--color-primary) var(--state-l-hover) c h);
+    --_toggle-bg--active: lch(from var(--color-primary) var(--state-l-active) c h);
 
     --_toggle-text: var(--color-primary-foreground);
     --_toggle-text--hover: var(--color-primary-foreground);
@@ -494,14 +488,8 @@
 
   :where([data-ui~="toggle"][data-toggle-variant="secondary"]) {
     --_toggle-bg: var(--color-secondary);
-    --_toggle-bg--hover: light-dark(
-      oklch(from var(--color-secondary) calc(l + (1 - l) * 0.2) c h),
-      oklch(from var(--color-secondary) calc(l * 0.8) c h)
-    );
-    --_toggle-bg--active: light-dark(
-      oklch(from var(--color-secondary) calc(l + (1 - l) * 0.3) c h),
-      oklch(from var(--color-secondary) calc(l * 0.7) c h)
-    );
+    --_toggle-bg--hover: lch(from var(--color-secondary) var(--state-l-hover) c h);
+    --_toggle-bg--active: lch(from var(--color-secondary) var(--state-l-active) c h);
 
     --_toggle-text: var(--color-secondary-foreground);
     --_toggle-text--hover: var(--color-secondary-foreground);
@@ -516,14 +504,8 @@
 
   :where([data-ui~="toggle"][data-toggle-variant="tertiary"]) {
     --_toggle-bg: var(--color-tertiary);
-    --_toggle-bg--hover: light-dark(
-      oklch(from var(--color-tertiary) calc(l + (1 - l) * 0.2) c h),
-      oklch(from var(--color-tertiary) calc(l * 0.8) c h)
-    );
-    --_toggle-bg--active: light-dark(
-      oklch(from var(--color-tertiary) calc(l + (1 - l) * 0.3) c h),
-      oklch(from var(--color-tertiary) calc(l * 0.7) c h)
-    );
+    --_toggle-bg--hover: lch(from var(--color-tertiary) var(--state-l-hover) c h);
+    --_toggle-bg--active: lch(from var(--color-tertiary) var(--state-l-active) c h);
 
     --_toggle-text: var(--color-tertiary-foreground);
     --_toggle-text--hover: var(--color-tertiary-foreground);

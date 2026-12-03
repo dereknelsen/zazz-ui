@@ -70,7 +70,8 @@ describe("utilities layer budget", { timeout: 20_000 }, () => {
     // (2026-11-12; 13 utilities, two substrings each), and the limit lowered to match.
     // 1,393 without the tiers that had no use (2026-11-13): breakpoints on --isolation,
     // --font-family, --font-style, and --container-name, and the group gate on --shadow-angle;
-    // the limit lowered again.
+    // the limit lowered again. 1,383 with --scroll-m and --scroll-p (2026-12-03; shorthands only,
+    // no sides or `auto`, which would cost ~16 substrings each).
     expect(substrings).toBeLessThanOrEqual(1393);
   });
 

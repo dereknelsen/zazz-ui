@@ -1,5 +1,28 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
+## Unreleased
+
+### base
+
+- New `--scroll-p` and `--scroll-m` utilities set `scroll-padding` and `scroll-margin`: a scale number or a length, with breakpoint tiers. Put `--scroll-p` on a scroller to keep snap points and anchor targets clear of a sticky header. Put `--scroll-m` on the target. They are shorthands only, with no sides and no `auto`.
+- New `--state-l-hover` and `--state-l-active`: lightness steps for an opaque fill with near-white or near-black text, read inside a CIE LCH relative color (`lch(from var(--color-primary) var(--state-l-hover) c h)`). A fill steps toward the AA line between white and dark text (about `l` 52) and stops 5 short of it. A fill too close to that line moves away from it instead. Every state stays visible and keeps 4.5:1 with its text, whatever the hue. Not for the status roles.
+
+### button
+
+- The primary, secondary, and tertiary variants take their hover and active fills from `--state-l-hover` / `--state-l-active` in both color schemes. Each scheme used to have its own `light-dark()` step toward the page. Tertiary now darkens on hover, which raises its contrast with white text.
+
+### badge
+
+- The primary, secondary, and tertiary variants use the same state steps as the button.
+
+### toggle
+
+- The primary, secondary, and tertiary variants use the same state steps as the button. `--ui-toggle-bg--checked-hover` and `--ui-toggle-bg--checked-active` follow them too; they were primary at 90% and 80% opacity.
+
+### switch
+
+- `--ui-switch-track-bg--checked-hover` is `lch(from var(--color-primary) var(--state-l-hover) c h)`. It was plain primary.
+
 ## 0.17.0 (2026-12-02)
 
 ### fields

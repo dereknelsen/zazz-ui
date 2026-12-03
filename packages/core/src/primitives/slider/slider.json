@@ -14,11 +14,13 @@
     "Color & Backgrounds": {
       "--ui-slider-fill-bg": "var(--ui-field-track-fill-bg)",
       "--ui-slider-fill-side": "start",
-      "--ui-slider-thumb-bg": "var(--color-card)",
+      "--ui-slider-thumb-bg": "var(--color-background)",
       "--ui-slider-track-bg": "var(--ui-field-track-bg)"
     },
     "Borders & Outlines": {
-      "--ui-slider-thumb-border-color": "var(--ui-field-track-fill-bg)",
+      "--ui-slider-thumb-border-color": "var(--color-foreground)",
+      "--ui-slider-thumb-border-color--active": "var(--color-primary)",
+      "--ui-slider-thumb-border-color--hover": "var(--color-primary)",
       "--ui-slider-thumb-border-width": "1px",
       "--ui-slider-thumb-corner-shape": "var(--ui-field-corner-shape)",
       "--ui-slider-thumb-radius": "var(--radius-full)",

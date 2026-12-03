@@ -46,6 +46,8 @@
       --_gap-y-2xl: var(--gap-y--2xl);
       --_space-x-2xl: var(--space-x--2xl);
       --_space-y-2xl: var(--space-y--2xl);
+      --_scroll-m-2xl: var(--scroll-m--2xl);
+      --_scroll-p-2xl: var(--scroll-p--2xl);
       --_inset-2xl: var(--inset--2xl);
       --_inset-x-2xl: var(--inset-x--2xl);
       --_inset-y-2xl: var(--inset-y--2xl);

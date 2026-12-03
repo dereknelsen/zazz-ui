@@ -18,7 +18,7 @@
       "--ui-switch-thumb-bg--checked": "var(--color-primary-foreground)",
       "--ui-switch-track-bg": "var(--color-input)",
       "--ui-switch-track-bg--checked": "var(--color-primary)",
-      "--ui-switch-track-bg--checked-hover": "var(--color-primary)",
+      "--ui-switch-track-bg--checked-hover": "lch(from var(--color-primary) var(--state-l-hover) c h)",
       "--ui-switch-track-bg--hover": "oklch(from var(--color-muted) l c h / calc(alpha * 1.5))"
     },
     "Borders & Outlines": {
@@ -46,11 +46,11 @@
     },
     "Transforms & Animation": {
       "--ui-switch-thumb-scale": "1",
-      "--ui-switch-thumb-scale--active": "0.98",
+      "--ui-switch-thumb-scale--active": "0.92",
       "--ui-switch-thumb-scale--checked": "1",
-      "--ui-switch-thumb-scale--checked-active": "0.98",
-      "--ui-switch-thumb-scale--checked-hover": "1.1",
-      "--ui-switch-thumb-scale--hover": "1.1",
+      "--ui-switch-thumb-scale--checked-active": "0.92",
+      "--ui-switch-thumb-scale--checked-hover": "1",
+      "--ui-switch-thumb-scale--hover": "1",
       "--ui-switch-thumb-translate": "var(--ui-switch-track-p), -50%"
     },
     "Interaction & UI": {

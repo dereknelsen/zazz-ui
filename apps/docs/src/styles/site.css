@@ -22,6 +22,17 @@
      those stop at the examples, while the tokens above reach them too. */
 }
 
+@layer defaults {
+  /* One icon size site-wide (components/Icon.astro): the kit's field icon size.
+     Below the ui layer, so a Zazz component that sizes its own icon (button,
+     toggle, badge) and a --size utility still win. */
+  .icon {
+    inline-size: var(--ui-field-icon-size, calc(var(--spacing) * 4));
+    block-size: var(--ui-field-icon-size, calc(var(--spacing) * 4));
+    flex-shrink: 0;
+  }
+}
+
 @layer overrides {
   /* The kit has no variation-settings token for mono (only heading and body), so
      code takes the axis directly: fully monospaced. */

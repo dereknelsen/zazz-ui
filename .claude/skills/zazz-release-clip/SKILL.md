@@ -68,7 +68,7 @@ Copy the primitive's real behavior too. A collapsed toast stack hides the conten
 
 ## Story and keyframes
 
-- **3 or 4 beats** on a 10-second, 0 to 100% timeline. Fade the body in over the first 3% and out over the last 4%.
+- **3 or 4 beats** on a 10-second, 0 to 100% timeline. Fade the body in over the first 3% and out over the last 4%. A longer clip (the home page's SyntaxClip runs 18s) is fine: the scripts seek by percentage of each animation's own duration.
 - **The base styles are the last frame.** With no keyframes, every element must already look finished, so anything that leaves during the loop has `opacity: 0` at base.
 - **Share timing**: labels sit in one grid cell and swap with `step-end` (two labels mid-fade smear). Type text by stepping `clip-path: inset(0 100% 0 0)` to `inset(0)` with `steps()` sized to the character count.
 - **Pointer**: a mouse pointer's tip is its top-left corner (`transform-origin: 0 0`); a fingertip is placed by its center (`translate: -50% -50%`). Give it its own keyframes with `top`/`left` percentages and a brief `scale: 0.8` per press, and move it 1:1 with the thing it drags.
@@ -138,7 +138,7 @@ vp node $S/built.mjs --post zazz-0-15 --prefix fc-hs --clip HistoryClip --out $O
 $S/sheet.sh $OUT/built HistoryClip sheet.png
 ```
 
-It serves `apps/docs/dist` itself and loads the post in Chromium, WebKit, and Firefox, light and dark. It fails on a pointer more than 2px off a press target (`--hits`, tip or `--fingertip` center), on visible boxes that overlap (`--apart`, checked at every frame; list grouped labels by their shared class so each one is checked), on horizontal scroll at 390px, and on anything running or a visible pointer under reduced motion. Look at its contact sheet too. Done when the script prints `All built-page checks passed.` and the frames read in every engine.
+For a clip outside a post, pass the page's path instead of `--post` (`--page /` for the home page). It serves `apps/docs/dist` itself and loads the post in Chromium, WebKit, and Firefox, light and dark. It fails on a pointer more than 2px off a press target (`--hits`, tip or `--fingertip` center), on visible boxes that overlap (`--apart`, checked at every frame; list grouped labels by their shared class so each one is checked), on horizontal scroll at 390px, and on anything running or a visible pointer under reduced motion. Look at its contact sheet too. Done when the script prints `All built-page checks passed.` and the frames read in every engine.
 
 ## Deliver
 

@@ -120,7 +120,7 @@ describe("button and badge states", () => {
       },
     );
 
-    it.each(["default", "outline", "ghost"])(`%s gains the muted role (${theme})`, (variant) => {
+    it.each(["ghost"])(`%s gains the muted role (${theme})`, (variant) => {
       const { resolve } = mountPair(theme, variant);
       expect(alpha(resolve("button", "bg--active"))).toBeCloseTo(
         alpha(resolve("button", "bg--hover")) * 1.5,

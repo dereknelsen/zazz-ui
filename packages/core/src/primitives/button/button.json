@@ -24,8 +24,8 @@
     "Color & Backgrounds": {
       "--ui-button-background-clip": "border-box",
       "--ui-button-bg": "var(--color-background)",
-      "--ui-button-bg--active": "oklch(from var(--ui-button-bg--hover) l c h / calc(alpha * 1.5))",
-      "--ui-button-bg--hover": "var(--color-muted)",
+      "--ui-button-bg--active": "lch(from var(--color-background) var(--state-l-active) c h)",
+      "--ui-button-bg--hover": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "--ui-button-text": "var(--color-foreground)",
       "--ui-button-text--active": "var(--color-foreground)",
       "--ui-button-text--hover": "var(--color-foreground)"

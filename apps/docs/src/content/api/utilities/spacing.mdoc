@@ -10,6 +10,8 @@ A bare number is a step on the spacing scale (`--p: 4` is `4 × --spacing`). The
 
 `--space-x` and `--space-y` go on a container and put a margin after each direct child but the last: on the inline end for `x`, the block end for `y`. They take states and breakpoints on the container and need a base (`--space-y: 2; --space-y--md: 4`). A child's own margin utility wins. A nested container on the same axis still gets its parent's margin; its own value spaces its children. Dialogs and popovers keep their own margins. A hidden last child still counts as the last, so the visible one before it keeps its margin, and `flex-direction: row-reverse` puts the margins on the wrong side. In flex and grid, use `--gap`; it wraps cleanly and leaves the children's margins alone.
 
+`--scroll-p` sets `scroll-padding` on a scroll container: snap points and in-page anchors stop that far from its edges, so `--scroll-p: 16` on the page's scroller keeps a heading clear of a sticky header. `--scroll-m` sets `scroll-margin` on the target itself. Both take a scale number or a length and breakpoint tiers, and have no sides.
+
 ## Reference
 
 {% utilities section="spacing" /%}

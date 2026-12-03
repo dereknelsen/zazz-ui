@@ -12,6 +12,7 @@
 //     --hits 10.5:.fc-hs-link,34:.fc-hs-tab-cdn,59:.fc-hs-back \
 //     --apart ".fc-hs-labels|.fc-hs-caption,.fc-hs-tab-npm|.fc-hs-tab-cdn"
 //
+// --page    a site path to check instead of a post (e.g. `--page /` for the home page).
 // --hits    pct:selector pairs; the pointer (`.<prefix>-cursor`) is measured at
 //           its tip (top-left), or its center with --fingertip, against the
 //           target's center. Fails over 2px.
@@ -31,7 +32,8 @@ process.argv.slice(2).forEach((arg, i, all) => {
   if (arg.startsWith("--")) args[arg.slice(2)] = next && !next.startsWith("--") ? next : "true";
 });
 const { post, prefix, out } = args;
-if (!post || !prefix || !out) throw new Error("--post, --prefix, and --out are required");
+if (!(post || args.page) || !prefix || !out)
+  throw new Error("--post (or --page), --prefix, and --out are required");
 const frames = (args.frames ?? "10,50,90").split(",").map(Number);
 const hits = args.hits
   ? args.hits.split(",").map((h) => [Number(h.split(":")[0]), h.slice(h.indexOf(":") + 1)])
@@ -51,17 +53,20 @@ const types = {
 const server = createServer(async (req, res) => {
   let path = join(dist, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (path.endsWith("/")) path += "index.html";
+  let body;
   try {
-    res.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
-    res.end(await readFile(path));
+    body = await readFile(path);
   } catch {
     res.writeHead(404).end();
+    return;
   }
+  res.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
+  res.end(body);
 });
 await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
-const url = `http://127.0.0.1:${server.address().port}/blog/${post}/`;
+const url = `http://127.0.0.1:${server.address().port}${args.page ?? `/blog/${post}/`}`;
 
-/** Gives the page `__fcSeek(pct)`, which pauses only this clip's animations at pct of the 10s loop. */
+/** Gives the page `__fcSeek(pct)`, which pauses only this clip's animations at pct of their loop. */
 const installSeek = (page) =>
   page.evaluate((p) => {
     globalThis.__fcSeek = (pct) =>
@@ -70,7 +75,7 @@ const installSeek = (page) =>
         .filter((a) => a.animationName?.startsWith(p))
         .forEach((a) => {
           a.pause();
-          a.currentTime = pct * 100;
+          a.currentTime = (pct / 100) * a.effect.getComputedTiming().duration;
         });
   }, prefix);
 let failed = false;
@@ -91,7 +96,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit, firefox })) {
     await installSeek(page);
     const figure = page.locator(`.${prefix}`).first();
     if (!(await figure.count()))
-      throw new Error(`no .${prefix} on ${url}: is the post built with draft: false?`);
+      throw new Error(
+        `no .${prefix} on ${page.url()} ("${await page.title()}"): is the post built with draft: false?`,
+      );
     await figure.scrollIntoViewIfNeeded();
 
     const count = await page.evaluate(
@@ -151,7 +158,10 @@ for (const [name, engine] of Object.entries({ chromium, webkit, firefox })) {
       running: document
         .getAnimations()
         .filter((a) => a.animationName?.startsWith(p) && a.playState === "running").length,
-      cursor: getComputedStyle(document.querySelector(`.${p}-cursor`) ?? document.body).display,
+      // A clip without a pointer passes
+      cursor: ((el) => (el ? getComputedStyle(el).display : "none"))(
+        document.querySelector(`.${p}-cursor`),
+      ),
     }),
     prefix,
   );

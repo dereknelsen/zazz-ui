@@ -52,13 +52,15 @@
     --ui-slider-fill-side: start;
 
     --ui-slider-thumb-size: max(calc(var(--spacing) * 4), var(--spacing-control-min));
-    --ui-slider-thumb-bg: var(--color-card);
+    --ui-slider-thumb-bg: var(--color-background);
 
     /* composes into the thumb's box-shadow list with its border and ring: use a
        transparent shadow, never `none` */
     --ui-slider-thumb-shadow: var(--shadow-xs);
     --ui-slider-thumb-border-width: 1px;
-    --ui-slider-thumb-border-color: var(--ui-field-track-fill-bg);
+    --ui-slider-thumb-border-color: var(--color-foreground);
+    --ui-slider-thumb-border-color--hover: var(--color-primary);
+    --ui-slider-thumb-border-color--active: var(--color-primary);
     --ui-slider-thumb-radius: var(--radius-full);
     --ui-slider-thumb-corner-shape: var(--ui-field-corner-shape);
   }
@@ -81,6 +83,11 @@
 }
 
 @property --_slider-thumb-box {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_slider-thumb-border-color {
   syntax: "*";
   inherits: true;
 }
@@ -158,6 +165,8 @@
     /* the thumb's whole box, hit border included: what travels along the track */
     --_slider-thumb-box: calc(var(--ui-slider-thumb-size) + 2 * var(--_slider-thumb-hit));
     --_slider-thumb-drop: var(--ui-slider-thumb-shadow);
+    /* the thumb's border color; the hover and active rules swap it */
+    --_slider-thumb-border-color: var(--ui-slider-thumb-border-color);
     /* how far the ring reaches past the thumb, which the scroll container must keep in view */
     --_slider-bleed: calc(
       (var(--ring-offset-width) + var(--ring-width)) * (1 - var(--_slider-thumb-in))
@@ -334,7 +343,7 @@
     /* the visible border, then the ring outside the thumb (or inside it once the box has
        grown), then the drop shadow */
     box-shadow:
-      inset 0 0 0 var(--ui-slider-thumb-border-width) var(--ui-slider-thumb-border-color),
+      inset 0 0 0 var(--ui-slider-thumb-border-width) var(--_slider-thumb-border-color),
       0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_slider-thumb-in)))
         var(--ring-offset-shadow-color),
       0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_slider-thumb-in)))
@@ -370,7 +379,7 @@
     /* the visible border, then the ring outside the thumb (or inside it once the box has
        grown), then the drop shadow */
     box-shadow:
-      inset 0 0 0 var(--ui-slider-thumb-border-width) var(--ui-slider-thumb-border-color),
+      inset 0 0 0 var(--ui-slider-thumb-border-width) var(--_slider-thumb-border-color),
       0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_slider-thumb-in)))
         var(--ring-offset-shadow-color),
       0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_slider-thumb-in)))
@@ -386,7 +395,7 @@
 
   @media (hover: hover) {
     :where(input[type="range"]:hover) {
-      --ui-slider-thumb-border-color: var(--color-primary);
+      --_slider-thumb-border-color: var(--ui-slider-thumb-border-color--hover);
     }
   }
 
@@ -396,6 +405,7 @@
   }
 
   :where(input[type="range"]:active) {
+    --_slider-thumb-border-color: var(--ui-slider-thumb-border-color--active);
     cursor: grabbing;
   }
 

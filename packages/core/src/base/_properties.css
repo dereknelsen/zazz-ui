@@ -157,6 +157,16 @@
 @property --_space-y-a { syntax: "*"; inherits: true; }
 @property --_space-y-b { syntax: "*"; inherits: true; }
 @property --_space-y-slot { syntax: "*"; inherits: false; }
+@property --scroll-m { syntax: "*"; inherits: false; }
+@property --_scroll-m { syntax: "*"; inherits: false; }
+@property --_scroll-m-resolved { syntax: "*"; inherits: false; }
+@property --_scroll-m-len { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --_scroll-m-num { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --scroll-p { syntax: "*"; inherits: false; }
+@property --_scroll-p { syntax: "*"; inherits: false; }
+@property --_scroll-p-resolved { syntax: "*"; inherits: false; }
+@property --_scroll-p-len { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --_scroll-p-num { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --inset { syntax: "*"; inherits: false; }
 @property --_inset { syntax: "*"; inherits: false; }
 @property --_inset-resolved { syntax: "*"; inherits: false; }

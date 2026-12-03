@@ -85,6 +85,10 @@
 @property --_space-x-xl { syntax: "*"; inherits: false; }
 @property --space-y--xl { syntax: "*"; inherits: false; }
 @property --_space-y-xl { syntax: "*"; inherits: false; }
+@property --scroll-m--xl { syntax: "*"; inherits: false; }
+@property --_scroll-m-xl { syntax: "*"; inherits: false; }
+@property --scroll-p--xl { syntax: "*"; inherits: false; }
+@property --_scroll-p-xl { syntax: "*"; inherits: false; }
 @property --inset--xl { syntax: "*"; inherits: false; }
 @property --_inset-xl { syntax: "*"; inherits: false; }
 @property --inset-x--xl { syntax: "*"; inherits: false; }

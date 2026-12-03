@@ -46,6 +46,8 @@
       --_gap-y-md: var(--gap-y--md);
       --_space-x-md: var(--space-x--md);
       --_space-y-md: var(--space-y--md);
+      --_scroll-m-md: var(--scroll-m--md);
+      --_scroll-p-md: var(--scroll-p--md);
       --_inset-md: var(--inset--md);
       --_inset-x-md: var(--inset-x--md);
       --_inset-y-md: var(--inset-y--md);

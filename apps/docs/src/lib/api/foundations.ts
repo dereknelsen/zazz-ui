@@ -87,6 +87,7 @@ const GROUPS: { id: string; title: string; test: RegExp }[] = [
     test: /^--color-(primary|secondary|tertiary|neutral)-\d|^--color-(white|black)$/,
   },
   { id: "color-overlays", title: "Overlays", test: /^--color-(shade|tint)-/ },
+  { id: "color-states", title: "State steps", test: /^--state-/ },
   { id: "fluid", title: "Fluid range", test: /^--fluid(-|$)/ },
   { id: "spacing", title: "Spacing", test: /^--spac(e|ing)|^--track-/ },
   { id: "radius", title: "Radius", test: /^--radius-/ },

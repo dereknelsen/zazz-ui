@@ -44,6 +44,21 @@ describe("spacing and margin", () => {
     expect(px(style(el, "row-gap"))).toBeCloseTo(scale(4), 1);
   });
 
+  it("--scroll-p and --scroll-m take scale numbers, lengths, and breakpoints", async () => {
+    const root = mount(
+      `<div><div data-p style="--scroll-p: 0; --scroll-p--md: 4; --p: 2"></div><div data-m style="--scroll-m: 2rem"></div></div>`,
+    );
+    const p = root.querySelector("[data-p]")!;
+    const m = root.querySelector("[data-m]")!;
+    await atWidth(below("md"));
+    expect(px(style(p, "scroll-padding-top"))).toBe(0);
+    await atWidth(at("md"));
+    expect(px(style(p, "scroll-padding-inline-start"))).toBeCloseTo(scale(4), 1);
+    expect(px(style(p, "padding-top"))).toBeCloseTo(scale(2), 1);
+    expect(px(style(m, "scroll-margin-top"))).toBe(32);
+    expect(px(style(m, "margin-top"))).toBe(0);
+  });
+
   it("--mx: auto centers a sized block, and --m: 2 is a scale margin", async () => {
     await atWidth(at("md"));
     const root = mount(

@@ -671,6 +671,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
       "primitives/utilities/subgrid-row.html",
       "primitives/utilities/grid-responsive.html",
       "primitives/utilities/margin-auto.html",
+      "primitives/utilities/mask.html",
       "primitives/utilities/object-fit.html",
       "primitives/utilities/order.html",
       "primitives/utilities/overflow.html",

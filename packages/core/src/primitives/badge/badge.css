@@ -16,8 +16,10 @@
  *   var(--_<utility>-resolved, var(--_badge-<utility>, var(--ui-badge-<utility>)))
  * States apply only to interactive badges (button, a[href]).
  *
- * States step one way and active goes further than hover. Unfilled surfaces (the
- * default, outline, ghost) gain the muted role; filled ones fade toward the page;
+ * States step one way and active goes further than hover. Opaque surfaces (the
+ * default, outline, primary, secondary, tertiary) step lightness by --state-l-hover
+ * and --state-l-active (_variables.css), visibly and at AA with their text; ghost
+ * gains the muted role;
  * the translucent muted and faded roles deepen; status surfaces darken. Button
  * and badge resolve the same in every variant (badge-button-parity.browser.test.ts).
  */
@@ -33,8 +35,8 @@
     --ui-badge-leading: 1;
 
     --ui-badge-bg: var(--color-background);
-    --ui-badge-bg--hover: var(--color-muted);
-    --ui-badge-bg--active: oklch(from var(--ui-badge-bg--hover) l c h / calc(alpha * 1.5));
+    --ui-badge-bg--hover: lch(from var(--color-background) var(--state-l-hover) c h);
+    --ui-badge-bg--active: lch(from var(--color-background) var(--state-l-active) c h);
 
     --ui-badge-text: var(--color-foreground);
     --ui-badge-text--hover: var(--color-foreground);
@@ -383,14 +385,8 @@
 
   :where([data-ui~="badge"][data-badge-variant="primary"]) {
     --_badge-bg: var(--color-primary);
-    --_badge-bg--hover: light-dark(
-      oklch(from var(--color-primary) calc(l + (1 - l) * 0.2) c h),
-      oklch(from var(--color-primary) calc(l * 0.8) c h)
-    );
-    --_badge-bg--active: light-dark(
-      oklch(from var(--color-primary) calc(l + (1 - l) * 0.3) c h),
-      oklch(from var(--color-primary) calc(l * 0.7) c h)
-    );
+    --_badge-bg--hover: lch(from var(--color-primary) var(--state-l-hover) c h);
+    --_badge-bg--active: lch(from var(--color-primary) var(--state-l-active) c h);
 
     --_badge-text: var(--color-primary-foreground);
     --_badge-text--hover: var(--color-primary-foreground);
@@ -405,16 +401,8 @@
 
   :where([data-ui~="badge"][data-badge-variant="secondary"]) {
     --_badge-bg: var(--color-secondary);
-    /* with the default palette, a light fill in light mode and a dark one in dark, so
-       it steps the other way from primary: darker in light, lighter in dark */
-    --_badge-bg--hover: light-dark(
-      oklch(from var(--color-secondary) calc(l * 0.95) c h),
-      oklch(from var(--color-secondary) calc(l + (1 - l) * 0.1) c h)
-    );
-    --_badge-bg--active: light-dark(
-      oklch(from var(--color-secondary) calc(l * 0.9) c h),
-      oklch(from var(--color-secondary) calc(l + (1 - l) * 0.2) c h)
-    );
+    --_badge-bg--hover: lch(from var(--color-secondary) var(--state-l-hover) c h);
+    --_badge-bg--active: lch(from var(--color-secondary) var(--state-l-active) c h);
 
     --_badge-text: var(--color-secondary-foreground);
     --_badge-text--hover: var(--color-secondary-foreground);
@@ -429,14 +417,8 @@
 
   :where([data-ui~="badge"][data-badge-variant="tertiary"]) {
     --_badge-bg: var(--color-tertiary);
-    --_badge-bg--hover: light-dark(
-      oklch(from var(--color-tertiary) calc(l + (1 - l) * 0.2) c h),
-      oklch(from var(--color-tertiary) calc(l * 0.8) c h)
-    );
-    --_badge-bg--active: light-dark(
-      oklch(from var(--color-tertiary) calc(l + (1 - l) * 0.3) c h),
-      oklch(from var(--color-tertiary) calc(l * 0.7) c h)
-    );
+    --_badge-bg--hover: lch(from var(--color-tertiary) var(--state-l-hover) c h);
+    --_badge-bg--active: lch(from var(--color-tertiary) var(--state-l-active) c h);
 
     --_badge-text: var(--color-tertiary-foreground);
     --_badge-text--hover: var(--color-tertiary-foreground);

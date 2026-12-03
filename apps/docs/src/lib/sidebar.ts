@@ -67,3 +67,18 @@ export function buildSidebar(
       }),
     }));
 }
+
+export interface SectionStart {
+  title: string;
+  /** The section's first link, as the sidebar orders it. */
+  href: string;
+  /** Whether the current page is any page in the section. */
+  current: boolean;
+}
+
+/** Each section's first page, in sidebar order: the header menus link sections this way. */
+export function sectionStarts(sections: readonly SidebarSection[]): SectionStart[] {
+  return sections.flatMap(({ title, links }) =>
+    links[0] ? [{ title, href: links[0].href, current: links.some((link) => link.current) }] : [],
+  );
+}

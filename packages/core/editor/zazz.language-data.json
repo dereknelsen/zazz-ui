@@ -1363,11 +1363,11 @@
       "file": "primitives/badge/badge.css"
     },
     "--ui-badge-bg--active": {
-      "value": "oklch(from var(--ui-badge-bg--hover) l c h / calc(alpha * 1.5))",
+      "value": "lch(from var(--color-background) var(--state-l-active) c h)",
       "file": "primitives/badge/badge.css"
     },
     "--ui-badge-bg--hover": {
-      "value": "var(--color-muted)",
+      "value": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "file": "primitives/badge/badge.css"
     },
     "--ui-badge-border-color": {
@@ -1463,11 +1463,11 @@
       "file": "primitives/button/button.css"
     },
     "--ui-button-bg--active": {
-      "value": "oklch(from var(--ui-button-bg--hover) l c h / calc(alpha * 1.5))",
+      "value": "lch(from var(--color-background) var(--state-l-active) c h)",
       "file": "primitives/button/button.css"
     },
     "--ui-button-bg--hover": {
-      "value": "var(--color-muted)",
+      "value": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "file": "primitives/button/button.css"
     },
     "--ui-button-border-color": {
@@ -3335,11 +3335,19 @@
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-thumb-bg": {
-      "value": "var(--color-card)",
+      "value": "var(--color-background)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-thumb-border-color": {
-      "value": "var(--ui-field-track-fill-bg)",
+      "value": "var(--color-foreground)",
+      "file": "primitives/slider/slider.css"
+    },
+    "--ui-slider-thumb-border-color--active": {
+      "value": "var(--color-primary)",
+      "file": "primitives/slider/slider.css"
+    },
+    "--ui-slider-thumb-border-color--hover": {
+      "value": "var(--color-primary)",
       "file": "primitives/slider/slider.css"
     },
     "--ui-slider-thumb-border-width": {
@@ -3455,7 +3463,7 @@
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-scale--active": {
-      "value": "0.98",
+      "value": "0.92",
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-scale--checked": {
@@ -3463,15 +3471,15 @@
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-scale--checked-active": {
-      "value": "0.98",
+      "value": "0.92",
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-scale--checked-hover": {
-      "value": "1.1",
+      "value": "1",
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-scale--hover": {
-      "value": "1.1",
+      "value": "1",
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-thumb-shadow": {
@@ -3495,7 +3503,7 @@
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-track-bg--checked-hover": {
-      "value": "var(--color-primary)",
+      "value": "lch(from var(--color-primary) var(--state-l-hover) c h)",
       "file": "primitives/switch/switch.css"
     },
     "--ui-switch-track-bg--hover": {
@@ -3927,11 +3935,11 @@
       "file": "primitives/toggle/toggle.css"
     },
     "--ui-toggle-bg--checked-active": {
-      "value": "oklch(from var(--color-primary) l c h / 0.8)",
+      "value": "lch(from var(--color-primary) var(--state-l-active) c h)",
       "file": "primitives/toggle/toggle.css"
     },
     "--ui-toggle-bg--checked-hover": {
-      "value": "oklch(from var(--color-primary) l c h / 0.9)",
+      "value": "lch(from var(--color-primary) var(--state-l-hover) c h)",
       "file": "primitives/toggle/toggle.css"
     },
     "--ui-toggle-bg--hover": {
@@ -5821,6 +5829,14 @@
       "file": "base/_variables.css",
       "light": "linear( 0, 0.005 1.1%, 0.02 2.3%, 0.044 3.6%, 0.082 5.1%, 0.16 7.7%, 0.364 13.8%, 0.462 16.9%, 0.556 20.2%, 0.637 23.4%, 0.706 26.8%, 0.766 30.1%, 0.818 33.8%, 0.861 37.5%, 0.899 42%, 0.93 46.9%, 0.954 52.3%, 0.971 58.6%, 0.983 65.5%, 0.991 73.8%, 1 )",
       "dark": "linear( 0, 0.005 1.1%, 0.02 2.3%, 0.044 3.6%, 0.082 5.1%, 0.16 7.7%, 0.364 13.8%, 0.462 16.9%, 0.556 20.2%, 0.637 23.4%, 0.706 26.8%, 0.766 30.1%, 0.818 33.8%, 0.861 37.5%, 0.899 42%, 0.93 46.9%, 0.954 52.3%, 0.971 58.6%, 0.983 65.5%, 0.991 73.8%, 1 )"
+    },
+    "--state-l-active": {
+      "value": "calc( l + var(--_state-dir) * min( 1.6 * var(--_state-step), abs(52 - l) - 5 + 25 * (1 - sign(abs(52 - l) - 10 - var(--_state-step))) ) )",
+      "file": "base/_variables.css"
+    },
+    "--state-l-hover": {
+      "value": "calc(l + var(--_state-dir) * var(--_state-step))",
+      "file": "base/_variables.css"
     },
     "--track-h-coefficient": {
       "value": "1",

@@ -1,0 +1,22 @@
+---
+title: "Masks"
+description: "Fade an element out with a gradient mask."
+section: Utilities
+sectionOrder: 3
+order: 7
+---
+
+`--mask-linear` and `--mask-stops` build a linear-gradient `mask-image`, the same way `--bg-linear` and `--bg-stops` build a background. `--mask-linear` takes the gradient's direction (`to bottom`, `to right`, `135deg`) and `--mask-stops` takes its stops. An opaque stop shows the element and a transparent stop hides it. Only the alpha counts, so `black` and `transparent` are all you need: `--mask-linear: to bottom; --mask-stops: black 70%, transparent` shows the top 70% and fades the rest to nothing.
+
+{% preview src="utilities/mask" /%}
+
+Two patterns come up often:
+
+- **Fade the end of a clipped panel**, so cut-off text reads as more to come: `--overflow: hidden; --mask-linear: to bottom; --mask-stops: black 60%, transparent`.
+- **Fade both edges of a horizontal scroller**: `--mask-linear: to right; --mask-stops: transparent, black 2rem, black calc(100% - 2rem), transparent`.
+
+Set both utilities: the mask needs a direction and stops, and the audit flags one without the other. Neither takes tiers or states. The mask doesn't repeat, and it replaces any other mask on the element. It covers the whole element, including its border, and it clips any shadow that falls outside the border box. To fade only the background, use a `--bg-stops` gradient instead.
+
+## Reference
+
+{% utilities section="masks" /%}

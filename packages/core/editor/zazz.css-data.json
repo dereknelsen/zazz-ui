@@ -5372,6 +5372,330 @@
       ]
     },
     {
+      "name": "--scroll-m",
+      "description": "scroll-margin — a scale number (× --spacing) or any length; spacing family.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-m--sm",
+      "description": "--scroll-m at the sm breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-m--md",
+      "description": "--scroll-m at the md breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-m--lg",
+      "description": "--scroll-m at the lg breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-m--xl",
+      "description": "--scroll-m at the xl breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-m--2xl",
+      "description": "--scroll-m at the 2xl breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-p",
+      "description": "scroll-padding — a scale number (× --spacing) or any length; spacing family.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-p--sm",
+      "description": "--scroll-p at the sm breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-p--md",
+      "description": "--scroll-p at the md breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-p--lg",
+      "description": "--scroll-p at the lg breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-p--xl",
+      "description": "--scroll-p at the xl breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
+      "name": "--scroll-p--2xl",
+      "description": "--scroll-p at the 2xl breakpoint and up.",
+      "values": [
+        {
+          "name": "1"
+        },
+        {
+          "name": "2"
+        },
+        {
+          "name": "4"
+        },
+        {
+          "name": "6"
+        },
+        {
+          "name": "11"
+        },
+        {
+          "name": "24"
+        },
+        {
+          "name": "40"
+        }
+      ]
+    },
+    {
       "name": "--inset",
       "description": "inset — a scale number (× --spacing) or any length; spacing family.",
       "values": [
@@ -131447,6 +131771,14 @@
     },
     {
       "name": "--ui-slider-thumb-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-slider-thumb-border-color--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-slider-thumb-border-color--hover",
       "description": "Primitive hook: the public override surface."
     },
     {

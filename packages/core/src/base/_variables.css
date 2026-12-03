@@ -6,6 +6,8 @@
  * @uses       light-dark() — theme roles re-resolve per color-scheme (system,
  *             data-theme="dark" | "light"); tokens stay unregistered on purpose
  * @uses       oklch(from …) — shade/tint scales and shadow alphas
+ * @uses       lch(from …) + sign()/abs() — --state-l-hover/--state-l-active, read inside a
+ *             primitive's relative color (tokens hold the bare l channel keyword)
  * @uses       color-mix() — focus ring (--color-ring)
  * @uses       tan(atan2()) — divides two lengths into a plain number (a stand-in for
  *             progress() that every engine supports)
@@ -110,6 +112,35 @@
     --color-warning-foreground: light-dark(oklch(0.47 0.105 58), oklch(0.86 0.09 58));
     --color-destructive: light-dark(oklch(0.95 0.025 27), oklch(0.33 0.08 27));
     --color-destructive-foreground: light-dark(oklch(0.48 0.17 27), oklch(0.76 0.13 27));
+
+    /* state lightness: hover/active steps for an opaque fill whose text is near
+       white or near black. Read inside a CIE LCH relative color, where l (0–100)
+       tracks luminance, so the AA line between white and dark text sits near
+       l 52 for every hue:
+         lch(from var(--color-primary) var(--state-l-hover) c h)
+       A fill steps toward that line (visible) and stops 5 short of it (AA kept).
+       A fill too close to the line to fit both steps there moves away from it
+       instead. Hover and active always move the same direction.
+       Not for status roles: their mid-tone text sits on a different line.
+       The step shrinks as the fill lightens, because a screen shows the same
+       l change much louder near white and mid-tones than near black: hover steps
+       6 + 19 * ((100 - l) / 100)^2 (about 24 from black, 11–13 mid, 6 near
+       white), active 1.6x.
+       --_state-dir = sign(52 - l), which side of the line the fill is on, times
+       sign(distance - 10 - step): +1 when margin 5 + the hover step + 5 more
+       for active fit toward the line, -1 when they don't. Active stops at the
+       margin (room = distance - 5) moving toward the line; moving away, the
+       + 50 term lets min() take the full 1.6x step. */
+    --_state-step: calc(6 + (100 - l) * (100 - l) * 0.0019);
+    --_state-dir: calc(sign(52 - l) * sign(abs(52 - l) - 10 - var(--_state-step)));
+    --state-l-hover: calc(l + var(--_state-dir) * var(--_state-step));
+    --state-l-active: calc(
+      l + var(--_state-dir) *
+        min(
+          1.6 * var(--_state-step),
+          abs(52 - l) - 5 + 25 * (1 - sign(abs(52 - l) - 10 - var(--_state-step)))
+        )
+    );
 
     /* ==========================================================================
     * Corporate — brand color scales (50–950)

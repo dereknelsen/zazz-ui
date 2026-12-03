@@ -102,6 +102,8 @@ export const UTILITY_SECTIONS: readonly UtilitySection[] = [
       "ml",
       "space-x",
       "space-y",
+      "scroll-m",
+      "scroll-p",
     ],
   },
   {
@@ -135,6 +137,12 @@ export const UTILITY_SECTIONS: readonly UtilitySection[] = [
     title: "Backgrounds",
     description: "Background color, alpha, gradients, and clipping.",
     utilities: ["bg", "bg-alpha", "bg-linear", "bg-radial", "bg-conic", "bg-stops", "bg-clip"],
+  },
+  {
+    id: "masks",
+    title: "Masks",
+    description: "Fade an element out with a gradient mask.",
+    utilities: ["mask-linear", "mask-stops"],
   },
   {
     id: "borders",
@@ -171,7 +179,7 @@ export const UTILITY_SECTIONS: readonly UtilitySection[] = [
   {
     id: "effects",
     title: "Effects",
-    description: "Shadows, opacity, filters, blending, and masks.",
+    description: "Shadows, opacity, filters, and blending.",
     utilities: [
       "shadow",
       "elevation",
@@ -181,8 +189,6 @@ export const UTILITY_SECTIONS: readonly UtilitySection[] = [
       "filter",
       "backdrop-filter",
       "mix-blend",
-      "mask-linear",
-      "mask-stops",
     ],
   },
   {

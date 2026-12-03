@@ -1,0 +1,213 @@
+---
+/**
+ * One header menu item that opens a panel on hover, focus, or click: the
+ * kit's navigation-menu with `interestfor` beside `popovertarget` (the head
+ * loads the Interest Invokers polyfill for browsers without it). The panel is
+ * an icon grid of the collection's sidebar sections, each linked to its first
+ * page, with an optional featured card on the left.
+ *
+ * A tile whose section holds the current page carries `aria-current`; the
+ * persisted header takes it from each new page's copy on a body swap.
+ */
+import { getCollection } from "astro:content";
+import { navMenus } from "../site.config.ts";
+import { buildSidebar, sectionStarts } from "../lib/sidebar.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: keyof typeof navMenus;
+}
+
+const { label } = Astro.props;
+const menu = navMenus[label];
+const path = Astro.url.pathname;
+const entries = await getCollection(menu.collection);
+const sections = sectionStarts(
+  buildSidebar(
+    entries.map((e) => ({ id: e.id, ...e.data })),
+    menu.base,
+    path,
+  ),
+);
+
+const featuredSection = menu.featured?.section;
+const featured =
+  featuredSection ?
+    sections.find((s) => s.title === featuredSection)
+  : undefined;
+const tiles = sections.flatMap((section) => {
+  if (section.title === featuredSection) return [];
+  const tile = (
+    menu.tiles as Record<
+      string,
+      { icon: string; blurb: string; label?: string }
+    >
+  )[section.title];
+  if (!tile)
+    throw new Error(
+      `No header tile for the ${label} section "${section.title}".`,
+    );
+  return [{ ...section, ...tile, name: tile.label ?? section.title }];
+});
+const id = `site-nav-${label.toLowerCase()}`;
+---
+
+<li data-navigation-menu-slot="item">
+  <button
+    data-ui="button"
+    data-navigation-menu-slot="trigger"
+    data-button-variant="ghost"
+    type="button"
+    popovertarget={id}
+    interestfor={id}
+    style="
+      --text: var(--color-muted-foreground);
+      --text--hover: var(--color-foreground);
+    "
+  >
+    {label}
+    <Icon name="angle-down" data-navigation-menu-slot="marker" />
+  </button>
+  <div
+    id={id}
+    data-navigation-menu-slot="popover"
+    data-popover-align="start"
+    popover="auto"
+    data-navigation-menu-animation="slide-down"
+    style="
+      --w: var(--ui-navigation-menu-popover-w);
+      --ui-navigation-menu-popover-w: min(var(--layout-sm), 100% - var(--space-md));
+    "
+  >
+    <div
+      data-navigation-menu-slot="viewport"
+      style={featured ? `--display: grid; --grid-cols: 3;` : `--p: 2;`}
+    >
+      {featured && menu.featured && (
+        <div
+          style="
+            --display: grid;
+            --place-items: stretch;
+            --py: 2;
+            --pl: 2;
+          "
+        >
+          <a
+            href={featured.href}
+            aria-current={featured.current ? "true" : undefined}
+            style="
+              --display: flex-col;
+              --items: start;
+              --justify: end;
+              --p: 4;
+              --text: var(--color-tertiary-foreground);
+              --bg-linear: to bottom right;
+              --bg-stops: var(--color-tertiary-400), var(--color-tertiary-700);
+              --opacity: 1;
+              --opacity--hover: 0.75;
+              --transition: var(--default-transition);
+              --radius: 1.5;
+            "
+          >
+            <span
+              style="
+                --display: inline-flex;
+                --mb: 2;
+                --font-size: var(--font-size-eyebrow);
+                --font-weight: var(--font-weight-eyebrow);
+                --leading: var(--leading-eyebrow);
+                --tracking: var(--tracking-eyebrow);
+                --text-transform: uppercase;
+              "
+            >
+              {menu.featured.eyebrow}
+            </span>
+            <span
+              style="
+                --font-size: var(--font-size-md);
+                --font-weight: strong;
+                --leading: var(--leading-md);
+                --tracking: var(--tracking-md);
+              "
+            >
+              {menu.featured.title}
+            </span>
+            <span
+              style="
+                --font-size: var(--font-size-sm);
+                --leading: var(--leading-sm);
+                --tracking: var(--tracking-sm);
+                --text-wrap: pretty;
+              "
+            >
+              {menu.featured.blurb}
+            </span>
+          </a>
+        </div>
+      )}
+      <div
+        style={
+          featured ?
+            `--display: grid; --grid-cols: ${menu.columns}; --col-span: 2; --py: 2; --pr: 2;`
+          : `--display: grid; --grid-cols: ${menu.columns};`
+        }
+      >
+        {tiles.map((tile) => (
+          <a
+            href={tile.href}
+            data-navigation-menu-slot="link"
+            aria-current={tile.current ? "true" : undefined}
+            style="
+              --display: flex-row;
+              --items: start;
+              --gap: 4;
+              --text: var(--color-foreground);
+              --text--hover: var(--color-tertiary);
+              --bg: var(--color-white);
+              --bg--hover: var(--color-tertiary-50);
+              --transition: var(--default-transition);
+            "
+          >
+            <Icon name={tile.icon} style="--size: 6" />
+            <span style="--display: flex-col">
+              <span
+                style="
+                  --font-size: var(--font-size-sm);
+                  --font-weight: strong;
+                  --leading: var(--leading-sm);
+                  --tracking: var(--tracking-sm);
+                "
+              >
+                {tile.name}
+              </span>
+              <span
+                style="
+                  --font-size: var(--font-size-sm);
+                  --leading: var(--leading-sm);
+                  --tracking: var(--tracking-sm);
+                  --opacity: 0.7;
+                "
+              >
+                {tile.blurb}
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</li>
+
+<script>
+  /**
+   * The header persists across body swaps, so a panel left open by the click
+   * that navigated would sit over the new page. Close it on any link inside.
+   */
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest?.("a[href]");
+    const panel = link?.closest<HTMLElement>(
+      '[data-navigation-menu-slot~="popover"]:popover-open',
+    );
+    panel?.hidePopover();
+  });
+</script>

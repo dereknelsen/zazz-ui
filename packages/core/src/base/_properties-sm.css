@@ -85,6 +85,10 @@
 @property --_space-x-sm { syntax: "*"; inherits: false; }
 @property --space-y--sm { syntax: "*"; inherits: false; }
 @property --_space-y-sm { syntax: "*"; inherits: false; }
+@property --scroll-m--sm { syntax: "*"; inherits: false; }
+@property --_scroll-m-sm { syntax: "*"; inherits: false; }
+@property --scroll-p--sm { syntax: "*"; inherits: false; }
+@property --_scroll-p-sm { syntax: "*"; inherits: false; }
 @property --inset--sm { syntax: "*"; inherits: false; }
 @property --_inset-sm { syntax: "*"; inherits: false; }
 @property --inset-x--sm { syntax: "*"; inherits: false; }

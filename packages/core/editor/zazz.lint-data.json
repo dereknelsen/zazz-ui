@@ -119,6 +119,10 @@
       "border-color--checked",
       "border-color--hover"
     ],
+    "slider": [
+      "thumb-border-color--active",
+      "thumb-border-color--hover"
+    ],
     "switch": [
       "thumb-bg--checked",
       "thumb-border-color--checked",

@@ -30,7 +30,8 @@ Two rules govern every choice:
 - **No numeric step scale.** Use a utility number (`--max-w: 96` is 96 × `--spacing`) or `calc(var(--spacing) * N)` in CSS; write `1px` and `100%` directly.
 - **Utilities:** padding `--p` `--px` `--py` `--pt` `--pb` `--pl` `--pr`; margin `--m` `--mx` `--my`
   `--mt` `--mb` `--ml` `--mr` (+ `auto`); gap `--gap` `--gap-x` `--gap-y`; space between children `--space-x` `--space-y` (on the container, states and breakpoints; prefer `--gap` in flex and grid); inset `--inset` `--inset-x` `--inset-y` `--top`
-  `--bottom` `--left` `--right` (the four sides also take `auto`, at any breakpoint).
+  `--bottom` `--left` `--right` (the four sides also take `auto`, at any breakpoint);
+  scroll offsets `--scroll-p` (on the scroller) `--scroll-m` (on the target), no sides.
   Sides are `l`/`t`/`r`/`b`; they set logical properties, so `l` is the right side in RTL.
 - **Sizing utilities:** `--w --h --size --min-w --max-w --min-h --max-h` (dual: number or length,
   plus `auto`, `fit-content`, `min-content`, `max-content` — see AUTHORING.md rule 3), `--aspect`

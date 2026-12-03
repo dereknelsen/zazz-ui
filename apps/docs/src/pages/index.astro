@@ -1,4 +1,5 @@
 ---
+import SyntaxClip from "../components/clips/SyntaxClip.astro";
 import HeroScene from "../components/HeroScene.astro";
 import ThemeBuilder from "../components/ThemeBuilder.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -37,15 +38,16 @@ import Icon from "../components/Icon.astro";
         --min-h--lg: calc(100svh - var(--ui-header-height));
       "
     >
-      <div
+      <section
         style="
           --display: subgrid-col;
           --position: relative;
+          --mb: 0;
+          --mb--lg: -20;
           --h: auto;
           --h--lg: 124;
           --max-h: 100%;
           --max-h--lg: 70svh;
-          --border-b: 1;
           --overflow: clip;
         "
       >
@@ -55,7 +57,10 @@ import Icon from "../components/Icon.astro";
             --position: absolute;
             --band: layout-bleed;
             --inset: 0;
+            --bg: var(--color-background);
             --z: 10;
+            --mask-linear: to bottom;
+            --mask-stops: black 0%, transparent;
           "
         >
           <HeroScene />
@@ -88,6 +93,8 @@ import Icon from "../components/Icon.astro";
           <hgroup
             style="
               --display: flex-col;
+              --pb: 0;
+              --pb--lg: 20;
               --gap: 6;
               --w: 100%;
             "
@@ -115,7 +122,7 @@ import Icon from "../components/Icon.astro";
                   --text-wrap: balance;
                 "
               >
-                HTML’s missing design system.
+                HTML&rsquo;s missing design system.
               </p>
             </div>
             <div
@@ -136,7 +143,8 @@ import Icon from "../components/Icon.astro";
                   --text-wrap: balance;
                 "
               >
-                A web-native design system and primitives library.
+                A no-build, web-native primitives and class-less utilities
+                library.
               </p>
               <div
                 style="
@@ -151,24 +159,44 @@ import Icon from "../components/Icon.astro";
                   data-button-variant="primary"
                   style="--elevation: 2"
                 >
-                  Quick start
+                  <Icon name="book" />
+                  To the docs!
                 </a>
                 <a
-                  href="/playground"
+                  href="/#theme-builder"
                   data-ui="button"
-                  data-button-variant="neutral"
+                  data-button-variant="ghost"
                 >
-                  Code playground <Icon name="arrow-right" />
+                  <Icon name="fire" />
+                  Show me the cool stuff
                 </a>
               </div>
             </div>
           </hgroup>
         </div>
-      </div>
+      </section>
 
-      <div style="--band: layout-bleed">
+      <section
+        style="
+          --display: flex-col;
+          --band: layout-xl;
+          --pb: 24;
+          --gap: 10;
+        "
+      >
+        <SyntaxClip />
+      </section>
+
+      <section
+        id="theme-builder"
+        style="
+          --band: layout-bleed;
+          --border-t: 1;
+          --scroll-m: 14;
+        "
+      >
         <ThemeBuilder />
-      </div>
+      </section>
     </section>
   </main>
 </BaseLayout>
