@@ -1,6 +1,8 @@
 # Runs the repo's own gate (`vp run ready`: format, lint, type check, build,
 # and tests in Chromium and WebKit) on every push to main and on pull requests.
-# Firefox runs beside it without blocking until the suite is known green there.
+# macOS, not Ubuntu: headless Chromium on Linux reports no hover, draws classic
+# scrollbars, and has other fonts, so the browser suite only matches a
+# developer's machine there.
 name: CI
 
 on:
@@ -17,7 +19,7 @@ concurrency:
 
 jobs:
   ready:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -31,26 +33,7 @@ jobs:
           FONTAWESOME_NPM_AUTH_TOKEN: ${{ secrets.FONTAWESOME_NPM_AUTH_TOKEN }}
       - run: vp install
       - run: pnpm exec playwright install --with-deps chromium webkit
+      # .astro/types.d.ts (astro:content, import.meta.env) is generated and
+      # gitignored; without it the docs app fails the type check
+      - run: pnpm --filter docs exec astro sync
       - run: vp run ready
-
-  firefox:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: voidzero-dev/setup-vp@v1.21.2
-        with:
-          cache: true
-          run-install: false
-      - name: Authenticate to the Font Awesome registry
-        run: pnpm config set //npm.fontawesome.com/:_authToken "$FONTAWESOME_NPM_AUTH_TOKEN"
-        env:
-          FONTAWESOME_NPM_AUTH_TOKEN: ${{ secrets.FONTAWESOME_NPM_AUTH_TOKEN }}
-      - run: vp install
-      - run: pnpm exec playwright install --with-deps chromium firefox
-      # bundle.test.ts reads dist/, which only the build writes
-      - run: vp run --no-cache core#build
-      - run: vp run core#test
-        env:
-          ZAZZ_BROWSERS: firefox

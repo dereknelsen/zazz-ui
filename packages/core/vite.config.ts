@@ -4,14 +4,14 @@ import { emulateTouch, mouseDown, mouseUp } from "./test/commands.ts";
 
 // Chromium always; ZAZZ_BROWSERS=webkit,firefox opts the other engines in
 // (after `pnpm exec playwright install webkit firefox`). The root `ready`
-// script adds WebKit; CI runs Firefox as a separate, non-blocking job.
+// script adds WebKit.
 type Browser = "chromium" | "firefox" | "webkit";
 const browsers: Browser[] = [
   "chromium",
   ...((process.env.ZAZZ_BROWSERS?.split(",").filter(Boolean) ?? []) as Browser[]),
 ];
 
-// Headless Firefox on Linux (CI) reports no hovering, fine pointer, so every
+// Headless Firefox on Linux reports no hovering, fine pointer, so every
 // hover tier and the touch floor misbehave, and it draws 15px classic
 // scrollbars that narrow every viewport-wide box. These prefs give it the
 // mouse and overlay scrollbars that Chromium, WebKit, and macOS Firefox have.
