@@ -5,7 +5,9 @@
  * - `nightProgress`: 0 is day, about 0.45 sunset, 1 night. It starts at the
  *   page's scheme and eases to the other end when the scheme changes. The
  *   scheme is dark when `<html>` pins `data-theme="dark"`, or pins nothing and
- *   the OS prefers dark.
+ *   the OS prefers dark. Scrolling down shifts the sky toward sunset by
+ *   `SCROLL_SHIFT` (day 0 to 0.44, night 1 to 0.56), complete `SCROLL_END` of
+ *   the way to the hero scrolling away: a parallax that tracks the scroll.
  * - `abductProgress`: 0 to 1 plays the UFO's tractor beam lifting a cow; the
  *   scene draws neither at 0 or at 1. It plays once each time the mouse comes
  *   to rest over the scene for a second or two, at night only (the UFO is not
@@ -15,8 +17,8 @@
  *   and narrow screens, where they crowd the hero's text and the UFO has no
  *   mouse to follow; the abduction never plays there either.
  *
- * With `prefers-reduced-motion: reduce` the sky changes in one step and the
- * abduction never plays.
+ * With `prefers-reduced-motion: reduce` the sky changes in one step, does not
+ * follow the scroll, and the abduction never plays.
  *
  * A custom element because the site navigates by swapping `<body>`
  * (`data-navigation="swap"`), and a swapped-in page's scripts never run:
@@ -44,6 +46,22 @@ const LAYER = `
 `;
 /** A full day-to-night change; a change caught halfway takes half as long. */
 const NIGHT_MS = 2400;
+/**
+ * How far toward sunset the sky moves as the page scrolls. Linear in the
+ * scroll, since the reader's scrolling is the motion.
+ */
+const SCROLL_SHIFT = 0.44;
+/**
+ * The share of the hero's scroll-away distance (top of the page to its bottom
+ * edge at the viewport top) by which the shift is complete.
+ */
+const SCROLL_END = 0.7;
+/**
+ * How long the sky takes to catch up with the scroll, in seconds: the smooth
+ * time of a critically damped spring, which carries the sun and moon past
+ * each wheel step instead of jumping with it.
+ */
+const SCROLL_LAG_S = 0.45;
 const ABDUCT_MS = 4500;
 /** How long the mouse rests before the beam: a random time in this range. */
 const REST_MS = [1000, 2000] as const;
@@ -60,6 +78,13 @@ function night(): 0 | 1 {
   if (theme === "dark" || theme === "light") return theme === "dark" ? 1 : 0;
   return prefersDark.matches ? 1 : 0;
 }
+
+/** `nightProgress` for a scheme (0 day, 1 night) and a scroll progress. */
+const skyAt = (scheme: number, scroll: number) =>
+  SCROLL_SHIFT * scroll + (1 - 2 * SCROLL_SHIFT * scroll) * scheme;
+
+/** A gentle ease for the scroll shift: slow off the top, settling at the end. */
+const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
@@ -95,7 +120,9 @@ class HeroScene extends ZazzElement {
     this.append(layer);
     signal.addEventListener("abort", () => layer.remove(), { once: true });
 
-    let progress: number = night();
+    let scheme: number = night();
+    this.#measure();
+    let scroll = reducedMotion.matches ? 0 : this.#scrolled();
     const sdk = await loadSdk(sdkUrl);
     if (signal.aborted) return;
     const scene = await sdk.addScene({
@@ -104,7 +131,7 @@ class HeroScene extends ZazzElement {
       // Only changes where a project id's scene is fetched from; set for production builds regardless.
       production: import.meta.env.PROD,
       initialVariables: {
-        nightProgress: progress,
+        nightProgress: skyAt(scheme, scroll),
         abductProgress: 0,
         particleVisibility: !noParticles.matches,
       },
@@ -114,12 +141,16 @@ class HeroScene extends ZazzElement {
       return;
     }
 
-    const stopSky = this.#followScheme(scene, progress, signal, (value) => (progress = value));
-    const stopBeam = this.#abductAtRest(
-      scene,
-      signal,
-      () => progress === 1 && !noParticles.matches,
-    );
+    const apply = () => scene.setVariable("nightProgress", skyAt(scheme, scroll));
+    const stopSky = this.#followScheme(scheme, signal, (value) => {
+      scheme = value;
+      apply();
+    });
+    const stopScroll = this.#followScroll(signal, (value) => {
+      scroll = value;
+      apply();
+    });
+    const stopBeam = this.#abductAtRest(scene, signal, () => scheme === 1 && !noParticles.matches);
     // A resized window, or a mouse plugged into a tablet.
     noParticles.addEventListener(
       "change",
@@ -130,6 +161,7 @@ class HeroScene extends ZazzElement {
       "abort",
       () => {
         stopSky();
+        stopScroll();
         stopBeam();
         scene.destroy();
       },
@@ -143,21 +175,15 @@ class HeroScene extends ZazzElement {
   }
 
   /**
-   * Eases `nightProgress` to the page's scheme whenever it changes, from
-   * wherever the last change left it. `report` hears every value set.
+   * Eases the scheme (0 day, 1 night) to the page's whenever it changes, from
+   * wherever the last change left it. `report` hears every value.
    */
-  #followScheme(
-    scene: Scene,
-    from: number,
-    signal: AbortSignal,
-    report: (value: number) => void,
-  ): () => void {
+  #followScheme(from: number, signal: AbortSignal, report: (value: number) => void): () => void {
     let value = from;
     let target = from;
     let cancel = () => {};
     const set = (next: number) => {
       value = next;
-      scene.setVariable("nightProgress", next);
       report(next);
     };
     const render = () => {
@@ -180,6 +206,94 @@ class HeroScene extends ZazzElement {
     return () => {
       observer.disconnect();
       cancel();
+    };
+  }
+
+  /** The scroll position at which the shift is complete (`#measure`). */
+  #end = 0;
+
+  /** Reads the hero's box: on connect and when it resizes, never per scroll. */
+  #measure(): void {
+    this.#end = (this.getBoundingClientRect().bottom + scrollY) * SCROLL_END;
+  }
+
+  /**
+   * The shift's eased progress: 0 at the top of the page, 1 at `#end`. Reads
+   * only `scrollY`, so a scroll frame forces no layout.
+   */
+  #scrolled(): number {
+    const t = this.#end > 0 ? Math.min(Math.max(scrollY / this.#end, 0), 1) : 1;
+    return easeInOutSine(t);
+  }
+
+  /**
+   * Springs toward `#scrolled()` while the page scrolls with the hero on
+   * screen, reporting once a frame until it settles; past the hero, the
+   * spring settles on 0 or 1. The first value and any under reduced motion
+   * (always 0, and no listening) are reported without the spring.
+   */
+  #followScroll(signal: AbortSignal, report: (value: number) => void): () => void {
+    let value = -1;
+    let velocity = 0;
+    let frame = 0;
+    let last = 0;
+    let visible = false;
+    const step = (now: number) => {
+      frame = 0;
+      const goal = reducedMotion.matches ? 0 : this.#scrolled();
+      let next = goal;
+      if (value >= 0 && !reducedMotion.matches) {
+        // A critically damped spring (Game Programming Gems 4, 1.10): eases
+        // in and out of each change, frame-rate independent.
+        const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
+        const omega = 2 / SCROLL_LAG_S;
+        const x = omega * dt;
+        const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+        const offset = value - goal;
+        const push = (velocity + omega * offset) * dt;
+        velocity = (velocity - omega * push) * decay;
+        next = goal + (offset + push) * decay;
+      }
+      const settled = Math.abs(next - goal) < 1e-4 && Math.abs(velocity) < 1e-3;
+      if (settled) {
+        next = goal;
+        velocity = 0;
+        last = 0;
+      } else {
+        last = now;
+        frame = requestAnimationFrame(step);
+      }
+      if (next === value) return;
+      value = next;
+      report(next);
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(step);
+    };
+    const listen = () => {
+      const on = visible && !reducedMotion.matches;
+      if (on) addEventListener("scroll", schedule, { passive: true });
+      else removeEventListener("scroll", schedule);
+      schedule();
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      listen();
+    });
+    observer.observe(this);
+    // The hero's height changes with the viewport; layout is clean here.
+    const resized = new ResizeObserver(() => {
+      this.#measure();
+      schedule();
+    });
+    resized.observe(this);
+    reducedMotion.addEventListener("change", listen, { signal });
+    return () => {
+      observer.disconnect();
+      resized.disconnect();
+      removeEventListener("scroll", schedule);
+      cancelAnimationFrame(frame);
     };
   }
 

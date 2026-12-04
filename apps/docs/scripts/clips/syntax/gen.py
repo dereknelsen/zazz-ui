@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Writes apps/docs/src/components/clips/SyntaxClip.astro from template.astro.txt.
 
-Run from the repo root: python3 apps/docs/scripts/syntax-clip/gen.py apps/docs/src/components/clips/SyntaxClip.astro
+Run `vp run generate:clips` (every clip), or `python3 gen.py` from any folder;
+an optional path argument writes there instead (for diffing). `astro dev`
+reruns it when this file or the template changes (scripts/clips/generate.ts).
 
 Times are seconds on a 32s loop; `@@<sec>@@` in the template becomes its loop %.
 Each typed segment's char count comes from its html, so ch widths always match.
 """
 import html
+import os
 import pathlib
 import re
 import sys
@@ -182,11 +185,16 @@ for pid, row, left, width, s, c, items in popups:
 lns = "\n".join(f"{' ' * 12}<span>{n}</span>" for n in range(1, len(rows) + 1))
 
 t = (HERE / "template.astro.txt").read_text()
+# A formatter (Prettier, on save as Astro) can move a space inside a token
+# (`@@X @@- y`); put it back outside, where calc() needs it around `-`
+t = re.sub(r"@@(\s*)([A-Za-z0-9_.+]+)(\s*)@@", r"\1@@\2@@\3", t)
 t = t.replace("@@LNS@@", lns).replace("@@ROWS@@", "\n".join(out))
 t = t.replace("@@POPUPS@@", "\n".join(pop_html)).replace("@@RULES@@", "\n\n".join(rules))
 t = t.replace("@@ROWCOUNT@@", str(len(rows)))
 t = re.sub(r"@@([0-9.]+)@@", lambda m: pct(float(m.group(1))), t)
 assert "@@" not in t, re.findall(r"@@[^@]*@@", t)
-dest = pathlib.Path(sys.argv[1])
+DEFAULT_DEST = HERE.parents[2] / "src/components/clips/SyntaxClip.astro"
+dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DEST
 dest.write_text(t)
-print("rows", len(rows), "longest", max(i + text_len(h) for i, _, h in rows))
+longest = max(i + text_len(h) for i, _, h in rows)
+print(f"wrote {os.path.relpath(dest)} (rows {len(rows)}, longest {longest})")

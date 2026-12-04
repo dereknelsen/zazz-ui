@@ -13,6 +13,7 @@ import { getCollection } from "astro:content";
 import { navMenus } from "../site.config.ts";
 import { buildSidebar, sectionStarts } from "../lib/sidebar.ts";
 import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
 
 interface Props {
   label: keyof typeof navMenus;
@@ -74,10 +75,7 @@ const id = `site-nav-${label.toLowerCase()}`;
     data-popover-align="start"
     popover="auto"
     data-navigation-menu-animation="slide-down"
-    style="
-      --w: var(--ui-navigation-menu-popover-w);
-      --ui-navigation-menu-popover-w: min(var(--layout-sm), 100% - var(--space-md));
-    "
+    style="--min-w: max-content"
   >
     <div
       data-navigation-menu-slot="viewport"
@@ -97,59 +95,69 @@ const id = `site-nav-${label.toLowerCase()}`;
             aria-current={featured.current ? "true" : undefined}
             style="
               --display: flex-col;
+              --position: relative;
               --items: start;
               --justify: end;
               --p: 4;
               --text: var(--color-tertiary-foreground);
-              --bg-linear: to bottom right;
-              --bg-stops: var(--color-tertiary-400), var(--color-tertiary-700);
+              --bg-linear: to bottom;
+              --bg-stops: var(--color-tertiary-700) 0%, var(--color-tertiary-500) 1%, var(--color-tertiary-700) 1%, var(--color-tertiary-800) 99%, var(--color-tertiary-900) 99%, var(--color-tertiary-800) 100%;
               --opacity: 1;
               --opacity--hover: 0.75;
+              --elevation: 2;
               --transition: var(--default-transition);
               --radius: 1.5;
+              --isolation: isolate;
+              --overflow: hidden;
             "
           >
-            <span
+            <Logo
+              aria-hidden="true"
               style="
-                --display: inline-flex;
-                --mb: 2;
-                --font-size: var(--font-size-eyebrow);
-                --font-weight: var(--font-weight-eyebrow);
-                --leading: var(--leading-eyebrow);
-                --tracking: var(--tracking-eyebrow);
-                --text-transform: uppercase;
+                --position: absolute;
+                --p: 0;
+                --top: 3;
+                --right: -30%;
+                --size: 130%;
+                --opacity: 0.04;
+                --pointer-events: none;
+                --z: 10;
+              "
+            />
+            <hgroup
+              style="
+                --display: flex-col;
+                --position: relative;
+                --z: 20;
               "
             >
-              {menu.featured.eyebrow}
-            </span>
-            <span
-              style="
-                --font-size: var(--font-size-md);
-                --font-weight: strong;
-                --leading: var(--leading-md);
-                --tracking: var(--tracking-md);
-              "
-            >
-              {menu.featured.title}
-            </span>
-            <span
-              style="
-                --font-size: var(--font-size-sm);
-                --leading: var(--leading-sm);
-                --tracking: var(--tracking-sm);
-                --text-wrap: pretty;
-              "
-            >
-              {menu.featured.blurb}
-            </span>
+              <span
+                style="
+                  --display: inline-flex;
+                  --mb: 1;
+                  --font-size: var(--font-size-eyebrow);
+                  --font-weight: var(--font-weight-eyebrow);
+                  --leading: var(--leading-eyebrow);
+                  --tracking: var(--tracking-eyebrow);
+                  --text-transform: uppercase;
+                  --opacity: 0.5;
+                "
+              >
+                {menu.featured.eyebrow}
+              </span>
+              <span data-font="h6">{menu.featured.title}</span>
+              <span data-font="md" style="--opacity: 0.75">
+                {menu.featured.blurb}
+              </span>
+            </hgroup>
           </a>
         </div>
       )}
       <div
         style={
           featured ?
-            `--display: grid; --grid-cols: ${menu.columns}; --col-span: 2; --py: 2; --pr: 2;`
-          : `--display: grid; --grid-cols: ${menu.columns};`
+            `--display: grid; --grid-cols: ${menu.columns}; --col-span: 2; --py: 2; --pr: 2; --gap: 1;`
+          : `--display: grid; --grid-cols: 2; --gap: 1;`
         }
       >
         {tiles.map((tile) => (
@@ -159,8 +167,8 @@ const id = `site-nav-${label.toLowerCase()}`;
             aria-current={tile.current ? "true" : undefined}
             style="
               --display: flex-row;
-              --items: start;
-              --gap: 4;
+              --items: center;
+              --gap: 3;
               --text: var(--color-foreground);
               --text--hover: var(--color-tertiary);
               --bg: var(--color-white);

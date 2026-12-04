@@ -1,5 +1,5 @@
 ---
-import SyntaxClip from "../components/clips/SyntaxClip.astro";
+import SyntaxCtaClip from "../components/clips/SyntaxCtaClip.astro";
 import HeroScene from "../components/HeroScene.astro";
 import ThemeBuilder from "../components/ThemeBuilder.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -42,13 +42,10 @@ import Icon from "../components/Icon.astro";
         style="
           --display: subgrid-col;
           --position: relative;
-          --mb: 0;
-          --mb--lg: -20;
+          --pb: 24;
           --h: auto;
-          --h--lg: 124;
-          --max-h: 100%;
-          --max-h--lg: 70svh;
           --overflow: clip;
+          --z: 10;
         "
       >
         <figure
@@ -57,10 +54,13 @@ import Icon from "../components/Icon.astro";
             --position: absolute;
             --band: layout-bleed;
             --inset: 0;
+            --w: 100%;
+            --max-h: 100%;
+            --max-h--lg: min(45rem, 80vb);
+            --aspect: none;
+            --aspect--lg: 2.39 / 1;
             --bg: var(--color-background);
             --z: 10;
-            --mask-linear: to bottom;
-            --mask-stops: black 0%, transparent;
           "
         >
           <HeroScene />
@@ -82,7 +82,7 @@ import Icon from "../components/Icon.astro";
             --place-items: center stretch;
             --band: layout-xl;
             --py: 11;
-            --py--lg: 0;
+            --py--lg: 24;
             --top: var(--ui-header-height);
             --mb: 0;
             --h: auto;
@@ -93,9 +93,7 @@ import Icon from "../components/Icon.astro";
           <hgroup
             style="
               --display: flex-col;
-              --pb: 0;
-              --pb--lg: 20;
-              --gap: 6;
+              --gap: 4;
               --w: 100%;
             "
           >
@@ -118,6 +116,7 @@ import Icon from "../components/Icon.astro";
               <p
                 data-font="h1"
                 style="
+                  --font-weight: 700;
                   --text-align: center;
                   --text-wrap: balance;
                 "
@@ -136,15 +135,15 @@ import Icon from "../components/Icon.astro";
               "
             >
               <p
-                data-font="xl"
+                data-font="2xl"
                 style="
                   --max-w: 65ch;
                   --text-align: center;
                   --text-wrap: balance;
+                  --text: var(--color-muted-foreground);
                 "
               >
-                A no-build, web-native primitives and class-less utilities
-                library.
+                A no-build, web-native primitives and inline utilities library.
               </p>
               <div
                 style="
@@ -156,43 +155,49 @@ import Icon from "../components/Icon.astro";
                 <a
                   href="/docs/quick-start/"
                   data-ui="button"
-                  data-button-variant="primary"
+                  data-button-variant="neutral"
                   style="--elevation: 2"
                 >
                   <Icon name="book" />
-                  To the docs!
+                  Browse the docs
                 </a>
                 <a
                   href="/#theme-builder"
                   data-ui="button"
                   data-button-variant="ghost"
                 >
-                  <Icon name="fire" />
-                  Show me the cool stuff
+                  <Icon name="wand-magic-sparkles" />
+                  Build a theme
                 </a>
               </div>
             </div>
           </hgroup>
         </div>
-      </section>
-
-      <section
-        style="
-          --display: flex-col;
-          --band: layout-xl;
-          --pb: 24;
-          --gap: 10;
-        "
-      >
-        <SyntaxClip />
+        <figure
+          style="
+            --display: flex-col;
+            --position: relative;
+            --band: layout-xl;
+            --gap: 10;
+            --bg: var(--color-faded-foreground);
+            --elevation: 4;
+            --backdrop-filter: blur(5px) saturate(300%);
+            --radius: 4.5;
+            --overflow: hidden;
+            --outline: 6px solid var(--color-muted);
+            --z: 20;
+          "
+        >
+          <SyntaxCtaClip />
+        </figure>
       </section>
 
       <section
         id="theme-builder"
         style="
           --band: layout-bleed;
-          --border-t: 1;
           --scroll-m: 14;
+          --border-t: 1;
         "
       >
         <ThemeBuilder />

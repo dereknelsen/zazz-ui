@@ -22,4 +22,5 @@ test("icon finds a file by name and fails on an unknown one", () => {
 
 test("iconMask is a data URI CSS can use as is", () => {
   expect(iconMask("check")).toMatch(/^url\("data:image\/svg\+xml,%3Csvg[^"]+"\)$/);
+  expect(iconMask("check")).toContain("crispEdges");
 });

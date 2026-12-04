@@ -50,7 +50,7 @@ export const navMenus = {
       section: "Start here",
       eyebrow: "Start here",
       title: "Introduction",
-      blurb: "The what, why, and how of Zazz.",
+      blurb: "Learn about the Zazz ecosystem.",
     },
     tiles: {
       Concepts: { icon: "lightbulb", blurb: "How Zazz is put together." },

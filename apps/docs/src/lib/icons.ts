@@ -4,6 +4,11 @@
  * Font Awesome's registry with the token in `.npmrc`; Pro icons are not
  * committed to this repo). `components/Icon.astro` inlines one as an `<svg>`;
  * `iconMask` gives one to CSS as a mask image.
+ *
+ * The icons are filled squares on a 12 by 12 pixel grid, so their lines are 1px
+ * wide only when the art is drawn 12px square: Icon.astro always draws it at that
+ * size, centered in its box. Both render with `shape-rendering: crispEdges`, which
+ * snaps the squares some icons place on half pixels.
  */
 
 /** An icon's drawing: the `viewBox` it sits in and the markup inside the `<svg>`. */
@@ -45,9 +50,12 @@ export function icon(name: string): IconData {
   return parseIcon(svg);
 }
 
-/** The icon as a CSS `url()`, for a `mask` or `background`; `currentColor` paints black there. */
+/**
+ * The icon as a CSS `url()`, for a `mask` or `background`; `currentColor` paints black there.
+ * It scales with `mask-size`: give it `mask-size: 12px` for 1px lines.
+ */
 export function iconMask(name: string): string {
   const { viewBox, body } = icon(name);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" shape-rendering="crispEdges">${body}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }

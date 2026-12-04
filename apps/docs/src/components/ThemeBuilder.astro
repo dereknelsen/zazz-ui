@@ -148,12 +148,12 @@ const CATEGORY_LABEL: Record<FontCategory, string> = {
   monospace: "Monospace",
 };
 const fontGroups =
-  google.length > 0
-    ? FONT_CATEGORIES.map((category) => ({
-        label: CATEGORY_LABEL[category],
-        fonts: google.filter((f) => f.category === category),
-      })).filter((group) => group.fonts.length > 0)
-    : [{ label: "System", fonts: LOCAL_FONTS }];
+  google.length > 0 ?
+    FONT_CATEGORIES.map((category) => ({
+      label: CATEGORY_LABEL[category],
+      fonts: google.filter((f) => f.category === category),
+    })).filter((group) => group.fonts.length > 0)
+  : [{ label: "System", fonts: LOCAL_FONTS }];
 
 /** The font controls: one family for headings, one for body text. */
 const fontRoles = [
@@ -204,11 +204,13 @@ const backgrounds = [
   { scheme: "dark", label: "Dark background" },
 ] as const;
 const backgroundLabel = (pick: string) =>
-  pick === "white" ? "White" : pick === "black" ? "Black" : `Neutral ${pick}`;
+  pick === "white" ? "White"
+  : pick === "black" ? "Black"
+  : `Neutral ${pick}`;
 const backgroundSwatch = (pick: string) =>
-  pick === "white" || pick === "black"
-    ? `var(--color-${pick})`
-    : `var(--color-neutral-${pick})`;
+  pick === "white" || pick === "black" ?
+    `var(--color-${pick})`
+  : `var(--color-neutral-${pick})`;
 
 const [featured, ...rest] = species;
 
@@ -379,7 +381,10 @@ const packScript = await inlineScript(
             style={`--_icon: ${generateIcon}`}
             aria-hidden="true"
           ></span>
-          <span class="theme-builder__generate-label">
+          <span
+            class="theme-builder__generate-label"
+            style="--pointer-events: none"
+          >
             {GENERATE_BUTTON_LABEL}
           </span>
         </button>
@@ -1132,10 +1137,7 @@ const packScript = await inlineScript(
                         interestfor={`tb-pair-${f.role}-tip`}
                         data-theme-pair={f.role}
                       >
-                        <Icon
-                          name="wand-magic-sparkles"
-                          aria-hidden="true"
-                        />
+                        <Icon name="wand-magic-sparkles" aria-hidden="true" />
                       </button>
                       <div
                         data-tooltip-slot="content"

@@ -4,12 +4,15 @@
  * inlined as an `<svg class="icon">` at build time.
  *
  * `name` is the icon's Font Awesome name (`arrow-right`, `magnifying-glass`).
- * Every icon is one size, set in CSS (`.icon` in styles/site.css): the kit's
- * field icon size. A Zazz component that sizes its own icon (a button, a
- * toggle, a badge) overrides it, and so does a `--size` utility. The
- * `width`/`height` attributes only hold the size until the CSS loads.
- * Every other attribute lands on the `<svg>`: `class` (added to `icon`),
- * `style` utilities, `data-ui`, slots, ARIA.
+ * The box is sized in CSS (`.icon` in styles/site.css): the kit's field icon
+ * size. A Zazz component that sizes its own icon (a button, a toggle, a badge)
+ * overrides it, and so does a `--size` utility. The drawing does not scale
+ * with the box: the icons sit on a 12 by 12 pixel grid, so the art is always
+ * drawn 12px square, centered in the box, one grid pixel to one CSS pixel. That
+ * keeps every line 1px wide, and `crispEdges` snaps the squares that sit on
+ * half pixels. The `width`/`height` attributes only hold the box until the CSS
+ * loads. Every other attribute lands on the outer `<svg>`: `class` (added to
+ * `icon`), `style` utilities, `data-ui`, slots, ARIA.
  *
  * The icon is decorative (`aria-hidden`) unless it is given a name with
  * `aria-label` or `aria-labelledby`, which makes it an image.
@@ -23,17 +26,31 @@ interface Props extends HTMLAttributes<"svg"> {
 
 const { name, class: className, ...attrs } = Astro.props;
 const { viewBox, body } = icon(name);
-const named = attrs["aria-label"] !== undefined || attrs["aria-labelledby"] !== undefined;
+const named =
+  attrs["aria-label"] !== undefined || attrs["aria-labelledby"] !== undefined;
 // One object, so an attribute the caller passes replaces the default instead of repeating it.
+// No viewBox on the outer svg: its units are CSS pixels, which the art below is placed in.
 const svg = {
   xmlns: "http://www.w3.org/2000/svg",
-  viewBox,
   width: 16,
   height: 16,
+  "shape-rendering": "crispEdges",
+  overflow: "visible",
   ...(named ? { role: "img" as const } : { "aria-hidden": "true" as const }),
   ...attrs,
   class: className ? `icon ${className}` : "icon",
 };
 ---
 
-<svg {...svg} set:html={body} />
+<svg {...svg}>
+  <svg x="50%" y="50%" overflow="visible">
+    <svg
+      x="-8"
+      y="-8"
+      width="16"
+      height="16"
+      viewBox={viewBox}
+      set:html={body}
+    />
+  </svg>
+</svg>
