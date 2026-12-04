@@ -188,7 +188,6 @@
   :where(ui-tooltip, [data-ui~="tooltip"]) [data-tooltip-slot~="content"] {
     position-anchor: --ui-tooltip-trigger;
 
-    display: flex;
     align-items: center;
     --_gap-len: var(--_gap-resolved, var(--ui-tooltip-gap));
     --_gap-num: var(--_gap-resolved, var(--ui-tooltip-gap));

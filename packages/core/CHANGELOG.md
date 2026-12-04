@@ -1,5 +1,11 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
+## 0.17.2 (2026-12-04)
+
+### tooltip
+
+- Closed tooltip content keeps the UA's `display: none`. The content rule forced it to `flex`, so a closed tooltip stayed in layout, hidden only by its opacity. It is now `flex` only while open.
+
 ## 0.17.1 (2026-12-03)
 
 ### base
