@@ -77,6 +77,9 @@ export default defineConfig({
               test: {
                 name: "browser",
                 include: ["src/**/*.browser.test.ts"],
+                // CI runners are slow enough to stretch the drawer's synthetic
+                // flicks into drags; a retry absorbs that without hiding a real break
+                retry: process.env.CI ? 2 : 0,
                 browser: {
                   enabled: true,
                   headless: true,

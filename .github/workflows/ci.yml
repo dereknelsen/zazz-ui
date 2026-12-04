@@ -36,4 +36,7 @@ jobs:
       # .astro/types.d.ts (astro:content, import.meta.env) is generated and
       # gitignored; without it the docs app fails the type check
       - run: pnpm --filter docs exec astro sync
+      # a runner has no trackpad, so macOS shows classic 15px scrollbars that
+      # narrow every viewport-wide box; overlay them as a laptop does
+      - run: defaults write -g AppleShowScrollBars -string WhenScrolling
       - run: vp run ready

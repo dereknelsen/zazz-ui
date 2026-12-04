@@ -209,7 +209,7 @@
     gap: calc(var(--fc-spacing) * 1.5);
     padding-inline: calc(var(--fc-spacing) * 3.5);
     padding-block-start: calc(var(--fc-spacing) * 0.25);
-    box-shadow: var(--shadow-2xs);
+    border-bottom: 1px solid oklch(from var(--color-foreground) l c h / 0.02);
   }
 
   .fc-ct-dot {
