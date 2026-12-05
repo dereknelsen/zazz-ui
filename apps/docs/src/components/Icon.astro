@@ -6,11 +6,12 @@
  * `name` is the icon's Font Awesome name (`arrow-right`, `magnifying-glass`).
  * The box is sized in CSS (`.icon` in styles/site.css): the kit's field icon
  * size. A Zazz component that sizes its own icon (a button, a toggle, a badge)
- * overrides it, and so does a `--size` utility. The drawing does not scale
- * with the box: the icons sit on a 12 by 12 pixel grid, so the art is always
- * drawn 12px square, centered in the box, one grid pixel to one CSS pixel. That
- * keeps every line 1px wide, and `crispEdges` snaps the squares that sit on
- * half pixels. The `width`/`height` attributes only hold the box until the CSS
+ * overrides it, and so does a `--size` utility. The drawing does not stretch
+ * with the box: the icons sit on a 12 by 12 pixel grid, so the art is drawn at
+ * 12px times `--icon-scale` (default 1), centered in the box. Only a whole
+ * scale keeps it sharp: 1 draws one grid pixel to one CSS pixel (1px lines), 2
+ * draws 24px art with 2px lines. `crispEdges` snaps the squares that sit on half
+ * pixels. The `width`/`height` attributes only hold the box until the CSS
  * loads. Every other attribute lands on the outer `<svg>`: `class` (added to
  * `icon`), `style` utilities, `data-ui`, slots, ARIA.
  *
@@ -34,7 +35,6 @@ const svg = {
   xmlns: "http://www.w3.org/2000/svg",
   width: 16,
   height: 16,
-  "shape-rendering": "crispEdges",
   overflow: "visible",
   ...(named ? { role: "img" as const } : { "aria-hidden": "true" as const }),
   ...attrs,
@@ -43,14 +43,18 @@ const svg = {
 ---
 
 <svg {...svg}>
+  {/* The origin moves to the box's center; .icon__art scales the 12px art around it. */}
   <svg x="50%" y="50%" overflow="visible">
-    <svg
-      x="-8"
-      y="-8"
-      width="16"
-      height="16"
-      viewBox={viewBox}
-      set:html={body}
-    />
+    <g class="icon__art">
+      <svg
+        x="-6"
+        y="-6"
+        width="12"
+        height="12"
+        viewBox={viewBox}
+        shape-rendering="crispEdges"
+        set:html={body}
+      />
+    </g>
   </svg>
 </svg>

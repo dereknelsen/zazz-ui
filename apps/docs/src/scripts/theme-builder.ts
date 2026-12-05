@@ -153,6 +153,7 @@ class ThemeBuilder extends ZazzElement {
     const download = q<HTMLButtonElement>("[data-theme-download]");
     const reset = q<HTMLButtonElement>("[data-theme-reset]");
     const preview = q<HTMLElement>("[data-theme-css]");
+    const demo = this.closest<HTMLElement>("fieldnotes-demo");
     const fontLink = document.createElement("link");
     fontLink.rel = "stylesheet";
     fontLink.setAttribute("data-theme-fonts", "");
@@ -490,13 +491,14 @@ class ThemeBuilder extends ZazzElement {
       const bgDark = q<HTMLSelectElement>('[data-theme-bg="dark"]')?.value ?? "";
       const background = backgroundToken(bgLight, bgDark);
       if (background) lines.push(background);
-      // The builder itself takes the theme's background (only that: the rest of the
-      // panel keeps the site's look), painted from the generated neutrals like the swatches.
+      // The demo wrapper takes the theme's background (only that: the panel keeps the
+      // site's look, and it and the preview paint nothing), from the generated neutrals
+      // like the swatches, since the wrapper sits outside the preview's scope.
       const paint = (pick: string) =>
         pick === "white" || pick === "black"
           ? `var(--color-${pick})`
           : (neutralSwatches?.[pick] ?? `var(--color-neutral-${pick})`);
-      this.style.setProperty("--bg", `light-dark(${paint(bgLight)}, ${paint(bgDark)})`);
+      demo?.style.setProperty("--bg", `light-dark(${paint(bgLight)}, ${paint(bgDark)})`);
 
       // Single colors (the shadow color): a hex field that writes its token as is.
       for (const input of this.querySelectorAll<HTMLInputElement>("[data-theme-token]")) {

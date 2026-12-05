@@ -7,15 +7,16 @@
  *   scheme is dark when `<html>` pins `data-theme="dark"`, or pins nothing and
  *   the OS prefers dark. Scrolling down shifts the sky toward sunset by
  *   `SCROLL_SHIFT` (day 0 to 0.44, night 1 to 0.56), complete `SCROLL_END` of
- *   the way to the hero scrolling away: a parallax that tracks the scroll.
+ *   the way to the hero scrolling away: a parallax that tracks the scroll, at
+ *   the `--lg` breakpoint (64rem) and up only.
  * - `abductProgress`: 0 to 1 plays the UFO's tractor beam lifting a cow; the
  *   scene draws neither at 0 or at 1. It plays once each time the mouse comes
  *   to rest over the scene for a second or two, at night only (the UFO is not
  *   in the day sky).
  *
- * - `particleVisibility`: shows the birds and the UFO. Off on touch devices
- *   and narrow screens, where they crowd the hero's text and the UFO has no
- *   mouse to follow; the abduction never plays there either.
+ * - `particleVisibility`: shows the birds and the UFO. Off on touch-only
+ *   devices (no mouse or trackpad attached), where the UFO has nothing to
+ *   follow; the abduction never plays there either.
  *
  * With `prefers-reduced-motion: reduce` the sky changes in one step, does not
  * follow the scroll, and the abduction never plays.
@@ -69,8 +70,18 @@ const REST_MS = [1000, 2000] as const;
 const root = document.documentElement;
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-/** Touch devices and narrow screens: no birds, no UFO. */
-const noParticles = matchMedia("(hover: none), (pointer: coarse), (width < 48rem)");
+/**
+ * Touch-only devices: no birds, no UFO. `any-` tests every input, so a touch
+ * laptop or a tablet with a trackpad keeps them.
+ */
+const noParticles = matchMedia("not ((any-pointer: fine) and (any-hover: hover))");
+/**
+ * Below the `--lg` breakpoint (64rem) the hero is short and stacked over the
+ * page, and the sky ignores the scroll.
+ */
+const wide = matchMedia("(width >= 64rem)");
+/** The sky ignores the scroll: reduced motion or below `--lg`. */
+const scrollStill = () => reducedMotion.matches || !wide.matches;
 
 /** The `nightProgress` of the page's color scheme. */
 function night(): 0 | 1 {
@@ -122,7 +133,7 @@ class HeroScene extends ZazzElement {
 
     let scheme: number = night();
     this.#measure();
-    let scroll = reducedMotion.matches ? 0 : this.#scrolled();
+    let scroll = scrollStill() ? 0 : this.#scrolled();
     const sdk = await loadSdk(sdkUrl);
     if (signal.aborted) return;
     const scene = await sdk.addScene({
@@ -151,7 +162,7 @@ class HeroScene extends ZazzElement {
       apply();
     });
     const stopBeam = this.#abductAtRest(scene, signal, () => scheme === 1 && !noParticles.matches);
-    // A resized window, or a mouse plugged into a tablet.
+    // A mouse or trackpad connected to, or removed from, a tablet.
     noParticles.addEventListener(
       "change",
       () => scene.setVariable("particleVisibility", !noParticles.matches),
@@ -229,8 +240,8 @@ class HeroScene extends ZazzElement {
   /**
    * Springs toward `#scrolled()` while the page scrolls with the hero on
    * screen, reporting once a frame until it settles; past the hero, the
-   * spring settles on 0 or 1. The first value and any under reduced motion
-   * (always 0, and no listening) are reported without the spring.
+   * spring settles on 0 or 1. The first value, and any while `scrollStill()`
+   * (always 0, and no listening), are reported without the spring.
    */
   #followScroll(signal: AbortSignal, report: (value: number) => void): () => void {
     let value = -1;
@@ -240,9 +251,10 @@ class HeroScene extends ZazzElement {
     let visible = false;
     const step = (now: number) => {
       frame = 0;
-      const goal = reducedMotion.matches ? 0 : this.#scrolled();
+      const still = scrollStill();
+      const goal = still ? 0 : this.#scrolled();
       let next = goal;
-      if (value >= 0 && !reducedMotion.matches) {
+      if (value >= 0 && !still) {
         // A critically damped spring (Game Programming Gems 4, 1.10): eases
         // in and out of each change, frame-rate independent.
         const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
@@ -271,7 +283,7 @@ class HeroScene extends ZazzElement {
       frame ||= requestAnimationFrame(step);
     };
     const listen = () => {
-      const on = visible && !reducedMotion.matches;
+      const on = visible && !scrollStill();
       if (on) addEventListener("scroll", schedule, { passive: true });
       else removeEventListener("scroll", schedule);
       schedule();
@@ -289,6 +301,7 @@ class HeroScene extends ZazzElement {
     });
     resized.observe(this);
     reducedMotion.addEventListener("change", listen, { signal });
+    wide.addEventListener("change", listen, { signal });
     return () => {
       observer.disconnect();
       resized.disconnect();

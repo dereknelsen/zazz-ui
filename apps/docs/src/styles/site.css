@@ -31,6 +31,18 @@
     block-size: var(--ui-field-icon-size, calc(var(--spacing) * 4));
     flex-shrink: 0;
   }
+
+  /* The art inside it: 12px times --icon-scale, centered in the box whatever its
+     size. Whole numbers only (1: 12px art, 1px lines; 2: 24px, 2px lines), or the
+     grid stops landing on screen pixels and the lines blur. */
+  .icon__art {
+    transform: scale(var(--icon-scale, 1));
+  }
+
+  /* The navigation menu's tile icons: a 24px box (--size: 6), art at 2x. */
+  .nav-tile__icon {
+    --icon-scale: 2;
+  }
 }
 
 @layer overrides {

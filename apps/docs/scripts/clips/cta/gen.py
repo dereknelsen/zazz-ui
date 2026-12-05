@@ -5,7 +5,7 @@ Run `vp run generate:clips` (every clip), or `python3 gen.py` from any folder;
 an optional path argument writes there instead (for diffing). `astro dev`
 reruns it when this file or the template changes (scripts/clips/generate.ts).
 
-Times are seconds on the loop; `@@<sec>@@` in the template becomes its loop %.
+Times are seconds on the timeline (it plays once); `@@<sec>@@` in the template becomes its %.
 Each typed segment's char count comes from its html, so ch widths always match.
 A line can open (`a`) and fold away (`f`); a folded group keeps its first line,
 which gains a fold chip and its closing tag. The preview's layout keyframes come
@@ -17,7 +17,7 @@ import pathlib
 import re
 import sys
 
-LOOP = 36.0
+LOOP = 32.5  # the clip plays once; the last beat is at 32.4s
 HERE = pathlib.Path(__file__).parent
 
 

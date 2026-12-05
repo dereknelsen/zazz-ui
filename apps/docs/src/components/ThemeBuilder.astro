@@ -311,8 +311,37 @@ const packScript = await inlineScript(
     --template-cols: minmax(0, 1fr);
     --template-cols--lg: minmax(min-content, 45ch) minmax(0, 1fr);
     --w: 100%;
+    --bg: light-dark(var(--color-neutral-50), var(--color-black));
   "
 >
+  <figure
+    aria-hidden="true"
+    style="
+      --display: none;
+      --display--lg: flex;
+      --position: relative;
+      --col-span: 2;
+      --top: 0;
+      --h: 10;
+      --overflow-x: clip;
+      --overflow-y: visible;
+      --z: 60;
+    "
+  >
+    <div
+      style="
+        --position: absolute;
+        --inset-x: -1px;
+        --inset-y: 0;
+        --bg: var(--color-background);
+        --border-color: light-dark(transparent, var(--color-border));
+        --border-x: 1;
+        --border-b: 1;
+        --elevation: 2;
+        --radius-b: 14;
+      "
+    ></div>
+  </figure>
   <!--
     Narrow screens: a bar stuck to the bottom with one button per form section
     and the actions; the form itself moves into the sheet (the dialog) and back as the
@@ -330,7 +359,6 @@ const packScript = await inlineScript(
       --bottom: auto;
       --h: auto;
       --h--lg: calc(100dvb - var(--ui-header-height, 0rem));
-      --bg: light-dark(var(--color-neutral-50), var(--color-black));
       --border-x: 0;
       --border-r: 0;
       --border-r--lg: 1;
@@ -616,10 +644,10 @@ const packScript = await inlineScript(
     </dialog>
 
     <!-- DESKTOP THEME BUILDER PANEL -->
+
     <div
       data-theme-panel
       data-theme="dark"
-
       style="
         --display: none;
         --display--lg: flex-col;
@@ -1608,13 +1636,12 @@ const packScript = await inlineScript(
     <style is:inline data-theme-output></style>
   </theme-builder>
 
-  <!-- --shadow-tint at the kit's default makes the kit re-declare its shadow tokens here, so they follow the preview's spacing and light angle. The body family and text color are applied on <html> and inherited resolved, so the wrapper reads those tokens again, and paints the theme's background. -->
+  <!-- --shadow-tint at the kit's default makes the kit re-declare its shadow tokens here, so they follow the preview's spacing and light angle. The body family and text color are applied on <html> and inherited resolved, so the wrapper reads those tokens again. The theme's background is painted on <fieldnotes-demo> (scripts/theme-builder.ts). -->
   <section
     style="
       --display: grid;
       --place-content: stretch;
       --min-h: 100%;
-      --bg: var(--color-background);
     "
   >
     <div
@@ -1628,7 +1655,6 @@ const packScript = await inlineScript(
         --min-h: 100%;
         --font-family: var(--font-family-body);
         --text: var(--color-foreground);
-        --bg: var(--color-background);
         --shadow-tint: var(--color-shadow);
         --overflow-x: auto;
       "
