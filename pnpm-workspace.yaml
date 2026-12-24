@@ -7,7 +7,7 @@ catalogMode: prefer
 
 catalog:
   "@astrojs/markdoc": ^2.1.0
-  "@astrojs/rss": ^4.0.19
+  "@astrojs/rss": ^4.0.20
   "@astrojs/sitemap": ^3.7.4
   astro: ^7.4.0
   astro-pagefind: ^2.0.1
@@ -25,7 +25,7 @@ catalog:
   "@types/node": ^26.6.5
   "@types/vscode": 1.100.0
   "@vitest/browser-playwright": 5.1.0
-  "@vscode/test-cli": ^0.0.15
+  "@vscode/test-cli": ^0.0.16
   "@vscode/test-electron": ^3.1.0
   "@vscode/vsce": ^4.0.0
   emmet: ^2.4.11
@@ -43,7 +43,7 @@ catalog:
   vscode-languageserver-textdocument: ^1.0.15
   "@astrojs/check": ^0.9.10
   "@types/pacote": ^11.1.8
-  tar: ^7.5.22
+  tar: ^7.5.24
   "@clack/prompts": ^1.8.1
   "@npmcli/config": ^11.2.0
   chalk: ^6.0.1
@@ -61,12 +61,15 @@ overrides:
   vitest@*: "catalog:"
   # Security floors for transitive dependencies whose parents' ranges stop below the fix
   # (Dependabot alerts): glob/minimatch via the npmcli packages, eslint, and
-  # @vscode/test-cli, serialize-javascript/diff via mocha 11. Not tar: pacote 22 breaks on tar 8
+  # @vscode/test-cli, serialize-javascript/diff via mocha, css-select via svgo (7 brings the
+  # fixed css-what and domutils). Not tar: pacote 22 breaks on tar 8
   # (`this.dest.on is not a function`), so tar stays on 7 until pacote supports 8.
   glob@>=13.0.5 <14.0.6: ^14.0.7
   minimatch@>=7.0.0 <11.0.1: ^11.0.10
   serialize-javascript@<7.1.3: ^7.1.4
   diff@>=6.0.0 <8.0.3: ^8.0.3
+  css-select@<7.0.0: ^7.0.0
+  css-what@<8.1.0: ^8.1.0
 # astro2tsx (under @astrojs/check) is WASM-only and pins @emnapi/core 1.x, but leaves
 # @napi-rs/wasm-runtime's @emnapi/runtime peer to resolution, which picks the 2.0 beta that
 # rolldown's WASM fallback brings in. The 1.x core and 2.0 runtime don't share a bridge API
