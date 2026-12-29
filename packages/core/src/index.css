@@ -78,6 +78,7 @@
 @import "./primitives/carousel/carousel.css";
 @import "./primitives/lightbox/lightbox.css";
 @import "./primitives/code-block/code-block.css";
+@import "./primitives/embed/embed.css";
 @import "./primitives/toaster/toaster.css";
 @import "./primitives/reveal/reveal.css";
 @import "./primitives/link/link.css";

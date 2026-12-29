@@ -285,6 +285,16 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     ],
     data: "primitives/drawer/drawer.json",
   },
+  embed: {
+    tags: ["ui-embed"],
+    css: ["primitives/embed/embed.css"],
+    js: ["primitives/embed/embed.js"],
+    base: [],
+    primitives: [],
+    bare: [],
+    examples: ["primitives/embed/embed.html"],
+    data: "primitives/embed/embed.json",
+  },
   fields: {
     css: ["primitives/fields/fields.css"],
     js: [],
@@ -894,6 +904,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "carousel",
   "lightbox",
   "code-block",
+  "embed",
   "toaster",
   "reveal",
   "link",
@@ -946,6 +957,7 @@ export type ExampleScript =
   | "command"
   | "command-actions"
   | "drawer"
+  | "embed"
   | "reveal"
   | "carousel"
   | "checkbox"
@@ -1000,6 +1012,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   carousel: ["primitives/carousel/carousel.js"],
   checkbox: ["primitives/checkbox/checkbox.js"],
   drawer: ["behaviors/gesture.js", "primitives/drawer/drawer.js"],
+  embed: ["primitives/embed/embed.js"],
   lightbox: ["primitives/carousel/carousel.js", "primitives/lightbox/lightbox.js"],
   menu: ["behaviors/list-navigation.js", "primitives/menu/menu.js"],
   multiselect: ["primitives/select/multiselect.js"],

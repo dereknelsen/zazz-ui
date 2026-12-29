@@ -130630,6 +130630,22 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-embed-aspect",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-field-bg",
       "description": "Primitive hook: the public override surface."
     },

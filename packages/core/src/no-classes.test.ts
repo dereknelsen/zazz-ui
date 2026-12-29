@@ -59,6 +59,7 @@ const MIGRATED = [
   "carousel",
   "lightbox",
   "code-block",
+  "embed",
   "toaster",
   "reveal",
   "card",

@@ -1,0 +1,48 @@
+{
+  "name": "embed",
+  "summary": "embed.css: Embed (ui-embed | [data-ui~=\"embed\"])",
+  "identities": [
+    "embed"
+  ],
+  "tags": [
+    "ui-embed"
+  ],
+  "hooks": {
+    "Box Model & Sizing": {
+      "--ui-embed-aspect": "16 / 9"
+    },
+    "Color & Backgrounds": {
+      "--ui-embed-bg": "var(--color-muted)"
+    },
+    "Borders & Outlines": {
+      "--ui-embed-corner-shape": "var(--radius-corner-shape)",
+      "--ui-embed-radius": "var(--radius-lg)"
+    }
+  },
+  "attributes": {
+    "data-embed-src": []
+  },
+  "slots": {
+    "data-embed-slot": [
+      "cover"
+    ]
+  },
+  "states": {
+    "data-embed-state": [
+      "loaded"
+    ]
+  },
+  "requires": [],
+  "files": {
+    "css": [
+      "primitives/embed/embed.css"
+    ],
+    "js": [
+      "primitives/embed/embed.js"
+    ],
+    "base": [],
+    "examples": [
+      "primitives/embed/embed.html"
+    ]
+  }
+}

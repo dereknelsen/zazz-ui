@@ -64,6 +64,10 @@
       "primitive": "drawer",
       "file": "primitives/drawer/drawer.css"
     },
+    "embed": {
+      "primitive": "embed",
+      "file": "primitives/embed/embed.css"
+    },
     "field": {
       "primitive": "fields",
       "file": "primitives/fields/fields.css"
@@ -199,6 +203,7 @@
     "ui-combobox": "combobox",
     "ui-command": "command",
     "ui-drawer-indent": "drawer",
+    "ui-embed": "embed",
     "ui-group": "group",
     "ui-kbd-group": "kbd",
     "ui-layout": "layout",
@@ -581,6 +586,25 @@
         ],
         "tokens": [
           "--ui-drawer-* (@layer variables)"
+        ]
+      }
+    },
+    "primitives/embed/embed.css": {
+      "summary": "embed.css: Embed (ui-embed | [data-ui~=\"embed\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _properties.css (--_*-resolved)"
+        ],
+        "uses": [
+          "embed.js — loads the iframe when its cover is pressed",
+          "aspect-ratio — holds the space before the iframe loads",
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+        ],
+        "tokens": [
+          "--ui-embed-* (@layer variables)"
         ]
       }
     },
@@ -2246,6 +2270,22 @@
     "--ui-drawer-w": {
       "value": "100%",
       "file": "primitives/drawer/drawer.css"
+    },
+    "--ui-embed-aspect": {
+      "value": "16 / 9",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-bg": {
+      "value": "var(--color-muted)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-radius": {
+      "value": "var(--radius-lg)",
+      "file": "primitives/embed/embed.css"
     },
     "--ui-field-bg": {
       "value": "var(--color-input)",

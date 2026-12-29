@@ -52,6 +52,11 @@
       "attributes": []
     },
     {
+      "name": "ui-embed",
+      "description": "Zazz embed (tag form; the attribute form is data-ui=\"embed\").",
+      "attributes": []
+    },
+    {
       "name": "ui-group",
       "description": "Zazz group (tag form; the attribute form is data-ui=\"group\").",
       "attributes": []
@@ -164,6 +169,9 @@
         },
         {
           "name": "drawer-indent"
+        },
+        {
+          "name": "embed"
         },
         {
           "name": "field"
@@ -1067,6 +1075,29 @@
         },
         {
           "name": "stacked"
+        }
+      ]
+    },
+    {
+      "name": "data-embed-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "cover"
+        }
+      ]
+    },
+    {
+      "name": "data-embed-src",
+      "description": "Preset or config of the embed primitive.",
+      "values": []
+    },
+    {
+      "name": "data-embed-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "loaded"
         }
       ]
     },
