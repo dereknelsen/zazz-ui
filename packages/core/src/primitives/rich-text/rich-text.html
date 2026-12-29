@@ -1,7 +1,12 @@
 <div data-ui="field">
   <span data-field-slot="label" id="rich-text-label">Notes for the team</span>
-  <div data-ui="rich-text">
-    <div data-rich-text-slot="toolbar" role="group" aria-label="Formatting">
+  <div data-ui="rich-text" style="--overflow: clip">
+    <div
+      data-rich-text-slot="toolbar"
+      role="group"
+      aria-label="Formatting"
+      style="--bg: var(--color-card)"
+    >
       <select data-ui="select" id="rich-text-block" aria-label="Paragraph style" style="--w: auto">
         <button>
           <selectedcontent></selectedcontent>
