@@ -15,6 +15,15 @@ primitive: breadcrumbs
 
 {% examples primitive="breadcrumbs" /%}
 
+## Current page
+
+Breadcrumbs are a composition of link [buttons](/api/primitives/button/) and utilities, with no stylesheet of their own. Copy the example and keep these parts of it.
+
+- `aria-label="Breadcrumb"` on the `nav`, since most pages have another one.
+- An `ol`, because the order means something.
+- `aria-current="page"` on the last link.
+- `aria-hidden="true"` on the separators, or a screen reader reads each slash.
+
 ## Attributes
 
 {% attributes primitive="breadcrumbs" /%}

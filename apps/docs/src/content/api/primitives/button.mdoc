@@ -15,6 +15,27 @@ primitive: button
 
 {% examples primitive="button" /%}
 
+## Current page and focus
+
+{% callout type="warning" title="Unreleased" %}
+The `--current` and `--focus-visible` hooks ship in the next release. Version 0.17.2, the one on npm, ignores them.
+{% /callout %}
+
+A button link to the page being viewed takes `aria-current="page"`. Theme it with `--ui-button-bg--current`, `--ui-button-text--current`, and `--ui-button-border-color--current`. These hooks reach any button with `aria-current`, links in a menu included, so one rule on `:root` or on a `nav` covers them all.
+
+```html
+<nav aria-label="Main" style="--ui-button-bg--current: var(--color-muted)">
+  <a data-ui="button" data-button-variant="ghost" href="/" aria-current="page">Home</a>
+  <a data-ui="button" data-button-variant="ghost" href="/pricing/">Pricing</a>
+</nav>
+```
+
+The same three properties have a `--focus-visible` hook for keyboard focus. The focus ring still draws.
+
+All six are unset by default, so a button keeps its usual look until you set one. A hook you set applies to every variant. Hover and active beat both states, and focus beats current.
+
+The links inside a navigation menu's panel aren't buttons. See [navigation menu](/api/primitives/navigation-menu/#current-page-in-a-panel) for those.
+
 ## Attributes
 
 {% attributes primitive="button" /%}

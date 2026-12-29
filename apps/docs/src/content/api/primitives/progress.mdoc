@@ -15,6 +15,14 @@ primitive: progress
 
 {% examples primitive="progress" /%}
 
+## Label and value
+
+{% callout type="warning" title="Unreleased" %}
+The `value` slot ships in the next release. Version 0.17.2, the one on npm, ignores it.
+{% /callout %}
+
+A `<progress>` can't show text of its own. Put the reading in the label with `data-field-slot="value"`, which moves it to the end of the label's row. See [fields](/api/primitives/fields/#a-value-beside-the-label).
+
 ## Attributes
 
 {% attributes primitive="progress" /%}

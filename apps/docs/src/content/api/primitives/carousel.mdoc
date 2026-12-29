@@ -19,6 +19,48 @@ primitive: carousel
 
 {% behavior primitive="carousel" /%}
 
+## Slides in view
+
+{% callout type="warning" title="Unreleased" %}
+`--ui-carousel-slides` and the pause button ship in the next release. Version 0.17.2, the one on npm, ignores them.
+{% /callout %}
+
+`--ui-carousel-slides` on the root sets how many slides show at once. The gap is subtracted for you. A fraction shows part of the next slide, which tells people there is more.
+
+```html
+<ui-carousel
+  role="region"
+  aria-label="Projects"
+  style="--ui-carousel-slides: 1.2; --ui-carousel-slides--md: 2; --ui-carousel-slides--lg: 3"
+>
+  <div data-carousel-slot="viewport">
+    <div data-carousel-slot="container" style="--gap: 4">
+      <div data-carousel-slot="slide">…</div>
+      <div data-carousel-slot="slide">…</div>
+      <div data-carousel-slot="slide">…</div>
+      <div data-carousel-slot="slide">…</div>
+    </div>
+  </div>
+</ui-carousel>
+```
+
+The `--sm` to `--2xl` tiers use the same [breakpoints](/api/foundations/breakpoints/) as the utilities, and a tier you leave out keeps the next lower one. They read the nearest container around the carousel. Left unset, one slide fills the viewport.
+
+For slides of a fixed size, set `--ui-carousel-slide-basis`, which wins over the count. A slide's own `--basis` wins over both.
+
+## Pausing
+
+A carousel that moves by itself needs a way to stop it, so give every one with `autoplay` or `auto-scroll` a `pause` button. Inside it, `playing` shows while the carousel moves and `paused` shows while it is stopped.
+
+```html
+<button type="button" data-ui="button" data-carousel-slot="pause">
+  <span data-carousel-slot="playing">Pause</span>
+  <span data-carousel-slot="paused">Play</span>
+</button>
+```
+
+The visible text names the button, so write what a press does and leave out `aria-label` and `aria-pressed`. The button is hidden on a carousel without either plugin, and until the script runs. If the carousel has run to its end and stopped, Play starts it over.
+
 ## Attributes
 
 {% attributes primitive="carousel" /%}

@@ -19,6 +19,20 @@ primitive: checkbox
 
 {% behavior primitive="checkbox" /%}
 
+## Hovering while checked
+
+{% callout type="warning" title="Unreleased" %}
+These hooks ship in the next release. Version 0.17.2, the one on npm, ignores them.
+{% /callout %}
+
+A checked checkbox looks the same when it is hovered or pressed. To change that, set `--ui-checkbox-bg--checked-hover` and `--ui-checkbox-bg--checked-active`, or the `border-color` hooks with the same endings. They apply to an indeterminate checkbox too. They are unset by default.
+
+```css
+:root {
+  --ui-checkbox-bg--checked-hover: lch(from var(--color-primary) var(--state-l-hover) c h);
+}
+```
+
 ## Attributes
 
 {% attributes primitive="checkbox" /%}

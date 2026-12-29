@@ -15,6 +15,27 @@ primitive: popover
 
 {% examples primitive="popover" /%}
 
+## Previews in a page editor
+
+{% callout type="warning" title="Unreleased" %}
+The preview form ships in the next release. Version 0.17.2, the one on npm, ignores it.
+{% /callout %}
+
+A real popover is any element with the `popover` attribute, and it needs no `data-ui`. `data-ui="popover"` is for a page editor that has to draw one without opening it. It takes the same sides, alignment, and hooks. `data-popover-state="open"` shows it, and it is hidden otherwise.
+
+For a menu, command, tooltip, combobox, autocomplete, multiselect, or navigation menu, make the swap on the panel. Replace its `popover` attribute and keep its slot.
+
+```html
+<div data-ui="menu">
+  <button data-ui="button" type="button">Actions</button>
+  <div data-ui="popover" data-popover-state="open" data-menu-slot="popover">…</div>
+</div>
+```
+
+This is the look only. There is no top layer or focus handling, and neither Escape nor a click outside closes it. Publish a real `popover`.
+
+The kit doesn't position a preview, so place it on the canvas yourself. The gap to the trigger is kept as a margin. Give the canvas `--position: relative; --display: flex; --overflow: clip` and a height. `--open` tiers don't react to a preview. To preview a [dialog](/api/primitives/dialog/#previews-in-a-page-editor), use its own form.
+
 ## Attributes
 
 {% attributes primitive="popover" /%}

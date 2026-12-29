@@ -19,6 +19,14 @@ primitive: tabs
 
 {% behavior primitive="tabs" /%}
 
+## Matching the segmented control
+
+{% callout type="warning" title="Unreleased" %}
+The shared hooks ship in the next release with the segmented control.
+{% /callout %}
+
+Where `segmented-control.css` is loaded, the track, indicator, and label hooks default to the [segmented control's](/api/primitives/segmented-control/). Set `--ui-segmented-control-track-bg` and both change, or set `--ui-tabs-track-bg` to change tabs alone. The indicator and label radii are the exception. Tabs work those out from their own track, so the corners stay concentric.
+
 ## Attributes
 
 {% attributes primitive="tabs" /%}

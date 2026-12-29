@@ -24,4 +24,39 @@ order: 3
 
 It outranks every other state, has no `--group-*` form, and works without a base where the utility has a default (`--opacity`, `--filter`, `--backdrop-filter`, `--scale`, `--translate`, `--rotate`). The formatter writes it first among its utility's lines.
 
+## Staggered children
+
+An element also starts there when something around it opens. So a child of a group, popover, or dialog animates in each time its parent goes from `display: none` to visible. Give each child a longer `--transition-delay` to stagger them.
+
+```html
+<button data-ui="button" type="button" popovertarget="share">Share</button>
+<div id="share" popover>
+  <p style="--opacity--starting: 0; --opacity: 1; --transition: opacity 0.3s">Copy link</p>
+  <p
+    style="
+      --opacity--starting: 0;
+      --opacity: 1;
+      --transition: opacity 0.3s;
+      --transition-delay: 60ms;
+    "
+  >
+    Email
+  </p>
+  <p
+    style="
+      --opacity--starting: 0;
+      --opacity: 1;
+      --transition: opacity 0.3s;
+      --transition-delay: 120ms;
+    "
+  >
+    Message
+  </p>
+</div>
+```
+
+The parent has to leave `display: none`. Changing its opacity or visibility doesn't replay the children.
+
+## Utilities without a starting tier
+
 Some utilities have no starting tier, because an entry value has no use there. Their property is discrete or not animatable: `--transition`, `--transition-duration`, `--transition-delay`, `--animation`, the anchor utilities, `--text-wrap`, `--text-decoration`, `--border-style`, and `--mix-blend`. `--z` has none either: an element enters in the stacking order it rests in.

@@ -25,3 +25,15 @@ Links inside [prose](/api/primitives/prose/) are underlined for you. Anywhere el
 ```
 
 Set the color with the `--text` utility, and remove the underline with `--text-decoration: none`. A link that acts like a control is a [button](/api/primitives/button/) with the `link` variant.
+
+## Current page
+
+{% callout type="warning" title="Unreleased" %}
+`--ui-link-text--current` ships in the next release. Version 0.17.2, the one on npm, ignores it.
+{% /callout %}
+
+`--ui-link-text--current` colors a link to the page being viewed, the one with `aria-current="page"`. It is unset by default, so the link keeps its color. Set it on `:root` or on the element around the links.
+
+## Hooks
+
+{% hooks primitive="link" /%}

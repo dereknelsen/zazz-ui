@@ -15,6 +15,27 @@ primitive: navigation-menu
 
 {% examples primitive="navigation-menu" /%}
 
+## Current page in a panel
+
+A trigger or top-level link is a [button](/api/primitives/button/), so `--ui-button-bg--current` reaches it. The `link` slots inside a panel aren't buttons. Mark the current one with `aria-current="page"` and give the links the `--bg--current` tier.
+
+```html
+<a
+  href="/analytics/"
+  data-navigation-menu-slot="link"
+  aria-current="page"
+  style="--bg--current: var(--color-muted)"
+>
+  Analytics
+</a>
+```
+
+Leave out the `--bg` base here. The tier works without it, and a base would cover the link's hover color.
+
+## Previews
+
+To draw the open panel on a page editor's canvas, use the [popover preview form](/api/primitives/popover/#previews-in-a-page-editor).
+
 ## Attributes
 
 {% attributes primitive="navigation-menu" /%}

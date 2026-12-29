@@ -12,9 +12,11 @@ Color and effects utilities take a state tier: `--bg: var(--color-background); -
 | --- | --- |
 | `starting` | the element's `@starting-style`; see [starting](/api/modifiers/starting/) |
 | `disabled` | `:disabled`, `[aria-disabled="true"]` |
+| `checked-active` | `:active` while checked |
 | `active` | `:active` |
 | `focus-visible` | `:focus-visible` |
 | `focus-within` | `:focus-within` |
+| `checked-hover` | `:hover` while checked, only where the device can hover |
 | `hover` | `:hover`, only where the device can hover |
 | `checked` | `:checked`, `[aria-checked="true"]` |
 | `current` | `[aria-current]` with any value but `"false"`: the current page, step, or location |
@@ -25,3 +27,29 @@ Two consequences:
 
 - **A tier needs a base.** `--text--hover: red` alone does nothing on a plain element; write the base first. The utilities that work tier-only (padding, `--bg`, opacity, filters and blending, the transforms, shadow and the ring utilities, and a handful of layout utilities with a natural default) are flagged in the [utility tables](/api/utilities/); `--bg--hover: var(--color-muted)` alone paints a plain element on hover. Where a primitive sets the property itself, its value wins over a tier alone unless the primitive reads that utility (a button reads `--bg`, a popover does not).
 - **A utility on a primitive flattens its states.** `--bg: red` on a button is red on hover too, because the utility outranks the button's own `:hover` rule. To keep the primitive's behavior, set its state hook instead: `--ui-button-bg--hover`.
+
+## Checked and hovered
+
+{% callout type="warning" title="Unreleased" %}
+`--checked-hover` and `--checked-active` ship in the next release. Version 0.17.2, the one on npm, ignores them.
+{% /callout %}
+
+`--hover` beats `--checked`, so an option that is on takes the plain hover color under the pointer. `--checked-hover` and `--checked-active` give it one of its own. The element has to match `:checked` or `[aria-checked="true"]` itself.
+
+```html
+<button
+  type="button"
+  role="checkbox"
+  aria-checked="true"
+  style="
+    --bg: transparent;
+    --bg--checked-hover: var(--color-primary-700);
+    --bg--hover: var(--color-muted);
+    --bg--checked: var(--color-primary-600);
+  "
+>
+  …
+</button>
+```
+
+Only color and effects utilities take these two tiers, and they have no `--group-*` form. They don't fire on a [toggle](/api/primitives/toggle/), which keeps its state on the input inside it. Use `--ui-toggle-bg--checked-hover` there. The kit's [checkbox](/api/primitives/checkbox/) and [radio](/api/primitives/radio/) have hooks for the same states.

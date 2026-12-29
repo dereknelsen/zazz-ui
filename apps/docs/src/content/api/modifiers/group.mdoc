@@ -17,6 +17,8 @@ Mark an ancestor `data-ui="group"`, or use the [`<ui-group>`](/api/primitives/gr
 </article>
 ```
 
-The group form exists for every interaction state (`hover`, `active`, `focus-visible`, `focus-within`, `disabled`, `checked`, `current`, `open`). `starting` and `stuck` have no group form: the trigger is the element's own first style, or the sticky container.
+The group form exists for every interaction state (`hover`, `active`, `focus-visible`, `focus-within`, `disabled`, `checked`, `current`, `open`). `starting`, `stuck`, `checked-hover`, and `checked-active` have none.
+
+Children can still animate in when their group appears. `--opacity--starting` on the child is enough. See [starting style](/api/modifiers/starting/#staggered-children) for an example.
 
 Named groups (`data-group-name`) are reserved and not implemented.

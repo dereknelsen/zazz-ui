@@ -19,6 +19,34 @@ primitive: fields
 
 iOS zooms the page to any focused control whose text renders under 16px, and `--ui-field-font-size` is `--font-size-sm` (about 12.8px). Rather than forcing 16px fields everywhere, the kit raises the token to `max(16px, var(--font-size-sm))` inside `@supports (-webkit-touch-callout: none)`, which only iOS browsers match. Desktop and Android keep the smaller type; an iPhone gets 16px controls and never zooms. Set `--ui-field-font-size` yourself and the override still applies on iOS, so a smaller value there is not possible without reintroducing the zoom.
 
+## A value beside the label
+
+{% callout type="warning" title="Unreleased" %}
+The `value` slot ships in the next release. Version 0.17.2, the one on npm, ignores it.
+{% /callout %}
+
+`data-field-slot="value"` is a small, muted reading at the end of the label's row, for a slider, a meter, or a progress bar. Put it inside the label when it is part of the name.
+
+```html
+<div data-ui="field">
+  <label data-field-slot="label" for="storage">
+    Storage
+    <span data-field-slot="value">52/100 GB</span>
+  </label>
+  <meter data-ui="meter" id="storage" value="52" min="0" max="100">52/100 GB</meter>
+</div>
+```
+
+For an `<output>` that changes as the control moves, make it a child of the field instead, so the control's name stays the same. The browser doesn't write a range input's value anywhere, so the page has to update it.
+
+```html
+<div data-ui="field">
+  <label data-field-slot="label" for="volume">Volume</label>
+  <output data-field-slot="value" for="volume">50%</output>
+  <input type="range" id="volume" name="volume" value="50" />
+</div>
+```
+
 ## Attributes
 
 {% attributes primitive="fields" /%}

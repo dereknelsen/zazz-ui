@@ -27,6 +27,32 @@ Mark its direct children with `data-card-slot`:
 
 {% examples primitive="card" /%}
 
+## Link and button cards
+
+{% callout type="warning" title="Unreleased" %}
+The state hooks and the focus ring ship in the next release. Version 0.17.2, the one on npm, ignores the hooks.
+{% /callout %}
+
+A card can itself be a link (`<a data-ui="card" href="…">`) or a `<button>`. It then takes `--hover`, `--active`, and `--focus-visible` hooks for `--ui-card-bg`, `--ui-card-border-color`, and `--ui-card-shadow`, and draws the kit's focus ring.
+
+```html
+<a
+  href="/reports/migration/"
+  data-ui="card"
+  data-card-variant="outline"
+  style="
+    --ui-card-border-color--hover: var(--color-foreground);
+    --ui-card-shadow--hover: var(--shadow-md);
+  "
+>
+  <h3 data-card-slot="body">Migration patterns</h3>
+</a>
+```
+
+The hooks are unset by default, so a link card looks like any other until you set one. They do nothing on a card that only contains a link. A link card can't hold other links or buttons.
+
+To remove a card's shadow, set `--ui-card-shadow: 0 0 transparent`. `none` isn't valid in a list of shadows, and the focus ring is part of that list.
+
 ## Attributes
 
 {% attributes primitive="card" /%}

@@ -15,6 +15,20 @@ primitive: radio
 
 {% examples primitive="radio" /%}
 
+## Hovering while checked
+
+{% callout type="warning" title="Unreleased" %}
+These hooks ship in the next release. Version 0.17.2, the one on npm, ignores them.
+{% /callout %}
+
+A checked radio looks the same when it is hovered or pressed. To change that, set `--ui-radio-bg--checked-hover` and `--ui-radio-bg--checked-active`, or the `border-color` hooks with the same endings. They are unset by default.
+
+```css
+:root {
+  --ui-radio-bg--checked-hover: lch(from var(--color-primary) var(--state-l-hover) c h);
+}
+```
+
 ## Attributes
 
 {% attributes primitive="radio" /%}

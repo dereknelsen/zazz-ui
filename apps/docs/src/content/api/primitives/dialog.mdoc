@@ -39,6 +39,29 @@ Below the `sm` band on a touch screen (a narrow desktop window keeps its preset)
 
 The content slot is a three-row grid, and each slot owns its row whatever the order it comes in: the header on top, the body in the flexible middle, the footer at the bottom. A tall body scrolls on its own, inside the dialog's height cap, so the header, the footer, and the close button hold still around it; that is true of a dialog with a body and nothing else too.
 
+## Previews in a page editor
+
+{% callout type="warning" title="Unreleased" %}
+The preview form ships in the next release. Version 0.17.2, the one on npm, ignores `data-dialog-state` and `dialog-backdrop`.
+{% /callout %}
+
+A page editor can't open a real dialog on its canvas, because a modal goes to the top layer and makes the rest of the editor inert. So the kit can draw one on a plain element. `data-dialog-state="open"` shows it, and any other value hides it. `data-ui="dialog-backdrop"` draws the backdrop and goes before the dialog.
+
+```html
+<div style="--position: relative; --display: flex; --overflow: clip; --h: 120">
+  <div data-ui="dialog-backdrop" data-dialog-state="open"></div>
+  <div data-ui="dialog" data-dialog-state="open">
+    <div data-dialog-slot="content">…</div>
+  </div>
+</div>
+```
+
+This is the look only. It has no focus trap, Escape doesn't close it, and it isn't in the top layer. Publish a real `<dialog>`, which ignores the state attribute.
+
+The kit doesn't position a preview, so the canvas does. Use `--position: relative; --display: flex; --overflow: clip` and give it a height, as above. Grid won't center the dialog. A [sheet](/api/primitives/sheet/) previews the same way with `data-ui="dialog sheet"`, and keeps its side. A drawer has no preview form unless it is a `dialog drawer`.
+
+`--open` tiers such as `--opacity--open` don't react to a preview.
+
 ## Attributes
 
 {% attributes primitive="dialog" /%}

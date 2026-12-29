@@ -19,6 +19,20 @@ primitive: combobox
 
 {% behavior primitive="combobox" /%}
 
+## Required
+
+{% callout type="warning" title="Unreleased" %}
+Before the next release, `required` checks the input's text instead of the selection, so a multiselect never passes. The `required` property is new too.
+{% /callout %}
+
+Put `required` on the visible input, the one with `role="combobox"`. The selection decides whether it passes, in both variants. Text that was typed but never picked doesn't count, and a multiselect passes once one option is selected. The message is the browser's own, in the reader's language.
+
+A multiselect's input stays empty, so the script takes its `required` attribute off while something is selected and keeps `aria-required="true"`. To change the rule from a script, set the element's `required` property, which works whether or not the attribute is there.
+
+```js
+document.querySelector("ui-combobox").required = false;
+```
+
 ## Attributes
 
 {% attributes primitive="combobox" /%}

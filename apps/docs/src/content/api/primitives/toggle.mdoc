@@ -15,6 +15,28 @@ primitive: toggle
 
 {% examples primitive="toggle" /%}
 
+## Content that follows the state
+
+{% callout type="warning" title="Unreleased" %}
+The slots and the `--focus-visible` hooks ship in the next release. Version 0.17.2, the one on npm, ignores them.
+{% /callout %}
+
+Put `data-toggle-slot="unchecked"` and `"checked"` on direct children to swap an icon or a word with the state. CSS does the swap. Anything outside the two slots always shows.
+
+```html
+<label data-ui="toggle" data-toggle-size="icon">
+  <input type="checkbox" name="mute" aria-label="Mute notifications" />
+  <span data-toggle-slot="unchecked"><svg aria-hidden="true">…</svg></span>
+  <span data-toggle-slot="checked"><svg aria-hidden="true">…</svg></span>
+</label>
+```
+
+Give an icon toggle one fixed `aria-label`, on its input. A screen reader already says whether the box is checked, so "Mute notifications, checked" is clear. If the name changes to "Unmute notifications" as well, the two contradict each other.
+
+## Focus
+
+`--ui-toggle-bg--focus-visible`, `--ui-toggle-text--focus-visible`, and `--ui-toggle-border-color--focus-visible` follow the [button's](/api/primitives/button/) hooks of the same names, which are unset. They apply only while the toggle is off. A checked toggle keeps its checked colors under the focus ring, so focus never hides whether it is on.
+
 ## Attributes
 
 {% attributes primitive="toggle" /%}

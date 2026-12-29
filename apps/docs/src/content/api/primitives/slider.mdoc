@@ -1,6 +1,6 @@
 ---
 title: "Slider"
-description: "The native range input, restyled."
+description: "The native range input, restyled, and two of them on one track."
 section: Primitives
 sectionOrder: 5
 order: 0
@@ -14,6 +14,47 @@ primitive: slider
 ## Examples
 
 {% examples primitive="slider" /%}
+
+## Behavior
+
+{% behavior primitive="slider" /%}
+
+## A range with two handles
+
+{% callout type="warning" title="Unreleased" %}
+`<ui-slider>` ships in the next release. Version 0.17.2, the one on npm, doesn't have it.
+{% /callout %}
+
+`<ui-slider>` puts two range inputs on one track, with the fill between them. Mark them `data-slider-slot="start"` and `"end"`, and give both the same `min`, `max`, and `step`.
+
+```html
+<ui-slider role="group" aria-label="Price">
+  <input
+    type="range"
+    data-slider-slot="start"
+    name="price-min"
+    min="0"
+    max="1000"
+    value="150"
+    aria-label="Lowest price"
+  />
+  <input
+    type="range"
+    data-slider-slot="end"
+    name="price-max"
+    min="0"
+    max="1000"
+    value="600"
+    aria-label="Highest price"
+  />
+</ui-slider>
+```
+
+A screen reader meets two sliders, so each input needs its own `aria-label`, and the pair needs a name on the group. Each also needs its own `name` to submit.
+
+Both inputs work with the keyboard and submit without the script. The script draws the fill, stops the handles from crossing, and lets a press on the track move the nearest handle. A single range input doesn't need the element.
+
+To show the value beside the label, use the field's [`value` slot](/api/primitives/fields/#a-value-beside-the-label).
 
 ## Attributes
 
