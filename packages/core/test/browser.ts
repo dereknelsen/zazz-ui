@@ -104,14 +104,16 @@ export async function tabTo(el: HTMLElement): Promise<void> {
 }
 
 /**
- * Moves the pointer to the page's bottom corner. It stays where the last test left it,
- * so a test that reads resting styles parks it first.
+ * Moves the pointer to the page's right edge, halfway down. It stays where the last test
+ * left it, so a test that reads resting styles parks it first. Not the bottom corner: the
+ * test frame is taller than the window until Vitest scales it to fit, and a hover there waits
+ * for a spot that is off screen.
  */
 export async function parkPointer(): Promise<void> {
   const spot = document.createElement("div");
   // the id gives the locator something only this element has: by position, it can match another
   spot.id = "park-pointer";
-  spot.style.cssText = "position: fixed; inset: auto 0 0 auto; inline-size: 2px; block-size: 2px";
+  spot.style.cssText = "position: fixed; inset: 50% 0 auto auto; inline-size: 2px; block-size: 2px";
   document.body.append(spot);
   await userEvent.hover(spot);
   spot.remove();
