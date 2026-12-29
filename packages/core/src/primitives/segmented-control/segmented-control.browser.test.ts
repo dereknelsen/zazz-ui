@@ -6,9 +6,17 @@
  * order, and keyboard, disabled, and unchecked behavior.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { commands, server, userEvent } from "vite-plus/test/browser/context";
-import { frame, mount, settled, style, useCss, useKit } from "../../../test/browser.ts";
+import {
+  frame,
+  mount,
+  parkPointer,
+  settled,
+  style,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 
 const held = commands as unknown as {
   emulateTouch(enabled: boolean): Promise<void>;
@@ -43,6 +51,7 @@ function covers(root: Element, label: Element, note: string): void {
 }
 
 describe("segmented control", () => {
+  beforeEach(parkPointer);
   useKit();
   useCss(`*, *::before, *::after { transition: none !important; }`);
 
@@ -186,6 +195,7 @@ describe("segmented control", () => {
 });
 
 describe("the sliding indicator", () => {
+  beforeEach(parkPointer);
   useKit();
 
   it("travels to the new label instead of jumping", async () => {

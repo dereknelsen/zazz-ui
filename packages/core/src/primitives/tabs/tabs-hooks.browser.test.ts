@@ -7,8 +7,8 @@
  * loads tabs.css without segmented-control.css gets the same look from the fallbacks.
  */
 
-import { afterEach, describe, expect, it } from "vite-plus/test";
-import { KIT_FILES, mount, style, useCss, useKit } from "../../../test/browser.ts";
+import { beforeEach, afterEach, describe, expect, it } from "vite-plus/test";
+import { KIT_FILES, mount, parkPointer, style, useCss, useKit } from "../../../test/browser.ts";
 
 /** The hooks as tabs.css declared them before they moved. */
 const BEFORE = `:root {
@@ -127,6 +127,7 @@ describe.each([
 });
 
 describe("the tabs hooks and the segmented control's", () => {
+  beforeEach(parkPointer);
   useKit();
   useCss(`*, *::before, *::after { transition: none !important; }`);
   afterEach(() => {

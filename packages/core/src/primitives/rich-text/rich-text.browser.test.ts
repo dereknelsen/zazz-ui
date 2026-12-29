@@ -5,9 +5,17 @@
  * validity, and disabled state drawn on it, and heights from one line to a tall area.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser/context";
-import { mount, scale, settled, style, useCss, useKit } from "../../../test/browser.ts";
+import {
+  mount,
+  parkPointer,
+  scale,
+  settled,
+  style,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 import line from "./rich-text-line.html?raw";
 
 const field = (attrs = "", rootStyle = "", content = "<p>Text</p>") =>
@@ -20,6 +28,7 @@ const contentOf = (root: Element) =>
 
 describe("rich text", () => {
   useKit();
+  beforeEach(parkPointer);
   useCss(`[data-ui~="rich-text"], [data-ui~="textarea"] { transition: none !important; }`);
 
   it("draws the same surface, border, and radius as a textarea", () => {
