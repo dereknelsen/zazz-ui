@@ -38,7 +38,7 @@
        can load tabs.css without segmented-control.css; keep the two in step. The two radii
        below are the exception: they are worked out from the track hooks beside them, so a
        theme that sets only --ui-tabs-track-p still gets concentric corners. */
-    --ui-tabs-gap: var(--ui-field-option-gap);
+    --ui-tabs-gap: var(--ui-field-gap);
     --ui-tabs-track-p: var(--ui-segmented-control-track-p, var(--ui-field-inset-p));
     --ui-tabs-track-radius: var(--ui-segmented-control-track-radius, var(--ui-field-radius));
     --ui-tabs-track-corner-shape: var(
