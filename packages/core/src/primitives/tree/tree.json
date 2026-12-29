@@ -1,0 +1,85 @@
+{
+  "name": "tree",
+  "summary": "tree.css: Tree ([data-ui~=\"tree\"] on a <ul> or <ol>; slots item, marker, label, actions), with data-tree-variant=\"selectable\" A nested list of rows. A branch is a native <details> whose <summary> is the row and whose nested list holds the children; a leaf's row is one <a>, <button>, <label>, or <span>. The actions sit beside the row, outside the <details>, so they are never a control inside a control and stay when the branch is closed. A split row is a link, button, or label before a <details> whose <summary> holds only the marker, so the marker opens the branch and the rest of the row does its own job. The selectable variant builds on it, the way a toggle does: the label wraps a native radio (one choice) or checkbox (many) that is hidden but focusable, and a checked one highlights its row and, more faintly, everything under it.",
+  "identities": [
+    "tree"
+  ],
+  "tags": [],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-tree-gap": "var(--ui-field-option-gap)",
+      "--ui-tree-row-gap": "calc(var(--spacing) * 1.5)"
+    },
+    "Box Model & Sizing": {
+      "--ui-tree-actions-min-h": "calc(var(--spacing) * 6)",
+      "--ui-tree-group-pl": "calc(var(--spacing) * 2)",
+      "--ui-tree-icon-size": "var(--ui-field-icon-size)",
+      "--ui-tree-leaf-pl": "initial",
+      "--ui-tree-marker-size": "calc(var(--spacing) * 4)",
+      "--ui-tree-row-min-h": "calc(var(--spacing) * 8)",
+      "--ui-tree-row-px": "calc(var(--spacing) * 2)"
+    },
+    "Typography": {
+      "--ui-tree-row-font-size": "var(--font-size-sm)"
+    },
+    "Color & Backgrounds": {
+      "--ui-tree-group-bg--checked": "color-mix(in oklch, var(--color-muted) 50%, transparent)",
+      "--ui-tree-marker-color": "var(--color-muted-foreground)",
+      "--ui-tree-row-bg--checked": "var(--color-muted)",
+      "--ui-tree-row-bg--current": "var(--color-muted)",
+      "--ui-tree-row-bg--hover": "var(--color-muted)",
+      "--ui-tree-row-text": "var(--color-foreground)",
+      "--ui-tree-row-text--current": "initial"
+    },
+    "Borders & Outlines": {
+      "--ui-tree-group-border-color": "transparent",
+      "--ui-tree-row-corner-shape": "var(--radius-corner-shape)",
+      "--ui-tree-row-radius": "var(--radius-md)"
+    },
+    "Visual Effects": {
+      "--ui-tree-actions-opacity": "0"
+    }
+  },
+  "attributes": {
+    "data-tree-variant": [
+      "selectable"
+    ]
+  },
+  "slots": {
+    "data-tree-slot": [
+      "actions",
+      "item",
+      "label",
+      "marker"
+    ]
+  },
+  "states": {},
+  "requires": [
+    "accordion",
+    "badge",
+    "button",
+    "checkbox",
+    "fields",
+    "menu"
+  ],
+  "files": {
+    "css": [
+      "primitives/tree/tree.css"
+    ],
+    "js": [
+      "primitives/tree/tree.js"
+    ],
+    "base": [
+      "behaviors/hotkeys.js",
+      "behaviors/list-navigation.js"
+    ],
+    "examples": [
+      "primitives/tree/tree.html",
+      "primitives/tree/tree-navigation.html",
+      "primitives/tree/tree-guides.html",
+      "primitives/tree/tree-checkbox.html",
+      "primitives/tree/tree-selectable.html",
+      "primitives/tree/tree-selectable-multiple.html"
+    ]
+  }
+}

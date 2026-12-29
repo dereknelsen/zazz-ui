@@ -765,6 +765,22 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     ],
     data: "primitives/tooltip/tooltip.json",
   },
+  tree: {
+    css: ["primitives/tree/tree.css"],
+    js: ["primitives/tree/tree.js"],
+    base: ["behaviors/hotkeys.js", "behaviors/list-navigation.js"],
+    primitives: ["accordion", "badge", "button", "checkbox", "fields", "menu"],
+    bare: [],
+    examples: [
+      "primitives/tree/tree.html",
+      "primitives/tree/tree-navigation.html",
+      "primitives/tree/tree-guides.html",
+      "primitives/tree/tree-checkbox.html",
+      "primitives/tree/tree-selectable.html",
+      "primitives/tree/tree-selectable-multiple.html",
+    ],
+    data: "primitives/tree/tree.json",
+  },
   utilities: {
     css: [],
     js: [],
@@ -967,6 +983,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "toggle",
   "toggle-group",
   "accordion",
+  "tree",
   "table",
   "progress",
   "meter",
@@ -1063,7 +1080,8 @@ export type ExampleScript =
   | "password"
   | "slider"
   | "tabs"
-  | "toaster";
+  | "toaster"
+  | "tree";
 
 /**
  * Emitted script files (relative to the package `src/` root) that implement each
@@ -1117,4 +1135,5 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   slider: ["primitives/slider/slider.js"],
   tabs: ["behaviors/list-navigation.js", "primitives/tabs/tabs.js"],
   toaster: ["behaviors/gesture.js", "primitives/toaster/toaster.js"],
+  tree: ["behaviors/hotkeys.js", "behaviors/list-navigation.js", "primitives/tree/tree.js"],
 };

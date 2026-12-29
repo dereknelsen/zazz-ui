@@ -3,7 +3,8 @@
 /**
  * @fileoverview List navigation: the keys that move through a list of items.
  * @description The decision half of arrow-key navigation, shared by the
- * tabs, the menu, and the typeahead engine (autocomplete, combobox, command).
+ * tabs, the menu, the tree, and the typeahead engine (autocomplete, combobox,
+ * command).
  *
  * A key press is two questions, and each has one function:
  *
@@ -11,7 +12,8 @@
  *   orientation are `next` and `previous`, mirrored in RTL for a horizontal
  *   list; Home and End are `first` and `last`. Any other key is `null`, so the
  *   caller returns before it calls `preventDefault()`.
- * - `stepIndex()`: where does that step land? Lists wrap at both ends.
+ * - `stepIndex()`: where does that step land? Lists wrap at both ends (the
+ *   tree stops there, so it finds its own).
  *
  * The primitive owns everything else: which elements are items, and what
  * moving means there (focus a link, check a radio, set

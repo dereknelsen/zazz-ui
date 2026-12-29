@@ -223,6 +223,10 @@
     "tooltip": {
       "primitive": "tooltip",
       "file": "primitives/tooltip/tooltip.css"
+    },
+    "tree": {
+      "primitive": "tree",
+      "file": "primitives/tree/tree.css"
     }
   },
   "tags": {
@@ -264,10 +268,13 @@
         "uses": [
           "::details-content: native open/close block-size transition (reset layer)",
           "--_touch-min (touch screens): the summary row grows to the touch floor",
-          "interpolate-size: allow-keywords (from _variables.css; required for block-size: 0 -> auto transitions)"
+          "interpolate-size: allow-keywords (from _variables.css): block-size 0 -> auto. Without it (Safari, Firefox) a grid row grows from 0fr to 1fr, when the content after the summary is one element. Safari hides closed content at once, so closing still snaps there"
         ],
         "tokens": [
           "--ui-accordion-* (@layer variables; named after the utilities they back)"
+        ],
+        "consumedby": [
+          "tree.css (the details and summary reset)"
         ]
       }
     },
@@ -355,7 +362,7 @@
           "--ui-badge-* (@layer variables; hooks are named after the utilities they back)"
         ],
         "consumedby": [
-          "combobox.css (selection tags)"
+          "combobox.css (selection tags), tree.css (--ui-badge-h, --ui-badge-radius)"
         ]
       }
     },
@@ -398,7 +405,7 @@
           "--ui-button-* (@layer variables; hooks are named after the utilities they back; metrics default to the --ui-field-* family)"
         ],
         "consumedby": [
-          "toggle.css, select.css, button-group.css, autocomplete.css, combobox.css, command.css, lightbox.css, menu.css, navigation-menu.css, popover.css"
+          "toggle.css, select.css, button-group.css, autocomplete.css, combobox.css, command.css, lightbox.css, menu.css, navigation-menu.css, popover.css, tree.css (--ui-button-min-h and --ui-button-radius in the actions slot)"
         ]
       }
     },
@@ -674,7 +681,7 @@
           "--ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)"
         ],
         "consumedby": [
-          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap), rating.css (label text)"
+          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, tree.css (icon size and option gap), button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap), rating.css (label text)"
         ]
       }
     },
@@ -1493,6 +1500,32 @@
         ],
         "tokens": [
           "--ui-tooltip-* (@layer variables; read on the content slot)"
+        ]
+      }
+    },
+    "primitives/tree/tree.css": {
+      "summary": "tree.css: Tree ([data-ui~=\"tree\"] on a <ul> or <ol>; slots item, marker, label, actions), with data-tree-variant=\"selectable\" A nested list of rows. A branch is a native <details> whose <summary> is the row and whose nested list holds the children; a leaf's row is one <a>, <button>, <label>, or <span>. The actions sit beside the row, outside the <details>, so they are never a control inside a control and stay when the branch is closed. A split row is a link, button, or label before a <details> whose <summary> holds only the marker, so the marker opens the branch and the rest of the row does its own job. The selectable variant builds on it, the way a toggle does: the label wraps a native radio (one choice) or checkbox (many) that is hidden but focusable, and a checked one highlights its row and, more faintly, everything under it.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css (removes list styles), _properties.css (--_*-resolved, --_focus-shadow), fields.css (--ui-field-option-gap, --ui-field-icon-size), button.css (--ui-button-min-h, --ui-button-radius), badge.css (--ui-badge-h, --ui-badge-radius), accordion.css (the details and summary reset, which opens and closes a branch)"
+        ],
+        "uses": [
+          "subgrid: the row and the actions share a grid row, and the children sit under both",
+          ":has(> …): lights up a row from the link, summary, or input in it, never from a child",
+          ":dir(rtl): the marker points, and turns, the other way",
+          "--_touch-min (touch screens): rows and split toggles grow to the touch floor, and every label moves in to match",
+          "corner-shape: superellipse corners; unsupported browsers keep plain rounded corners",
+          "print-color-adjust: exact, because printing drops the backgrounds that mark the current and checked rows",
+          "forced-colors: outlines the current and checked rows, because the mode drops the backgrounds. It also draws transparent borders, so guide lines always show there"
+        ],
+        "tokens": [
+          "--ui-tree-* (@layer variables)"
+        ],
+        "see": [
+          "tree.ts: optional keys (the ARIA tree view's), expand all, collapse all, and reveal"
         ]
       }
     }
@@ -5073,6 +5106,90 @@
     "--ui-tooltip-translate--start": {
       "value": "0, 0.25em, 0",
       "file": "primitives/tooltip/tooltip.css"
+    },
+    "--ui-tree-actions-min-h": {
+      "value": "calc(var(--spacing) * 6)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-actions-opacity": {
+      "value": "0",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-gap": {
+      "value": "var(--ui-field-option-gap)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-group-bg--checked": {
+      "value": "color-mix(in oklch, var(--color-muted) 50%, transparent)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-group-border-color": {
+      "value": "transparent",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-group-pl": {
+      "value": "calc(var(--spacing) * 2)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-icon-size": {
+      "value": "var(--ui-field-icon-size)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-leaf-pl": {
+      "value": "initial",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-marker-color": {
+      "value": "var(--color-muted-foreground)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-marker-size": {
+      "value": "calc(var(--spacing) * 4)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-bg--checked": {
+      "value": "var(--color-muted)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-bg--current": {
+      "value": "var(--color-muted)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-bg--hover": {
+      "value": "var(--color-muted)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-font-size": {
+      "value": "var(--font-size-sm)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-gap": {
+      "value": "calc(var(--spacing) * 1.5)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-min-h": {
+      "value": "calc(var(--spacing) * 8)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-px": {
+      "value": "calc(var(--spacing) * 2)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-radius": {
+      "value": "var(--radius-md)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-text": {
+      "value": "var(--color-foreground)",
+      "file": "primitives/tree/tree.css"
+    },
+    "--ui-tree-row-text--current": {
+      "value": "initial",
+      "file": "primitives/tree/tree.css"
     }
   },
   "tokens": {

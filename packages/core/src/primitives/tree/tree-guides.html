@@ -1,0 +1,119 @@
+<div
+  style="
+    --display: grid;
+    --gap: 3;
+    --w: 100%;
+    --max-w: 80;
+  "
+>
+  <div
+    style="
+      --display: flex;
+      --gap: 2;
+    "
+  >
+    <button data-ui="button" type="button" commandfor="tree-guides" command="--tree-expand-all">
+      Expand all</button
+    ><button data-ui="button" type="button" commandfor="tree-guides" command="--tree-collapse-all">
+      Collapse all
+    </button>
+  </div>
+  <ul
+    data-ui="tree"
+    id="tree-guides"
+    role="list"
+    aria-label="Departments"
+    style="--ui-tree-group-border-color: var(--color-border)"
+  >
+    <li data-tree-slot="item">
+      <details open>
+        <summary>
+          <svg
+            data-tree-slot="marker"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="96 48 176 128 96 208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span data-tree-slot="label">Design</span>
+        </summary>
+        <ul role="list">
+          <li data-tree-slot="item">
+            <details open>
+              <summary>
+                <svg
+                  data-tree-slot="marker"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 256 256"
+                  aria-hidden="true"
+                >
+                  <rect width="256" height="256" fill="none" />
+                  <polyline
+                    points="96 48 176 128 96 208"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  /></svg
+                ><span data-tree-slot="label">Brand</span>
+              </summary>
+              <ul role="list">
+                <li data-tree-slot="item">
+                  <a href="#"><span data-tree-slot="label">Identity</span></a>
+                </li>
+                <li data-tree-slot="item">
+                  <a href="#"><span data-tree-slot="label">Motion</span></a>
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li data-tree-slot="item">
+            <a href="#"><span data-tree-slot="label">Research</span></a>
+          </li>
+        </ul>
+      </details>
+    </li>
+    <li data-tree-slot="item">
+      <details>
+        <summary>
+          <svg
+            data-tree-slot="marker"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="96 48 176 128 96 208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span data-tree-slot="label">Engineering</span>
+        </summary>
+        <ul role="list">
+          <li data-tree-slot="item">
+            <a href="#"><span data-tree-slot="label">Platform</span></a>
+          </li>
+          <li data-tree-slot="item">
+            <a href="#"><span data-tree-slot="label">Web</span></a>
+          </li>
+        </ul>
+      </details>
+    </li>
+    <li data-tree-slot="item">
+      <a href="#"><span data-tree-slot="label">Finance</span></a>
+    </li>
+  </ul>
+</div>

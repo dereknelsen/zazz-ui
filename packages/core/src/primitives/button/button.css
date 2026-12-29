@@ -13,7 +13,8 @@
  *             invisible ::after hit area (input-group.css, password-group.css)
  * @tokens     --ui-button-* (@layer variables; hooks are named after the utilities they back; metrics default to the --ui-field-* family)
  * @consumedby toggle.css, select.css, button-group.css, autocomplete.css, combobox.css,
- *             command.css, lightbox.css, menu.css, navigation-menu.css, popover.css
+ *             command.css, lightbox.css, menu.css, navigation-menu.css, popover.css,
+ *             tree.css (--ui-button-min-h and --ui-button-radius in the actions slot)
  *
  * Every utility-backed declaration reads one chain, highest first:
  *   var(--_<utility>-resolved, var(--_button-<utility>, var(--ui-button-<utility>)))

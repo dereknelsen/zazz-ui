@@ -12,7 +12,7 @@
  */
 
 import { afterAll, beforeAll } from "vite-plus/test";
-import { page, server, userEvent } from "vite-plus/test/browser/context";
+import { commands, page, server, userEvent } from "vite-plus/test/browser/context";
 import { BREAKPOINT_REM, type Breakpoint } from "../src/base/utilities.ts";
 
 const cssFiles = import.meta.glob("../src/**/*.css", {
@@ -89,6 +89,41 @@ export async function settled(el: Element): Promise<void> {
 }
 
 /**
+ * Puts the page in its `from` state, runs `change`, and calls `read` with every transition it
+ * started held at 10%, 30%, 50%, 70%, and 90% of the way, then with them done. A long duration
+ * and a negative delay hold them, so a slow machine can't skip the frames in between, and
+ * `getAnimations()` doesn't list the transitions on `::details-content`.
+ */
+export async function throughTransitions<T>(
+  from: () => void,
+  change: () => void,
+  read: () => T,
+): Promise<T[]> {
+  const sheet = document.createElement("style");
+  const all = "*, *::before, *::after, ::details-content";
+  document.head.append(sheet);
+  const seen: T[] = [];
+  const done = async () => {
+    sheet.textContent = `${all} { transition: none !important; }`;
+    await frame();
+  };
+  for (const at of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+    await done();
+    from();
+    await frame();
+    sheet.textContent = `${all} { transition-duration: 1000s !important; transition-delay: ${at * -1000}s !important; }`;
+    await frame();
+    change();
+    await frame();
+    seen.push(read());
+  }
+  await done();
+  seen.push(read());
+  sheet.remove();
+  return seen;
+}
+
+/**
  * Keyboard focus on `el` with `:focus-visible` matching and its transitions settled.
  * Tab reaches it in Chromium and Firefox; WebKit skips buttons on Tab (the macOS
  * "Tab to all controls" default), where a focus() after the key press still counts
@@ -104,19 +139,11 @@ export async function tabTo(el: HTMLElement): Promise<void> {
 }
 
 /**
- * Moves the pointer to the page's right edge, halfway down. It stays where the last test
- * left it, so a test that reads resting styles parks it first. Not the bottom corner: the
- * test frame is taller than the window until Vitest scales it to fit, and a hover there waits
- * for a spot that is off screen.
+ * Moves the pointer off the page, or to its very edge. It stays where the last test left it, so a
+ * test that reads resting styles parks it first.
  */
 export async function parkPointer(): Promise<void> {
-  const spot = document.createElement("div");
-  // the id gives the locator something only this element has: by position, it can match another
-  spot.id = "park-pointer";
-  spot.style.cssText = "position: fixed; inset: 50% 0 auto auto; inline-size: 2px; block-size: 2px";
-  document.body.append(spot);
-  await userEvent.hover(spot);
-  spot.remove();
+  await (commands as unknown as { parkMouse(): Promise<void> }).parkMouse();
   await frame();
 }
 

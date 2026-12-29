@@ -3,11 +3,21 @@
 /**
  * @fileoverview Accordion: both forms lay out the root, item, and summary from
  * the --ui-accordion-* hooks (a utility on the element wins over each), size the
- * summary icon from its hook, and rotate it when the item opens.
+ * summary icon from its hook, and rotate it when the item opens. An item opens
+ * smoothly in every engine, and at rest its content is a plain block.
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { lengthPx, mount, style, useCss, useKit } from "../../../test/browser.ts";
+import { server } from "vite-plus/test/browser/context";
+import {
+  frame,
+  lengthPx,
+  mount,
+  style,
+  throughTransitions,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 
 const ITEM = `<details><summary>Q<svg data-accordion-slot='marker'></svg></summary><div>A</div></details>`;
 
@@ -90,5 +100,72 @@ describe("accordion", () => {
     expect(style(icon, "transform")).toBe("none");
     root.querySelector("details")!.open = true;
     expect(style(icon, "transform")).not.toBe("none");
+  });
+});
+
+describe("details motion", () => {
+  useKit();
+
+  const PANEL = `<div style="block-size: 200px"></div>`;
+
+  it.each([
+    ["an accordion item", (item: string) => `<div><ui-accordion>${item}</ui-accordion></div>`],
+    ["a plain details", (item: string) => `<div>${item}</div>`],
+  ])("%s opens through the heights in between", async (_, wrap) => {
+    const root = mount(wrap(`<details><summary>Q</summary>${PANEL}</details>`));
+    const item = root.querySelector("details")!;
+    await frame();
+    const closed = Math.round(item.getBoundingClientRect().height);
+    const heights = (open: boolean) =>
+      throughTransitions(
+        () => (item.open = !open),
+        () => (item.open = open),
+        () => item.getBoundingClientRect().height,
+      );
+    const opening = await heights(true);
+    const open = opening.at(-1)!;
+    expect(open).toBeCloseTo(closed + 200, -1);
+    expect(opening[0]).toBeGreaterThan(closed + 1);
+    for (const [n, height] of opening.slice(1).entries()) {
+      expect(height, `step ${n + 1}`).toBeGreaterThan(opening[n]!);
+    }
+
+    const closing = await heights(false);
+    expect(Math.round(closing.at(-1)!)).toBe(closed);
+    // WebKit hides closed content at once, so there is nothing to animate
+    if (server.browser === "chromium") {
+      expect(closing[0]).toBeLessThan(open - 1);
+      for (const [n, height] of closing.slice(1).entries()) {
+        expect(height, `step ${n + 1}`).toBeLessThan(closing[n]!);
+      }
+    }
+  });
+
+  it("an item that starts open doesn't animate", async () => {
+    const root = mount(`<div></div>`);
+    const seen = await throughTransitions(
+      () => root.replaceChildren(),
+      () => {
+        root.innerHTML = `<div><ui-accordion><details open><summary>Q</summary>${PANEL}</details></ui-accordion></div>`;
+      },
+      () => Math.round(root.getBoundingClientRect().height),
+    );
+    expect(new Set(seen).size).toBe(1);
+  });
+
+  it("at rest the content lays out as a block, and asks for no layer", async () => {
+    // auto margins and inline content are where a grid would differ
+    const root = mount(`<ui-accordion style="inline-size: 400px">
+      <details open><summary>Q</summary><div id="centered" style="max-inline-size: 200px; margin-inline: auto">A</div></details>
+      <details open><summary>Q</summary><a id="inline" href="#">A</a></details>
+      <details open><summary>Q</summary><p>One</p><p>Two</p></details>
+    </ui-accordion>`);
+    expect(root.querySelector("#centered")!.getBoundingClientRect().width).toBe(200);
+    expect(style(root.querySelector("#inline")!, "display")).toBe("inline");
+    for (const item of root.querySelectorAll("details")) {
+      const content = getComputedStyle(item, "::details-content");
+      expect(content.display).toBe("block");
+      expect(content.willChange).toBe("auto");
+    }
   });
 });

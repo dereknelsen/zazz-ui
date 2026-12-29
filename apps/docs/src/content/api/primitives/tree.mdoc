@@ -1,0 +1,174 @@
+---
+title: "Tree"
+description: "Files, pages, or choices in nested rows that open and close."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: tree
+---
+
+{% callout type="warning" title="Unreleased" %}
+The tree ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="tree" /%}
+
+## Examples
+
+{% examples primitive="tree" /%}
+
+## Anatomy
+
+A tree is a nested list, and each `<li data-tree-slot="item">` is one row. A branch is a `<details>`: its `<summary>` is the row, and the `<ul>` right after it holds the children. A leaf is one `<a>`, `<button>`, `<label>`, or `<span>`.
+
+```html
+<ul data-ui="tree" role="list" aria-label="Files">
+  <li data-tree-slot="item">
+    <details open>
+      <summary>
+        <svg data-tree-slot="marker" aria-hidden="true">…</svg>
+        <span data-tree-slot="label">src</span>
+      </summary>
+      <ul role="list">
+        <li data-tree-slot="item">
+          <a href="/index"><span data-tree-slot="label">index.ts</span></a>
+        </li>
+      </ul>
+    </details>
+  </li>
+</ul>
+```
+
+Use an icon that points right for the marker. It turns down when the branch opens, and points left in a right-to-left page. Any other `<svg>` in a row is its icon.
+
+Keep `role="list"` on every list: Safari stops announcing a list as a list when it has no markers of its own. In a `<nav>`, put the `aria-label` there instead.
+
+## Badges
+
+A `data-ui="badge"` in the row sits right after the label. The label gives way first when the row is full. Push a badge to the end of the row with `--ml: auto`, which suits a column of counts:
+
+```html
+<a href="/inbox">
+  <span data-tree-slot="label">Inbox</span>
+  <span data-ui="badge" style="--ml: auto">24</span>
+</a>
+```
+
+## Actions
+
+Buttons go in `<div data-tree-slot="actions">`, after the `<details>` or the link. Not in the `<summary>`, which is a button itself.
+
+They show when the row is hovered or focused, and always on touch. `--ui-tree-actions-opacity: 1` keeps them visible. Name each one after its row, such as "Rename src", because on an open branch the Tab key reaches them after the children.
+
+## Navigation
+
+Put `aria-current="page"` on the current link, and `open` on every branch around it. After an [in-page navigation](/api/javascript/navigation/) that keeps the tree, the script opens the branches around the new page.
+
+For a branch that is also a page, write the link before the `<details>`, leave only the marker in the `<summary>`, and give it an `aria-label`:
+
+```html
+<li data-tree-slot="item">
+  <a href="/guides"><span data-tree-slot="label">Guides</span></a>
+  <details>
+    <summary aria-label="Guides pages">
+      <svg data-tree-slot="marker" aria-hidden="true">…</svg>
+    </summary>
+    <ul role="list">…</ul>
+  </details>
+</li>
+```
+
+## Selecting rows
+
+With `data-tree-variant="selectable"`, a press on the marker opens a branch and a press anywhere else on the row selects it. A selected item highlights its row and, more faintly, everything under it.
+
+Each row is a `<label>` around a radio for one choice, or a checkbox for many. The input is hidden but takes focus. For a branch, write the label before the `<details>`, leave only the marker in the `<summary>`, and name it:
+
+```html
+<fieldset>
+  <legend>Move to a folder</legend>
+  <ul data-ui="tree" data-tree-variant="selectable" role="list">
+    <li data-tree-slot="item">
+      <label>
+        <input type="radio" name="folder" value="design" checked />
+        <span data-tree-slot="label">Design</span>
+      </label>
+      <details open>
+        <summary aria-label="Design subfolders">
+          <svg data-tree-slot="marker" aria-hidden="true">…</svg>
+        </summary>
+        <ul role="list">…</ul>
+      </details>
+    </li>
+  </ul>
+</fieldset>
+```
+
+It submits with a form and works without a script. Listen for the native `change` event. Checking a branch submits that branch's value only, so your page decides whether it includes the children. `disabled` on the input stops selection, and the branch still opens.
+
+Without the variant, the checkbox or radio in a `<label>` stays visible, as in the checkbox example.
+
+`--ui-tree-row-bg--checked` sets the selected row and `--ui-tree-group-bg--checked` what is under it.
+
+## Opening and closing
+
+Branches open and close without a script. Listen for the native `toggle` event on a `<details>`, for example to load its children the first time. To let one branch open at a time, give the `<details>` at that level the same `name`.
+
+`command="--tree-expand-all"` and `"--tree-collapse-all"` on a button with `commandfor` work the whole tree. Expand all skips a `<details>` with a `name`.
+
+From a script, `tree.js` exports `expandTree(tree)`, `collapseTree(tree)`, and `revealTreeItem(item)`, which opens the branches around an item, focuses it, and scrolls to it.
+
+In Safari a branch opens smoothly and closes at once.
+
+## Keyboard
+
+The keys follow the [ARIA tree view pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/). They need the script. Without it, every key does what the browser does with each control.
+
+| Key | What it does |
+| --- | --- |
+| Down, Up | The next or previous row |
+| Home, End | The first or last row |
+| Right | Opens a closed branch. Then moves through the row's actions, or with none, to the first child row |
+| Left | Back through the actions, then closes the branch, then the parent row |
+| Letters and numbers | The next visible row that starts with what you type. Repeat one letter to go through its matches |
+| `*` | Opens every branch at the row's level, except a `<details>` with a `name` |
+| Enter | Selects a radio or checkbox row, without submitting the form. Follows a link, presses a button, or opens and closes a branch |
+| Space | Checks a radio or checkbox, presses a button, or opens and closes a branch. This is the browser's own |
+| Tab | Rows, markers, and actions. Radios that share a `name` are one stop |
+
+Right and Left swap in a right-to-left page. Text fields, selects, and open menus keep their own keys.
+
+The arrows, Home, End, and typing only move focus. Unlike in a plain radio group, they never change what is selected.
+
+### Selecting several rows
+
+Where rows are checkboxes, in either kind of tree, these change more than one:
+
+| Key | What it does |
+| --- | --- |
+| Shift+Down, Shift+Up | Moves to the next or previous checkbox and toggles it |
+| Shift+Space | Selects every row from the last one selected to this one |
+| Ctrl+Shift+Home, Ctrl+Shift+End | Selects from this row to the first or last. Focus stays |
+| Ctrl+A, or Cmd+A on a Mac | Selects all. When all are selected, clears them |
+
+They only change checkboxes that are enabled and visible. A row in a closed branch keeps its state, so nothing is selected or cleared out of sight. `input` and `change` fire on each checkbox that changed, and on no other.
+
+### Screen readers
+
+The tree is a list to a screen reader, not an ARIA tree, so `role="tree"` doesn't belong on it. Each radio, checkbox, and marker announces itself, and Space does what each one says.
+
+## Guide lines and spacing
+
+`--ui-tree-group-border-color: var(--color-border)` draws a line down each open branch. `--ui-tree-group-pl` sets the indent, and `--ui-tree-row-min-h`, `--ui-tree-row-px`, and `--ui-tree-row-gap` set the rows. `--ui-tree-row-radius` rounds the row, and the buttons and badges in it take a smaller radius to match.
+
+Leaves start where a branch's label does, past the marker. In a list with no branches, set `--ui-tree-leaf-pl` to the row's own padding.
+
+## Attributes
+
+{% attributes primitive="tree" /%}
+
+## Hooks
+
+{% hooks primitive="tree" /%}

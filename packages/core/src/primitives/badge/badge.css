@@ -10,7 +10,7 @@
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @tokens     --ui-badge-* (@layer variables; hooks are named after the utilities they back)
- * @consumedby combobox.css (selection tags)
+ * @consumedby combobox.css (selection tags), tree.css (--ui-badge-h, --ui-badge-radius)
  *
  * Every utility-backed declaration reads one chain, highest first:
  *   var(--_<utility>-resolved, var(--_badge-<utility>, var(--ui-badge-<utility>)))

@@ -2,6 +2,11 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 ## 0.17.4 (unreleased)
 
+### accordion
+
+- Opening animates in Safari too, for any `<details>` whose content after the `<summary>` is one element, inside an accordion or not. It jumped open there. Closing still jumps.
+- `will-change` is gone from `::details-content`, so open content is no longer its own stacking context or the containing block of `position: fixed` children.
+
 ### layout
 
 - The example spaces its children with `--gap-y`. Its `--gap` also opened gaps between the band columns, so it overflowed.
@@ -17,6 +22,14 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - New primitive. `<ol data-ui="timeline">` draws dated items on a line, with no script. Each `<li>` has a `marker`, an optional `time`, and a `content` slot. An empty marker is a dot; it also takes an icon, a number, or an avatar.
 - `aria-current="step"` marks the current item, and the items around it look complete or upcoming. `reversed` flips them, and `data-timeline-status` overrides one item.
 - `data-timeline-align="split"` and `"alternate"`, and `data-timeline-orientation="horizontal"`, apply from `sm` up. `data-timeline-variant` on a marker takes the four status colors.
+
+### tree
+
+- New primitive. `<ul data-ui="tree">` shows files, pages, or choices as nested rows. Each `<li data-tree-slot="item">` is a native `<details>` branch or a leaf (a link, a button, or a label around a checkbox or radio), so it opens and closes with no script.
+- `data-tree-slot="actions"` puts buttons at the end of a row. They show on hover and focus, and always on touch. `"marker"` is the arrow and `"label"` truncates. A badge in the row follows the label, or goes to the end with `--ml: auto`. Buttons and badges take their corners from the row's.
+- `data-tree-variant="selectable"` makes rows selectable: a `<label>` around a hidden radio or checkbox, with the marker as the only thing that opens the branch. A selected item highlights its row and everything under it.
+- `tree.js` adds the ARIA tree view's keys. Up, Down, Home, End, and typing a name move between rows. Right and Left open and close a branch, and reach the row's actions. `*` opens every branch at one level. Enter selects a row without submitting the form. In a tree of checkboxes, Shift+Down, Shift+Up, Shift+Space, Ctrl+Shift+Home, Ctrl+Shift+End, and Ctrl+A (Cmd+A on a Mac) select several rows. It also adds `command="--tree-expand-all"` and `"--tree-collapse-all"`, and it opens the branches around the current page after an in-page navigation. It exports `expandTree`, `collapseTree`, and `revealTreeItem`.
+- `--ui-tree-group-border-color` draws guide lines, and `--ui-tree-row-*` sets the rows.
 
 ## 0.17.3 (2026-12-29)
 

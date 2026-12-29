@@ -142474,6 +142474,90 @@
     {
       "name": "--ui-tooltip-translate--start",
       "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-actions-min-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-actions-opacity",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-group-bg--checked",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-group-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-group-pl",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-icon-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-leaf-pl",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-marker-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-marker-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-bg--checked",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-bg--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-bg--hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-font-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-min-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-tree-row-text--current",
+      "description": "Primitive hook: the public override surface."
     }
   ]
 }

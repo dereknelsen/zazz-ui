@@ -2,7 +2,7 @@
 
 /**
  * @fileoverview Minimal hotkey parsing and matching for the command family
- * (`primitives/command/command.ts`).
+ * (`primitives/command/command.ts`). The tree reads its platform check.
  * @description Turns `"mod+k"`-style specs into structured hotkeys and matches
  * them against keyboard events. `mod` resolves to Meta on Apple platforms and
  * Control elsewhere. Bare-key hotkeys (no modifier) are suppressed while the
@@ -94,7 +94,6 @@ function parseHotkey(spec: string): Hotkey | null {
  * modifier (macOS, iOS, iPadOS).
  *
  * @returns True on Apple platforms.
- * @private
  */
 function isApplePlatform(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -187,5 +186,5 @@ function bindHotkey(
   return true;
 }
 
-export { parseHotkey, matchesHotkey, isEditableTarget, isBareKey, bindHotkey };
+export { parseHotkey, matchesHotkey, isApplePlatform, isEditableTarget, isBareKey, bindHotkey };
 export type { Hotkey };

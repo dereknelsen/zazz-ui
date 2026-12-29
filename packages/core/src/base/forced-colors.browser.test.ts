@@ -54,6 +54,12 @@ const CONTROLS: [name: string, html: string, drawn: string, focused: string][] =
     "summary",
   ],
   [
+    "tree",
+    `<ul data-ui="tree"><li data-tree-slot="item"><details><summary>a</summary><ul></ul></details></li></ul>`,
+    "summary",
+    "summary",
+  ],
+  [
     "tabs",
     `<div data-ui="tabs"><div data-tabs-slot="list"><input type="radio" id="t" name="t" checked /><label for="t" data-tabs-slot="label">a</label></div></div>`,
     "label",
@@ -191,6 +197,38 @@ describe.runIf(server.browser === "chromium")("forced colors", () => {
     expect(style(current!, "background-color")).toBe(canvas);
     expect(style(current!, "color")).toBe(system("HighlightText"));
     expect(style(upcoming!, "forced-color-adjust")).toBe("auto");
+  });
+
+  it("a tree outlines the current page and a checked leaf", () => {
+    const root = mount(
+      `<ul data-ui="tree"><li data-tree-slot="item"><a href="#" aria-current="page">a</a></li>` +
+        `<li data-tree-slot="item"><label><input type="checkbox" name="t" checked />b</label></li>` +
+        `<li data-tree-slot="item"><a href="#">c</a></li></ul>`,
+    );
+    const [current, checked, plain] = [...root.children];
+    for (const item of [current!, checked!]) {
+      expect(style(item, "outline-width", "::before")).toBe("2px");
+      expect(style(item, "outline-color", "::before")).toBe(system("Highlight"));
+    }
+    expect(style(plain!, "outline-style", "::before")).toBe("none");
+  });
+
+  it("a selectable tree outlines a checked row and its group, and the row with focus", async () => {
+    const row = (id: string, on = "") =>
+      `<label id="${id}"><input type="radio" name="t" ${on} />${id}</label>`;
+    const root = mount(
+      `<ul data-ui="tree" data-tree-variant="selectable"><li data-tree-slot="item">${row("a", "checked")}` +
+        `<details open><summary aria-label="a contents"></summary><ul><li data-tree-slot="item">${row("b")}</li></ul></details></li></ul>`,
+    );
+    const item = root.firstElementChild!;
+    expect(style(item, "outline-color", "::before")).toBe(system("Highlight"));
+    expect(style(item, "outline-width", "::before")).toBe("2px");
+    expect(style(item, "outline-width")).toBe("1px");
+    const label = root.querySelector("#a")!;
+    await tabTo(label.querySelector("input")!);
+    await settled(label);
+    expect(Number.parseFloat(style(label, "outline-width"))).toBeGreaterThan(0);
+    expect(style(label, "outline-style")).not.toBe("none");
   });
 
   it("the checked tab is marked, in the pill and its label", async () => {

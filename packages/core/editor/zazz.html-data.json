@@ -299,6 +299,9 @@
         },
         {
           "name": "tooltip"
+        },
+        {
+          "name": "tree"
         }
       ]
     },
@@ -2317,6 +2320,33 @@
         },
         {
           "name": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "data-tree-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "actions"
+        },
+        {
+          "name": "item"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "marker"
+        }
+      ]
+    },
+    {
+      "name": "data-tree-variant",
+      "description": "Preset or config of the tree primitive.",
+      "values": [
+        {
+          "name": "selectable"
         }
       ]
     }

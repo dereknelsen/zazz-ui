@@ -3,7 +3,7 @@
  * @description Imports all Zazz behavior modules so a page needs only one
  * `<script type="module" src=".../index.js">` instead of ten separate tags.
  * Each module runs for its side effects: global/utility setup, scroll-reveal
- * and carousel auto-initialization, drawer dragging, SPA navigation, and the custom-element
+ * and carousel auto-initialization, drawer dragging, tree keys, SPA navigation, and the custom-element
  * registrations (`<ui-autocomplete>`, `<ui-carousel>`, `<ui-codearea>`, `<ui-combobox>`,
  * `<ui-command>`, `<ui-embed>`, `<ui-lightbox>`, `<ui-menu>`, `<ui-password>`, `<ui-slider>`,
  * `<ui-tabs>`, `<ui-toaster>`), plus the `<ui-drawer-indent>` wrapper the drawer script finds by
@@ -38,6 +38,7 @@ import "./primitives/select/multiselect.ts";
 import "./primitives/slider/slider.ts";
 import "./primitives/tabs/tabs.ts";
 import "./primitives/toaster/toaster.ts";
+import "./primitives/tree/tree.ts";
 import "./base/navigation.ts";
 
 // The runtime API (also `window.Zazz`): `Zazz.refresh(scope)` after another

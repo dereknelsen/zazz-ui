@@ -31,6 +31,7 @@ const MIGRATED = [
   "toggle",
   "toggle-group",
   "accordion",
+  "tree",
   "table",
   "progress",
   "meter",

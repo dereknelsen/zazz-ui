@@ -34,6 +34,7 @@
       "ui-textarea": "textarea[data-ui=textarea]",
       "ui-timeline": "ol[data-ui=timeline]",
       "ui-toggle": "label[data-ui=toggle]",
+      "ui-tree": "ul[data-ui=tree]",
       "ui-font-2xl": "p[data-font=2xl]",
       "ui-font-2xs": "p[data-font=2xs]",
       "ui-font-display": "p[data-font=display]",

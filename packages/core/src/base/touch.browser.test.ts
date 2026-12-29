@@ -117,6 +117,7 @@ describe("touch targets", () => {
       <input data-ui="input" data-input />
       <select data-ui="select" data-select><option>One</option></select>
       <label data-ui="toggle" data-toggle><input type="checkbox" />Bold</label>
+      <ul data-ui="tree"><li data-tree-slot="item"><a href="#" data-tree-link>Page</a><details><summary data-tree-toggle></summary><ul></ul></details></li></ul>
     </div>`);
     const at = (selector: string) => root.querySelector(selector)!;
     expect(box(at("[data-default]")).height).toBeGreaterThanOrEqual(floor);
@@ -127,6 +128,9 @@ describe("touch targets", () => {
     expect(box(at("[data-input]")).height).toBeGreaterThanOrEqual(floor);
     expect(box(at("[data-select]")).height).toBeGreaterThanOrEqual(floor);
     expect(box(at("[data-toggle]")).height).toBeGreaterThanOrEqual(floor);
+    expect(box(at("[data-tree-link]")).height).toBeGreaterThanOrEqual(floor);
+    expect(box(at("[data-tree-toggle]")).height).toBeGreaterThanOrEqual(floor);
+    expect(box(at("[data-tree-toggle]")).width).toBeGreaterThanOrEqual(floor);
   });
 
   it("controls that grow to the floor add the growth to their inline padding", () => {

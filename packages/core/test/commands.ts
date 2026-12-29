@@ -20,10 +20,21 @@ export const mouseUp: BrowserCommand<[]> = async (context) => {
   await (context as unknown as HeldMouse).page.mouse.up();
 };
 
-/** The slice of the Playwright command context the media emulation touches. */
+/** The slice of the Playwright command context that reads and drives the whole window. */
 interface WithPage {
   page: import("playwright").Page;
 }
+
+/**
+ * Moves the mouse to the window's right edge, halfway down: off the test frame, or at its very
+ * edge when the frame fills the window. A raw move, because `hover()` first waits for its element
+ * to be on screen and still, and under load that wait has run out.
+ */
+export const parkMouse: BrowserCommand<[]> = async (context) => {
+  const page = (context as unknown as WithPage).page;
+  const { width, height } = page.viewportSize() ?? { width: 1024, height: 800 };
+  await page.mouse.move(width - 1, height / 2);
+};
 
 /**
  * Emulates a touch-only device (Chromium CDP), so `(hover: hover)` is false.

@@ -6,9 +6,12 @@
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow)
  * @uses       ::details-content: native open/close block-size transition (reset layer)
  * @uses       --_touch-min (touch screens): the summary row grows to the touch floor
- * @uses       interpolate-size: allow-keywords (from _variables.css; required for
- *             block-size: 0 -> auto transitions)
+ * @uses       interpolate-size: allow-keywords (from _variables.css): block-size 0 -> auto.
+ *             Without it (Safari, Firefox) a grid row grows from 0fr to 1fr, when the content
+ *             after the summary is one element. Safari hides closed content at once, so
+ *             closing still snaps there
  * @tokens     --ui-accordion-* (@layer variables; named after the utilities they back)
+ * @consumedby tree.css (the details and summary reset)
  *
  * The accordion is a column of native <details> items. Its parts are the item
  * (each <details>), the summary (the row that toggles it), and the marker slot
@@ -63,11 +66,39 @@
     block-size: 0;
     overflow: hidden;
     transition: var(--_details-content-transition);
-    will-change: opacity, transform, block-size, content-visibility;
   }
 
   :where(details[open])::details-content {
     block-size: auto;
+  }
+
+  /* No interpolate-size (Safari, Firefox): block-size can't reach auto, so a grid row grows
+     instead. The content is a grid only while it moves; at rest it is the same block as above.
+     One child only: a second would show at full height from the first frame. minmax(0, …)
+     keeps the row at 0, where a bare 0fr would grow to fit the child. */
+  @supports not (interpolate-size: allow-keywords) {
+    :where(details:has(> summary + :last-child))::details-content {
+      --_details-content-display-timing: step-start;
+
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      align-items: start;
+      block-size: auto;
+      transition:
+        var(--_details-content-transition),
+        grid-template-rows var(--default-transition-duration)
+          var(--default-transition-timing-function),
+        display var(--default-transition-duration) var(--_details-content-display-timing)
+          allow-discrete;
+    }
+
+    :where(details[open]:has(> summary + :last-child))::details-content {
+      /* grid until the last frame, then block */
+      --_details-content-display-timing: step-end;
+
+      display: block;
+      grid-template-rows: minmax(0, 1fr);
+    }
   }
 
   :where(summary) {

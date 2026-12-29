@@ -1,0 +1,104 @@
+<fieldset
+  style="
+    --w: 100%;
+    --max-w: 80;
+  "
+>
+  <legend
+    style="
+      --mb: 2;
+      --font-weight: strong;
+    "
+  >
+    What this key can do
+  </legend>
+  <ul data-ui="tree" role="list">
+    <li data-tree-slot="item">
+      <details open>
+        <summary>
+          <svg
+            data-tree-slot="marker"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="96 48 176 128 96 208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span data-tree-slot="label">Orders</span>
+        </summary>
+        <ul role="list">
+          <li data-tree-slot="item">
+            <label
+              ><input type="checkbox" name="scopes" value="orders:read" checked /><span
+                data-tree-slot="label"
+                >Read orders</span
+              ></label
+            >
+          </li>
+          <li data-tree-slot="item">
+            <label
+              ><input type="checkbox" name="scopes" value="orders:write" /><span
+                data-tree-slot="label"
+                >Edit orders</span
+              ></label
+            >
+          </li>
+        </ul>
+      </details>
+    </li>
+    <li data-tree-slot="item">
+      <details open>
+        <summary>
+          <svg
+            data-tree-slot="marker"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="96 48 176 128 96 208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span data-tree-slot="label">Customers</span>
+        </summary>
+        <ul role="list">
+          <li data-tree-slot="item">
+            <label
+              ><input type="checkbox" name="scopes" value="customers:read" /><span
+                data-tree-slot="label"
+                >Read customers</span
+              ></label
+            >
+          </li>
+          <li data-tree-slot="item">
+            <label
+              ><input type="checkbox" name="scopes" value="customers:write" disabled /><span
+                data-tree-slot="label"
+                >Edit customers</span
+              ></label
+            >
+          </li>
+        </ul>
+      </details>
+    </li>
+    <li data-tree-slot="item">
+      <label
+        ><input type="checkbox" name="scopes" value="reports:read" /><span data-tree-slot="label"
+          >Read reports</span
+        ></label
+      >
+    </li>
+  </ul>
+</fieldset>
