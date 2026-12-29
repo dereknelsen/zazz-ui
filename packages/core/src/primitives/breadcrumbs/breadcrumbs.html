@@ -1,23 +1,51 @@
-<nav
-  style="
-    --display: flex;
-    --items: center;
-    --gap: 2;
-  "
->
-  <menu
+<nav aria-label="Breadcrumb">
+  <ol
     style="
       --display: flex;
+      --flex-wrap: wrap;
       --items: center;
       --gap: 2;
     "
   >
-    <li><a data-ui="button" data-button-variant="link">Home</a></li>
     <li>
-      <span style="--text: var(--color-muted-foreground)">/</span>
+      <a data-ui="button" data-button-variant="link" href="/">Home</a>
     </li>
-    <li>
-      <div data-ui="button" data-button-variant="link" aria-disabled="true">Product name</div>
+    <li
+      style="
+        --display: flex;
+        --items: center;
+        --gap: 2;
+      "
+    >
+      <span aria-hidden="true" style="--text: var(--color-muted-foreground)">/</span>
+      <a data-ui="button" data-button-variant="link" href="/products">Products</a>
     </li>
-  </menu>
+    <li
+      style="
+        --display: flex;
+        --items: center;
+        --gap: 2;
+      "
+    >
+      <span aria-hidden="true" style="--text: var(--color-muted-foreground)">/</span>
+      <a data-ui="button" data-button-variant="link" href="/products/desk-lamps">Desk lamps</a>
+    </li>
+    <li
+      style="
+        --display: flex;
+        --items: center;
+        --gap: 2;
+      "
+    >
+      <span aria-hidden="true" style="--text: var(--color-muted-foreground)">/</span>
+      <a
+        data-ui="button"
+        data-button-variant="link"
+        href="/products/desk-lamps/arc"
+        aria-current="page"
+        style="--text: var(--color-muted-foreground)"
+        >Arc desk lamp</a
+      >
+    </li>
+  </ol>
 </nav>
