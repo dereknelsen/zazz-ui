@@ -1,0 +1,56 @@
+---
+title: "Segmented control"
+description: "One choice from a few options on a single track."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: segmented-control
+---
+
+{% callout type="warning" title="Unreleased" %}
+This primitive ships in the next release. Version 0.17.2, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="segmented-control" /%}
+
+## Examples
+
+{% examples primitive="segmented-control" /%}
+
+## Anatomy
+
+Each option is a `<label>` around a real radio, and the radios share a `name`. The control submits, resets, and moves with the arrow keys the way any radio group does, so there is no script. The `indicator` slot is the pill that slides to the checked option. Where a browser can't do anchor positioning, the checked label takes the pill's color and nothing slides.
+
+Give the root `role="radiogroup"` and a name, either `aria-label` or `aria-labelledby` pointing at a visible label. Check one option in the markup so the control always has a value.
+
+```html
+<ui-segmented-control role="radiogroup" aria-label="Calendar view">
+  <span data-segmented-control-slot="indicator" aria-hidden="true"></span>
+  <label data-segmented-control-slot="label">
+    <input type="radio" name="view" value="day" checked />
+    Day
+  </label>
+  <label data-segmented-control-slot="label">
+    <input type="radio" name="view" value="week" />
+    Week
+  </label>
+</ui-segmented-control>
+```
+
+For an option that is only an icon, put the `aria-label` on its radio. The control is as wide as its labels. `--w: 100%` stretches it, and the labels share the extra space.
+
+## Segmented control, toggle group, or tabs
+
+Use a segmented control when exactly one option is always on and the choice is a value, such as a billing period. A [toggle group](/api/primitives/toggle-group/) joins separate toggles, each with its own border, and with checkboxes any number can be on. [Tabs](/api/primitives/tabs/) show and hide panels.
+
+Tabs take their track, indicator, and label hooks from this primitive, so setting `--ui-segmented-control-track-bg` on `:root` restyles both.
+
+## Attributes
+
+{% attributes primitive="segmented-control" /%}
+
+## Hooks
+
+{% hooks primitive="segmented-control" /%}

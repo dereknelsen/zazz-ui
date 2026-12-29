@@ -1,0 +1,72 @@
+---
+title: "Sheet"
+description: "A dialog that slides in from one side of the screen."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: sheet
+---
+
+{% callout type="warning" title="Unreleased" %}
+This primitive ships in the next release. Version 0.17.2, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="sheet" /%}
+
+## Examples
+
+{% examples primitive="sheet" /%}
+
+## Sides
+
+A sheet is a [dialog](/api/primitives/dialog/) with a second identity. Write `data-ui="dialog sheet"` on the `<dialog>` and keep the dialog's slots.
+
+`data-sheet-side` is `top`, `right`, `bottom`, or `left`, and `right` is the default. As with a popover, left and right mirror on a right-to-left page.
+
+```html
+<button data-ui="button" type="button" command="show-modal" commandfor="filters">Filters</button>
+<dialog
+  id="filters"
+  data-ui="dialog sheet"
+  data-sheet-side="left"
+  closedby="any"
+  aria-labelledby="filters-title"
+>
+  <div data-dialog-slot="content">
+    <header data-dialog-slot="header">
+      <h2 id="filters-title">Filters</h2>
+    </header>
+    <div data-dialog-slot="body">…</div>
+  </div>
+</dialog>
+```
+
+## Sizes
+
+`data-sheet-size` sets the width of a left or right sheet and the height of a top or bottom one.
+
+| Size | Left or right | Top or bottom |
+| --- | --- | --- |
+| none | `--ui-sheet-w`, the same as `md` | `--ui-sheet-h`, as tall as its content |
+| `sm` | `--article-2xs` | a third of the screen |
+| `md` | `--article-xs` | half the screen |
+| `lg` | `--article-md` | three quarters of the screen |
+| `full` | the whole screen | the whole screen |
+
+A sheet keeps its side on a phone and ignores `--ui-dialog-mobile-size`. Unless it is `full`, it leaves a strip of the page in view, so with `closedby="any"` there is always somewhere to tap it closed. `--ui-sheet-page-gap` sets how wide that strip is. A `full` sheet covers the page, so give it a close button.
+
+## Sheet, drawer, or mobile menu
+
+- Use a sheet for a panel beside the page, such as filters, settings, or a cart. It can come from any side, and it can't be dragged.
+- Use a [drawer](/api/primitives/drawer/) for a panel that rises from the bottom and is dragged away. It can also rest at several heights.
+- Use a [mobile menu](/api/primitives/mobile-menu/) for a site's navigation on a phone. It fills the screen and its sections expand.
+
+## Attributes
+
+{% attributes primitive="sheet" /%}
+
+## Hooks
+
+{% hooks primitive="sheet" /%}

@@ -1,0 +1,57 @@
+---
+title: "Embed"
+description: "A frame that keeps its ratio around an iframe, and can wait for a press to load it."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: embed
+---
+
+{% callout type="warning" title="Unreleased" %}
+This primitive ships in the next release. Version 0.17.2, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="embed" /%}
+
+## Examples
+
+{% examples primitive="embed" /%}
+
+## Behavior
+
+{% behavior primitive="embed" /%}
+
+## Ratio
+
+The frame is 16 / 9 and as wide as its parent. Change the ratio with `--ui-embed-aspect`. Every `iframe` needs a `title`, since that is the name a screen reader gives it.
+
+```html
+<ui-embed style="--ui-embed-aspect: 4 / 3">
+  <iframe src="https://example.com/map" title="Map of the showroom"></iframe>
+</ui-embed>
+```
+
+## Loading on request
+
+A video player often loads scripts and sets cookies before anyone presses play. To hold that back, put the address in `data-embed-src` instead of `src`, and add a `cover` that links to the same content.
+
+```html
+<ui-embed>
+  <a data-embed-slot="cover" href="https://example.com/watch/1">Play the tour</a>
+  <iframe data-embed-src="https://example.com/embed/1" title="A tour of the house"></iframe>
+</ui-embed>
+```
+
+Pressing the cover loads the `iframe` and moves focus to it. Nothing loads from the other site before that, unless the cover's own image comes from there, so host that image yourself.
+
+The cover has to be a real link. Without JavaScript it opens the page it points to, and so does a middle click or a press with a modifier key. Loading on request needs the tag form. With `data-ui="embed"` on another element the cover is only ever a link.
+
+## Attributes
+
+{% attributes primitive="embed" /%}
+
+## Hooks
+
+{% hooks primitive="embed" /%}

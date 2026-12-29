@@ -1,0 +1,58 @@
+---
+title: "List"
+description: "Bullets, dashes, checks, and numbers for a list outside prose."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: list
+---
+
+{% callout type="warning" title="Unreleased" %}
+This primitive ships in the next release. Version 0.17.2, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="list" /%}
+
+## Examples
+
+{% examples primitive="list" /%}
+
+## Markers
+
+The reset removes the markers from every list, and [prose](/api/primitives/prose/) brings them back inside an article. Put `data-ui="list"` on a `ul`, `ol`, or `menu` to get them anywhere else. A `ul` or `menu` gets discs and an `ol` gets numbers.
+
+`data-list-marker` picks another marker. It takes `disc`, `dash`, `check`, `decimal`, `letters`, `roman`, or `none`.
+
+```html
+<ul data-ui="list" data-list-marker="check">
+  <li>Unlimited projects</li>
+  <li>Support within one business day</li>
+</ul>
+```
+
+The markers are the browser's own, so `start` and `reversed` still work on an `ol`, and so does `value` on an `li`. Only their color can change, with `--ui-list-marker-color`.
+
+## Nested lists
+
+A list inside another needs its own `data-ui="list"`. It takes the marker for its own tag and ignores the outer list's `data-list-marker`. The `--ui-list-*` hooks do inherit, so a color or gap set on the outer list reaches the inner one.
+
+## Lists without markers
+
+Safari stops announcing a list as a list when it has no markers. With `data-list-marker="none"`, add `role="list"` to put that back. This preset also removes the indent.
+
+```html
+<ul data-ui="list" data-list-marker="none" role="list">
+  <li>Oak</li>
+  <li>Walnut</li>
+</ul>
+```
+
+## Attributes
+
+{% attributes primitive="list" /%}
+
+## Hooks
+
+{% hooks primitive="list" /%}
