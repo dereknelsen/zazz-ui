@@ -11572,7 +11572,13 @@
   "Zazz: toggle-swap": {
     "prefix": "zazz-toggle-swap",
     "body": [
-      "<div style=\"--display: flex; --items: center; --gap: 4\">",
+      "<div",
+      "  style=\"",
+      "    --display: flex;",
+      "    --items: center;",
+      "    --gap: 4;",
+      "  \"",
+      ">",
       "  <label data-ui=\"toggle\" data-toggle-size=\"icon\" data-toggle-variant=\"ghost\">",
       "    <input type=\"checkbox\" name=\"mute\" aria-label=\"Mute notifications\" />",
       "    <span data-toggle-slot=\"unchecked\">",

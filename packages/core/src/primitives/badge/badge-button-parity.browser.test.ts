@@ -6,8 +6,8 @@
  * every step is one a reader can see. Disabled looks the same on both.
  */
 
-import { describe, expect, it } from "vite-plus/test";
-import { mount, style, tabTo, useKit } from "../../../test/browser.ts";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { mount, parkPointer, style, tabTo, useKit } from "../../../test/browser.ts";
 
 const VARIANTS = [
   "default",
@@ -91,6 +91,7 @@ function mountPair(theme: string, variant: string) {
 
 describe("button and badge states", () => {
   useKit();
+  beforeEach(parkPointer);
 
   for (const theme of THEMES) {
     it.each(VARIANTS)(`%s resolves the same on both in every state (${theme})`, (variant) => {

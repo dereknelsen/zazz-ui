@@ -5,11 +5,12 @@
  * nested card, the 1px border holds across variants, and utilities beat variants.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { commands, userEvent } from "vite-plus/test/browser/context";
 import {
   lengthPx,
   mount,
+  parkPointer,
   scale,
   settled,
   style,
@@ -302,6 +303,7 @@ describe("card (claim 26)", () => {
 
 describe("card states", () => {
   useKit();
+  beforeEach(parkPointer);
   useCss(`
     .still [data-ui~="card"] { transition: none; }
     .theme {

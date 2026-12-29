@@ -6,13 +6,23 @@
  * `--px` utility applies to the label.
  */
 
-import { describe, expect, it } from "vite-plus/test";
-import { lengthPx, mount, scale, style, tabTo, useCss, useKit } from "../../../test/browser.ts";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+import {
+  lengthPx,
+  mount,
+  parkPointer,
+  scale,
+  style,
+  tabTo,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 
 const background = (el: Element) => style(el, "background-color");
 
 describe("toggle", () => {
   useKit();
+  beforeEach(parkPointer);
   useCss(`[data-ui~="toggle"] { transition: none; }`);
 
   it("a checked input gives the label the primary look; a disabled input dims it", () => {

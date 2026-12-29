@@ -6,15 +6,25 @@
  * checked, and publishes its focus ring.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { commands, userEvent } from "vite-plus/test/browser/context";
-import { lengthPx, mount, scale, style, tabTo, useCss, useKit } from "../../../test/browser.ts";
+import {
+  lengthPx,
+  mount,
+  parkPointer,
+  scale,
+  style,
+  tabTo,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 
 /** Vitest's `userEvent` can't hold a button down, and `:active` needs one (test/commands.ts). */
 const held = commands as unknown as { mouseDown(): Promise<void>; mouseUp(): Promise<void> };
 
 describe("checkbox", () => {
   useKit();
+  beforeEach(parkPointer);
   useCss(`input { transition: none; }`);
 
   it("sizes from the hook or a --size utility and fills when checked", () => {

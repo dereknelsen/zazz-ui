@@ -7,12 +7,13 @@
  * flattening a state the hook keeps, and the focus ring surviving `--shadow`.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser/context";
 import {
   atWidth,
   lengthPx,
   mount,
+  parkPointer,
   scale,
   style,
   tabTo,
@@ -66,6 +67,7 @@ describe("button chain (claim 10)", () => {
 
 describe("button current and focus-visible hooks", () => {
   useKit();
+  beforeEach(parkPointer);
   useCss(`
     [data-ui~="button"] { transition: none; }
     .theme {
