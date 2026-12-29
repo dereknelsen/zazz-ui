@@ -73,7 +73,7 @@
 @import "./primitives/password-group/password-group.css";
 @import "./primitives/otp/otp.css";
 @import "./primitives/radio/radio.css";
-/* owns the track, indicator, and label hooks tabs.css defaults to */
+/* tabs.css follows its track, indicator, and label hooks when it is loaded */
 @import "./primitives/segmented-control/segmented-control.css";
 @import "./primitives/tabs/tabs.css";
 @import "./primitives/carousel/carousel.css";

@@ -24,7 +24,8 @@
  * @uses       corner-shape: superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @tokens     --ui-segmented-control-* (@layer variables)
- * @consumedby tabs.css (the track, indicator, and label hooks)
+ * @consumedby tabs.css (the track, indicator, and label hooks; optional there, with the same
+ *             defaults as fallbacks: change one here and change it there)
  */
 
 @layer variables {

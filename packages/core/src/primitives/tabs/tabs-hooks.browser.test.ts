@@ -3,11 +3,12 @@
 /**
  * @fileoverview Tabs take the track, indicator, and label hooks from the segmented control.
  * Nothing about their look changed when they moved, alone or under a theme that sets the
- * field or the tabs hooks, and one segmented control override now reaches both.
+ * field or the tabs hooks, and one segmented control override now reaches both. A page that
+ * loads tabs.css without segmented-control.css gets the same look from the fallbacks.
  */
 
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { mount, style, useCss, useKit } from "../../../test/browser.ts";
+import { KIT_FILES, mount, style, useCss, useKit } from "../../../test/browser.ts";
 
 /** The hooks as tabs.css declared them before they moved. */
 const BEFORE = `:root {
@@ -77,11 +78,28 @@ function look(): string[] {
   });
 }
 
-describe("the tabs hooks", () => {
-  useKit();
+/** Every hook that moved, as it resolves on the root: the states at rest do not show too. */
+function hooks(): string[] {
+  return [...BEFORE.matchAll(/^ {2}(--ui-tabs-[\w-]+):/gm)].map(
+    ([, name]) => `${name}: ${style(document.documentElement, name!).replace(/\s+/g, " ").trim()}`,
+  );
+}
+
+const SEGMENTED = "primitives/segmented-control/segmented-control.css";
+
+describe.each([
+  ["with segmented-control.css", KIT_FILES],
+  ["without segmented-control.css", KIT_FILES.filter((file) => file !== SEGMENTED)],
+])("the tabs hooks, %s", (_, files) => {
+  useKit(files);
   useCss(`*, *::before, *::after { transition: none !important; }`);
   afterEach(() => {
     for (const sheet of sheets.splice(0)) sheet.remove();
+  });
+
+  it("loads the stylesheets this case is about", () => {
+    const loaded = style(document.documentElement, "--ui-segmented-control-track-p") !== "";
+    expect(loaded).toBe(files.includes(SEGMENTED));
   });
 
   it.each([
@@ -97,13 +115,22 @@ describe("the tabs hooks", () => {
       `--ui-tabs-track-p: 6px; --ui-tabs-track-radius: 20px; --ui-tabs-indicator-inset: 2px;
        --ui-tabs-indicator-bg: rgb(7, 7, 7); --ui-tabs-label-text--active: rgb(8, 8, 8)`,
     ],
-  ])("look the same as before the move, %s", (_, theme) => {
+  ])("look the same as before the move, %s", (_name, theme) => {
     mount(PAGE);
     const before = css(BEFORE);
     css(`:root { ${theme} }`);
-    const then = look();
+    const then = [...hooks(), ...look()];
+    expect(then.length).toBeGreaterThan(1000);
     before.remove();
-    expect(look()).toEqual(then);
+    expect([...hooks(), ...look()]).toEqual(then);
+  });
+});
+
+describe("the tabs hooks and the segmented control's", () => {
+  useKit();
+  useCss(`*, *::before, *::after { transition: none !important; }`);
+  afterEach(() => {
+    for (const sheet of sheets.splice(0)) sheet.remove();
   });
 
   it("follow one segmented control override", () => {

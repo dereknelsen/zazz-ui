@@ -10,49 +10,49 @@
   "hooks": {
     "Layout & Positioning": {
       "--ui-tabs-gap": "var(--ui-field-option-gap)",
-      "--ui-tabs-indicator-inset": "var(--ui-segmented-control-indicator-inset)",
-      "--ui-tabs-track-gap": "var(--ui-segmented-control-track-gap)"
+      "--ui-tabs-indicator-inset": "var(--ui-segmented-control-indicator-inset, 0px)",
+      "--ui-tabs-track-gap": "var(--ui-segmented-control-track-gap, var(--ui-field-gap))"
     },
     "Box Model & Sizing": {
-      "--ui-tabs-label-min-h": "var(--ui-segmented-control-label-min-h)",
-      "--ui-tabs-label-px": "var(--ui-segmented-control-label-px)",
-      "--ui-tabs-label-py": "var(--ui-segmented-control-label-py)",
-      "--ui-tabs-track-p": "var(--ui-segmented-control-track-p)"
+      "--ui-tabs-label-min-h": "var(--ui-segmented-control-label-min-h, calc(var(--spacing) * 7))",
+      "--ui-tabs-label-px": "var(--ui-segmented-control-label-px, var(--ui-field-px))",
+      "--ui-tabs-label-py": "var(--ui-segmented-control-label-py, calc(var(--ui-field-py) / 2))",
+      "--ui-tabs-track-p": "var(--ui-segmented-control-track-p, var(--ui-field-inset-p))"
     },
     "Typography": {
-      "--ui-tabs-label-font-family": "var(--ui-segmented-control-label-font-family)",
-      "--ui-tabs-label-font-size": "var(--ui-segmented-control-label-font-size)",
-      "--ui-tabs-label-font-weight": "var(--ui-segmented-control-label-font-weight)",
-      "--ui-tabs-label-leading": "var(--ui-segmented-control-label-leading)"
+      "--ui-tabs-label-font-family": "var( --ui-segmented-control-label-font-family, var(--font-family-body) )",
+      "--ui-tabs-label-font-size": "var(--ui-segmented-control-label-font-size, var(--font-size-sm))",
+      "--ui-tabs-label-font-weight": "var( --ui-segmented-control-label-font-weight, var(--font-weight-strong) )",
+      "--ui-tabs-label-leading": "var(--ui-segmented-control-label-leading, var(--leading-sm))"
     },
     "Color & Backgrounds": {
-      "--ui-tabs-indicator-bg": "var(--ui-segmented-control-indicator-bg)",
-      "--ui-tabs-label-bg": "var(--ui-segmented-control-label-bg)",
-      "--ui-tabs-label-bg--active": "var(--ui-segmented-control-label-bg--checked)",
-      "--ui-tabs-label-bg--hover": "var(--ui-segmented-control-label-bg--hover)",
-      "--ui-tabs-label-text": "var(--ui-segmented-control-label-text)",
-      "--ui-tabs-label-text--active": "var(--ui-segmented-control-label-text--checked)",
-      "--ui-tabs-label-text--hover": "var(--ui-segmented-control-label-text--hover)",
-      "--ui-tabs-track-bg": "var(--ui-segmented-control-track-bg)",
+      "--ui-tabs-indicator-bg": "var(--ui-segmented-control-indicator-bg, var(--color-muted))",
+      "--ui-tabs-label-bg": "var(--ui-segmented-control-label-bg, transparent)",
+      "--ui-tabs-label-bg--active": "var(--ui-segmented-control-label-bg--checked, transparent)",
+      "--ui-tabs-label-bg--hover": "var(--ui-segmented-control-label-bg--hover, transparent)",
+      "--ui-tabs-label-text": "var(--ui-segmented-control-label-text, var(--color-muted-foreground))",
+      "--ui-tabs-label-text--active": "var( --ui-segmented-control-label-text--checked, var(--color-foreground) )",
+      "--ui-tabs-label-text--hover": "var( --ui-segmented-control-label-text--hover, var(--color-foreground) )",
+      "--ui-tabs-track-bg": "var(--ui-segmented-control-track-bg, var(--ui-field-bg))",
       "--ui-tabs-underline-color": "var(--color-foreground)"
     },
     "Borders & Outlines": {
-      "--ui-tabs-indicator-border-color": "var(--ui-segmented-control-indicator-border-color)",
-      "--ui-tabs-indicator-border-style": "var(--ui-segmented-control-indicator-border-style)",
-      "--ui-tabs-indicator-border-width": "var(--ui-segmented-control-indicator-border-width)",
-      "--ui-tabs-indicator-corner-shape": "var(--ui-segmented-control-indicator-corner-shape)",
+      "--ui-tabs-indicator-border-color": "var( --ui-segmented-control-indicator-border-color, transparent )",
+      "--ui-tabs-indicator-border-style": "var( --ui-segmented-control-indicator-border-style, var(--ui-field-border-style) )",
+      "--ui-tabs-indicator-border-width": "var( --ui-segmented-control-indicator-border-width, var(--ui-field-border-width) )",
+      "--ui-tabs-indicator-corner-shape": "var( --ui-segmented-control-indicator-corner-shape, var(--ui-field-corner-shape) )",
       "--ui-tabs-indicator-radius": "max( 0px, var(--ui-tabs-track-radius) - var(--ui-tabs-track-border-width) - var(--ui-tabs-track-p) - var(--ui-tabs-indicator-inset) )",
       "--ui-tabs-label-radius": "max( 0px, var(--ui-tabs-track-radius) - var(--ui-tabs-track-border-width) - var(--ui-tabs-track-p) )",
-      "--ui-tabs-track-border-color": "var(--ui-segmented-control-track-border-color)",
-      "--ui-tabs-track-border-style": "var(--ui-segmented-control-track-border-style)",
-      "--ui-tabs-track-border-width": "var(--ui-segmented-control-track-border-width)",
-      "--ui-tabs-track-corner-shape": "var(--ui-segmented-control-track-corner-shape)",
-      "--ui-tabs-track-radius": "var(--ui-segmented-control-track-radius)",
+      "--ui-tabs-track-border-color": "var( --ui-segmented-control-track-border-color, var(--ui-field-border-color) )",
+      "--ui-tabs-track-border-style": "var( --ui-segmented-control-track-border-style, var(--ui-field-border-style) )",
+      "--ui-tabs-track-border-width": "var( --ui-segmented-control-track-border-width, var(--ui-field-border-width) )",
+      "--ui-tabs-track-corner-shape": "var( --ui-segmented-control-track-corner-shape, var(--ui-field-corner-shape) )",
+      "--ui-tabs-track-radius": "var(--ui-segmented-control-track-radius, var(--ui-field-radius))",
       "--ui-tabs-underline-width": "2px"
     },
     "Visual Effects": {
-      "--ui-tabs-indicator-shadow": "var(--ui-segmented-control-indicator-shadow)",
-      "--ui-tabs-label-ring-color": "var(--ui-segmented-control-label-ring-color)"
+      "--ui-tabs-indicator-shadow": "var(--ui-segmented-control-indicator-shadow, none)",
+      "--ui-tabs-label-ring-color": "var( --ui-segmented-control-label-ring-color, var(--ui-field-ring-color) )"
     }
   },
   "attributes": {
@@ -74,8 +74,7 @@
   },
   "states": {},
   "requires": [
-    "fields",
-    "segmented-control"
+    "fields"
   ],
   "files": {
     "css": [

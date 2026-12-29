@@ -586,7 +586,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     css: ["primitives/tabs/tabs.css"],
     js: ["primitives/tabs/tabs.js"],
     base: ["behaviors/list-navigation.js"],
-    primitives: ["fields", "segmented-control"],
+    primitives: ["fields"],
     bare: [],
     examples: ["primitives/tabs/tabs.html", "primitives/tabs/tabs-underline.html"],
     data: "primitives/tabs/tabs.json",

@@ -1033,7 +1033,7 @@
           "--ui-segmented-control-* (@layer variables)"
         ],
         "consumedby": [
-          "tabs.css (the track, indicator, and label hooks)"
+          "tabs.css (the track, indicator, and label hooks; optional there, with the same defaults as fallbacks: change one here and change it there)"
         ]
       }
     },
@@ -1152,7 +1152,7 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, fields.css (--ui-field-option-gap), segmented-control.css (the track, indicator, and label hooks)"
+          "_layers.css, _variables.css, fields.css (--ui-field-* metrics)"
         ],
         "uses": [
           "input[type=\"radio\"] + :checked — panel visibility via :has() (no JS)",
@@ -1165,6 +1165,9 @@
         ],
         "tokens": [
           "--ui-tabs-* (@layer variables)"
+        ],
+        "see": [
+          "segmented-control.css — optional: where it is loaded, the track, indicator, and label hooks follow its hooks; without it they keep their own defaults"
         ]
       }
     },
@@ -3866,27 +3869,27 @@
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-bg": {
-      "value": "var(--ui-segmented-control-indicator-bg)",
+      "value": "var(--ui-segmented-control-indicator-bg, var(--color-muted))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-border-color": {
-      "value": "var(--ui-segmented-control-indicator-border-color)",
+      "value": "var( --ui-segmented-control-indicator-border-color, transparent )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-border-style": {
-      "value": "var(--ui-segmented-control-indicator-border-style)",
+      "value": "var( --ui-segmented-control-indicator-border-style, var(--ui-field-border-style) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-border-width": {
-      "value": "var(--ui-segmented-control-indicator-border-width)",
+      "value": "var( --ui-segmented-control-indicator-border-width, var(--ui-field-border-width) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-corner-shape": {
-      "value": "var(--ui-segmented-control-indicator-corner-shape)",
+      "value": "var( --ui-segmented-control-indicator-corner-shape, var(--ui-field-corner-shape) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-inset": {
-      "value": "var(--ui-segmented-control-indicator-inset)",
+      "value": "var(--ui-segmented-control-indicator-inset, 0px)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-radius": {
@@ -3894,47 +3897,47 @@
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-shadow": {
-      "value": "var(--ui-segmented-control-indicator-shadow)",
+      "value": "var(--ui-segmented-control-indicator-shadow, none)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-bg": {
-      "value": "var(--ui-segmented-control-label-bg)",
+      "value": "var(--ui-segmented-control-label-bg, transparent)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-bg--active": {
-      "value": "var(--ui-segmented-control-label-bg--checked)",
+      "value": "var(--ui-segmented-control-label-bg--checked, transparent)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-bg--hover": {
-      "value": "var(--ui-segmented-control-label-bg--hover)",
+      "value": "var(--ui-segmented-control-label-bg--hover, transparent)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-font-family": {
-      "value": "var(--ui-segmented-control-label-font-family)",
+      "value": "var( --ui-segmented-control-label-font-family, var(--font-family-body) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-font-size": {
-      "value": "var(--ui-segmented-control-label-font-size)",
+      "value": "var(--ui-segmented-control-label-font-size, var(--font-size-sm))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-font-weight": {
-      "value": "var(--ui-segmented-control-label-font-weight)",
+      "value": "var( --ui-segmented-control-label-font-weight, var(--font-weight-strong) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-leading": {
-      "value": "var(--ui-segmented-control-label-leading)",
+      "value": "var(--ui-segmented-control-label-leading, var(--leading-sm))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-min-h": {
-      "value": "var(--ui-segmented-control-label-min-h)",
+      "value": "var(--ui-segmented-control-label-min-h, calc(var(--spacing) * 7))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-px": {
-      "value": "var(--ui-segmented-control-label-px)",
+      "value": "var(--ui-segmented-control-label-px, var(--ui-field-px))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-py": {
-      "value": "var(--ui-segmented-control-label-py)",
+      "value": "var(--ui-segmented-control-label-py, calc(var(--ui-field-py) / 2))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-radius": {
@@ -3942,51 +3945,51 @@
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-ring-color": {
-      "value": "var(--ui-segmented-control-label-ring-color)",
+      "value": "var( --ui-segmented-control-label-ring-color, var(--ui-field-ring-color) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-text": {
-      "value": "var(--ui-segmented-control-label-text)",
+      "value": "var(--ui-segmented-control-label-text, var(--color-muted-foreground))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-text--active": {
-      "value": "var(--ui-segmented-control-label-text--checked)",
+      "value": "var( --ui-segmented-control-label-text--checked, var(--color-foreground) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-text--hover": {
-      "value": "var(--ui-segmented-control-label-text--hover)",
+      "value": "var( --ui-segmented-control-label-text--hover, var(--color-foreground) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-bg": {
-      "value": "var(--ui-segmented-control-track-bg)",
+      "value": "var(--ui-segmented-control-track-bg, var(--ui-field-bg))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-border-color": {
-      "value": "var(--ui-segmented-control-track-border-color)",
+      "value": "var( --ui-segmented-control-track-border-color, var(--ui-field-border-color) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-border-style": {
-      "value": "var(--ui-segmented-control-track-border-style)",
+      "value": "var( --ui-segmented-control-track-border-style, var(--ui-field-border-style) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-border-width": {
-      "value": "var(--ui-segmented-control-track-border-width)",
+      "value": "var( --ui-segmented-control-track-border-width, var(--ui-field-border-width) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-corner-shape": {
-      "value": "var(--ui-segmented-control-track-corner-shape)",
+      "value": "var( --ui-segmented-control-track-corner-shape, var(--ui-field-corner-shape) )",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-gap": {
-      "value": "var(--ui-segmented-control-track-gap)",
+      "value": "var(--ui-segmented-control-track-gap, var(--ui-field-gap))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-p": {
-      "value": "var(--ui-segmented-control-track-p)",
+      "value": "var(--ui-segmented-control-track-p, var(--ui-field-inset-p))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-radius": {
-      "value": "var(--ui-segmented-control-track-radius)",
+      "value": "var(--ui-segmented-control-track-radius, var(--ui-field-radius))",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-underline-color": {

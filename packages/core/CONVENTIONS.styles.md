@@ -343,7 +343,10 @@ this?" decides between the first two kinds; a role word never appears outside `-
   another component's token (`--ui-button-radius: var(--ui-field-radius)`,
   `--ui-toggle-radius: var(--ui-button-radius)`) so families stay visually
   coupled. Use a bare alias — never the two-arg `var(--x, fallback)` form; the
-  owner file always defines the token. When adding one, update the owner's
+  owner file always defines the token. The one exception is an owner the consumer does not
+  require: `tabs.css` follows the `--ui-segmented-control-*` hooks where that file is loaded,
+  and repeats its own default as the fallback, so a page that links `tabs.css` and `fields.css`
+  alone keeps its look. When adding one, update the owner's
   `@consumedby`, your `@requires`, and the `index.css` order (owner registers
   first). The `--ui-field-*` family (fields.css) is the shared owner for controls
   that sit on a line together: inputs, selects, textareas, buttons (metrics),
