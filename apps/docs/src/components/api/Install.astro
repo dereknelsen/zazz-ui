@@ -82,18 +82,19 @@ const methods = [
       <a
         href={source}
         data-font="sm"
+        data-ui="button"
+        data-button-size="icon"
+        aria-label="View source on GitHub"
         rel="noopener"
-        style="
-          --display: inline-flex;
-          --items: center;
-          --gap: 1.5;
-          --ml: auto;
-          --h: 7;
-          --text: var(--color-muted-foreground);
-          --text--hover: var(--color-foreground);
-        "
+        style="--ml: auto"
       >
-        <Icon name="github" />
+        <Icon
+          name="github"
+          style="
+            --pb: 1px;
+            --pl: 1px;
+          "
+        />
       </a>
     </div>
 
