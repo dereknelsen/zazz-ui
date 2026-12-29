@@ -2,6 +2,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 ## 0.17.4 (unreleased)
 
+### layout
+
+- The example spaces its children with `--gap-y`. Its `--gap` also opened gaps between the band columns, so it overflowed.
+
 ### rating
 
 - New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.

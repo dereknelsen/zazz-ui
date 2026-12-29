@@ -4447,7 +4447,7 @@
       "file": "primitives/table/table.css"
     },
     "--ui-tabs-gap": {
-      "value": "var(--ui-field-option-gap)",
+      "value": "var(--ui-field-gap)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-bg": {

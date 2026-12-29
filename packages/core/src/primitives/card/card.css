@@ -45,7 +45,7 @@
 
 @layer variables {
   :root {
-    /* a bare card has no surface; the outline and floating variants paint --color-card */
+    /* a bare card has no surface; the floating variant paints --color-card */
     --ui-card-display: grid;
     --ui-card-place-content: start stretch;
     --ui-card-bg: transparent;

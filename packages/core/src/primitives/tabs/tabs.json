@@ -9,7 +9,7 @@
   ],
   "hooks": {
     "Layout & Positioning": {
-      "--ui-tabs-gap": "var(--ui-field-option-gap)",
+      "--ui-tabs-gap": "var(--ui-field-gap)",
       "--ui-tabs-indicator-inset": "var(--ui-segmented-control-indicator-inset, 0px)",
       "--ui-tabs-track-gap": "var(--ui-segmented-control-track-gap, var(--ui-field-gap))"
     },
