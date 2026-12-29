@@ -28,7 +28,7 @@
  * - **Autoplay / auto-scroll** (`data-carousel-plugins="autoplay"` or
  *   `"auto-scroll"`), with the kit's interaction rules (see `readAutoOptions`).
  *   Both pause while the carousel is off screen or the tab is hidden.
- * - Prev/next, dot pagination, the `in-view` / `snapped` / `active` /
+ * - Prev/next, a play/pause button, dot pagination, the `in-view` / `snapped` / `active` /
  *   `playing` state tokens, and a `zazz:carousel-select` event on the root.
  *
  * Supported options (on the root): `data-carousel-loop`, `-align`
@@ -705,12 +705,20 @@ function createCarousel(
   // --- Autoplay / auto-scroll ---
 
   const auto = controls ? readAutoOptions(root) : null;
+  /** The pause slots of this root, not of a carousel nested in it; their state token shows them. */
+  const pauseButtons = auto
+    ? [...root.querySelectorAll('[data-carousel-slot~="pause"]')].filter(
+        (button) => button.closest('ui-carousel, [data-ui~="carousel"]') === root,
+      )
+    : [];
   /** Should play: play-on-init or play(), until stop() or a stopping interaction. */
   let wanted = false;
   /** What holds it with stop-on-interaction false; it resumes once this empties. */
   const holds = new Set<"pointer" | "focus" | "hover">();
   /** A scroll happened under the pointer hold, so its scrollend (not the pointer up) ends it. */
   let pointerScrolled = false;
+  /** On the way back to the start (see `rewind`); the motion waits for it to land. */
+  let rewinding = false;
   let onScreen = true;
   let running = false;
   let autoTimer = 0;
@@ -789,21 +797,58 @@ function createCarousel(
       !!auto &&
       wanted &&
       holds.size === 0 &&
+      !rewinding &&
       onScreen &&
       !document.hidden &&
       maxScroll() > 0 &&
       snaps().length > 1;
-    if (auto) setCarouselState(root, "playing", wanted);
+    if (auto) {
+      setCarouselState(root, "playing", wanted);
+      for (const button of pauseButtons) {
+        setCarouselState(button, "playing", wanted);
+        setCarouselState(button, "paused", !wanted);
+      }
+    }
     if (run === running && !restart) return;
     running = run;
     stopMotion();
     if (run) startMotion();
   }
 
+  /**
+   * Scrolls a track that has nowhere left to go back to its start, so a press
+   * of the play button moves something: autoplay that stopped on the last
+   * snap, or auto-scroll at the end it runs toward.
+   */
+  const rewind = () => {
+    if (!auto || options.loop || snaps().length < 2) return;
+    const last = snaps().length - 1;
+    const spent =
+      auto.mode === "autoplay"
+        ? auto.stopOnLastSnap && (pending ?? selected) >= last
+        : auto.backward
+          ? getPos() <= 1
+          : getPos() >= maxScroll() - 1;
+    if (!spent) return;
+    rewinding = true;
+    scrollToSnap(auto.mode === "auto-scroll" && auto.backward ? last : 0);
+  };
+
+  /** Turns the motion on or off by hand: not an interaction, and it overrides whatever holds it. */
+  const togglePlaying = (on: boolean) => {
+    if (on) {
+      holds.clear();
+      rewind();
+      api.play();
+    } else api.stop();
+  };
+
   /** Each settled scroll restarts autoplay's delay; it also ends a pointer hold. */
   function afterSettle() {
     if (!auto) return;
-    if (holds.delete("pointer")) {
+    const rewound = rewinding;
+    rewinding = false;
+    if (holds.delete("pointer") || rewound) {
       reconcile();
       return;
     }
@@ -1091,6 +1136,29 @@ function createCarousel(
         { signal },
       );
     }
+    for (const button of pauseButtons) {
+      // A tap fires `mouseenter` between the press and the click, which with
+      // stop-on-mouse-enter stops the motion first; the click must still do
+      // what the button said when it was pressed.
+      let pressed: boolean | null = null;
+      button.addEventListener(
+        "pointerdown",
+        () => {
+          pressed = !wanted;
+        },
+        { signal },
+      );
+      button.addEventListener(
+        "click",
+        (event) => {
+          // a key press or a scripted click has no pointer behind it
+          const byPointer = event instanceof MouseEvent && event.detail > 0;
+          togglePlaying((byPointer ? pressed : null) ?? !wanted);
+          pressed = null;
+        },
+        { signal },
+      );
+    }
   }
 
   // --- Start ---
@@ -1124,6 +1192,10 @@ function createCarousel(
         setCarouselState(viewport, token, false);
       }
       setCarouselState(root, "playing", false);
+      for (const button of pauseButtons) {
+        setCarouselState(button, "playing", false);
+        setCarouselState(button, "paused", false);
+      }
       container.style.translate = "";
       for (const slide of slides) {
         slide.style.order = "";

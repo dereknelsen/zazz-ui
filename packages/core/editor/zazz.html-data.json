@@ -597,6 +597,11 @@
       ]
     },
     {
+      "name": "data-carousel-autoplay-stop-on-interaction",
+      "description": "Preset or config of the carousel primitive.",
+      "values": []
+    },
+    {
       "name": "data-carousel-axis",
       "description": "Preset or config of the carousel primitive.",
       "values": [
@@ -651,6 +656,15 @@
           "name": "next"
         },
         {
+          "name": "pause"
+        },
+        {
+          "name": "paused"
+        },
+        {
+          "name": "playing"
+        },
+        {
           "name": "prev"
         },
         {
@@ -695,6 +709,9 @@
         },
         {
           "name": "jumping"
+        },
+        {
+          "name": "playing"
         },
         {
           "name": "settling"

@@ -264,6 +264,20 @@
     --ui-carousel-snap-align: end;
   }
 
+  /* The script gives the pause button a state only where a plugin can play; until then a
+     press would do nothing. Keyed on the button's state rather than the root's, so a carousel
+     nested in another never shows the outer one's. */
+  :where(ui-carousel, [data-ui~="carousel"])
+    [data-carousel-slot~="pause"]:not([data-carousel-state]),
+  :where(ui-carousel, [data-ui~="carousel"])
+    [data-carousel-slot~="pause"]:not([data-carousel-state~="playing"])
+    [data-carousel-slot~="playing"],
+  :where(ui-carousel, [data-ui~="carousel"])
+    [data-carousel-slot~="pause"][data-carousel-state~="playing"]
+    [data-carousel-slot~="paused"] {
+    display: none !important;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="viewport"] {
       scroll-behavior: smooth;

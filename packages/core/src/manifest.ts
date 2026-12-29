@@ -202,7 +202,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     base: CAROUSEL_BASE,
     primitives: [],
     bare: [],
-    examples: ["primitives/carousel/carousel.html"],
+    examples: ["primitives/carousel/carousel.html", "primitives/carousel/carousel-autoplay.html"],
     data: "primitives/carousel/carousel.json",
   },
   checkbox: {

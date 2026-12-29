@@ -340,4 +340,136 @@ describe("carousel", () => {
       expect(api.isPlaying()).toBe(false);
     });
   });
+
+  describe("pause button", () => {
+    const BUTTON = `<button type="button" data-carousel-slot="pause">
+      <span data-carousel-slot="playing" style="--display: inline-flex">Pause</span>
+      <span data-carousel-slot="paused" style="--display: inline-flex">Play</span></button>`;
+    const build = (attrs: string, inner = "", slides = 4) => {
+      const root = mount(`<div><div data-ui="carousel" ${attrs} data-root style="width: 300px">
+        <div data-carousel-slot="viewport"><div data-carousel-slot="container">${Array.from(
+          { length: slides },
+          (_, i) =>
+            `<div data-carousel-slot="slide" style="height: 50px">${i}${i ? "" : inner}</div>`,
+        ).join("")}</div></div>${BUTTON}</div></div>`);
+      Carousel.init(root);
+      const el = root.querySelector("[data-root]")!;
+      return {
+        el,
+        api: el._carousel!,
+        button: el.querySelector<HTMLButtonElement>(":scope > [data-carousel-slot~='pause']")!,
+      };
+    };
+    const until = async (check: () => boolean) => {
+      const start = performance.now();
+      while (!check() && performance.now() - start < 3000) await frame();
+      expect(check()).toBe(true);
+    };
+
+    it("stops and starts autoplay, and its text says what a press does", () => {
+      const { el, api, button } = build('data-carousel-plugins="autoplay"');
+      expect(button.innerText.trim()).toBe("Pause");
+      button.click();
+      expect(api.isPlaying()).toBe(false);
+      expect(button.innerText.trim()).toBe("Play");
+      expect(el.getAttribute("data-carousel-state") ?? "").not.toContain("playing");
+      button.click();
+      expect(api.isPlaying()).toBe(true);
+      expect(button.innerText.trim()).toBe("Pause");
+    });
+
+    it("follows a stop that came from somewhere else", () => {
+      const { api, button } = build('data-carousel-plugins="autoplay"');
+      api.interact();
+      expect(button.innerText.trim()).toBe("Play");
+      api.play();
+      expect(button.innerText.trim()).toBe("Pause");
+    });
+
+    it("is hidden without a plugin, before the script runs, and after teardown", () => {
+      expect(style(build("").button, "display")).toBe("none");
+      const root = mount(
+        `<div data-ui="carousel" data-carousel-plugins="autoplay">${TRACK()}${BUTTON}</div>`,
+      );
+      const button = root.querySelector("[data-carousel-slot='pause']")!;
+      expect(style(button, "display")).toBe("none");
+      Carousel.init(document.body);
+      expect(style(button, "display")).not.toBe("none");
+      root._carouselController!.abort();
+      expect(button.hasAttribute("data-carousel-state")).toBe(false);
+      expect(style(button, "display")).toBe("none");
+    });
+
+    it("plays from the start again after stop-on-last-snap", async () => {
+      const { api, button } = build(
+        `data-carousel-plugins="autoplay" data-carousel-autoplay-delay="200"
+         data-carousel-autoplay-stop-on-last-snap="true" data-carousel-start-snap="1"`,
+        "",
+        2,
+      );
+      await until(() => button.innerText.trim() === "Play");
+      expect(api.selectedSnap()).toBe(1);
+      button.click();
+      expect(button.innerText.trim()).toBe("Pause");
+      await until(() => api.selectedSnap() === 0);
+      await until(() => api.selectedSnap() === 1);
+    });
+
+    it("sends auto-scroll back to the start from its end", async () => {
+      const { el, api, button } = build(
+        `data-carousel-plugins="auto-scroll" data-carousel-auto-scroll-start-delay="0"
+         data-carousel-auto-scroll-speed="2" data-carousel-auto-scroll-play-on-init="false"`,
+        "",
+        2,
+      );
+      const viewport = el.querySelector("[data-carousel-slot='viewport']")!;
+      api.goTo(1, true);
+      expect(viewport.scrollLeft).toBe(300);
+      button.click();
+      await until(() => viewport.scrollLeft < 200);
+      expect(button.innerText.trim()).toBe("Pause");
+    });
+
+    it("a tap pauses with stop-on-mouse-enter, though mouseenter lands before the click", () => {
+      const { el, api, button } = build(
+        'data-carousel-plugins="autoplay" data-carousel-autoplay-stop-on-mouse-enter="true"',
+      );
+      button.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
+      );
+      el.dispatchEvent(new MouseEvent("mouseenter"));
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+      expect(api.isPlaying()).toBe(false);
+      button.click();
+      expect(api.isPlaying()).toBe(true);
+    });
+
+    it("plays while the pointer that would hold it is still over the carousel", () => {
+      const { el, api, button } = build(
+        `data-carousel-plugins="autoplay" data-carousel-autoplay-stop-on-mouse-enter="true"
+         data-carousel-autoplay-stop-on-interaction="false"`,
+      );
+      el.dispatchEvent(new MouseEvent("mouseenter"));
+      expect(api.isPlaying()).toBe(false);
+      expect(button.innerText.trim(), "held, still on").toBe("Pause");
+      button.click();
+      button.click();
+      expect(api.isPlaying()).toBe(true);
+    });
+
+    it("a nested carousel's button drives the nested one only", () => {
+      const nested = `<div data-ui="carousel" data-nested data-carousel-plugins="autoplay">${TRACK()}${BUTTON}</div>`;
+      const { api, button } = build('data-carousel-plugins="autoplay"', nested);
+      const inner = document.querySelector("[data-nested]")!;
+      const innerButton = inner.querySelector<HTMLButtonElement>("[data-carousel-slot='pause']")!;
+      innerButton.click();
+      expect(innerButton.innerText.trim()).toBe("Play");
+      expect(button.innerText.trim()).toBe("Pause");
+      expect(api.isPlaying()).toBe(true);
+      // an outer carousel without a plugin leaves the inner button showing
+      build("", nested);
+      const alone = document.querySelector("[data-nested] [data-carousel-slot='pause']")!;
+      expect(style(alone, "display")).not.toBe("none");
+    });
+  });
 });
