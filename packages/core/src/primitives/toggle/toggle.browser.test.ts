@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { mount, scale, style, tabTo, useCss, useKit } from "../../../test/browser.ts";
+import { lengthPx, mount, scale, style, tabTo, useCss, useKit } from "../../../test/browser.ts";
 
 const background = (el: Element) => style(el, "background-color");
 
@@ -86,4 +86,59 @@ describe("toggle", () => {
       expect(colors(at("[data-on]"))).toEqual(checked);
     },
   );
+
+  it("slots show their content by state, keep the icon size and the gap, and leave the rest alone", () => {
+    const icon = `<svg viewBox="0 0 24 24"></svg>`;
+    const root = mount(`<div>
+      <label data-ui="toggle" data-slotted>
+        <input type="checkbox" />
+        <span data-toggle-slot="unchecked" data-off>${icon}<span>Follow</span></span>
+        <span data-toggle-slot="checked" data-on>${icon}<span>Following</span></span>
+        <span data-always>!</span>
+      </label>
+      <label data-ui="toggle" data-plain><input type="checkbox" />${icon}<span>Follow</span><span>!</span></label>
+      <label data-ui="toggle" data-svg>
+        <input type="checkbox" />
+        <svg viewBox="0 0 24 24" data-toggle-slot="unchecked" data-off></svg>
+        <svg viewBox="0 0 24 24" data-toggle-slot="checked" data-on></svg>
+      </label>
+    </div>`);
+    const at = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    const shown = (selector: string) => at(selector).getClientRects().length > 0;
+    const size = lengthPx("var(--ui-toggle-icon-size)");
+
+    expect(shown("[data-slotted] [data-off] svg")).toBe(true);
+    expect(shown("[data-slotted] [data-on] svg")).toBe(false);
+    expect(shown("[data-always]")).toBe(true);
+    // laid out like the same content without slots
+    expect(at("[data-slotted]").getBoundingClientRect().width).toBeCloseTo(
+      at("[data-plain]").getBoundingClientRect().width,
+      1,
+    );
+    expect(at("[data-slotted] [data-off] svg").getBoundingClientRect().width).toBeCloseTo(size, 1);
+    expect([shown("[data-svg] [data-off]"), shown("[data-svg] [data-on]")]).toEqual([true, false]);
+
+    at("[data-slotted] input").click();
+    at("[data-svg] input").click();
+    expect(shown("[data-slotted] [data-off] svg")).toBe(false);
+    expect(shown("[data-slotted] [data-on] svg")).toBe(true);
+    expect(shown("[data-always]")).toBe(true);
+    expect(at("[data-slotted] [data-on] svg").getBoundingClientRect().width).toBeCloseTo(size, 1);
+    expect([shown("[data-svg] [data-off]"), shown("[data-svg] [data-on]")]).toEqual([false, true]);
+  });
+
+  it("slots follow a radio in a toggle group", () => {
+    const toggle = (value: string) =>
+      `<label data-ui="toggle"><input type="radio" name="g" value="${value}" /><span data-toggle-slot="unchecked"><i>${value}</i></span><span data-toggle-slot="checked"><b>${value}</b></span></label>`;
+    const root = mount(`<ui-toggle-group>${toggle("a")}${toggle("b")}</ui-toggle-group>`);
+    const [a, b] = [...root.querySelectorAll("input")];
+    const shown = () =>
+      [...root.querySelectorAll("i, b")]
+        .filter((el) => el.getClientRects().length)
+        .map((el) => el.localName);
+    a!.click();
+    expect(shown()).toEqual(["b", "i"]);
+    b!.click();
+    expect(shown()).toEqual(["i", "b"]);
+  });
 });

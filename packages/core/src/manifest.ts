@@ -598,7 +598,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     base: [],
     primitives: ["button"],
     bare: [],
-    examples: ["primitives/toggle/toggle.html"],
+    examples: ["primitives/toggle/toggle.html", "primitives/toggle/toggle-swap.html"],
     data: "primitives/toggle/toggle.json",
   },
   "toggle-group": {
