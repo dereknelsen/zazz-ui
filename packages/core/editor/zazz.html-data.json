@@ -27,6 +27,11 @@
       "attributes": []
     },
     {
+      "name": "ui-code-block",
+      "description": "Zazz code-block (tag form; the attribute form is data-ui=\"code-block\").",
+      "attributes": []
+    },
+    {
       "name": "ui-combobox",
       "description": "Zazz combobox (tag form; the attribute form is data-ui=\"combobox\").",
       "attributes": []
@@ -44,6 +49,11 @@
     {
       "name": "ui-drawer-indent",
       "description": "Zazz drawer-indent (tag form; the attribute form is data-ui=\"drawer-indent\").",
+      "attributes": []
+    },
+    {
+      "name": "ui-embed",
+      "description": "Zazz embed (tag form; the attribute form is data-ui=\"embed\").",
       "attributes": []
     },
     {
@@ -153,6 +163,9 @@
           "name": "carousel"
         },
         {
+          "name": "code-block"
+        },
+        {
           "name": "combobox"
         },
         {
@@ -166,6 +179,9 @@
         },
         {
           "name": "drawer-indent"
+        },
+        {
+          "name": "embed"
         },
         {
           "name": "field"
@@ -193,6 +209,9 @@
         },
         {
           "name": "link"
+        },
+        {
+          "name": "list"
         },
         {
           "name": "menu"
@@ -226,6 +245,9 @@
         },
         {
           "name": "radio-group"
+        },
+        {
+          "name": "rich-text"
         },
         {
           "name": "scroll-fade"
@@ -610,6 +632,11 @@
       ]
     },
     {
+      "name": "data-carousel-autoplay-stop-on-interaction",
+      "description": "Preset or config of the carousel primitive.",
+      "values": []
+    },
+    {
       "name": "data-carousel-axis",
       "description": "Preset or config of the carousel primitive.",
       "values": [
@@ -664,6 +691,15 @@
           "name": "next"
         },
         {
+          "name": "pause"
+        },
+        {
+          "name": "paused"
+        },
+        {
+          "name": "playing"
+        },
+        {
           "name": "prev"
         },
         {
@@ -710,6 +746,9 @@
           "name": "jumping"
         },
         {
+          "name": "playing"
+        },
+        {
           "name": "settling"
         },
         {
@@ -730,6 +769,42 @@
       "name": "data-checkbox-controls",
       "description": "Preset or config of the checkbox primitive.",
       "values": []
+    },
+    {
+      "name": "data-code-block-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "copied"
+        },
+        {
+          "name": "copy"
+        },
+        {
+          "name": "filename"
+        },
+        {
+          "name": "header"
+        },
+        {
+          "name": "idle"
+        },
+        {
+          "name": "status"
+        }
+      ]
+    },
+    {
+      "name": "data-code-block-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "copied"
+        },
+        {
+          "name": "ready"
+        }
+      ]
     },
     {
       "name": "data-combobox-filter",
@@ -1023,6 +1098,29 @@
       ]
     },
     {
+      "name": "data-embed-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "cover"
+        }
+      ]
+    },
+    {
+      "name": "data-embed-src",
+      "description": "Preset or config of the embed primitive.",
+      "values": []
+    },
+    {
+      "name": "data-embed-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "loaded"
+        }
+      ]
+    },
+    {
       "name": "data-field-orientation",
       "description": "Preset or config of the fields primitive.",
       "values": [
@@ -1205,6 +1303,33 @@
         },
         {
           "name": "thumbs-prev"
+        }
+      ]
+    },
+    {
+      "name": "data-list-marker",
+      "description": "Preset or config of the list primitive.",
+      "values": [
+        {
+          "name": "check"
+        },
+        {
+          "name": "dash"
+        },
+        {
+          "name": "decimal"
+        },
+        {
+          "name": "disc"
+        },
+        {
+          "name": "letters"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "roman"
         }
       ]
     },
@@ -1642,6 +1767,18 @@
       "name": "data-reveal-wait",
       "description": "Preset or config of the reveal primitive.",
       "values": []
+    },
+    {
+      "name": "data-rich-text-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "content"
+        },
+        {
+          "name": "toolbar"
+        }
+      ]
     },
     {
       "name": "data-scroll-fade-axis",

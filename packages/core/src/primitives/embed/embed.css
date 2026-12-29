@@ -1,0 +1,112 @@
+/**
+ * embed.css: Embed (ui-embed | [data-ui~="embed"])
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved)
+ * @uses       embed.js — loads the iframe when its cover is pressed
+ * @uses       aspect-ratio — holds the space before the iframe loads
+ * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
+ *             rounded corners
+ * @tokens     --ui-embed-* (@layer variables)
+ *
+ * A frame that keeps its ratio around an iframe (a video, a map, a form). Around an ordinary
+ * iframe with a src it is only the frame.
+ *
+ * With a cover, nothing from the other site loads until it is pressed: write the address in
+ * the iframe's data-embed-src instead of src, and put data-embed-slot="cover" on a link to the
+ * same content. Without JavaScript, and in the attribute form, the cover is that link.
+ *
+ * The iframe needs a title either way.
+ */
+
+@layer variables {
+  :root {
+    --ui-embed-aspect: 16 / 9;
+    --ui-embed-bg: var(--color-muted);
+    --ui-embed-radius: var(--radius-lg);
+    --ui-embed-corner-shape: var(--radius-corner-shape);
+  }
+}
+
+@layer ui.components {
+  :where(ui-embed, [data-ui~="embed"]) {
+    display: var(--_display-resolved, grid);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: var(--_aspect-resolved, var(--ui-embed-aspect));
+    background-color: var(--_bg-resolved, var(--ui-embed-bg));
+    --_radius-len: var(--_radius-resolved, var(--ui-embed-radius));
+    --_radius-num: var(--_radius-resolved, var(--ui-embed-radius));
+    border-radius: calc(
+      var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
+    );
+    corner-shape: var(--_corner-shape-resolved, var(--ui-embed-corner-shape));
+    overflow: clip;
+  }
+
+  /* the iframe and its cover share the one cell */
+  :where(ui-embed, [data-ui~="embed"]) > :is(iframe, [data-embed-slot~="cover"]) {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  :where(ui-embed, [data-ui~="embed"]) > iframe {
+    border: 0;
+  }
+
+  /* an iframe with nothing in it is still a tab stop, so it stays out of reach until it loads */
+  :where(ui-embed, [data-ui~="embed"]) > iframe[data-embed-src]:not([src]) {
+    visibility: hidden;
+  }
+
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"] {
+    --_ring-width: 0px;
+
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    position: relative;
+    z-index: 1;
+    border-radius: inherit;
+    corner-shape: inherit;
+    /* the frame clips, so the ring is drawn inside, on ::after to sit above a cover image */
+    /* no width at rest: forced colors paints a transparent outline */
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(var(--outline-width) * -1);
+  }
+
+  /* an image fills the cover, and anything else is centered on top of it */
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"] > * {
+    grid-area: 1 / 1;
+  }
+
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"] > :is(img, picture),
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"] > picture > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: inset 0 0 0 var(--_ring-width) var(--color-ring);
+  }
+
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"]:focus-visible {
+    --_ring-width: var(--ring-width);
+    outline-width: var(--outline-width);
+  }
+
+  :where(ui-embed, [data-ui~="embed"])[data-embed-state~="loaded"] > [data-embed-slot~="cover"] {
+    display: none !important;
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "code-block",
+  "summary": "code-block.css: Code block (ui-code-block | [data-ui~=\"code-block\"])",
+  "identities": [
+    "code-block"
+  ],
+  "tags": [
+    "ui-code-block"
+  ],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-code-block-header-gap": "var(--space-xs)"
+    },
+    "Box Model & Sizing": {
+      "--ui-code-block-header-px": "var(--space-sm)",
+      "--ui-code-block-header-py": "var(--space-xs)",
+      "--ui-code-block-max-h": "none",
+      "--ui-code-block-px": "var(--space-sm)",
+      "--ui-code-block-py": "var(--space-sm)"
+    },
+    "Typography": {
+      "--ui-code-block-filename-font-size": "var(--font-size-sm)",
+      "--ui-code-block-font-size": "var(--font-size-sm)",
+      "--ui-code-block-leading": "1.7"
+    },
+    "Color & Backgrounds": {
+      "--ui-code-block-bg": "var(--color-card)",
+      "--ui-code-block-filename-text": "var(--color-muted-foreground)",
+      "--ui-code-block-text": "var(--color-card-foreground)"
+    },
+    "Borders & Outlines": {
+      "--ui-code-block-border-color": "var(--color-border)",
+      "--ui-code-block-border-style": "solid",
+      "--ui-code-block-border-width": "1px",
+      "--ui-code-block-corner-shape": "var(--radius-corner-shape)",
+      "--ui-code-block-header-border": "1px solid var(--color-border)",
+      "--ui-code-block-radius": "var(--radius-lg)"
+    }
+  },
+  "attributes": {},
+  "slots": {
+    "data-code-block-slot": [
+      "copied",
+      "copy",
+      "filename",
+      "header",
+      "idle",
+      "status"
+    ]
+  },
+  "states": {
+    "data-code-block-state": [
+      "copied",
+      "ready"
+    ]
+  },
+  "requires": [
+    "button"
+  ],
+  "files": {
+    "css": [
+      "primitives/code-block/code-block.css"
+    ],
+    "js": [
+      "primitives/code-block/code-block.js"
+    ],
+    "base": [],
+    "examples": [
+      "primitives/code-block/code-block.html"
+    ]
+  }
+}

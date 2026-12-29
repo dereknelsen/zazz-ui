@@ -1,0 +1,46 @@
+{
+  "name": "list",
+  "summary": "list.css: List ([data-ui~=\"list\"])",
+  "identities": [
+    "list"
+  ],
+  "tags": [],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-list-display": "grid",
+      "--ui-list-gap": "0.5lh"
+    },
+    "Box Model & Sizing": {
+      "--ui-list-pl": "var(--space-md)"
+    },
+    "Color & Backgrounds": {
+      "--ui-list-marker-color": "currentcolor"
+    }
+  },
+  "attributes": {
+    "data-list-marker": [
+      "check",
+      "dash",
+      "decimal",
+      "disc",
+      "letters",
+      "none",
+      "roman"
+    ]
+  },
+  "slots": {},
+  "states": {},
+  "requires": [],
+  "files": {
+    "css": [
+      "primitives/list/list.css"
+    ],
+    "js": [],
+    "base": [],
+    "examples": [
+      "primitives/list/list.html",
+      "primitives/list/list-check.html",
+      "primitives/list/list-ordered.html"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+<ui-embed>
+  <a data-embed-slot="cover" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ">
+    <span
+      style="
+        --display: flex-col;
+        --items: center;
+        --p: 6;
+        --gap: 4;
+        --text-align: center;
+      "
+    >
+      <span
+        aria-hidden="true"
+        style="
+          --display: grid;
+          --place-items: center;
+          --size: 16;
+          --text: var(--color-primary-foreground);
+          --bg: var(--color-primary);
+          --radius: full;
+        "
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="--size: 6">
+          <path
+            d="M72,39.88V216.12a8,8,0,0,0,12.15,6.69l144.08-88.12a7.82,7.82,0,0,0,0-13.38L84.15,33.19A8,8,0,0,0,72,39.88Z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
+      <span style="--font-weight: strong">Play Big Buck Bunny</span>
+      <span
+        style="
+          --font-size: var(--font-size-sm);
+          --leading: var(--leading-sm);
+          --text: var(--color-muted-foreground);
+        "
+        >Loads a video from YouTube</span
+      >
+    </span>
+  </a>
+  <iframe
+    data-embed-src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"
+    title="Big Buck Bunny on YouTube"
+    allow="encrypted-media; picture-in-picture; fullscreen"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</ui-embed>

@@ -203,7 +203,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     base: CAROUSEL_BASE,
     primitives: [],
     bare: [],
-    examples: ["primitives/carousel/carousel.html"],
+    examples: ["primitives/carousel/carousel.html", "primitives/carousel/carousel-autoplay.html"],
     data: "primitives/carousel/carousel.json",
   },
   checkbox: {
@@ -214,6 +214,16 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     bare: SIGNALS_BARE,
     examples: ["primitives/checkbox/checkbox.html", "primitives/checkbox/checkbox-tasklist.html"],
     data: "primitives/checkbox/checkbox.json",
+  },
+  "code-block": {
+    tags: ["ui-code-block"],
+    css: ["primitives/code-block/code-block.css"],
+    js: ["primitives/code-block/code-block.js"],
+    base: [],
+    primitives: ["button"],
+    bare: [],
+    examples: ["primitives/code-block/code-block.html"],
+    data: "primitives/code-block/code-block.json",
   },
   combobox: {
     tags: ["ui-combobox"],
@@ -275,6 +285,16 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
       "primitives/drawer/drawer-indent.html",
     ],
     data: "primitives/drawer/drawer.json",
+  },
+  embed: {
+    tags: ["ui-embed"],
+    css: ["primitives/embed/embed.css"],
+    js: ["primitives/embed/embed.js"],
+    base: [],
+    primitives: [],
+    bare: [],
+    examples: ["primitives/embed/embed.html"],
+    data: "primitives/embed/embed.json",
   },
   fields: {
     css: ["primitives/fields/fields.css"],
@@ -367,6 +387,19 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     bare: [],
     examples: ["primitives/link/link.html"],
     data: "primitives/link/link.json",
+  },
+  list: {
+    css: ["primitives/list/list.css"],
+    js: [],
+    base: [],
+    primitives: [],
+    bare: [],
+    examples: [
+      "primitives/list/list.html",
+      "primitives/list/list-check.html",
+      "primitives/list/list-ordered.html",
+    ],
+    data: "primitives/list/list.json",
   },
   menu: {
     tags: ["ui-menu"],
@@ -488,6 +521,15 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     bare: [],
     examples: ["primitives/reveal/reveal.html"],
     data: "primitives/reveal/reveal.json",
+  },
+  "rich-text": {
+    css: ["primitives/rich-text/rich-text.css"],
+    js: [],
+    base: [],
+    primitives: ["fields", "prose", "toolbar"],
+    bare: [],
+    examples: ["primitives/rich-text/rich-text.html", "primitives/rich-text/rich-text-line.html"],
+    data: "primitives/rich-text/rich-text.json",
   },
   "style-guard": {
     css: [],
@@ -851,6 +893,7 @@ export const TAG_FORMS: string[] = Object.values(PRIMITIVES)
  */
 export const CSS_CASCADE_ORDER: string[] = [
   "prose",
+  "list",
   "layout",
   "group",
   "scroll-fade",
@@ -879,6 +922,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "mobile-menu",
   "input",
   "textarea",
+  "rich-text",
   "select",
   "autocomplete",
   "combobox",
@@ -894,6 +938,8 @@ export const CSS_CASCADE_ORDER: string[] = [
   "tabs",
   "carousel",
   "lightbox",
+  "code-block",
+  "embed",
   "toaster",
   "reveal",
   "link",
@@ -941,10 +987,12 @@ export function resolveClosure(names: string[]): string[] {
 
 export type ExampleScript =
   | "autocomplete"
+  | "code-block"
   | "combobox"
   | "command"
   | "command-actions"
   | "drawer"
+  | "embed"
   | "reveal"
   | "carousel"
   | "checkbox"
@@ -974,6 +1022,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "behaviors/typeahead.js",
     "primitives/autocomplete/autocomplete.js",
   ],
+  "code-block": ["primitives/code-block/code-block.js"],
   combobox: [
     "behaviors/list-navigation.js",
     "behaviors/command-score.js",
@@ -999,6 +1048,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   carousel: ["primitives/carousel/carousel.js"],
   checkbox: ["primitives/checkbox/checkbox.js"],
   drawer: ["behaviors/gesture.js", "primitives/drawer/drawer.js"],
+  embed: ["primitives/embed/embed.js"],
   lightbox: ["primitives/carousel/carousel.js", "primitives/lightbox/lightbox.js"],
   menu: ["behaviors/list-navigation.js", "primitives/menu/menu.js"],
   multiselect: ["primitives/select/multiselect.js"],

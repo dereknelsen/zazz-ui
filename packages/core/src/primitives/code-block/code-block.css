@@ -1,0 +1,167 @@
+/**
+ * code-block.css: Code block (ui-code-block | [data-ui~="code-block"])
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _reset.css (the inline code chip it undoes),
+ *             _properties.css (--_*-resolved)
+ * @uses       code-block.js — the copy button, and a tab stop on a pre that scrolls
+ * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
+ *             rounded corners
+ * @tokens     --ui-code-block-* (@layer variables)
+ *
+ * A frame around the author's own pre: a surface, an optional header with a file name, and a
+ * copy button. It doesn't highlight. Whatever wrote the markup inside the pre (Shiki, Prism, a
+ * server) keeps its colors, and an inline background on the pre covers the frame's.
+ *
+ * Slots: data-code-block-slot="header | filename | copy", and inside the copy button "idle"
+ * and "copied". The script adds "status", the live region.
+ *
+ * The code stays left to right on a right-to-left page.
+ */
+
+@layer variables {
+  :root {
+    --ui-code-block-bg: var(--color-card);
+    --ui-code-block-text: var(--color-card-foreground);
+    --ui-code-block-border-width: 1px;
+    --ui-code-block-border-style: solid;
+    --ui-code-block-border-color: var(--color-border);
+    --ui-code-block-radius: var(--radius-lg);
+    --ui-code-block-corner-shape: var(--radius-corner-shape);
+
+    /* header */
+    --ui-code-block-header-gap: var(--space-xs);
+    --ui-code-block-header-px: var(--space-sm);
+    --ui-code-block-header-py: var(--space-xs);
+    --ui-code-block-header-border: 1px solid var(--color-border);
+    --ui-code-block-filename-text: var(--color-muted-foreground);
+    --ui-code-block-filename-font-size: var(--font-size-sm);
+
+    /* the pre */
+    --ui-code-block-px: var(--space-sm);
+    --ui-code-block-py: var(--space-sm);
+    --ui-code-block-max-h: none;
+    --ui-code-block-font-size: var(--font-size-sm);
+    --ui-code-block-leading: 1.7;
+  }
+}
+
+@layer ui.components {
+  :where(ui-code-block, [data-ui~="code-block"]) {
+    display: var(--_display-resolved, block);
+    /* the status slot is positioned against the block, so it never scrolls the page */
+    position: relative;
+    min-inline-size: 0;
+    color: var(--_text-resolved, var(--ui-code-block-text));
+    background-color: var(--_bg-resolved, var(--ui-code-block-bg));
+    border-width: var(--_border-width-resolved, var(--ui-code-block-border-width));
+    border-style: var(--_border-style-resolved, var(--ui-code-block-border-style));
+    border-color: var(--_border-color-resolved, var(--ui-code-block-border-color));
+    --_radius-len: var(--_radius-resolved, var(--ui-code-block-radius));
+    --_radius-num: var(--_radius-resolved, var(--ui-code-block-radius));
+    border-radius: calc(
+      var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
+    );
+    corner-shape: var(--_corner-shape-resolved, var(--ui-code-block-corner-shape));
+    box-shadow: var(--_shadow-resolved, none);
+    overflow: clip;
+  }
+
+  /* ===========================================================================
+  HEADER
+  =========================================================================== */
+
+  :where(ui-code-block, [data-ui~="code-block"]) [data-code-block-slot~="header"] {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-code-block-header-gap);
+    padding-inline: var(--ui-code-block-header-px);
+    padding-block: var(--ui-code-block-header-py);
+    border-block-end: var(--ui-code-block-header-border);
+  }
+
+  /* A path reads left to right on any page, like the code */
+  :where(ui-code-block, [data-ui~="code-block"]) [data-code-block-slot~="filename"] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-family-mono);
+    font-size: var(--ui-code-block-filename-font-size);
+    color: var(--ui-code-block-filename-text);
+  }
+
+  :where(ui-code-block, [data-ui~="code-block"]) [data-code-block-slot~="copy"] {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
+
+  /* The script marks the block ready where the clipboard works; until then the button would
+     do nothing. */
+  :where(ui-code-block, [data-ui~="code-block"]):not([data-code-block-state~="ready"])
+    [data-code-block-slot~="copy"],
+  :where(ui-code-block, [data-ui~="code-block"]):not([data-code-block-state~="copied"])
+    [data-code-block-slot~="copied"] {
+    display: none !important;
+  }
+
+  /* The status slot is text for screen readers only. So is the idle slot while "copied" shows:
+     hidden from sight but still naming the button, whose name must not change, or a screen
+     reader would say "Copied" twice. */
+  :where(ui-code-block, [data-ui~="code-block"]) [data-code-block-slot~="status"],
+  :where(ui-code-block, [data-ui~="code-block"])[data-code-block-state~="copied"]
+    [data-code-block-slot~="idle"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ===========================================================================
+  CODE
+  =========================================================================== */
+
+  :where(ui-code-block, [data-ui~="code-block"]) pre {
+    --_ring-width: 0px;
+
+    margin: 0;
+    padding-inline: var(--ui-code-block-px);
+    padding-block: var(--ui-code-block-py);
+    max-block-size: var(--ui-code-block-max-h);
+    overflow: auto;
+    direction: ltr;
+    text-align: start;
+    font-size: var(--ui-code-block-font-size);
+    line-height: var(--ui-code-block-leading);
+    /* the block clips, so the ring is drawn inside the pre */
+    box-shadow: inset 0 0 0 var(--_ring-width) var(--color-ring);
+    /* no width at rest: forced colors paints a transparent outline */
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(var(--outline-width) * -1);
+  }
+
+  :where(ui-code-block, [data-ui~="code-block"]) pre:focus-visible {
+    --_ring-width: var(--ring-width);
+    outline-width: var(--outline-width);
+  }
+
+  /* undo the inline code chip */
+  :where(ui-code-block, [data-ui~="code-block"]) pre code {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: none;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    white-space: inherit;
+    overflow: visible;
+  }
+}

@@ -40,6 +40,10 @@
       "primitive": "carousel",
       "file": "primitives/carousel/carousel.css"
     },
+    "code-block": {
+      "primitive": "code-block",
+      "file": "primitives/code-block/code-block.css"
+    },
     "combobox": {
       "primitive": "combobox",
       "file": "primitives/combobox/combobox.css"
@@ -59,6 +63,10 @@
     "drawer-indent": {
       "primitive": "drawer",
       "file": "primitives/drawer/drawer.css"
+    },
+    "embed": {
+      "primitive": "embed",
+      "file": "primitives/embed/embed.css"
     },
     "field": {
       "primitive": "fields",
@@ -95,6 +103,10 @@
     "link": {
       "primitive": "link",
       "file": "primitives/link/link.css"
+    },
+    "list": {
+      "primitive": "list",
+      "file": "primitives/list/list.css"
     },
     "menu": {
       "primitive": "menu",
@@ -139,6 +151,10 @@
     "radio-group": {
       "primitive": "radio",
       "file": "primitives/radio/radio.css"
+    },
+    "rich-text": {
+      "primitive": "rich-text",
+      "file": "primitives/rich-text/rich-text.css"
     },
     "scroll-fade": {
       "primitive": "scroll-fade",
@@ -195,9 +211,11 @@
     "ui-button-group": "button-group",
     "ui-card": "card",
     "ui-carousel": "carousel",
+    "ui-code-block": "code-block",
     "ui-combobox": "combobox",
     "ui-command": "command",
     "ui-drawer-indent": "drawer",
+    "ui-embed": "embed",
     "ui-group": "group",
     "ui-kbd-group": "kbd",
     "ui-layout": "layout",
@@ -422,7 +440,8 @@
         "uses": [
           "data-carousel attributes — the viewport is a native scroll-snap container; base/carousel.js adds mouse drag, loop, controls, and state",
           "data-carousel-state on the viewport — free | gliding | settling | jumping | dragging, written by base/carousel-scroll.js",
-          "container-type on viewport — basis-* / @sm:basis-* utils query [data-carousel-slot~=\"viewport\"] width"
+          "@container (width >= 40rem …) on the slide — the --ui-carousel-slides--sm … --2xl tiers. No part of the carousel is a container, so they follow the nearest one around it (the page, a layout band), like the slide's own --basis--md",
+          "round() — a fractional --ui-carousel-slides counts every gap in view"
         ],
         "tokens": [
           "--ui-carousel-* (@layer variables)"
@@ -452,6 +471,24 @@
         ],
         "see": [
           "checkbox.ts: derives select-all group state (data-checkbox-controls) into the JS-only indeterminate property; styling keys off :indeterminate"
+        ]
+      }
+    },
+    "primitives/code-block/code-block.css": {
+      "summary": "code-block.css: Code block (ui-code-block | [data-ui~=\"code-block\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css (the inline code chip it undoes), _properties.css (--_*-resolved)"
+        ],
+        "uses": [
+          "code-block.js — the copy button, and a tab stop on a pre that scrolls",
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+        ],
+        "tokens": [
+          "--ui-code-block-* (@layer variables)"
         ]
       }
     },
@@ -566,6 +603,25 @@
         ]
       }
     },
+    "primitives/embed/embed.css": {
+      "summary": "embed.css: Embed (ui-embed | [data-ui~=\"embed\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _properties.css (--_*-resolved)"
+        ],
+        "uses": [
+          "embed.js — loads the iframe when its cover is pressed",
+          "aspect-ratio — holds the space before the iframe loads",
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+        ],
+        "tokens": [
+          "--ui-embed-* (@layer variables)"
+        ]
+      }
+    },
     "primitives/fields/fields.css": {
       "summary": "fields.css: Shared form field family (Tier 3 owner for --ui-field-*)",
       "tags": {
@@ -577,7 +633,7 @@
         ],
         "uses": [
           ":user-invalid: validation after commit (not while typing)",
-          ":has(:user-invalid): label/hint/error crossfade",
+          ":has(:user-invalid): label/hint/error crossfade; a rich-text content slot counts through aria-invalid, because :user-invalid never matches a contenteditable",
           ":has(> value): the label row splits in two only when it holds a value",
           "@starting-style + visibility allow-discrete: hint <-> error swap",
           "@supports (-webkit-touch-callout: none): iOS-only 16px field text, so a focused control does not zoom the page",
@@ -587,7 +643,7 @@
           "--ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)"
         ],
         "consumedby": [
-          "input.css, textarea.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap)"
+          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap)"
         ]
       }
     },
@@ -745,6 +801,27 @@
         ],
         "tokens": [
           "--ui-link-text--current (@layer variables): the text color of a link to the page being viewed ([aria-current]). Unset, the link keeps its color"
+        ]
+      }
+    },
+    "primitives/list/list.css": {
+      "summary": "list.css: List ([data-ui~=\"list\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css (removes list styles), _properties.css (--_*-resolved), prose.css (loads first: a list inside prose keeps its own rules)"
+        ],
+        "uses": [
+          "list-style-type with a string — the dash and check markers. Safari ignores `content` on ::marker, so the marker is never drawn there",
+          "::marker — color only"
+        ],
+        "tokens": [
+          "--ui-list-* (@layer variables)"
+        ],
+        "presets": [
+          "data-list-marker=\"disc | dash | check | decimal | letters | roman | none\""
         ]
       }
     },
@@ -991,6 +1068,25 @@
         "example": [
           "Single element <div data-reveal=\"slide-up\">Content</div>",
           "Staggered children — animation applied to each direct child <div data-reveal-each=\"fade\" data-reveal-step=\"100\"> <div>Item 1</div> <p>Item 2</p> </div>"
+        ]
+      }
+    },
+    "primitives/rich-text/rich-text.css": {
+      "summary": "rich-text.css: Rich text field ([data-ui~=\"rich-text\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow), fields.css, prose.css (loads first; the content slot undoes its flex column)"
+        ],
+        "uses": [
+          ":has() — the content's focus, aria-invalid, and aria-disabled style the frame",
+          "--_touch-min (touch screens) — a one-line field grows to the touch floor",
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+        ],
+        "tokens": [
+          "--ui-rich-text-* (@layer variables; the surface, border, radius, and ring read the --ui-field-* family directly)"
         ]
       }
     },
@@ -1792,11 +1888,35 @@
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-slide-basis": {
-      "value": "calc(100% - var(--ui-carousel-gap))",
+      "value": "initial",
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-slide-min-w": {
       "value": "0",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--2xl": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--lg": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--md": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--sm": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--xl": {
+      "value": "initial",
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-snap-align": {
@@ -1874,6 +1994,78 @@
     "--ui-checkbox-size": {
       "value": "calc(var(--spacing) * 4.5)",
       "file": "primitives/checkbox/checkbox.css"
+    },
+    "--ui-code-block-bg": {
+      "value": "var(--color-card)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-border-color": {
+      "value": "var(--color-border)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-border-style": {
+      "value": "solid",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-border-width": {
+      "value": "1px",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-filename-font-size": {
+      "value": "var(--font-size-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-filename-text": {
+      "value": "var(--color-muted-foreground)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-font-size": {
+      "value": "var(--font-size-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-border": {
+      "value": "1px solid var(--color-border)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-gap": {
+      "value": "var(--space-xs)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-px": {
+      "value": "var(--space-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-py": {
+      "value": "var(--space-xs)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-leading": {
+      "value": "1.7",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-max-h": {
+      "value": "none",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-px": {
+      "value": "var(--space-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-py": {
+      "value": "var(--space-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-radius": {
+      "value": "var(--radius-lg)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-text": {
+      "value": "var(--color-card-foreground)",
+      "file": "primitives/code-block/code-block.css"
     },
     "--ui-combobox-border-color": {
       "value": "var(--ui-select-border-color)",
@@ -2234,6 +2426,22 @@
     "--ui-drawer-w": {
       "value": "100%",
       "file": "primitives/drawer/drawer.css"
+    },
+    "--ui-embed-aspect": {
+      "value": "16 / 9",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-bg": {
+      "value": "var(--color-muted)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-radius": {
+      "value": "var(--radius-lg)",
+      "file": "primitives/embed/embed.css"
     },
     "--ui-field-bg": {
       "value": "var(--color-input)",
@@ -2766,6 +2974,22 @@
     "--ui-link-text--current": {
       "value": "initial",
       "file": "primitives/link/link.css"
+    },
+    "--ui-list-display": {
+      "value": "grid",
+      "file": "primitives/list/list.css"
+    },
+    "--ui-list-gap": {
+      "value": "0.5lh",
+      "file": "primitives/list/list.css"
+    },
+    "--ui-list-marker-color": {
+      "value": "currentcolor",
+      "file": "primitives/list/list.css"
+    },
+    "--ui-list-pl": {
+      "value": "var(--space-md)",
+      "file": "primitives/list/list.css"
     },
     "--ui-menu-button-corner-shape": {
       "value": "var(--radius-corner-shape)",
@@ -3410,6 +3634,38 @@
     "--ui-reveal-wait": {
       "value": "calc( var(--ui-reveal-stagger-base, var(--ui-reveal-global-wait)) + var(--ui-reveal-stagger-step, var(--ui-reveal-global-stagger-step)) * (sibling-index() - 1) )",
       "file": "primitives/reveal/reveal.css"
+    },
+    "--ui-rich-text-leading": {
+      "value": "var(--leading-sm)",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-max-h": {
+      "value": "none",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-min-h": {
+      "value": "5lh",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-px": {
+      "value": "var(--ui-field-px)",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-py": {
+      "value": "var(--ui-field-py)",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-toolbar-border": {
+      "value": "1px solid var(--color-border)",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-toolbar-gap": {
+      "value": "var(--space-2xs)",
+      "file": "primitives/rich-text/rich-text.css"
+    },
+    "--ui-rich-text-toolbar-p": {
+      "value": "var(--space-2xs)",
+      "file": "primitives/rich-text/rich-text.css"
     },
     "--ui-scroll-fade-reveal": {
       "value": "calc(var(--spacing) * 24)",

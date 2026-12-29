@@ -1,0 +1,50 @@
+{
+  "name": "rich-text",
+  "summary": "rich-text.css: Rich text field ([data-ui~=\"rich-text\"])",
+  "identities": [
+    "rich-text"
+  ],
+  "tags": [],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-rich-text-toolbar-gap": "var(--space-2xs)"
+    },
+    "Box Model & Sizing": {
+      "--ui-rich-text-max-h": "none",
+      "--ui-rich-text-min-h": "5lh",
+      "--ui-rich-text-px": "var(--ui-field-px)",
+      "--ui-rich-text-py": "var(--ui-field-py)",
+      "--ui-rich-text-toolbar-p": "var(--space-2xs)"
+    },
+    "Typography": {
+      "--ui-rich-text-leading": "var(--leading-sm)"
+    },
+    "Borders & Outlines": {
+      "--ui-rich-text-toolbar-border": "1px solid var(--color-border)"
+    }
+  },
+  "attributes": {},
+  "slots": {
+    "data-rich-text-slot": [
+      "content",
+      "toolbar"
+    ]
+  },
+  "states": {},
+  "requires": [
+    "fields",
+    "prose",
+    "toolbar"
+  ],
+  "files": {
+    "css": [
+      "primitives/rich-text/rich-text.css"
+    ],
+    "js": [],
+    "base": [],
+    "examples": [
+      "primitives/rich-text/rich-text.html",
+      "primitives/rich-text/rich-text-line.html"
+    ]
+  }
+}

@@ -14,6 +14,8 @@
  * - `container`: Slides flex track
  * - `slide`: Individual slide
  * - `prev` / `next`: Navigation buttons (optional)
+ * - `pause`: A button that stops and starts autoplay or auto-scroll (optional; see below)
+ * - `playing` / `paused`: Inside `pause`, what it shows while the carousel plays or is stopped
  * - `dots` / `dot`: Dot pagination container and template dot (optional)
  * - `thumbs`: Linked thumb strip (optional), with its own viewport, container, and slides
  *
@@ -40,6 +42,17 @@
  * Drag opt-out: a mouse press inside `data-draggable="false"` (on a slide, or on
  * anything in one) never drags the track, so text there can be selected.
  *
+ * Play/pause button (`data-carousel-slot="pause"`):
+ * - Moving content needs a way to stop it (WCAG 2.2.2), so give every carousel with a plugin one.
+ * - Children in the `playing` slot show while it plays, those in `paused` while it is stopped.
+ *   Put an icon and its text in each; the text names the button, so write what a press does
+ *   ("Pause" in `playing`, "Play" in `paused`) and leave out `aria-label` and `aria-pressed`.
+ * - A press is not an interaction: it turns the plugin off or on whatever `stop-on-interaction`
+ *   says. Playing from the end (`stop-on-last-snap`, or auto-scroll without `loop`) goes back
+ *   to the start first.
+ * - Auto-scroll starts stopped for a reader who prefers reduced motion, and so does the button.
+ * - It is hidden without a plugin, and until the script runs.
+ *
  * Thumb strip (on `data-carousel-slot="thumbs"`):
  * - `data-carousel-thumbs-*`: the options above for the strip (default: `snap="free"`)
  *
@@ -50,7 +63,8 @@
  *
  * State (`data-carousel-state` tokens, set by script): `snapped` and `in-view` on slides,
  * `active` on the current dot and thumb, `dragging` on the viewport during a mouse drag,
- * `playing` on the root while autoplay or auto-scroll is on. The root dispatches
+ * `playing` on the root while autoplay or auto-scroll is on, and `playing` or `paused` on the
+ * pause button. The root dispatches
  * `zazz:carousel-select` (`detail.index`) when the current snap changes.
  *
  * @example

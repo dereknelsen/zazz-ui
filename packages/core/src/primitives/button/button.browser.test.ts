@@ -83,8 +83,19 @@ describe("button current and focus-visible hooks", () => {
   `);
   const VARIANTS = [
     "default",
-    ...["outline", "primary", "secondary", "tertiary", "neutral", "muted", "faded", "ghost"],
-    ...["info", "success", "warning", "destructive", "link"],
+    "outline",
+    "primary",
+    "secondary",
+    "tertiary",
+    "neutral",
+    "muted",
+    "faded",
+    "ghost",
+    "info",
+    "success",
+    "warning",
+    "destructive",
+    "link",
   ];
   const colors = (el: Element) =>
     ["background-color", "color", "border-block-start-color"].map((name) => style(el, name));

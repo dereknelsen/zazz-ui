@@ -32,6 +32,7 @@
 /* Primitives */
 /* prose.css loads first: a primitive inside prose keeps its own rules */
 @import "./primitives/prose/prose.css";
+@import "./primitives/list/list.css";
 @import "./primitives/layout/layout.css";
 @import "./primitives/group/group.css";
 @import "./primitives/scroll-fade/scroll-fade.css";
@@ -62,6 +63,7 @@
 @import "./primitives/mobile-menu/mobile-menu.css";
 @import "./primitives/input/input.css";
 @import "./primitives/textarea/textarea.css";
+@import "./primitives/rich-text/rich-text.css";
 @import "./primitives/select/select.css";
 @import "./primitives/autocomplete/autocomplete.css";
 @import "./primitives/combobox/combobox.css";
@@ -78,6 +80,8 @@
 @import "./primitives/tabs/tabs.css";
 @import "./primitives/carousel/carousel.css";
 @import "./primitives/lightbox/lightbox.css";
+@import "./primitives/code-block/code-block.css";
+@import "./primitives/embed/embed.css";
 @import "./primitives/toaster/toaster.css";
 @import "./primitives/reveal/reveal.css";
 @import "./primitives/link/link.css";

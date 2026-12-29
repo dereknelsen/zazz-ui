@@ -1,0 +1,36 @@
+<div data-ui="field">
+  <span data-field-slot="label" id="rich-text-label">Notes for the team</span>
+  <div data-ui="rich-text">
+    <div data-rich-text-slot="toolbar" role="group" aria-label="Formatting">
+      <ui-toggle-group role="group" aria-label="Text style">
+        <label data-ui="toggle" data-toggle-size="icon">
+          <input type="checkbox" id="rich-text-bold" aria-label="Bold" checked />
+          <span aria-hidden="true" style="--font-weight: strong">B</span>
+        </label>
+        <label data-ui="toggle" data-toggle-size="icon">
+          <input type="checkbox" id="rich-text-italic" aria-label="Italic" />
+          <span aria-hidden="true" style="--font-style: italic">I</span>
+        </label>
+        <label data-ui="toggle" data-toggle-size="icon">
+          <input type="checkbox" id="rich-text-underline" aria-label="Underline" />
+          <u aria-hidden="true">U</u>
+        </label>
+      </ui-toggle-group>
+      <button type="button" data-ui="button" data-button-variant="ghost">Add link</button>
+    </div>
+    <div
+      data-ui="prose"
+      data-rich-text-slot="content"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="true"
+      aria-labelledby="rich-text-label"
+    >
+      <p>The kitchen is <strong>nearly done</strong>. Left to do:</p>
+      <ul>
+        <li>Hang the last two doors</li>
+        <li>Seal the counter</li>
+      </ul>
+    </div>
+  </div>
+</div>

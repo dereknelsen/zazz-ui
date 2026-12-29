@@ -1,0 +1,19 @@
+<div data-ui="field">
+  <span data-field-slot="label" id="rich-text-line-label">Headline</span>
+  <div
+    data-ui="rich-text"
+    style="
+      --ui-rich-text-min-h: var(--ui-field-h);
+      --ui-rich-text-py: 1;
+    "
+  >
+    <div
+      data-rich-text-slot="content"
+      contenteditable="true"
+      role="textbox"
+      aria-labelledby="rich-text-line-label"
+    >
+      A quieter <em>way</em> to work
+    </div>
+  </div>
+</div>

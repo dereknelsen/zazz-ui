@@ -109,6 +109,8 @@ export async function tabTo(el: HTMLElement): Promise<void> {
  */
 export async function parkPointer(): Promise<void> {
   const spot = document.createElement("div");
+  // the id gives the locator something only this element has: by position, it can match another
+  spot.id = "park-pointer";
   spot.style.cssText = "position: fixed; inset: auto 0 0 auto; inline-size: 2px; block-size: 2px";
   document.body.append(spot);
   await userEvent.hover(spot);
