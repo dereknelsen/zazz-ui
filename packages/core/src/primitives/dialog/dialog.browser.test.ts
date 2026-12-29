@@ -61,6 +61,19 @@ describe("dialog", () => {
     dialog.close();
   });
 
+  it("a long body scrolls inside the dialog, which keeps its header and footer in view", () => {
+    const long = PARTS.replace(">b<", '><div style="block-size: 3000px">b</div><');
+    const dialog = mount(`<dialog data-ui="dialog">${long}</dialog>`) as HTMLDialogElement;
+    dialog.showModal();
+    const slot = (name: string) => dialog.querySelector(`[data-dialog-slot='${name}']`)!;
+    expect(dialog.scrollHeight).toBeLessThanOrEqual(dialog.clientHeight + 1);
+    expect(slot("body").scrollHeight).toBeGreaterThan(slot("body").clientHeight);
+    const box = dialog.getBoundingClientRect();
+    expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(slot("footer").getBoundingClientRect().bottom).toBeLessThanOrEqual(box.bottom + 1);
+    dialog.close();
+  });
+
   it("the bleed size fills the viewport and a --w utility beats the size hook", () => {
     const root = mount(`<div>
       <dialog data-ui="dialog" data-dialog-size="bleed" data-bleed>${PARTS}</dialog>

@@ -55,4 +55,14 @@ describe("mobile menu", () => {
     expect(x).toBeCloseTo(dialog.getBoundingClientRect().width, 0);
     dialog.close();
   });
+
+  it("a dialog nested in a sliding menu keeps the plain dialog's motion", () => {
+    const inner = `<dialog data-ui="dialog" data-inner>a</dialog>`;
+    const motion = (html: string) => {
+      const dialog = mount(html).querySelector("[data-inner]")!;
+      return ["opacity", "transform"].map((property) => style(dialog, property));
+    };
+    const menu = `<dialog data-ui="dialog mobile-menu" data-mobile-menu-animation="slide-right">${inner}</dialog>`;
+    expect(motion(menu)).toEqual(motion(`<div>${inner}</div>`));
+  });
 });

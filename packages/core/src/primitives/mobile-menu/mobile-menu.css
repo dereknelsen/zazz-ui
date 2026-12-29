@@ -10,7 +10,8 @@
  * @uses       Invoker Commands (command="show-modal") — open without JS (markup)
  * @uses       view-transition-name — stable menu across navigations
  * @uses       @starting-style — viewport enter animation
- * @uses       Overrides --ui-dialog-* motion tokens for slide-right variant
+ * @uses       Writes the dialog's --_dialog-* motion privates for the slide-right variant, which a
+ *             dialog nested in the menu does not inherit
  * @uses       :dir(rtl): slide-right mirrors to enter from the inline-start (right) edge
  * @tokens     --ui-mobile-menu-* (@layer variables)
  * @presets    data-mobile-menu-animation="slide-right"
@@ -38,6 +39,12 @@
   }
 }
 
+/* the menu's own duration; inherits, so the viewport slot reads it */
+@property --_mobile-menu-duration {
+  syntax: "*";
+  inherits: true;
+}
+
 @layer ui.components {
   /* ===========================================================================
   MOBILE MENU — full-screen dialog with accordion-based nested navigation
@@ -51,6 +58,7 @@
 
     --ui-dialog-bg: var(--ui-mobile-menu-bg);
     --ui-dialog-text: var(--ui-mobile-menu-text);
+    --_mobile-menu-duration: var(--ui-dialog-transition-duration);
 
     overflow: clip;
   }
@@ -66,8 +74,8 @@
     overflow: clip;
     align-items: start;
     transition: var(--default-transition);
-    transition-duration: var(--ui-dialog-transition-duration);
-    transition-delay: calc(var(--ui-dialog-transition-duration) / 1.5);
+    transition-duration: var(--_mobile-menu-duration);
+    transition-delay: calc(var(--_mobile-menu-duration) / 1.5);
   }
 
   :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"])[open]
@@ -138,11 +146,11 @@
 
   /* Slide-right: accordion-style block-size reveal on the viewport (not scaleY). */
   :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]) {
-    --ui-dialog-transition-duration: calc(var(--default-transition-duration) * 1.75);
-    --ui-dialog-opacity--start: 1;
-    --ui-dialog-scale--start: 1;
-    --ui-dialog-translate--start: -100%, 0, 0;
-    --ui-dialog-translate--end: 0, 0, 0;
+    --_mobile-menu-duration: calc(var(--default-transition-duration) * 1.75);
+    --_dialog-transition-duration: var(--_mobile-menu-duration);
+    --_dialog-opacity--start: 1;
+    --_dialog-scale--start: 1;
+    --_dialog-translate--start: -100%, 0, 0;
 
     transform-origin: left center;
   }
@@ -150,7 +158,7 @@
   /* Translate and transform-origin are physical: in RTL the menu enters from
      the inline-start (right) edge instead. */
   :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]:dir(rtl)) {
-    --ui-dialog-translate--start: 100%, 0, 0;
+    --_dialog-translate--start: 100%, 0, 0;
     --ui-mobile-menu-viewport-translate--start: 2rem, 1rem, 0;
     transform-origin: right center;
   }

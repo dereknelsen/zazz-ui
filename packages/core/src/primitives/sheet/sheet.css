@@ -227,12 +227,6 @@
     align-self: stretch;
   }
 
-  /* The body gives way to the sheet's height and scrolls. The dialog's own minimum is the
-     body's content height in Chromium, which would scroll the sheet and its footer instead. */
-  :where([data-ui~="sheet"]) > [data-dialog-slot~="content"] > [data-dialog-slot~="body"] {
-    min-block-size: 0;
-  }
-
   /* A close button beside the content is placed from the sheet's own edge, outside its
      padding; one inside the content is already clear */
   :where([data-ui~="sheet"]) > [data-dialog-slot~="close"] {

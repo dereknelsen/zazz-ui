@@ -532,6 +532,20 @@ describe("drawer indent", () => {
 describe("drawer release motion", () => {
   useKit();
 
+  it("a dialog nested in a drawer keeps the plain dialog's motion", async () => {
+    await atWidth(1280);
+    const inner = `<dialog data-ui="dialog" data-inner>a</dialog>`;
+    const motion = (html: string) => {
+      const dialog = mount(html).querySelector("[data-inner]")!;
+      return ["transition-duration", "transition-timing-function", "opacity", "transform"].map(
+        (property) => style(dialog, property),
+      );
+    };
+    expect(motion(`<dialog data-ui="drawer">${inner}</dialog>`)).toEqual(
+      motion(`<div>${inner}</div>`),
+    );
+  });
+
   it("a dismissed drawer slides out while still open, then closes", async () => {
     await atWidth(1280);
     const dialog = await open(STANDALONE);
@@ -541,16 +555,25 @@ describe("drawer release motion", () => {
     expect(own).toBeGreaterThan(300);
     const events: string[] = [];
     dialog.addEventListener("close", () => events.push("close"));
-    await drag(part(dialog, "header"), { dy: 120, steps: 4, interval: 6 });
-    // a frame or two after the release it is on its way out, not gone
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    const pulled = dialog.getBoundingClientRect().height * 0.6;
+    const at = await drag(part(dialog, "header"), { dy: pulled, keepDown: true });
+    // painted under the pointer before it lifts, however busy the machine is
+    await frame();
+    pointerUp(at);
+    // just after the release it is on its way out, not gone: read on the slide's own clock
     expect(dialog.open).toBe(true);
     expect(style(dialog, "display")).not.toBe("none");
+    const slide = dialog
+      .getAnimations()
+      .find((animation) => (animation as CSSTransition).transitionProperty === "translate")!;
+    slide.pause();
+    slide.currentTime = 40;
     const sliding = Number.parseFloat(style(dialog, "translate").split(" ")[1]);
-    // it eases on from what was last painted under the pointer (60 to 90px here)
-    expect(sliding).toBeGreaterThan(50);
+    // it eases on from where the pointer left it (the drag starts a few px in)
+    expect(sliding).toBeGreaterThan(pulled * 0.85);
     expect(sliding).toBeLessThan(dialog.getBoundingClientRect().height);
     expect(Number.parseFloat(getComputedStyle(dialog, "::backdrop").opacity)).toBeLessThan(1);
+    slide.play();
     await new Promise((resolve) => setTimeout(resolve, own + 300));
     expect(dialog.open).toBe(false);
     expect(events).toEqual(["close"]);
