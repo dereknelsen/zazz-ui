@@ -238,7 +238,7 @@ Some logic repeats without being worth a behavior. Write it the same way each ti
 - **Ignore a nested instance.** An element handles an event only when it owns the target: `target.closest('ui-menu, [data-ui~="menu"]') === this`. Name both the tag and the attribute form in the selector.
 - **Read the writing direction when the event happens**, from the element the direction applies to: `getComputedStyle(list).direction === "rtl"`. Never read `dir` attributes, and never cache the answer at setup.
 - **Skip disabled items with `isDisabledItem()`** from `behaviors/list-navigation.ts`, which covers both `:disabled` and `aria-disabled="true"`.
-- **A form reset applies after its event.** Listen on the control's form and re-read in a microtask: `form.addEventListener("reset", () => queueMicrotask(sync), { signal })`.
+- **A form reset applies after its event.** Listen on the control's form and re-read in a task: `form.addEventListener("reset", () => setTimeout(sync), { signal })`. A microtask is too early when the user clicked the button: it runs between the listener and the reset.
 - **Find the step before preventing the key.** A key handler returns on a key it does not handle, and calls `preventDefault()` only once it knows it will act.
 
 ### DOM interaction patterns
