@@ -21,8 +21,10 @@ import {
   FONT_WEIGHT_NAMES,
   STUCK_STATE,
   STATES,
+  hasGroup,
   parseUtilityName,
   tiersOf,
+  type State,
   type Utility,
   type UtilityName,
 } from "../../base/utilities.ts";
@@ -494,6 +496,13 @@ export function auditNode(node: AuditNode, context: AuditContext): Finding[] {
       warn(
         "group-needs-state",
         `\`${name}\` needs a state tier: group utilities take \`--group-${utility.name}--<state>\`.`,
+      );
+      continue;
+    }
+    if (parsed.group && parsed.tier && !hasGroup(parsed.tier as State)) {
+      warn(
+        "group-needs-state",
+        `\`${name}\` has no group form: the ${parsed.tier} state belongs to the control itself, so write \`--${utility.name}--${parsed.tier}\` on it.`,
       );
       continue;
     }

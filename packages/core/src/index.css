@@ -92,9 +92,11 @@
 @import "./base/_properties-xl.css";
 @import "./base/_properties-2xl.css";
 @import "./base/_properties-disabled.css";
+@import "./base/_properties-checked-active.css";
 @import "./base/_properties-active.css";
 @import "./base/_properties-focus-visible.css";
 @import "./base/_properties-focus-within.css";
+@import "./base/_properties-checked-hover.css";
 @import "./base/_properties-hover.css";
 @import "./base/_properties-checked.css";
 @import "./base/_properties-current.css";
@@ -107,9 +109,11 @@
 @import "./base/_utilities-tier-xl.css";
 @import "./base/_utilities-tier-2xl.css";
 @import "./base/_utilities-tier-disabled.css";
+@import "./base/_utilities-tier-checked-active.css";
 @import "./base/_utilities-tier-active.css";
 @import "./base/_utilities-tier-focus-visible.css";
 @import "./base/_utilities-tier-focus-within.css";
+@import "./base/_utilities-tier-checked-hover.css";
 @import "./base/_utilities-tier-hover.css";
 @import "./base/_utilities-tier-checked.css";
 @import "./base/_utilities-tier-current.css";

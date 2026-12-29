@@ -54,6 +54,9 @@ describe("style names", () => {
     const states = labels(`<p style="--group-opacity--|">a</p>`);
     expect(states).toContain("--group-opacity--hover");
     expect(states).not.toContain("--group-opacity--starting");
+    expect(states).not.toContain("--group-opacity--checked-hover");
+    expect(labels(`<p style="--opacity--|">a</p>`)).toContain("--opacity--checked-hover");
+    expect(labels(`<p style="--radius--|">a</p>`)).not.toContain("--radius--checked-hover");
   });
 
   it("offers pseudo forms for pseudo utilities", () => {

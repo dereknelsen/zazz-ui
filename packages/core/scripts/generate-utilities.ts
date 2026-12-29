@@ -28,6 +28,7 @@ import {
   type Family,
   GRADIENT_TYPES,
   hasGroup,
+  hasPseudo,
   isState,
   type Utility,
   UTILITIES,
@@ -149,7 +150,8 @@ export function baseRule(utility: Utility, tiers: readonly string[]): string {
   // Precedence: the starting state (highest: it only exists in the starting style),
   // own pseudo states, their group forms, the stuck state, then breakpoints descending
   // (a state beats a breakpoint, as in Tailwind), then the base.
-  const pseudoStates = tiers.filter((tier) => isState(tier) && hasGroup(tier));
+  const pseudoStates = tiers.filter((tier) => isState(tier) && hasPseudo(tier));
+  const groupStates = pseudoStates.filter((tier) => isState(tier) && hasGroup(tier));
   const flagged = (flag: "starting" | "stuck") =>
     tiers.filter((tier) => isState(tier) && STATE_SELECTORS[tier][flag]);
   const breakpoints = tiers.filter((tier) => !isState(tier)).reverse();
@@ -157,7 +159,7 @@ export function baseRule(utility: Utility, tiers: readonly string[]): string {
     ? [
         ...flagged("starting"),
         ...pseudoStates,
-        ...pseudoStates.map((tier) => `g-${tier}`),
+        ...groupStates.map((tier) => `g-${tier}`),
         ...flagged("stuck"),
         ...breakpoints,
       ]
@@ -947,7 +949,7 @@ export function setterRule(tier: string, utilities: readonly Utility[]): string 
       ),
       `}`,
     ];
-    const body = [...own, ...group];
+    const body = hasGroup(tier) ? [...own, ...group] : own;
     return (media ? [`@media ${media} {`, ...indent(body, 2), `}`] : body).concat("").join("\n");
   }
   const body = [
@@ -1141,10 +1143,10 @@ export function bgNoneRules(): string {
     );
   }
   // the scroll state has no pseudo-class to gate on; its color still falls out
-  const ascending = [...STATES].reverse().filter(hasGroup);
+  const ascending = [...STATES].reverse().filter(hasPseudo);
   const rule = (selector: string) => [`:where(${selector}) {`, `  background-image: none;`, `}`];
   for (const [group, states] of [
-    [true, ascending],
+    [true, ascending.filter(hasGroup)],
     [false, ascending],
   ] as const) {
     for (const tier of states) {

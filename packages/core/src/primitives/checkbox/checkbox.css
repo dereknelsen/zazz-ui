@@ -26,7 +26,11 @@
     --ui-checkbox-border-color: var(--ui-field-border-color);
     --ui-checkbox-border-color--hover: var(--ui-field-border-color--hover);
     --ui-checkbox-bg--checked: var(--color-primary);
+    --ui-checkbox-bg--checked-hover: initial;
+    --ui-checkbox-bg--checked-active: initial;
     --ui-checkbox-border-color--checked: var(--color-primary);
+    --ui-checkbox-border-color--checked-hover: initial;
+    --ui-checkbox-border-color--checked-active: initial;
     --ui-checkbox-radius: var(--radius-xs);
     --ui-checkbox-corner-shape: var(--radius-corner-shape);
     --ui-checkbox-glyph-size: 1em;
@@ -35,6 +39,27 @@
     --ui-checkbox-indeterminate-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' fill='none' stroke='currentColor' stroke-linecap='square' stroke-linejoin='square' stroke-width='3' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
+}
+
+/* the hovered and pressed checked looks, written by their state rules */
+@property --_checkbox-bg--checked-hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_checkbox-bg--checked-active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_checkbox-border-color--checked-hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_checkbox-border-color--checked-active {
+  syntax: "*";
+  inherits: false;
 }
 
 @layer reset {
@@ -115,9 +140,39 @@
     input[type="checkbox"]:not([role="switch"]):checked,
     input[type="checkbox"]:not([role="switch"]):indeterminate
   ) {
-    background-color: var(--_bg-resolved, var(--ui-checkbox-bg--checked));
-    border-color: var(--_border-color-resolved, var(--ui-checkbox-border-color--checked));
+    background-color: var(
+      --_bg-resolved,
+      var(
+        --_checkbox-bg--checked-active,
+        var(--_checkbox-bg--checked-hover, var(--ui-checkbox-bg--checked))
+      )
+    );
+    border-color: var(
+      --_border-color-resolved,
+      var(
+        --_checkbox-border-color--checked-active,
+        var(--_checkbox-border-color--checked-hover, var(--ui-checkbox-border-color--checked))
+      )
+    );
     color: var(--ui-checkbox-glyph-color);
+  }
+
+  /* These ship unset, so hovering or pressing a checked checkbox keeps the checked look
+     (the --hover border above loses to it) until a theme sets them */
+  @media (hover: hover) {
+    :where(
+      input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate):hover:not(:disabled)
+    ) {
+      --_checkbox-bg--checked-hover: var(--ui-checkbox-bg--checked-hover);
+      --_checkbox-border-color--checked-hover: var(--ui-checkbox-border-color--checked-hover);
+    }
+  }
+
+  :where(
+    input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate):active:not(:disabled)
+  ) {
+    --_checkbox-bg--checked-active: var(--ui-checkbox-bg--checked-active);
+    --_checkbox-border-color--checked-active: var(--ui-checkbox-border-color--checked-active);
   }
 
   /* The glyph is a masked ::before painted in currentColor (pseudo-elements

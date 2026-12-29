@@ -301,6 +301,8 @@ function tierDescription(tier: string): string {
     return "in the element's starting style (@starting-style): the value a --transition animates from on first render or when leaving display: none";
   if (tier === "stuck")
     return `while the nearest sticky ancestor is stuck to its --${STUCK_STATE.modifier} side (default ${STUCK_STATE.fallback}); descendants only; experimental`;
+  if (tier === "checked-hover" || tier === "checked-active")
+    return `while checked and ${tier === "checked-hover" ? "hovered" : "pressed"}, on the control itself`;
   return (BREAKPOINTS as readonly string[]).includes(tier)
     ? `at the ${tier} breakpoint and up`
     : `in the ${tier} state`;

@@ -1733,12 +1733,28 @@
       "value": "var(--color-primary)",
       "file": "primitives/checkbox/checkbox.css"
     },
+    "--ui-checkbox-bg--checked-active": {
+      "value": "initial",
+      "file": "primitives/checkbox/checkbox.css"
+    },
+    "--ui-checkbox-bg--checked-hover": {
+      "value": "initial",
+      "file": "primitives/checkbox/checkbox.css"
+    },
     "--ui-checkbox-border-color": {
       "value": "var(--ui-field-border-color)",
       "file": "primitives/checkbox/checkbox.css"
     },
     "--ui-checkbox-border-color--checked": {
       "value": "var(--color-primary)",
+      "file": "primitives/checkbox/checkbox.css"
+    },
+    "--ui-checkbox-border-color--checked-active": {
+      "value": "initial",
+      "file": "primitives/checkbox/checkbox.css"
+    },
+    "--ui-checkbox-border-color--checked-hover": {
+      "value": "initial",
       "file": "primitives/checkbox/checkbox.css"
     },
     "--ui-checkbox-border-color--hover": {
@@ -3193,12 +3209,28 @@
       "value": "var(--color-primary)",
       "file": "primitives/radio/radio.css"
     },
+    "--ui-radio-bg--checked-active": {
+      "value": "initial",
+      "file": "primitives/radio/radio.css"
+    },
+    "--ui-radio-bg--checked-hover": {
+      "value": "initial",
+      "file": "primitives/radio/radio.css"
+    },
     "--ui-radio-border-color": {
       "value": "var(--ui-field-border-color)",
       "file": "primitives/radio/radio.css"
     },
     "--ui-radio-border-color--checked": {
       "value": "var(--ui-field-border-color--hover)",
+      "file": "primitives/radio/radio.css"
+    },
+    "--ui-radio-border-color--checked-active": {
+      "value": "initial",
+      "file": "primitives/radio/radio.css"
+    },
+    "--ui-radio-border-color--checked-hover": {
+      "value": "initial",
       "file": "primitives/radio/radio.css"
     },
     "--ui-radio-border-color--hover": {

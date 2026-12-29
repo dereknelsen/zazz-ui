@@ -433,6 +433,18 @@ describe("audit warnings", () => {
     expect(warningsFor(`<span style="--group-text--hover: red"></span>`)).toEqual([
       expect.stringMatching(/--group-text--hover.*base/),
     ]);
+    // checked-hover and checked-active: color and effects only, with no group form
+    expect(
+      warningsFor(
+        `<input type="checkbox" name="a" style="--opacity: 1; --opacity--checked-hover: .5; --bg: red; --bg--checked-active: blue">`,
+      ),
+    ).toEqual([]);
+    expect(warningsFor(`<span style="--bg: red; --group-bg--checked-hover: blue"></span>`)).toEqual(
+      [expect.stringMatching(/--group-bg--checked-hover.*no group form/)],
+    );
+    expect(warningsFor(`<span style="--radius: 2; --radius--checked-hover: 4"></span>`)).toEqual([
+      expect.stringMatching(/--radius--checked-hover.*tier/),
+    ]);
     expect(warningsFor(`<span style="--px: 2; --group-px--hover: 4"></span>`)).toEqual([
       expect.stringMatching(/--group-px--hover.*tier/),
     ]);

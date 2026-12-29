@@ -30,9 +30,11 @@ export const BREAKPOINT_REM: Record<Breakpoint, number> = {
 export const STATES = [
   "starting",
   "disabled",
+  "checked-active",
   "active",
   "focus-visible",
   "focus-within",
+  "checked-hover",
   "hover",
   "checked",
   "current",
@@ -48,17 +50,26 @@ export type State = (typeof STATES)[number];
  * `@starting-style` (the style it transitions from when it first renders or
  * leaves `display: none`). Pseudo states have a `--group-*` form; the stuck
  * and starting states do not (the trigger is the container, or the element's
- * own first style).
+ * own first style), nor do the `ownOnly` ones: `checked-hover` and
+ * `checked-active` refine a control's own checked look, so only the
+ * `COMPOUND_FAMILIES` take them and the layer pays four `[style*=]` substrings
+ * for the pair.
  */
 export const STATE_SELECTORS: Record<
   State,
-  { pseudo: string; media?: string; stuck?: true; starting?: true }
+  { pseudo: string; media?: string; stuck?: true; starting?: true; ownOnly?: true }
 > = {
   starting: { pseudo: "", starting: true },
   disabled: { pseudo: ':is(:disabled, [aria-disabled="true"])' },
+  "checked-active": { pseudo: ':is(:checked, [aria-checked="true"]):active', ownOnly: true },
   active: { pseudo: ":active" },
   "focus-visible": { pseudo: ":focus-visible" },
   "focus-within": { pseudo: ":focus-within" },
+  "checked-hover": {
+    pseudo: ':is(:checked, [aria-checked="true"]):hover',
+    media: "(hover: hover)",
+    ownOnly: true,
+  },
   hover: { pseudo: ":hover", media: "(hover: hover)" },
   checked: { pseudo: ':is(:checked, [aria-checked="true"])' },
   current: { pseudo: ':is([aria-current]:not([aria-current="false"]))' },
@@ -97,9 +108,14 @@ export const STUCK_STATE = {
   ],
 } as const;
 
+/** True when a pseudo-class on the element selects the state: not the stuck or starting ones. */
+export function hasPseudo(state: State): boolean {
+  return !STATE_SELECTORS[state].stuck && !STATE_SELECTORS[state].starting;
+}
+
 /** True when `--group-<utility>--<state>` exists for the state. */
 export function hasGroup(state: State): boolean {
-  return !STATE_SELECTORS[state].stuck && !STATE_SELECTORS[state].starting;
+  return hasPseudo(state) && !STATE_SELECTORS[state].ownOnly;
 }
 
 export function isState(tier: string): tier is State {
@@ -137,6 +153,9 @@ export const FAMILY_TIERS: Record<Family, Tiers> = {
   box: "none",
   sr: "breakpoints",
 };
+
+/** The families that take the `ownOnly` states (`--bg--checked-hover`): paint, and the effects on it. */
+const COMPOUND_FAMILIES: readonly Family[] = ["color", "effects"];
 
 export interface Utility {
   /** The name after `--` (`w`, `grid-cols`). */
@@ -1301,9 +1320,15 @@ function tiersOfKind(kind: Tiers): readonly string[] {
   return [];
 }
 
-/** Tier names a utility takes, in setter order: its kind (its own, else its family's) less `omitTiers`. */
+/**
+ * Tier names a utility takes, in setter order: its kind (its own, else its family's) less
+ * `omitTiers`, and less the `ownOnly` states outside `COMPOUND_FAMILIES`.
+ */
 export function tiersOf(utility: Utility): readonly string[] {
-  const tiers = tiersOfKind(utility.tiers ?? FAMILY_TIERS[utility.family]);
+  const kind = tiersOfKind(utility.tiers ?? FAMILY_TIERS[utility.family]);
+  const tiers = COMPOUND_FAMILIES.includes(utility.family)
+    ? kind
+    : kind.filter((tier) => !isState(tier) || !STATE_SELECTORS[tier].ownOnly);
   const omit: readonly string[] | undefined = utility.omitTiers;
   return omit ? tiers.filter((tier) => !omit.includes(tier)) : tiers;
 }

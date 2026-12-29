@@ -7,8 +7,11 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser/context";
+import { commands, userEvent } from "vite-plus/test/browser/context";
 import { at, atWidth, below, mount, style, useKit } from "../../test/browser.ts";
+
+/** Vitest's `userEvent` can't hold a button down, and `:active` needs one (test/commands.ts). */
+const held = commands as unknown as { mouseDown(): Promise<void>; mouseUp(): Promise<void> };
 
 const BOX = "inline-size: 100px; block-size: 40px;";
 
@@ -38,6 +41,41 @@ describe("color and effects", () => {
     await userEvent.hover(el);
     expect(style(el, "color")).toBe("rgb(0, 0, 255)");
     await userEvent.unhover(el);
+  });
+
+  it("--checked-hover beats --hover and --checked, and only while checked", async () => {
+    const tiers =
+      "--opacity: 0.9; --opacity--hover: 0.5; --opacity--checked: 0.7; --opacity--checked-hover: 0.3; transition: none";
+    const root = mount(`<div>
+      <input type="checkbox" data-on checked style="${tiers}" />
+      <input type="checkbox" data-off style="${tiers}" />
+      <button type="button" data-aria role="switch" aria-checked="true" style="${tiers}">x</button>
+      <input type="checkbox" data-alone checked style="--opacity--checked-hover: 0.3; transition: none" />
+      <button type="button" data-ui="button" data-button-variant="ghost" data-kit role="checkbox" aria-checked="true" style="--bg--checked-hover: rgb(1, 1, 1); transition: none">x</button>
+    </div>`);
+    const seen = async (selector: string, property = "opacity") => {
+      const el = root.querySelector(selector)!;
+      const rest = style(el, property);
+      await userEvent.hover(el);
+      const hovered = style(el, property);
+      await userEvent.unhover(el);
+      return [rest, hovered];
+    };
+    expect(await seen("[data-on]")).toEqual(["0.7", "0.3"]);
+    expect(await seen("[data-off]")).toEqual(["0.9", "0.5"]);
+    expect(await seen("[data-aria]")).toEqual(["0.7", "0.3"]);
+    expect(await seen("[data-alone]")).toEqual(["1", "0.3"]);
+    expect((await seen("[data-kit]", "background-color"))[1]).toBe("rgb(1, 1, 1)");
+  });
+
+  it("--checked-active beats --active and --checked-hover while pressed", async () => {
+    const el = mount(
+      `<input type="checkbox" checked style="--opacity: 0.9; --opacity--active: 0.5; --opacity--checked-hover: 0.7; --opacity--checked-active: 0.3; transition: none" />`,
+    );
+    await userEvent.hover(el);
+    await held.mouseDown();
+    expect(style(el, "opacity")).toBe("0.3");
+    await held.mouseUp();
   });
 
   it('--bg--current applies on [aria-current] (not "false"), on a link, a button, and in the group form', () => {
