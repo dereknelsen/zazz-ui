@@ -145,7 +145,8 @@ a theme. A shadow utility never removes a primitive's focus ring.
   its children. Bands `sm md lg xl 2xl` cap at the `--layout-*` widths (rem), `full` = minus
   `--gutters`, `bleed` = edge to edge. Children default to **`xl`**; `data-layout-size="md"`
   changes the default; `--band: layout-full` (responsive `--band--md: layout-sm`) places one
-  child. A nested layout is a subgrid that keeps the parent's band lines.
+  child. A nested layout is a subgrid that keeps the parent's band lines. Space a layout's children with
+  `--gap-y`: `--gap` also opens gaps between the band columns, and the page overflows.
 - **Reading width:** `--max-w: var(--article-lg); --mx: auto` (`--article-xs` 45ch … `--article-xl`
   75ch), usually on `data-ui="prose"`.
 - **Breakpoints:** Tailwind's five names in rem, the same scale as the layout widths:

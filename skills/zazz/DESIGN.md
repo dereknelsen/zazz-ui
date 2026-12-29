@@ -142,8 +142,8 @@ components:
   # (no attribute = default). The secondary and tertiary button and badge presets follow the
   # primary pattern with their own role and -foreground. The info, success, warning, and
   # destructive presets do too. Each role is a pale surface, and its -foreground is the same hue
-  # at 4.5:1 or better. Every button and badge fill is opaque, and hover and press change
-  # lightness, never opacity.
+  # at 4.5:1 or better. Solid fills change lightness on hover and press. The muted and faded
+  # fills are translucent and get more opaque.
   button-default:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
@@ -155,7 +155,7 @@ components:
     rounded: "{rounded.md}"
     padding: 10px
   button-muted:
-    backgroundColor: "{colors.muted} flattened onto {colors.background}"
+    backgroundColor: "{colors.muted}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.md}"
     padding: 10px
@@ -180,24 +180,24 @@ components:
     rounded: 0px
     padding: 0px
   card:
-    backgroundColor: "{colors.card}"
+    backgroundColor: transparent
     textColor: "{colors.card-foreground}"
-    rounded: "{rounded.md}"
+    rounded: 0px
     padding: 0px
   card-outline: # plus a 1px {colors.border} border
-    backgroundColor: "{colors.card}"
+    backgroundColor: transparent
     textColor: "{colors.card-foreground}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     padding: 24px
   card-muted:
     backgroundColor: "{colors.muted}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     padding: 24px
-  card-floating: # plus {shadow.sm}
+  card-floating: # plus {shadow.sm} and a 1px {colors.border} border
     backgroundColor: "{colors.card}"
     textColor: "{colors.card-foreground}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     padding: 24px
   input:
     backgroundColor: "{colors.input}"
@@ -429,11 +429,11 @@ that acts like a control is `data-ui="button" data-button-variant="link"`.
 
 ### Buttons
 
-Subtly rounded (`--radius-md`, ~10px). Height from `--ui-button-min-h` (= `--ui-field-h`). Variants (`data-button-variant`): **default** (no attribute — bordered, `--color-background`), **primary** (solid `--color-primary`), **secondary** / **tertiary** (solid brand roles), **muted** (`--color-muted` fill), **ghost** (transparent, hover reveals `--color-muted`), **outline** (transparent, bordered), **link** (inline text, primary on hover, no underline), and the status variants **info**, **success**, **warning**, **destructive** (the role as the surface, its `-foreground` as text). Sizes (`data-button-size`): `icon` only (no small size; an input group sizes the buttons inside it).
+Subtly rounded (`--radius-md`, ~10px). Height from `--ui-button-min-h` (= `--ui-field-h`). Variants (`data-button-variant`): **default** (no attribute — bordered, `--color-background`), **primary** (solid `--color-primary`), **secondary** / **tertiary** (solid brand roles), **neutral** (a raised solid surface), **muted** (`--color-muted` fill), **faded** (translucent, for a button over an image), **ghost** (transparent, hover reveals `--color-muted`), **outline** (transparent, bordered), **link** (inline text, muted on hover, no underline), and the status variants **info**, **success**, **warning**, **destructive** (the role as the surface, its `-foreground` as text). Sizes (`data-button-size`): `icon` only (no small size; an input group sizes the buttons inside it).
 
 ### Badges
 
-Gently rounded chips (`--radius-sm`, ~6px). Height `--ui-badge-h`. Variants (`data-badge-variant`): default, `primary`, `secondary`, `tertiary`, `muted`, `ghost`, `link`, and the status variants `info`, `success`, `warning`, `destructive` (as on buttons). Size (`data-badge-size`): `icon`. `--font-size-xs`, `--font-weight-strong`.
+Gently rounded chips (`--radius-sm`, ~6px). Height `--ui-badge-h`. Variants (`data-badge-variant`): default, `primary`, `secondary`, `tertiary`, `neutral`, `muted`, `faded`, `ghost`, `outline`, `link`, and the status variants `info`, `success`, `warning`, `destructive` (as on buttons). Size (`data-badge-size`): `icon`. `--font-size-xs`, `--font-weight-strong`.
 
 ### Dialog
 
@@ -445,11 +445,11 @@ A bottom sheet on the same `<dialog>`, rising from the bottom edge with only its
 
 ### Sheet
 
-A dialog against one side of the screen (`data-ui="dialog sheet"`, `data-sheet-side`, right by default), for filters, settings, or a cart beside the page. `--shadow-lg`, rounded only on the edge that faces the page. It keeps its side on a phone and leaves a strip of the page in view unless `data-sheet-size="full"`. It isn't dragged; that's the drawer.
+A dialog against one side of the screen (`data-ui="dialog sheet"`, `data-sheet-side`, right by default), for filters, settings, or a cart beside the page. `--shadow-lg`, with square corners (`--ui-sheet-radius`). It keeps its side on a phone and leaves a strip of the page in view unless `data-sheet-size="full"`. It isn't dragged; that's the drawer.
 
 ### Menu & Navigation Menu
 
-Popover API + CSS anchor positioning. Native light-dismiss. Menu items are `data-ui="button" data-button-variant="ghost"`. Navigation menu supports mega-panels with a `data-navigation-menu-slot="viewport"` grid and rich `data-navigation-menu-slot="link"` rows (title + description); featured panels are built from utilities (`--bg: var(--color-muted); --radius: 1.5; --p: 4`) plus a `text-eyebrow`.
+Popover API + CSS anchor positioning. Native light-dismiss. Menu items are `data-ui="button" data-button-variant="ghost"`. Navigation menu supports mega-panels with a `data-navigation-menu-slot="viewport"` grid and rich `data-navigation-menu-slot="link"` rows (title + description); featured panels are built from utilities (`--bg: var(--color-muted); --radius: 1.5; --p: 4`) plus a `data-font="eyebrow"` label.
 
 ### Tabs
 
@@ -457,7 +457,7 @@ CSS-first grouped radio inputs wrapped in `<ui-tabs>`, on a track with a sliding
 
 ### Cards
 
-`<ui-card>` or `data-ui="card"`: `--color-card` / `--color-card-foreground`, `--radius-lg`, hooks `--ui-card-*`. The default card is bare (no padding, radius, surface, or shadow; it keeps a transparent 1px border) for edge-to-edge media; pad its parts with utilities. `data-card-variant` adds `--space-md` padding plus one treatment: `outline` (a `--color-border` border), `muted` (`--color-muted` background), or `floating` (`--shadow-sm`). Mark the parts with `data-card-slot="header"`, `"body"`, and `"footer"`. A header that is an `img`, `picture`, or `video`, a `<figure>` without a `figcaption`, or an element holding only one of those bleeds over the padding to the card's edges, so a padded card can still lead with full-width media. The bleed tracks `--p` / `--ui-card-p`, not `--pt` or `--px`. Card figures take `--aspect: 3 / 2`.
+`<ui-card>` or `data-ui="card"`, hooks `--ui-card-*`. The default card is bare (no padding, radius, surface, or shadow; it keeps a transparent 1px border) for edge-to-edge media; pad its parts with utilities. `data-card-variant` adds `--space-md` padding and `--radius-lg` plus one treatment: `outline` (a `--color-border` border, no fill), `muted` (`--color-muted` background), or `floating` (`--color-card` background, border, and `--shadow-sm`). Mark the parts with `data-card-slot="header"`, `"body"`, and `"footer"`. A header that is an `img`, `picture`, or `video`, a `<figure>` without a `figcaption`, or an element holding only one of those bleeds over the padding to the card's edges, so a padded card can still lead with full-width media. The bleed tracks `--p` / `--ui-card-p`, not `--pt` or `--px`. Card figures take `--aspect: 3 / 2`.
 
 `data-card-orientation="horizontal"` puts the header in a start column, with the body above the footer beside it: use it for list rows, search results, and profile or media cards in a wide column. It needs a `header` slot, applies once the card's nearest container is at least 40rem (`sm`) wide, and stacks below that, so the same markup works on a phone. `"vertical"` names the default. Size the column with `--ui-card-header-w` (default `40%`; `auto` fits an avatar or icon). A media header fills the column's height and crops to it, so any image ratio works. Copy the fragment at `https://zazz.sh/api/primitives/card/index.md`.
 
@@ -553,7 +553,7 @@ See [`PATTERNS.md`](PATTERNS.md) for page-level structure and house style. It cu
 - **Page structure** — header (logo + desktop/mobile nav), `<main>` sections, footer
 - **Heading group with CTAs** — eyebrow + heading + subheading + action buttons
 
-Most other patterns fall out of the primitives and components directly (browse them at
-`/api/primitives/`). A broader section library (hero variants, product grids, trust signals)
+Most other patterns fall out of the primitives and components directly (listed in
+`references/components.md`). A broader section library (hero variants, product grids, trust signals)
 and whole **page-type outlines** (eCommerce landing, PLP, PDP, cart, checkout, account, B2B
 quote) keyed to the archetypes are a planned future addition.

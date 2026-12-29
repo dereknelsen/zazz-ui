@@ -73,12 +73,10 @@ Headings are the page outline. One `<h1>` names the page, `<h2>` names each sect
 subdivides a section, with no skipped levels. Screen reader users move between them like a
 table of contents, so a level that's off by one is a navigation bug, not a style choice.
 
-Level is structure; size is a role. Native `h1` to `h6` take their level's size, and a
-smaller `text-h*` role overrides it: `<h2 data-font="h5">` is still a level-two heading,
-just smaller. A larger role does not win (the heading rules come later in the cascade), so
-size a heading up with `--font-size: var(--font-size-h2)`. Never pick the tag for its size,
-and never pair a tag with its own role (`<h2 data-font="h2">` is a no-op). Don't use a
-heading as bold text; use `--font-weight: strong`.
+Level is structure; size is a role. Native `h1` to `h6` take their level's size, and `data-font`
+overrides it in either direction: `<h2 data-font="h5">` is still a level-two heading, just
+smaller. Never pick the tag for its size, and never pair a tag with its own role
+(`<h2 data-font="h2">` is a no-op). Don't use a heading as bold text; use `--font-weight: strong`.
 
 ### Navigation
 
@@ -171,10 +169,12 @@ metadata, FAQs), `<menu>` for a toolbar or nav list of actions. A grid of cards 
 with `--display: grid` on it (or `--display: grid-gallery` when the number of cards varies, which
 picks the column count from the item count), not a `<table>` and not a run of `<div>`s.
 
-The reset sets `list-style: none` on every list. Inside `data-ui="prose"` the markers come
-back on `ul` and `ol`. Outside it, `data-ui="list"` brings them back, with `data-list-marker` for
-dashes, checks, letters, or roman numerals. A content list with no markers that should still announce as a list (so the reader hears
-"list, 4 items") gets `role="list"`, because Safari drops list semantics along with the markers.
+The reset sets `list-style: none` on every list. Inside `data-ui="prose"` the markers come back
+on `ul` and `ol`. Outside it, `data-ui="list"` brings them back, with `data-list-marker` for
+dashes, checks, letters, or roman numerals. Dated entries in order (order status, activity, a
+roadmap) are `data-ui="timeline"` on the `<ol>`, not a list with hand-drawn dots and lines. A
+content list with no markers that should still announce as a list (so the reader hears "list, 4
+items") gets `role="list"`, because Safari drops list semantics along with the markers.
 
 ### Forms
 
@@ -212,6 +212,8 @@ Copy the `fields` fragment. The parts carry the meaning the kit and the browser 
   hand-built flex row.
 - One choice from two to five short options can be a `<ui-segmented-control>`. A price or date
   range is a `<ui-slider>` around two named range inputs.
+- A star score is a `<fieldset data-ui="rating">` of radios. In a field, the `<legend>` takes
+  `data-field-slot="label"` and there is no `<label for>`.
 - A required combobox takes `required` on its visible input; the selection decides whether it
   passes.
 - Validate with constraint attributes first (`required`, `min`, `max`, `pattern`, `minlength`).
@@ -252,7 +254,7 @@ will read across rows.
   `role="alertdialog"` and `closedby="none"`; copy the `alert-dialog` fragment.
 - On a phone, a dialog that holds a list, filters, or a short form reads better as a bottom
   sheet: add `drawer` (`data-ui="dialog drawer"`) and it becomes one below `sm` on a touch
-  screen, with the same slots. A sheet on every device is `data-ui="drawer"` with
+  screen, with the same slots. A bottom sheet on every device is `data-ui="drawer"` with
   `data-drawer-slot` parts; copy the `drawer` fragment. Give it `closedby="any"` so the
   backdrop and the drag both dismiss it.
 - A panel on one side of the screen (filters, settings, a cart) is a sheet: `data-ui="dialog sheet"`
@@ -262,6 +264,17 @@ will read across rows.
 - An accordion is `<ui-accordion>` over native `<details>` and `<summary>`, with `<summary>`
   first. `open` sets the initial state; a shared `name` on several `<details>` makes them
   exclusive with no script. Keep links and inputs out of `<summary>`.
+- Nested rows (files, docs navigation, scopes) are `<ul role="list" data-ui="tree">`, with
+  `role="list"` on every nested list too. Don't add `role="tree"`. For one level of questions or
+  panels, use an accordion.
+- In a tree, buttons go in `data-tree-slot="actions"` after the `<details>`, each named after its
+  row ("Rename src"). A branch that is also a page puts its link before the `<details>`, and its
+  `<summary>` holds only the marker and has an `aria-label`. Write `open` on every branch around
+  `aria-current="page"`. A badge follows the label; `--ml: auto` lines counts up at the end.
+- A tree whose rows are chosen (move to a folder, share with teams) is
+  `data-tree-variant="selectable"`: each row a `<label>` around a radio (one) or a checkbox
+  (many), before the `<details>`. Only the marker opens the branch. Name the group with a
+  `<fieldset>` and `<legend>`.
 
 ### Inline text
 
@@ -339,9 +352,7 @@ of the outline.
 ```html
 <hgroup style="--display: flex-col; --gap: 4; --text-align: center; --text-align--md: start">
   <p data-font="eyebrow">Featured</p>
-  <h1 style="--font-size: var(--font-size-display); --leading: var(--leading-display)">
-    The art of typography
-  </h1>
+  <h1 data-font="display">The art of typography</h1>
   <p data-font="xl" style="--text: var(--color-muted-foreground)">
     How vexingly quick daft zebras jump.
   </p>

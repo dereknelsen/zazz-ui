@@ -20,6 +20,7 @@ The short version:
 - To change an owned property: use a preset if one does it. Otherwise change it only when asked, and ask the user first whether it's for this one instance or for every instance. One instance or region: the hook inline (`style="--ui-button-px: 2"`), which keeps states. Every instance: the hook on `:root` in the theme stylesheet.
 - Current page: `aria-current="page"`, themed with `--ui-button-bg--current` (any button, menu links included) or `--ui-link-text--current`. Links in a navigation menu's panel take `--bg--current`.
 - A panel on one side of the screen is `data-ui="dialog sheet"` with `data-sheet-side`; a draggable bottom sheet is `data-ui="drawer"`; site navigation on a phone is `data-ui="dialog mobile-menu"`.
+- Stars are `data-ui="rating"`: a `<fieldset>` of radios to collect a score, a `<meter>` to show one. Dated items on a line are `<ol role="list" data-ui="timeline">`, with `aria-current="step"` on the current item. Nested rows that open and close are `<ul role="list" data-ui="tree">` over native `<details>`.
 - `data-dialog-state="open"` and `data-popover-state="open"` draw look-only previews for page editors. Never publish them; use a real `<dialog>` or `popover`.
 - Names: an icon toggle keeps one fixed `aria-label` on its input, both `<ui-slider>` inputs need one, an `<ui-embed>` iframe needs a `title`, and `rich-text` content needs `aria-labelledby`.
 - Reference: the docs site at https://zazz.sh (API tables generated from the kit at `/api/`, Markdown twins at `…/index.md`, `https://zazz.sh/llms.txt` for an index).
