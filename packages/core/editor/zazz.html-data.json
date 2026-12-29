@@ -185,6 +185,9 @@
           "name": "link"
         },
         {
+          "name": "list"
+        },
+        {
           "name": "menu"
         },
         {
@@ -1186,6 +1189,33 @@
         },
         {
           "name": "thumbs-prev"
+        }
+      ]
+    },
+    {
+      "name": "data-list-marker",
+      "description": "Preset or config of the list primitive.",
+      "values": [
+        {
+          "name": "check"
+        },
+        {
+          "name": "dash"
+        },
+        {
+          "name": "decimal"
+        },
+        {
+          "name": "disc"
+        },
+        {
+          "name": "letters"
+        },
+        {
+          "name": "none"
+        },
+        {
+          "name": "roman"
         }
       ]
     },

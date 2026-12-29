@@ -13,6 +13,7 @@
       "ui-input": "input[data-ui=input]",
       "ui-input-group": "label[data-ui=input-group]",
       "ui-link": "a[data-ui=link]",
+      "ui-list": "ul[data-ui=list]",
       "ui-meter": "meter[data-ui=meter]",
       "ui-mobile-menu": "dialog[data-ui=mobile-menu]",
       "ui-navigation-menu": "nav[data-ui=navigation-menu]",

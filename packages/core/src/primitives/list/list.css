@@ -1,0 +1,112 @@
+/**
+ * list.css: List ([data-ui~="list"])
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _reset.css (removes list styles),
+ *             _properties.css (--_*-resolved), prose.css (loads first: a list inside prose
+ *             keeps its own rules)
+ * @uses       list-style-type with a string — the dash and check markers. Safari ignores
+ *             `content` on ::marker, so the marker is never drawn there
+ * @uses       ::marker — color only
+ * @tokens     --ui-list-* (@layer variables)
+ * @presets    data-list-marker="disc | dash | check | decimal | letters | roman | none"
+ *
+ * For a list outside prose, where the reset has removed the markers. Put it on a ul, ol, or
+ * menu; without a preset a ul or menu gets discs and an ol gets numbers. The markers are the
+ * browser's own, so `start` and `reversed` on the ol and `value` on an li work.
+ *
+ * A list inside another needs its own data-ui="list", and takes its own tag's marker, not the
+ * outer list's preset. The --ui-list-* hooks do reach it.
+ *
+ * With data-list-marker="none", add role="list": Safari stops reporting a list as one when it
+ * has no markers.
+ */
+
+@layer variables {
+  :root {
+    --ui-list-display: grid;
+    /* the indent the markers sit in */
+    --ui-list-pl: var(--space-md);
+    /* between items, and above a list inside an item; dual-mode: a scale number or a length */
+    --ui-list-gap: 0.5lh;
+    --ui-list-marker-color: currentcolor;
+  }
+}
+
+/* Non-inheriting, so a preset never reaches a list inside the list */
+@property --_list-marker {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_list-pl {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer ui.components {
+  /* The element names add the specificity that beats prose's scoped ul, ol, and li rules:
+     scope proximity decides before source order does. */
+  :is(ul, ol, menu):where([data-ui~="list"]) {
+    display: var(--_display-resolved, var(--ui-list-display));
+    /* a long word or a code block scrolls or wraps instead of widening the list */
+    grid-template-columns: var(--_template-cols-resolved, minmax(0, 1fr));
+    --_gap-len: var(--_gap-resolved, var(--ui-list-gap));
+    --_gap-num: var(--_gap-resolved, var(--ui-list-gap));
+    gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+    --_pl-len: var(--_pl-resolved, var(--_list-pl, var(--ui-list-pl)));
+    --_pl-num: var(--_pl-resolved, var(--_list-pl, var(--ui-list-pl)));
+    padding-inline-start: calc(var(--_pl-len) + var(--_pl-num) * var(--spacing));
+    list-style-type: var(--_list-marker, disc);
+  }
+
+  ol:where([data-ui~="list"]) {
+    --_list-marker: decimal;
+  }
+
+  /* the gap spaces the items; prose's own item margin would add to it */
+  :is(ul, ol, menu):where([data-ui~="list"]) > li {
+    margin-block-start: 0;
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"]) > li::marker {
+    color: var(--ui-list-marker-color);
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"]) > li > :is(ul, ol, menu):where([data-ui~="list"]) {
+    margin-block-start: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+  }
+
+  /* ===========================================================================
+  MARKER PRESETS — after the ol default, at the same specificity
+  =========================================================================== */
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="disc"]) {
+    --_list-marker: disc;
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="dash"]) {
+    --_list-marker: "–\2002";
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="check"]) {
+    --_list-marker: "✓\2002";
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="decimal"]) {
+    --_list-marker: decimal;
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="letters"]) {
+    --_list-marker: lower-alpha;
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="roman"]) {
+    --_list-marker: lower-roman;
+  }
+
+  :is(ul, ol, menu):where([data-ui~="list"][data-list-marker="none"]) {
+    --_list-marker: none;
+    --_list-pl: 0px;
+  }
+}

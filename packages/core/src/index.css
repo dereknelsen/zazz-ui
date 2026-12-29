@@ -32,6 +32,7 @@
 /* Primitives */
 /* prose.css loads first: a primitive inside prose keeps its own rules */
 @import "./primitives/prose/prose.css";
+@import "./primitives/list/list.css";
 @import "./primitives/layout/layout.css";
 @import "./primitives/group/group.css";
 @import "./primitives/scroll-fade/scroll-fade.css";

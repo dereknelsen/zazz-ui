@@ -131070,6 +131070,22 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-list-display",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-list-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-list-marker-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-list-pl",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-menu-button-corner-shape",
       "description": "Primitive hook: the public override surface."
     },

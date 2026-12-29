@@ -96,6 +96,10 @@
       "primitive": "link",
       "file": "primitives/link/link.css"
     },
+    "list": {
+      "primitive": "list",
+      "file": "primitives/list/list.css"
+    },
     "menu": {
       "primitive": "menu",
       "file": "primitives/menu/menu.css"
@@ -732,6 +736,27 @@
         "uses": [
           "oklch(from currentColor …): the hover underline fades with the text color",
           "Decoration tokens: consumes --decoration-thickness, --decoration-offset, and the default transition tokens from _variables.css"
+        ]
+      }
+    },
+    "primitives/list/list.css": {
+      "summary": "list.css: List ([data-ui~=\"list\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css (removes list styles), _properties.css (--_*-resolved), prose.css (loads first: a list inside prose keeps its own rules)"
+        ],
+        "uses": [
+          "list-style-type with a string — the dash and check markers. Safari ignores `content` on ::marker, so the marker is never drawn there",
+          "::marker — color only"
+        ],
+        "tokens": [
+          "--ui-list-* (@layer variables)"
+        ],
+        "presets": [
+          "data-list-marker=\"disc | dash | check | decimal | letters | roman | none\""
         ]
       }
     },
@@ -2638,6 +2663,22 @@
     "--ui-lightbox-thumb-size": {
       "value": "calc(var(--spacing) * 16)",
       "file": "primitives/lightbox/lightbox.css"
+    },
+    "--ui-list-display": {
+      "value": "grid",
+      "file": "primitives/list/list.css"
+    },
+    "--ui-list-gap": {
+      "value": "0.5lh",
+      "file": "primitives/list/list.css"
+    },
+    "--ui-list-marker-color": {
+      "value": "currentcolor",
+      "file": "primitives/list/list.css"
+    },
+    "--ui-list-pl": {
+      "value": "var(--space-md)",
+      "file": "primitives/list/list.css"
     },
     "--ui-menu-button-corner-shape": {
       "value": "var(--radius-corner-shape)",

@@ -67,6 +67,7 @@ const MIGRATED = [
   "menubar",
   "toolbar",
   "prose",
+  "list",
   "layout",
   "group",
   "scroll-fade",

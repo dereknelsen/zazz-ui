@@ -367,6 +367,19 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/link/link.html"],
     data: "primitives/link/link.json",
   },
+  list: {
+    css: ["primitives/list/list.css"],
+    js: [],
+    base: [],
+    primitives: [],
+    bare: [],
+    examples: [
+      "primitives/list/list.html",
+      "primitives/list/list-check.html",
+      "primitives/list/list-ordered.html",
+    ],
+    data: "primitives/list/list.json",
+  },
   menu: {
     tags: ["ui-menu"],
     css: ["primitives/menu/menu.css"],
@@ -827,6 +840,7 @@ export const TAG_FORMS: string[] = Object.values(PRIMITIVES)
  */
 export const CSS_CASCADE_ORDER: string[] = [
   "prose",
+  "list",
   "layout",
   "group",
   "scroll-fade",

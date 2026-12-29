@@ -4861,6 +4861,51 @@
     ],
     "description": "link.css: Link ([data-ui~=\"link\"])"
   },
+  "Zazz: list": {
+    "prefix": "zazz-list",
+    "body": [
+      "<ul data-ui=\"list\">",
+      "  <li>Two bedrooms and a study</li>",
+      "  <li>",
+      "    A kitchen with room for a table",
+      "    <ul data-ui=\"list\" data-list-marker=\"dash\">",
+      "      <li>Gas range</li>",
+      "      <li>Pantry</li>",
+      "    </ul>",
+      "  </li>",
+      "  <li>A small, shaded garden</li>",
+      "</ul>"
+    ],
+    "description": "list.css: List ([data-ui~=\"list\"])"
+  },
+  "Zazz: list-check": {
+    "prefix": "zazz-list-check",
+    "body": [
+      "<ul data-ui=\"list\" data-list-marker=\"check\" style=\"--ui-list-marker-color: var(--color-primary)\">",
+      "  <li>Unlimited projects</li>",
+      "  <li>Shared libraries for the whole team, with a review before each change goes out</li>",
+      "  <li>Support within one business day</li>",
+      "</ul>"
+    ],
+    "description": "list.css: List ([data-ui~=\"list\"])"
+  },
+  "Zazz: list-ordered": {
+    "prefix": "zazz-list-ordered",
+    "body": [
+      "<ol data-ui=\"list\">",
+      "  <li>Turn off the water at the main valve.</li>",
+      "  <li>",
+      "    Drain the line.",
+      "    <ol data-ui=\"list\" data-list-marker=\"letters\">",
+      "      <li>Open the lowest tap in the house.</li>",
+      "      <li>Wait until it runs dry.</li>",
+      "    </ol>",
+      "  </li>",
+      "  <li>Replace the washer and turn the water back on.</li>",
+      "</ol>"
+    ],
+    "description": "list.css: List ([data-ui~=\"list\"])"
+  },
   "Zazz: menu": {
     "prefix": "zazz-menu",
     "body": [
