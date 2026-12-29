@@ -45,7 +45,7 @@ describe("statusLabel", () => {
   it("says primitive only for one", () => {
     expect(statusLabel("new", meter)).toBe("New primitive");
     expect(statusLabel("new", tokens)).toBe("New page");
-    expect(statusLabel("updated", meter)).toBe("Updated");
+    expect(statusLabel("updated", meter)).toBe("Recently updated");
   });
 });
 

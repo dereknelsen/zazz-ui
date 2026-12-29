@@ -38,7 +38,7 @@ export function pageStatus(release: Release | undefined, href: string): PageStat
 
 /** A status in words, for its icon's tooltip and for screen readers. */
 export function statusLabel(status: PageStatus, href: string): string {
-  if (status === "updated") return "Updated";
+  if (status === "updated") return "Recently updated";
   return href.startsWith("/api/primitives/") ? "New primitive" : "New page";
 }
 
