@@ -1,11 +1,11 @@
 ---
 /**
  * The New or Updated icon beside a link to a page the current release touched,
- * with a tooltip that says which.
+ * with a tooltip on hover that says which.
  *
- * It repeats the link beside it, so a click on the icon still goes to the page.
- * The copy is out of the tab order and hidden from screen readers: put
- * `statusLabel()` in the main link as `--sr: only` text instead.
+ * Only a picture, hidden from screen readers: put `statusLabel()` in the link
+ * beside it as `--sr: only` text. `interestfor` works on buttons and links
+ * alone, so the script below opens the tooltip.
  */
 import { statusLabel, type PageStatus } from "../lib/releases.ts";
 import Icon from "./Icon.astro";
@@ -14,26 +14,58 @@ interface Props {
   status: PageStatus;
   /** The page the link beside it goes to. */
   href: string;
-  /** Unique on the page: names the tooltip, and the same link can be listed twice. */
-  scope: string;
 }
-const { status, href, scope } = Astro.props;
-const tip = `${scope}-status${href.replace(/\W+/g, "-").replace(/-$/, "")}`;
+const { status, href } = Astro.props;
 ---
 
-<ui-tooltip style="--display: inline-flex; --shrink: 0" aria-hidden="true" data-pagefind-ignore>
-  <a
-    href={href}
-    tabindex="-1"
+<ui-tooltip
+  class="status-badge"
+  style="--display: inline-flex; --shrink: 0"
+  aria-hidden="true"
+  data-pagefind-ignore
+>
+  <div
+    data-tooltip-slot="trigger"
     data-ui="badge"
     data-badge-size="icon"
     data-badge-variant={status === "new" ? "success" : "info"}
-    interestfor={tip}
   >
     <Icon name={status === "new" ? "burst" : "arrows-rotate"} />
-  </a>
-  <div data-tooltip-slot="content" id={tip} popover="hint">
+  </div>
+  <div data-tooltip-slot="content" popover="hint">
     {statusLabel(status, href)}
     <span data-tooltip-slot="arrow" aria-hidden="true"></span>
   </div>
 </ui-tooltip>
+
+<script>
+  /** The default delay of an `interestfor` tooltip. */
+  const DELAY = 500;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let open: HTMLElement | null = null;
+
+  const close = (): void => {
+    clearTimeout(timer);
+    if (open?.isConnected) open.hidePopover();
+    open = null;
+  };
+
+  // On the document, so one pair of listeners serves every badge in the list.
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+    const badge = event.target.closest(".status-badge > [data-tooltip-slot~='trigger']");
+    const tip = badge?.nextElementSibling;
+    if (tip === open && open) return;
+    close();
+    if (!(tip instanceof HTMLElement)) return;
+    timer = setTimeout(() => {
+      if (!tip.isConnected) return;
+      tip.showPopover();
+      open = tip;
+    }, DELAY);
+  });
+  document.documentElement.addEventListener("pointerleave", close);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close();
+  });
+</script>

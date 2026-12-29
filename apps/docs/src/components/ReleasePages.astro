@@ -62,7 +62,7 @@ const groups = [
                   {link.title}
                   <span style="--sr: only">({statusLabel(link.status, link.href)})</span>
                 </a>
-                <StatusBadge status={link.status} href={link.href} scope="release" />
+                <StatusBadge status={link.status} href={link.href} />
               </li>
             ))}
           </ul>

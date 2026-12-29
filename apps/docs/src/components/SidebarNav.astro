@@ -68,11 +68,7 @@ const statusOf = (href: string) =>
               {status && <span style="--sr: only">({statusLabel(status, link.href)})</span>}
             </a>
             {status && (
-              <StatusBadge
-                status={status}
-                href={link.href}
-                scope={showAnchors ? "sidebar" : "drawer"}
-              />
+              <StatusBadge status={status} href={link.href} />
             )}
             </div>
             {showAnchors && link.current && link.anchors.length > 0 && (
