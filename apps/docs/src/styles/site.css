@@ -47,11 +47,9 @@
 
 @layer overrides {
   /* The kit has no variation-settings token for mono (only heading and body), so
-     code takes the axis directly: fully monospaced. */
-  code,
-  kbd,
-  samp,
-  pre {
+     code takes the axis directly: fully monospaced. A codearea's highlight font has axes
+     of its own. */
+  :is(code, kbd, samp, pre):not(:where(ui-codearea:not([data-codearea-theme="off"]) *)) {
     font-variation-settings: "MONO" 100;
   }
 

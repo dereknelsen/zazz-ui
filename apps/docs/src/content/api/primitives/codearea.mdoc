@@ -1,0 +1,124 @@
+---
+title: "Codearea"
+description: "Code to read and copy, or a textarea to write it in."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: codearea
+---
+
+## Installation
+
+{% install primitive="codearea" /%}
+
+The command leaves out the highlight font, because it's 857 KB. Add `--font` to get it, now or later. See [Highlighting](#highlighting).
+
+## Examples
+
+{% examples primitive="codearea" /%}
+
+## Behavior
+
+{% behavior primitive="codearea" /%}
+
+## Variants
+
+`static` is the default. It frames your own `pre`, with a copy button at the top right. Put the button in a `header` slot instead to show a file name beside it.
+
+`data-codearea-variant="textarea"` is for writing code. It holds a [textarea](/api/primitives/textarea/) with `data-ui="textarea"`, so it looks and validates like your other fields, but in monospace and with long lines that scroll. Set `spellcheck="false"` on the textarea, because spellcheck underlines break up the highlighting. Tab moves to the next field, as it does in any textarea.
+
+`--ui-codearea-max-h` caps the height of the `pre`, which then scrolls. The code stays left to right on a right-to-left page.
+
+## Highlighting
+
+The codearea can use [Geist Mono Highlight](https://geist-mono-highlight.vercel.app), a font that colors code by itself. There is no script and no extra markup, so it also works while you type in a textarea. It guesses, so expect a wrong color now and then.
+
+The kit doesn't load the font for you. Without it, code is plain monospace. Add it one of three ways:
+
+```bash
+npx zazz-ui add codearea --font
+```
+
+```css
+@import "@zazz-ui/core/fonts/mono/geist-mono-highlight.css";
+```
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@zazz-ui/core@<version>/src/fonts/mono/geist-mono-highlight.css"
+/>
+```
+
+The browser downloads the font only on pages with a codearea that uses it. Coloring happens during layout, so for very long files, highlight on the server instead.
+
+### Themes
+
+Set `data-codearea-theme` on the codearea. The colors are light or dark to match the page, or the nearest `data-theme`.
+
+| Value         | Look                                                        |
+| ------------- | ----------------------------------------------------------- |
+| `mono`        | Shades of gray, with heavier keywords. The default.         |
+| `vercel`      | Vercel                                                      |
+| `dracula`     | Dracula                                                     |
+| `one-dark`    | One Dark                                                    |
+| `monokai`     | Monokai                                                     |
+| `tokyo-night` | Tokyo Night                                                 |
+| `off`         | No highlight font. Plain text, or the colors in your markup |
+
+To change the default for every codearea, set `--ui-codearea-font-theme` on `:root` to the font's own number: 1 `vercel`, 2 `dracula`, 3 `one-dark`, 4 `monokai`, 5 `tokyo-night`, 6 `mono`. `--ui-codearea-font-depth` sets how much the weight varies, from 0 to 100.
+
+If your own CSS sets `font-variation-settings` or `font-family` on `code` or `pre`, it replaces the theme. Leave the codearea out of that rule.
+
+### Another font
+
+Load the font, then point the hooks at it. This one is from [ChromaType](https://paulirish.github.io/chromatype/), which builds a highlighting font from a monospace font you pick:
+
+```css
+@font-face {
+  font-family: "Inconsolata Chroma";
+  src: url("./InconsolataChroma.woff2") format("woff2");
+}
+
+:root {
+  --ui-codearea-font-family: "Inconsolata Chroma", var(--font-family-mono);
+  --ui-codearea-font-variation-settings: normal;
+}
+```
+
+`--ui-codearea-font-variation-settings` replaces the theme and depth, which only Geist Mono Highlight has. For a font that turns languages on with OpenType features, set `--ui-codearea-font-feature-settings`, for example to `"ss01"`. The palette follows light and dark mode; `--ui-codearea-font-palette` overrides it.
+
+To offer it as a theme, put the hooks on a name of your own instead of `:root`:
+
+```css
+[data-codearea-theme="inconsolata"] {
+  --ui-codearea-font-family: "Inconsolata Chroma", var(--font-family-mono);
+  --ui-codearea-font-variation-settings: normal;
+}
+```
+
+### Shiki, Prism, or your server
+
+Set `data-codearea-theme="off"` and put the highlighted markup inside. The highlight font's colors would cover the ones in the markup, so it has to be off.
+
+```html
+<ui-codearea data-codearea-theme="off">
+  <!-- the <pre> from Shiki -->
+</ui-codearea>
+```
+
+The highlighter can run before or after the page loads, and it can replace the whole `pre`. Its colors stay, and a background it sets inline on the `pre` covers the frame's. The kit doesn't include a highlighting library.
+
+## The copy button
+
+The button needs the tag form, `<ui-codearea>`, and a page served over HTTPS (or `localhost`), because browsers only allow clipboard access there. Where copying can't work, the button stays hidden. On another element, `data-ui="codearea"` has the styles alone.
+
+Put two slots in the button. `idle` holds its usual text or icon, and `copied` holds what shows for two seconds after a copy. The `idle` slot names the button and the `copied` slot is announced to screen readers, so give an icon in either one `role="img"` and an `aria-label`. Don't put an `aria-label` on the button itself.
+
+## Attributes
+
+{% attributes primitive="codearea" /%}
+
+## Hooks
+
+{% hooks primitive="codearea" /%}

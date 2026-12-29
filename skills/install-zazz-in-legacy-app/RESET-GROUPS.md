@@ -1,4 +1,4 @@
-# Reset groups (Zazz 0.17.1)
+# Reset groups (Zazz 0.17.3)
 
 One section per group of the Zazz reset. **Detect** names what to grep in the legacy CSS (`css`)
 and the server templates (`tpl`). **Close** gives the lines that go inside the baseline's
@@ -178,6 +178,8 @@ the legacy CSS leaves the property unset.
   color, and the range track reads the `--ui-field-track-*` tokens from `fields.css`.
   From 0.17.1 the range thumb has the page background and a foreground-colored border, which
   turns primary on hover and while dragging.
+  From 0.17.3, in forced colors (Windows High Contrast), a checked checkbox or switch and the
+  range input set `forced-color-adjust: none` and draw in system colors.
   From 0.8.2, while a `<dialog>` is open as a modal, `html` gets `overflow: hidden;
   scrollbar-gutter: stable`.
 - **Symptom:** legacy checkboxes, sliders, disclosures, and dialogs take the Zazz look. Often an

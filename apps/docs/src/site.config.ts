@@ -23,7 +23,7 @@ export const links = {
 /** The header's primary navigation, repeated in the footer. */
 export const nav = [
   { label: "Docs", href: "/docs/" },
-  { label: "API", href: "/api/" },
+  { label: "Components", href: "/api/" },
   { label: "Blog", href: "/blog/" },
   { label: "Playground", href: "/playground/" },
 ] as const;
@@ -50,7 +50,7 @@ export const navMenus = {
       section: "Start here",
       eyebrow: "Start here",
       title: "Introduction",
-      blurb: "Learn about the Zazz ecosystem.",
+      blurb: "What is Zazz UI?",
     },
     tiles: {
       Concepts: { icon: "lightbulb", blurb: "How Zazz is put together." },
@@ -60,11 +60,16 @@ export const navMenus = {
       AI: { icon: "comment-dots", label: "Agents", blurb: "Resources for LLMs and agents." },
     },
   },
-  API: {
+  Components: {
     collection: "api",
     base: "/api",
-    columns: 3,
-    featured: undefined,
+    columns: 2,
+    featured: {
+      section: "Primitives",
+      eyebrow: "Browse all",
+      title: "Primitives",
+      blurb: "Every primitive, A to Z.",
+    },
     tiles: {
       Reference: {
         icon: "book-open",
@@ -74,7 +79,6 @@ export const navMenus = {
       Foundations: { icon: "layer-group", blurb: "Tokens, type, and layout." },
       Modifiers: { icon: "sliders", blurb: "Responsive and state variants." },
       Utilities: { icon: "grid", blurb: "Every style utility." },
-      Primitives: { icon: "box", blurb: "Components, A to Z." },
       JavaScript: { icon: "code", blurb: "The runtime and its APIs." },
     },
   },

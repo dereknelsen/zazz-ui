@@ -4,8 +4,24 @@
  * lives in the header; the panel is a modal `<dialog>`. Results are rendered
  * by the client script below, so the palette opts out of its own filtering
  * (`data-command-filter="none"`) and only navigates, highlights, and announces.
+ *
+ * Before anything is typed the list holds the pages the current minor added or
+ * updated (`src/releases.ts`), rendered here and put back by the script when
+ * the field is cleared.
  */
+import { allPages } from "../lib/pages.ts";
+import { currentRelease, releaseLinks } from "../lib/releases.ts";
+import { releases } from "../releases.ts";
 import Icon from "./Icon.astro";
+
+const release = currentRelease(releases);
+const links = release ? releaseLinks(release, await allPages()) : [];
+const defaults = [
+  { id: "new", title: `New in ${release?.version}` },
+  { id: "updated", title: `Updated in ${release?.version}` },
+]
+  .map((group) => ({ ...group, links: links.filter((l) => l.status === group.id) }))
+  .filter((group) => group.links.length > 0);
 ---
 
 <ui-command
@@ -117,6 +133,47 @@ import Icon from "./Icon.astro";
       >
         Type to search the docs, API, and blog.
       </p>
+      {
+        defaults.map((group) => (
+          <div
+            role="group"
+            data-command-slot="group"
+            aria-labelledby={`site-search-${group.id}`}
+          >
+            <span
+              id={`site-search-${group.id}`}
+              data-command-slot="group-label"
+              data-font="eyebrow"
+              style="--text: var(--color-muted-foreground)"
+            >
+              {group.title}
+            </span>
+            {group.links.map((link) => (
+              <a
+                href={link.href}
+                role="option"
+                data-command-slot="item"
+                data-command-value={link.title}
+                data-ui="button"
+                data-button-variant="ghost"
+                tabindex="-1"
+                style="
+                  --justify: space-between;
+                  --w: 100%;
+                "
+              >
+                <span>{link.title}</span>
+                <span
+                  data-font="xs"
+                  style="--text: var(--color-muted-foreground)"
+                >
+                  {link.section}
+                </span>
+              </a>
+            ))}
+          </div>
+        ))
+      }
     </div>
     <footer data-command-slot="footer" data-dialog-slot="footer" style="
         --display: none;
@@ -162,6 +219,12 @@ import Icon from "./Icon.astro";
     let timer: ReturnType<typeof setTimeout> | undefined;
     let latest = 0;
     const PLACEHOLDER = "Type to search the docs, API, and blog.";
+    // The server-rendered release links, put back whenever the field is empty.
+    const defaults = [...list.querySelectorAll("[data-command-slot='group']")];
+    const showDefaults = (): void => {
+      list.replaceChildren(empty, ...defaults);
+      empty.textContent = PLACEHOLDER;
+    };
 
     // One import + init, shared by the warm-up on open and the first keystroke.
     const load = (): Promise<Pagefind | null> => {
@@ -186,7 +249,7 @@ import Icon from "./Icon.astro";
     const render = (
       groups: Map<string, { url: string; title: string; excerpt: string }[]>,
     ): void => {
-      list.replaceChildren();
+      list.replaceChildren(empty);
       let n = 0;
       for (const [name, items] of groups) {
         const group = document.createElement("div");
@@ -234,8 +297,7 @@ import Icon from "./Icon.astro";
       const id = ++latest;
       const trimmed = query.trim();
       if (!trimmed) {
-        list.replaceChildren();
-        empty.textContent = PLACEHOLDER;
+        showDefaults();
         return;
       }
       const engine = await load();
@@ -281,12 +343,11 @@ import Icon from "./Icon.astro";
       once: true,
     });
     // The palette resets its input on close; drop the results with it, so a
-    // reopen never shows the last query's list under an empty field.
+    // reopen shows the release links, never the last query's list.
     root.addEventListener("zazz:dialog-close", () => {
       latest++;
       clearTimeout(timer);
-      list.replaceChildren();
-      empty.textContent = PLACEHOLDER;
+      showDefaults();
     });
   }
 </script>

@@ -79,6 +79,7 @@ describe("sheet", () => {
   it.each(SIDES)("side %j in %s sits against the %s edge", async (name, dir, edge) => {
     await atWidth(1200);
     const dialog = sheet(`dir="${dir}" ${side(name)}`);
+    dialog.style.setProperty("--ui-sheet-radius", "8px");
     dialog.showModal();
     const inner = OPPOSITE[edge];
     const gap = gaps(dialog);

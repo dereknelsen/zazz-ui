@@ -58,6 +58,11 @@ export interface PrimitiveEntry {
    * hooks, attributes, slots, and states. Kits from before the data files have none.
    */
   data?: string;
+  /**
+   * An optional font it can use: its stylesheet, font files, and licenses. The kit never loads
+   * one by itself; `zazz-ui add <name> --font` vendors it.
+   */
+  font?: string[];
   /** Tag forms the primitive is styled or registered under (`ui-tabs`); absent = attribute form only. */
   tags?: string[];
 }
@@ -215,15 +220,26 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/checkbox/checkbox.html", "primitives/checkbox/checkbox-tasklist.html"],
     data: "primitives/checkbox/checkbox.json",
   },
-  "code-block": {
-    tags: ["ui-code-block"],
-    css: ["primitives/code-block/code-block.css"],
-    js: ["primitives/code-block/code-block.js"],
+  codearea: {
+    tags: ["ui-codearea"],
+    css: ["primitives/codearea/codearea.css"],
+    js: ["primitives/codearea/codearea.js"],
     base: [],
-    primitives: ["button"],
+    primitives: ["button", "textarea"],
     bare: [],
-    examples: ["primitives/code-block/code-block.html"],
-    data: "primitives/code-block/code-block.json",
+    examples: [
+      "primitives/codearea/codearea.html",
+      "primitives/codearea/codearea-header.html",
+      "primitives/codearea/codearea-textarea.html",
+      "primitives/codearea/codearea-theme.html",
+    ],
+    data: "primitives/codearea/codearea.json",
+    font: [
+      "fonts/mono/geist-mono-highlight.css",
+      "fonts/mono/GeistMonoHighlight.woff2",
+      "fonts/mono/OFL.txt",
+      "fonts/mono/LICENSE-gpu-lexer.txt",
+    ],
   },
   combobox: {
     tags: ["ui-combobox"],
@@ -948,7 +964,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "tabs",
   "carousel",
   "lightbox",
-  "code-block",
+  "codearea",
   "embed",
   "toaster",
   "reveal",
@@ -997,7 +1013,7 @@ export function resolveClosure(names: string[]): string[] {
 
 export type ExampleScript =
   | "autocomplete"
-  | "code-block"
+  | "codearea"
   | "combobox"
   | "command"
   | "command-actions"
@@ -1032,7 +1048,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "behaviors/typeahead.js",
     "primitives/autocomplete/autocomplete.js",
   ],
-  "code-block": ["primitives/code-block/code-block.js"],
+  codearea: ["primitives/codearea/codearea.js"],
   combobox: [
     "behaviors/list-navigation.js",
     "behaviors/command-score.js",

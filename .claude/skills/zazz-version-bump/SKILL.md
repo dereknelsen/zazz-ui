@@ -28,7 +28,35 @@ Versioning and changelog rules live in their sources of truth — restate neithe
 
    Done when that search returns only the new version (the excluded tests pin fixture versions on purpose). The README's CDN import map also pins dependency versions; check them against `src/head.ts`. The docs site (`apps/docs`) reads the version from the installed package (`kitVersion()`), so it needs no edit — but rebuild it after publishing so its CDN snippets and `llms.txt` pin the new release.
 
-4. **Clear the pre-release markers and write the release post.** Remove the `{% callout type="warning" title="Unreleased" %}` blocks (`rg -n 'title="Unreleased"' apps/docs/src/content`). For a minor release, write `apps/docs/src/content/blog/zazz-0-N.mdoc` in the shape and voice of the previous one (title `Zazz 0.N alpha`, a one-sentence description, `tags: ["release"]`), covering each changelog entry a reader would act on, with its migration; run it through the `humanizer` skill. For a concept that needs a visual explainer (a drag, a layout change), build a looping clip with the `zazz-release-clip` skill and place it as a Markdoc tag. The site's header banner and the blog index show the newest post, so skipping this leaves the previous version announced as current. Ask Derek before setting it to `draft: false`, unless he asked for the post.
+4. **Clear the pre-release markers, register the release's pages, and write the release post.** Remove the `{% callout type="warning" title="Unreleased" %}` blocks (`rg -n 'title="Unreleased"' apps/docs/src/content`). For a minor release, write `apps/docs/src/content/blog/zazz-0-N.mdoc` with the `zazz-release-post` skill (structure, voice, and the final checks, `humanizer` pass included). For a concept that needs a visual explainer (a drag, a layout change), build a looping clip with the `zazz-release-clip` skill and place it as a Markdoc tag. The site's header banner and the blog index show the newest post, so skipping this leaves the previous version announced as current. Ask Derek before setting it to `draft: false`, unless he asked for the post.
+
+   **Register the release's pages, patches included.** Add an entry at the top of `releases` in `apps/docs/src/releases.ts`:
+
+   ```ts
+   {
+     version: "X.Y.Z",
+     added: ["/api/primitives/<new>/"],
+     updated: ["/api/primitives/<changed>/", "/api/foundations/tokens/"],
+   },
+   ```
+
+   - `added`: net-new primitives, the ones whose folder the last tag lacks, plus any other page that is new in this release:
+
+     ```bash
+     prev=$(git describe --tags --abbrev=0 --match 'core-v*')
+     comm -13 <(git ls-tree --name-only "$prev" packages/core/src/primitives/ | sort) \
+              <(git ls-files packages/core/src/primitives | cut -d/ -f1-5 | sort -u; git ls-files -o --exclude-standard packages/core/src/primitives | cut -d/ -f1-5 | sort -u) | sort -u
+     ```
+
+   - `updated`: every other primitive with a `### <scope>` in this version's changelog entry, plus the other pages the release changed for a reader. Map the scopes that have no primitive page by hand: `base` and `utilities` entries go to the `/api/foundations/`, `/api/modifiers/`, `/api/utilities/`, or `/api/javascript/` page that documents the change, and a rewritten guide goes in by its `/docs/` path. Leave out pages with only a typo or version fix.
+   - For a minor release, set `release: "X.Y.0"` in the post's frontmatter. Never add it to a post from 0.17 or earlier.
+
+   Don't hand-write any of the output; the site renders all of it from that entry:
+   - **API sidebar:** a "New" badge (`success` variant) beside each added primitive and an "Updated" badge (`info` variant) beside each updated one.
+   - **Search dialog:** the added and updated pages as the default links, before anything is typed.
+   - **Release post:** that version's primitives and other pages, listed below the post content.
+
+   The badges and search links cover the whole newest minor, so a patch adds to them and the next minor replaces them. A post lists only its own version. Done when `vp test run src/lib/releases.test.ts` passes in `apps/docs`: it fails if a dated changelog version has no entry, a changelog primitive is missing, a path has no page, or a minor has no post naming it. It can't judge the hand-mapped pages or new-versus-updated, so check those yourself.
 
 5. **Update the agent skills** to match the new changelog entry: the public skills under `skills/` (the `zazz` skill with `DESIGN.md`, `PATTERNS.md`, and `references/`; `install-zazz-in-legacy-app` with `RESET-GROUPS.md`). They install into other people's projects (`npx skills add dereknelsen/zazz-ui`), so they cite public URLs and package paths, never this repo's `packages/` paths. For every entry, find what an agent would now get wrong: a renamed or removed attribute, token, or hook (search the skills for the old name; the hit count must be zero), a new slot or required attribute (add it to `references/components.md`), a new utility (`references/tokens.md`). If the release touched any `@layer reset` block (`_reset.css`, `_typography.css`, or a primitive's), re-check `skills/install-zazz-in-legacy-app/RESET-GROUPS.md` and move the version in its `# Reset groups (Zazz X.Y.Z)` heading. Done when no skill names anything the release renamed or removed, and every new markup requirement appears in the skills.
 

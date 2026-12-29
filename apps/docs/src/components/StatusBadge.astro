@@ -1,0 +1,13 @@
+---
+/** The New or Updated badge beside a page the current release touched. */
+import type { PageStatus } from "../lib/releases.ts";
+
+interface Props {
+  status: PageStatus;
+}
+const { status } = Astro.props;
+---
+
+<span data-ui="badge" data-badge-variant={status === "new" ? "success" : "info"}>
+  {status === "new" ? "New" : "Updated"}
+</span>

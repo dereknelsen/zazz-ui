@@ -17,10 +17,6 @@ primitive: button
 
 ## Current page and focus
 
-{% callout type="warning" title="Unreleased" %}
-The `--current` and `--focus-visible` hooks ship in the next release. Version 0.17.2, the one on npm, ignores them.
-{% /callout %}
-
 A button link to the page being viewed takes `aria-current="page"`. Theme it with `--ui-button-bg--current`, `--ui-button-text--current`, and `--ui-button-border-color--current`. These hooks reach any button with `aria-current`, links in a menu included, so one rule on `:root` or on a `nav` covers them all.
 
 ```html

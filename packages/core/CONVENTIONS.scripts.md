@@ -27,7 +27,7 @@ Component scripts are co-located with their CSS and example HTML in `src/primiti
 
 - `carousel/carousel.ts`
 - `checkbox/checkbox.ts`
-- `code-block/code-block.ts`
+- `codearea/codearea.ts`
 - `drawer/drawer.ts`
 - `embed/embed.ts`
 - `lightbox/lightbox.ts`
@@ -110,7 +110,7 @@ Attach a named export object or class to `window` for the documented public API,
 | `ui/carousel/carousel.ts`             | `base/carousel.ts`  | `<ui-carousel>` calls `Carousel.initRoot`                                                                                                                                                                       |
 | `ui/drawer/drawer.ts`                 | _(none)_            | `initDrawers`, `bindDrawer`, `snapDrawer` (module exports only); drag-to-dismiss, snap points, stacking, and the `<ui-drawer-indent>` page indent for `<dialog data-ui~="drawer">`, bound on `zazz:dialog-open` |
 | `ui/checkbox/checkbox.ts`             | _(none)_            | `initCheckboxes`, `deriveTriState` (module exports only); signal-derived select-all groups                                                                                                                      |
-| `ui/code-block/code-block.ts`         | _(none)_            | `<ui-code-block>` element class, `copyText` (module exports only)                                                                                                                                               |
+| `ui/codearea/codearea.ts`             | _(none)_            | `<ui-codearea>` element class, `copyText` (module exports only)                                                                                                                                                 |
 | `ui/embed/embed.ts`                   | _(none)_            | `<ui-embed>` element class, `embedUrl` (module exports only)                                                                                                                                                    |
 | `ui/lightbox/lightbox.ts`             | _(none)_            | `<ui-lightbox>` element class (module export only)                                                                                                                                                              |
 | `ui/password-group/password-group.ts` | _(none)_            | `<ui-password>` element class (module export only)                                                                                                                                                              |
@@ -200,7 +200,7 @@ Scripts declare dependencies with ES imports so the module graph resolves order:
 | `ui/carousel/carousel.ts`             | `base/carousel.ts`                                                                                      | `<ui-carousel>` calls `Carousel.initRoot`                                                                           |
 | `ui/drawer/drawer.ts`                 | `behaviors/gesture.ts`, `base/zazz-element.ts`                                                          | Subscribes to `zazz:dialog-open` / `zazz:dialog-close` (needs `base/dialog-lifecycle.ts` on the page); refresh hook |
 | `ui/checkbox/checkbox.ts`             | `base/signals.ts`, `base/zazz-element.ts`                                                               | Derives select-all group state via signals; refresh hook                                                            |
-| `ui/code-block/code-block.ts`         | `base/zazz-element.ts`                                                                                  | `<ui-code-block>` copy button                                                                                       |
+| `ui/codearea/codearea.ts`             | `base/zazz-element.ts`                                                                                  | `<ui-codearea>` copy button                                                                                         |
 | `ui/embed/embed.ts`                   | `base/zazz-element.ts`                                                                                  | `<ui-embed>` click-to-load iframe                                                                                   |
 | `ui/lightbox/lightbox.ts`             | `ui/carousel/carousel.ts`                                                                               | `<ui-lightbox>` coordinates carousel elements                                                                       |
 | `ui/password-group/password-group.ts` | `base/signals.ts`                                                                                       | Standalone (`<ui-password>`)                                                                                        |

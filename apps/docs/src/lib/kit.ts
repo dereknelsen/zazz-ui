@@ -40,9 +40,9 @@ export function resolveWithin(root: string, relative: string): string | null {
   return filePath === root || filePath.startsWith(root + path.sep) ? filePath : null;
 }
 
-const SERVED_EXTENSIONS = new Set([".css", ".js", ".json"]);
+const SERVED_EXTENSIONS = new Set([".css", ".js", ".json", ".woff2"]);
 
-/** Whether a file name is one the site serves: a stylesheet, emitted script, or data file. */
+/** Whether a file name is one the site serves: a stylesheet, emitted script, font, or data file. */
 function isServed(name: string): boolean {
   return SERVED_EXTENSIONS.has(path.extname(name)) && !/\.(test|d)\.[cm]?[jt]s$/.test(name);
 }
@@ -93,6 +93,8 @@ export function contentType(file: string): string {
       return "text/javascript; charset=utf-8";
     case ".json":
       return "application/json; charset=utf-8";
+    case ".woff2":
+      return "font/woff2";
     default:
       return "application/octet-stream";
   }

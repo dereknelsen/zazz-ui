@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
+import ReleasePages from "../../components/ReleasePages.astro";
 import og from "../../assets/og.png";
 import { blogPostingLd, breadcrumbLd } from "../../lib/jsonld.ts";
 import { site } from "../../site.config.ts";
@@ -91,6 +92,7 @@ const jsonLd = [
         <div data-ui="prose">
           <Content />
         </div>
+        {post.data.release && <ReleasePages version={post.data.release} />}
       </article>
     </div>
   </main>

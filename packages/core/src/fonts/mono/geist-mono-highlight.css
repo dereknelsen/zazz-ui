@@ -1,0 +1,16 @@
+/**
+ * geist-mono-highlight.css: Geist Mono Highlight, the codearea's highlight font
+ *
+ * Opt-in: nothing in the kit imports it, because the font is 857 KB. Add it with
+ * `zazz-ui add codearea --font`, or load this file next to the kit's stylesheet. The browser
+ * fetches the font only on a page with a codearea that uses it.
+ *
+ * Geist Mono by Vercel and basement.studio (OFL.txt), with the gpu-lexer model by Shu Ding
+ * (LICENSE-gpu-lexer.txt). https://geist-mono-highlight.vercel.app
+ */
+
+@font-face {
+  font-family: "Geist Mono Highlight";
+  src: url("./GeistMonoHighlight.woff2") format("woff2");
+  font-display: swap;
+}

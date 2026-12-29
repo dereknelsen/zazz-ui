@@ -1,0 +1,99 @@
+{
+  "name": "codearea",
+  "summary": "codearea.css: Codearea (ui-codearea | [data-ui~=\"codearea\"])",
+  "identities": [
+    "codearea"
+  ],
+  "tags": [
+    "ui-codearea"
+  ],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-codearea-header-gap": "var(--space-xs)"
+    },
+    "Box Model & Sizing": {
+      "--ui-codearea-copy-m": "calc(var(--spacing) * 2)",
+      "--ui-codearea-header-px": "var(--space-sm)",
+      "--ui-codearea-header-py": "var(--space-xs)",
+      "--ui-codearea-max-h": "none",
+      "--ui-codearea-px": "var(--space-sm)",
+      "--ui-codearea-py": "var(--space-sm)",
+      "--ui-codearea-w": "100%"
+    },
+    "Typography": {
+      "--ui-codearea-filename-font-size": "var(--font-size-sm)",
+      "--ui-codearea-font-depth": "100",
+      "--ui-codearea-font-family": "\"Geist Mono Highlight\", var(--font-family-mono)",
+      "--ui-codearea-font-feature-settings": "normal",
+      "--ui-codearea-font-palette": "initial",
+      "--ui-codearea-font-size": "var(--font-size-sm)",
+      "--ui-codearea-font-theme": "6",
+      "--ui-codearea-font-variation-settings": "initial",
+      "--ui-codearea-leading": "1.7",
+      "--ui-codearea-tab-size": "2"
+    },
+    "Color & Backgrounds": {
+      "--ui-codearea-bg": "var(--color-card)",
+      "--ui-codearea-filename-text": "var(--color-muted-foreground)",
+      "--ui-codearea-text": "var(--color-card-foreground)"
+    },
+    "Borders & Outlines": {
+      "--ui-codearea-border-color": "var(--color-border)",
+      "--ui-codearea-border-style": "solid",
+      "--ui-codearea-border-width": "1px",
+      "--ui-codearea-corner-shape": "var(--radius-corner-shape)",
+      "--ui-codearea-header-border": "1px solid var(--color-border)",
+      "--ui-codearea-radius": "var(--radius-lg)"
+    }
+  },
+  "attributes": {
+    "data-codearea-theme": [
+      "dracula",
+      "mono",
+      "monokai",
+      "off",
+      "one-dark",
+      "tokyo-night",
+      "vercel"
+    ],
+    "data-codearea-variant": [
+      "static",
+      "textarea"
+    ]
+  },
+  "slots": {
+    "data-codearea-slot": [
+      "copied",
+      "copy",
+      "filename",
+      "header",
+      "idle",
+      "status"
+    ]
+  },
+  "states": {
+    "data-codearea-state": [
+      "copied",
+      "ready"
+    ]
+  },
+  "requires": [
+    "button",
+    "textarea"
+  ],
+  "files": {
+    "css": [
+      "primitives/codearea/codearea.css"
+    ],
+    "js": [
+      "primitives/codearea/codearea.js"
+    ],
+    "base": [],
+    "examples": [
+      "primitives/codearea/codearea.html",
+      "primitives/codearea/codearea-header.html",
+      "primitives/codearea/codearea-textarea.html",
+      "primitives/codearea/codearea-theme.html"
+    ]
+  }
+}

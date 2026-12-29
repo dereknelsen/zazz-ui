@@ -1,0 +1,344 @@
+/**
+ * codearea.css: Codearea (ui-codearea | [data-ui~="codearea"])
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _reset.css (the inline code chip it undoes),
+ *             _properties.css (--_*-resolved), textarea.css (the textarea variant's field)
+ * @uses       codearea.js — the copy button, and a tab stop on a pre that scrolls
+ * @uses       fonts/mono/geist-mono-highlight.css, optional — a font that colors code by itself.
+ *             Without it the code is plain monospace text
+ * @uses       font-variation-settings, font-palette — the highlight font's theme, weight
+ *             contrast, and light or dark colors
+ * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
+ *             rounded corners
+ * @uses       forced-colors: drops the highlight font, whose colors the mode can't replace
+ * @tokens     --ui-codearea-* (@layer variables)
+ * @presets    data-codearea-variant="static | textarea"
+ *             data-codearea-theme="mono | vercel | dracula | one-dark | monokai | tokyo-night | off"
+ *
+ * Two variants. `static`, the default, frames the author's own pre, with a copy button at the
+ * top right and an optional header with a file name. `textarea` holds a textarea to edit code
+ * in: the textarea primitive's field, set in monospace, with long lines that scroll.
+ *
+ * Slots: data-codearea-slot="header | filename | copy", and inside the copy button "idle"
+ * and "copied". The script adds "status", the live region.
+ *
+ * To highlight with another font, set the --ui-codearea-font-* hooks. To highlight with a
+ * script or a server (Shiki, Prism), use data-codearea-theme="off": the highlight font's colors
+ * would cover the ones in the markup.
+ *
+ * The code stays left to right on a right-to-left page.
+ */
+
+@layer variables {
+  :root {
+    --ui-codearea-w: 100%;
+    --ui-codearea-bg: var(--color-card);
+    --ui-codearea-text: var(--color-card-foreground);
+    --ui-codearea-border-width: 1px;
+    --ui-codearea-border-style: solid;
+    --ui-codearea-border-color: var(--color-border);
+    --ui-codearea-radius: var(--radius-lg);
+    --ui-codearea-corner-shape: var(--radius-corner-shape);
+
+    /* header */
+    --ui-codearea-header-gap: var(--space-xs);
+    --ui-codearea-header-px: var(--space-sm);
+    --ui-codearea-header-py: var(--space-xs);
+    --ui-codearea-header-border: 1px solid var(--color-border);
+    --ui-codearea-filename-text: var(--color-muted-foreground);
+    --ui-codearea-filename-font-size: var(--font-size-sm);
+
+    /* the space around a copy button with no header to sit in */
+    --ui-codearea-copy-m: calc(var(--spacing) * 2);
+
+    /* the code; the textarea variant takes its size and padding from the textarea */
+    --ui-codearea-px: var(--space-sm);
+    --ui-codearea-py: var(--space-sm);
+    --ui-codearea-max-h: none;
+    --ui-codearea-font-size: var(--font-size-sm);
+    --ui-codearea-leading: 1.7;
+    --ui-codearea-tab-size: 2;
+
+    /* the highlight font. theme is Geist Mono Highlight's number, 1 to 6 (6 is mono), and depth
+       its weight contrast, 0 to 100. Another font has its own axes: set variation-settings,
+       which replaces both. The palette is light or dark with the page while its hook is unset. */
+    --ui-codearea-font-family: "Geist Mono Highlight", var(--font-family-mono);
+    --ui-codearea-font-theme: 6;
+    --ui-codearea-font-depth: 100;
+    --ui-codearea-font-variation-settings: initial;
+    --ui-codearea-font-feature-settings: normal;
+    --ui-codearea-font-palette: initial;
+  }
+
+  /* font-palette can't read light-dark(), so the palette follows the theme scopes */
+  :root {
+    --_codearea-font-palette: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --_codearea-font-palette: dark;
+    }
+  }
+
+  [data-theme="light"] {
+    --_codearea-font-palette: light;
+  }
+
+  [data-theme="dark"] {
+    --_codearea-font-palette: dark;
+  }
+}
+
+/* these inherit, from a theme scope or the root to the pre or textarea */
+@property --_codearea-font-palette {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_codearea-font-family {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_codearea-font-theme {
+  syntax: "*";
+  inherits: true;
+}
+
+@layer ui.components {
+  :where(ui-codearea, [data-ui~="codearea"]) {
+    display: var(--_display-resolved, grid);
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* the status slot is positioned against the block, so it never scrolls the page */
+    position: relative;
+    /* long lines scroll inside; they never widen the block or the grid cell it sits in */
+    inline-size: var(--ui-codearea-w);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    --_codearea-font-family: var(--ui-codearea-font-family);
+    --_codearea-font-theme: var(--ui-codearea-font-theme);
+  }
+
+  /* ===========================================================================
+  STATIC: the frame
+  =========================================================================== */
+
+  :where(ui-codearea, [data-ui~="codearea"]):where(
+    :not([data-codearea-variant]),
+    [data-codearea-variant="static"]
+  ) {
+    color: var(--_text-resolved, var(--ui-codearea-text));
+    background-color: var(--_bg-resolved, var(--ui-codearea-bg));
+    border-width: var(--_border-width-resolved, var(--ui-codearea-border-width));
+    border-style: var(--_border-style-resolved, var(--ui-codearea-border-style));
+    border-color: var(--_border-color-resolved, var(--ui-codearea-border-color));
+    --_radius-len: var(--_radius-resolved, var(--ui-codearea-radius));
+    --_radius-num: var(--_radius-resolved, var(--ui-codearea-radius));
+    border-radius: calc(
+      var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
+    );
+    corner-shape: var(--_corner-shape-resolved, var(--ui-codearea-corner-shape));
+    box-shadow: var(--_shadow-resolved, none);
+    overflow: clip;
+  }
+
+  /* ===========================================================================
+  THEMES
+  =========================================================================== */
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="mono"] {
+    --_codearea-font-theme: 6;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="vercel"] {
+    --_codearea-font-theme: 1;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="dracula"] {
+    --_codearea-font-theme: 2;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="one-dark"] {
+    --_codearea-font-theme: 3;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="monokai"] {
+    --_codearea-font-theme: 4;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="tokyo-night"] {
+    --_codearea-font-theme: 5;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-theme="off"] {
+    --_codearea-font-family: var(--font-family-mono);
+  }
+
+  @media (forced-colors: active) {
+    :where(ui-codearea, [data-ui~="codearea"]) {
+      --_codearea-font-family: var(--font-family-mono);
+    }
+  }
+
+  /* ===========================================================================
+  HEADER AND COPY BUTTON
+  - Two columns and two rows: the header spans the first row, and the code and a copy button
+    with no header share the second, so the code never runs under the button.
+  =========================================================================== */
+
+  :where(ui-codearea, [data-ui~="codearea"]) > :where(:not([data-codearea-slot])) {
+    grid-area: 2 / 1;
+    min-inline-size: 0;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"]) [data-codearea-slot~="header"] {
+    grid-area: 1 / 1 / auto / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-codearea-header-gap);
+    padding-inline: var(--ui-codearea-header-px);
+    padding-block: var(--ui-codearea-header-py);
+    border-block-end: var(--ui-codearea-header-border);
+  }
+
+  /* A path reads left to right on any page, like the code */
+  :where(ui-codearea, [data-ui~="codearea"]) [data-codearea-slot~="filename"] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-family-mono);
+    font-size: var(--ui-codearea-filename-font-size);
+    color: var(--ui-codearea-filename-text);
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"]) [data-codearea-slot~="copy"] {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"]) > [data-codearea-slot~="copy"] {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin: var(--ui-codearea-copy-m);
+  }
+
+  /* the button sizes only the icons directly in it */
+  :where(ui-codearea, [data-ui~="codearea"])
+    [data-codearea-slot~="copy"]
+    > [data-codearea-slot]
+    > svg {
+    display: block;
+    inline-size: var(--ui-button-icon-size);
+    block-size: var(--ui-button-icon-size);
+  }
+
+  /* The script marks the block ready where the clipboard works; until then the button would
+     do nothing. */
+  :where(ui-codearea, [data-ui~="codearea"]):not([data-codearea-state~="ready"])
+    [data-codearea-slot~="copy"],
+  :where(ui-codearea, [data-ui~="codearea"]):not([data-codearea-state~="copied"])
+    [data-codearea-slot~="copied"] {
+    display: none !important;
+  }
+
+  /* The status slot is text for screen readers only. So is the idle slot while "copied" shows:
+     hidden from sight but still naming the button, whose name must not change, or a screen
+     reader would say "Copied" twice. */
+  :where(ui-codearea, [data-ui~="codearea"]) [data-codearea-slot~="status"],
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-state~="copied"]
+    [data-codearea-slot~="idle"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ===========================================================================
+  CODE
+  =========================================================================== */
+
+  :where(ui-codearea, [data-ui~="codearea"]) :is(pre, textarea) {
+    direction: ltr;
+    text-align: start;
+    white-space: pre;
+    tab-size: var(--ui-codearea-tab-size);
+    font-family: var(--_codearea-font-family);
+  }
+
+  /* `off` leaves these to the page, whose own monospace font may have axes to set */
+  :where(ui-codearea, [data-ui~="codearea"]):where(:not([data-codearea-theme="off"]))
+    :is(pre, textarea) {
+    font-variation-settings: var(
+      --ui-codearea-font-variation-settings,
+      "THME" var(--_codearea-font-theme),
+      "DPTH" var(--ui-codearea-font-depth)
+    );
+    font-palette: var(--ui-codearea-font-palette, var(--_codearea-font-palette));
+    font-feature-settings: var(--ui-codearea-font-feature-settings);
+    /* a highlight font colors through contextual substitution, which each of these breaks up;
+       the page's own values would inherit */
+    font-variant-ligatures: normal;
+    font-kerning: none;
+    letter-spacing: 0;
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"]) pre {
+    --_ring-width: 0px;
+
+    margin: 0;
+    padding-inline: var(--ui-codearea-px);
+    padding-block: var(--ui-codearea-py);
+    max-block-size: var(--ui-codearea-max-h);
+    overflow: auto;
+    font-size: var(--ui-codearea-font-size);
+    line-height: var(--ui-codearea-leading);
+    /* the block clips, so the ring is drawn inside the pre */
+    box-shadow: inset 0 0 0 var(--_ring-width) var(--color-ring);
+    /* no width at rest: forced colors paints a transparent outline */
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(var(--outline-width) * -1);
+  }
+
+  :where(ui-codearea, [data-ui~="codearea"]) pre:focus-visible {
+    --_ring-width: var(--ring-width);
+    outline-width: var(--outline-width);
+  }
+
+  /* undo the inline code chip */
+  :where(ui-codearea, [data-ui~="codearea"]) pre code {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: none;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    white-space: inherit;
+    overflow: visible;
+  }
+
+  /* ===========================================================================
+  TEXTAREA
+  =========================================================================== */
+
+  :where(ui-codearea, [data-ui~="codearea"])[data-codearea-variant="textarea"] {
+    --ui-textarea-leading: var(--ui-codearea-leading);
+  }
+
+  /* a placeholder isn't code, and a highlight font's colors would hide its own */
+  :where(ui-codearea, [data-ui~="codearea"]) textarea::placeholder {
+    font-family: var(--font-family-mono);
+  }
+}

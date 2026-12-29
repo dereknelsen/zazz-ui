@@ -14,7 +14,7 @@
       "--ui-sheet-w": "var(--article-xs)"
     },
     "Borders & Outlines": {
-      "--ui-sheet-radius": "var(--ui-dialog-radius)"
+      "--ui-sheet-radius": "0"
     },
     "Visual Effects": {
       "--ui-sheet-shadow": "var(--shadow-lg)"

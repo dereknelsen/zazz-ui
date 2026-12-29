@@ -27,8 +27,8 @@
       "attributes": []
     },
     {
-      "name": "ui-code-block",
-      "description": "Zazz code-block (tag form; the attribute form is data-ui=\"code-block\").",
+      "name": "ui-codearea",
+      "description": "Zazz codearea (tag form; the attribute form is data-ui=\"codearea\").",
       "attributes": []
     },
     {
@@ -163,7 +163,7 @@
           "name": "carousel"
         },
         {
-          "name": "code-block"
+          "name": "codearea"
         },
         {
           "name": "combobox"
@@ -780,7 +780,7 @@
       "values": []
     },
     {
-      "name": "data-code-block-slot",
+      "name": "data-codearea-slot",
       "description": "Slot: a part inside the primitive.",
       "values": [
         {
@@ -804,7 +804,7 @@
       ]
     },
     {
-      "name": "data-code-block-state",
+      "name": "data-codearea-state",
       "description": "State: tokens the primitive's script writes.",
       "values": [
         {
@@ -812,6 +812,45 @@
         },
         {
           "name": "ready"
+        }
+      ]
+    },
+    {
+      "name": "data-codearea-theme",
+      "description": "Preset or config of the codearea primitive.",
+      "values": [
+        {
+          "name": "dracula"
+        },
+        {
+          "name": "mono"
+        },
+        {
+          "name": "monokai"
+        },
+        {
+          "name": "off"
+        },
+        {
+          "name": "one-dark"
+        },
+        {
+          "name": "tokyo-night"
+        },
+        {
+          "name": "vercel"
+        }
+      ]
+    },
+    {
+      "name": "data-codearea-variant",
+      "description": "Preset or config of the codearea primitive.",
+      "values": [
+        {
+          "name": "static"
+        },
+        {
+          "name": "textarea"
         }
       ]
     },

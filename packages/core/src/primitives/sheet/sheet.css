@@ -28,7 +28,7 @@
 @layer variables {
   :root {
     /* surface */
-    --ui-sheet-radius: var(--ui-dialog-radius);
+    --ui-sheet-radius: 0;
     --ui-sheet-shadow: var(--shadow-lg);
 
     /* metrics: the width of a left or right sheet, the height of a top or bottom one */

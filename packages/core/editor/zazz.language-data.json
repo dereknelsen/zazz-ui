@@ -40,9 +40,9 @@
       "primitive": "carousel",
       "file": "primitives/carousel/carousel.css"
     },
-    "code-block": {
-      "primitive": "code-block",
-      "file": "primitives/code-block/code-block.css"
+    "codearea": {
+      "primitive": "codearea",
+      "file": "primitives/codearea/codearea.css"
     },
     "combobox": {
       "primitive": "combobox",
@@ -223,7 +223,7 @@
     "ui-button-group": "button-group",
     "ui-card": "card",
     "ui-carousel": "carousel",
-    "ui-code-block": "code-block",
+    "ui-codearea": "codearea",
     "ui-combobox": "combobox",
     "ui-command": "command",
     "ui-drawer-indent": "drawer",
@@ -488,21 +488,27 @@
         ]
       }
     },
-    "primitives/code-block/code-block.css": {
-      "summary": "code-block.css: Code block (ui-code-block | [data-ui~=\"code-block\"])",
+    "primitives/codearea/codearea.css": {
+      "summary": "codearea.css: Codearea (ui-codearea | [data-ui~=\"codearea\"])",
       "tags": {
         "layer": [
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, _reset.css (the inline code chip it undoes), _properties.css (--_*-resolved)"
+          "_layers.css, _variables.css, _reset.css (the inline code chip it undoes), _properties.css (--_*-resolved), textarea.css (the textarea variant's field)"
         ],
         "uses": [
-          "code-block.js — the copy button, and a tab stop on a pre that scrolls",
-          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+          "codearea.js — the copy button, and a tab stop on a pre that scrolls",
+          "fonts/mono/geist-mono-highlight.css, optional — a font that colors code by itself. Without it the code is plain monospace text",
+          "font-variation-settings, font-palette — the highlight font's theme, weight contrast, and light or dark colors",
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
+          "forced-colors: drops the highlight font, whose colors the mode can't replace"
         ],
         "tokens": [
-          "--ui-code-block-* (@layer variables)"
+          "--ui-codearea-* (@layer variables)"
+        ],
+        "presets": [
+          "data-codearea-variant=\"static | textarea\" data-codearea-theme=\"mono | vercel | dracula | one-dark | monokai | tokyo-night | off\""
         ]
       }
     },
@@ -2048,77 +2054,113 @@
       "value": "calc(var(--spacing) * 4.5)",
       "file": "primitives/checkbox/checkbox.css"
     },
-    "--ui-code-block-bg": {
+    "--ui-codearea-bg": {
       "value": "var(--color-card)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-border-color": {
+    "--ui-codearea-border-color": {
       "value": "var(--color-border)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-border-style": {
+    "--ui-codearea-border-style": {
       "value": "solid",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-border-width": {
+    "--ui-codearea-border-width": {
       "value": "1px",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-corner-shape": {
+    "--ui-codearea-copy-m": {
+      "value": "calc(var(--spacing) * 2)",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-corner-shape": {
       "value": "var(--radius-corner-shape)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-filename-font-size": {
+    "--ui-codearea-filename-font-size": {
       "value": "var(--font-size-sm)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-filename-text": {
+    "--ui-codearea-filename-text": {
       "value": "var(--color-muted-foreground)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-font-size": {
+    "--ui-codearea-font-depth": {
+      "value": "100",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-font-family": {
+      "value": "\"Geist Mono Highlight\", var(--font-family-mono)",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-font-feature-settings": {
+      "value": "normal",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-font-palette": {
+      "value": "initial",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-font-size": {
       "value": "var(--font-size-sm)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-header-border": {
+    "--ui-codearea-font-theme": {
+      "value": "6",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-font-variation-settings": {
+      "value": "initial",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-header-border": {
       "value": "1px solid var(--color-border)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-header-gap": {
+    "--ui-codearea-header-gap": {
       "value": "var(--space-xs)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-header-px": {
+    "--ui-codearea-header-px": {
       "value": "var(--space-sm)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-header-py": {
+    "--ui-codearea-header-py": {
       "value": "var(--space-xs)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-leading": {
+    "--ui-codearea-leading": {
       "value": "1.7",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-max-h": {
+    "--ui-codearea-max-h": {
       "value": "none",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-px": {
+    "--ui-codearea-px": {
       "value": "var(--space-sm)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-py": {
+    "--ui-codearea-py": {
       "value": "var(--space-sm)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-radius": {
+    "--ui-codearea-radius": {
       "value": "var(--radius-lg)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
     },
-    "--ui-code-block-text": {
+    "--ui-codearea-tab-size": {
+      "value": "2",
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-text": {
       "value": "var(--color-card-foreground)",
-      "file": "primitives/code-block/code-block.css"
+      "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-codearea-w": {
+      "value": "100%",
+      "file": "primitives/codearea/codearea.css"
     },
     "--ui-combobox-border-color": {
       "value": "var(--ui-select-border-color)",
@@ -3973,7 +4015,7 @@
       "file": "primitives/sheet/sheet.css"
     },
     "--ui-sheet-radius": {
-      "value": "var(--ui-dialog-radius)",
+      "value": "0",
       "file": "primitives/sheet/sheet.css"
     },
     "--ui-sheet-shadow": {

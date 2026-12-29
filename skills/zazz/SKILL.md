@@ -314,7 +314,7 @@ Cards are `<ui-card>` (or `data-ui="card"` on an `<article>` or `<form>`), with
 breadcrumbs are a utility composition (copy the fragment). A card can be a link itself
 (`<a data-ui="card" href>`), with `--ui-card-*--hover` hooks and its own focus ring. Tables are `data-ui="table"` on a semantic `<table>`. Rich text goes in
 `data-ui="prose"`; the frame for an editor that writes it is `data-ui="rich-text"`, styles only.
-A list with markers outside prose is `data-ui="list"`, code with a copy button is `<ui-code-block>`,
+A list with markers outside prose is `data-ui="list"`, code to copy or edit is `<ui-codearea>`,
 and a video or map in an iframe is `<ui-embed>`.
 
 ## Modern APIs and JS behaviors

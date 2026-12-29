@@ -34,6 +34,8 @@ export const collections = {
       date: z.coerce.date(),
       draft: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
+      /** For a release post: the exact version whose pages (`src/releases.ts`) it lists. */
+      release: z.string().optional(),
     }),
   }),
 };

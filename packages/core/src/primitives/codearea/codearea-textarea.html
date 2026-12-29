@@ -1,0 +1,21 @@
+<div data-ui="field">
+  <label data-field-slot="label" for="f-code">Code</label>
+  <ui-codearea data-codearea-variant="textarea">
+    <textarea
+      data-ui="textarea"
+      id="f-code"
+      name="code"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+    >
+async function getUser(id) {
+  // Load a public profile
+  const url = `/users/${id}`;
+  const res = await fetch(url, { headers: { accept: "application/json" }, cache: "no-store" });
+
+  if (res.status === 404) throw new Error("Not found");
+  return res.json();
+}</textarea>
+  </ui-codearea>
+</div>

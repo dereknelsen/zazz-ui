@@ -61,7 +61,7 @@ const MIGRATED = [
   "tabs",
   "carousel",
   "lightbox",
-  "code-block",
+  "codearea",
   "embed",
   "toaster",
   "reveal",

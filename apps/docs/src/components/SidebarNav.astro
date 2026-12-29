@@ -3,8 +3,12 @@
  * The section link lists shared by the wide sidebar and the narrow drawer.
  * `showAnchors` adds the current page's headings under its link; `autofocusCurrent`
  * focuses the current link when a modal opens, which scrolls it into view.
+ * A primitive the current minor added or updated carries a badge.
  */
 import type { SidebarSection } from "../lib/sidebar.ts";
+import { currentRelease, pageStatus } from "../lib/releases.ts";
+import { releases } from "../releases.ts";
+import StatusBadge from "./StatusBadge.astro";
 
 interface Props {
   sections: SidebarSection[];
@@ -12,6 +16,9 @@ interface Props {
   autofocusCurrent?: boolean;
 }
 const { sections, showAnchors = false, autofocusCurrent = false } = Astro.props;
+const release = currentRelease(releases);
+const statusOf = (href: string) =>
+  href.startsWith("/api/primitives/") ? pageStatus(release, href) : undefined;
 ---
 
 {
@@ -34,7 +41,9 @@ const { sections, showAnchors = false, autofocusCurrent = false } = Astro.props;
         "
         aria-label={section.title}
       >
-        {section.links.map((link) => (
+        {section.links.map((link) => {
+          const status = statusOf(link.href);
+          return (
           <li>
             <a
               href={link.href}
@@ -48,6 +57,7 @@ const { sections, showAnchors = false, autofocusCurrent = false } = Astro.props;
               "
             >
               {link.title}
+              {status && <StatusBadge status={status} />}
             </a>
             {showAnchors && link.current && link.anchors.length > 0 && (
               <ul
@@ -78,7 +88,8 @@ const { sections, showAnchors = false, autofocusCurrent = false } = Astro.props;
               </ul>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   ))

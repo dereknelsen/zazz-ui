@@ -92,6 +92,20 @@ describe("primitive coverage", () => {
     }
   });
 
+  it("lists an optional font whole, and never loads one by itself", () => {
+    const index = readFileSync(join(SRC, "index.css"), "utf8");
+    expect(index).not.toContain("fonts/");
+    for (const [name, entry] of Object.entries(PRIMITIVES)) {
+      if (!entry.font) continue;
+      for (const path of entry.font) expect(existsSync(join(SRC, path)), path).toBe(true);
+      const dir = dirname(join(SRC, entry.font[0]!));
+      expect(entry.font.map(basename).sort(), `${name} font`).toEqual(readdirSync(dir).sort());
+      expect(readFileSync(join(SRC, "primitives", name, `${name}.css`), "utf8")).not.toContain(
+        "@font-face",
+      );
+    }
+  });
+
   it("references only files that exist", () => {
     for (const [name, entry] of Object.entries(PRIMITIVES)) {
       for (const path of [...entry.css, ...entry.examples]) {

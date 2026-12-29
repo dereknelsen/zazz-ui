@@ -41,10 +41,6 @@ The content slot is a three-row grid, and each slot owns its row whatever the or
 
 ## Previews in a page editor
 
-{% callout type="warning" title="Unreleased" %}
-The preview form ships in the next release. Version 0.17.2, the one on npm, ignores `data-dialog-state` and `dialog-backdrop`.
-{% /callout %}
-
 A page editor can't open a real dialog on its canvas, because a modal goes to the top layer and makes the rest of the editor inert. So the kit can draw one on a plain element. `data-dialog-state="open"` shows it, and any other value hides it. `data-ui="dialog-backdrop"` draws the backdrop and goes before the dialog.
 
 ```html

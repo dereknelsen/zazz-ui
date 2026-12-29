@@ -1,0 +1,72 @@
+---
+/** The pages a release added or updated, listed under its post. */
+import { allPages } from "../lib/pages.ts";
+import { releaseLinks } from "../lib/releases.ts";
+import { releases } from "../releases.ts";
+import StatusBadge from "./StatusBadge.astro";
+
+interface Props {
+  /** The exact version: `"0.18.0"`. */
+  version: string;
+}
+const { version } = Astro.props;
+const release = releases.find((r) => r.version === version);
+if (!release) throw new Error(`No entry for ${version} in src/releases.ts.`);
+const links = releaseLinks(release, await allPages());
+const groups = [
+  { title: "Primitives", links: links.filter((l) => l.section === "Primitives") },
+  { title: "Other pages", links: links.filter((l) => l.section !== "Primitives") },
+].filter((group) => group.links.length > 0);
+---
+
+{
+  groups.length > 0 && (
+    <section
+      aria-labelledby="release-pages"
+      data-pagefind-ignore
+      style="
+        --display: flex-col;
+        --gap: 6;
+        --mt: 11;
+        --pt: 6;
+        --border-t: 1;
+      "
+    >
+      <h2 id="release-pages" data-font="h6">
+        New and updated in this release
+      </h2>
+      {groups.map((group) => (
+        <div>
+          <h3 data-font="eyebrow" style="--text: var(--color-muted-foreground)">
+            {group.title}
+          </h3>
+          <ul
+            style="
+              --display: grid;
+              --grid-cols: 1;
+              --grid-cols--sm: 2;
+              --gap-x: 6;
+              --gap-y: 2;
+              --mt: 2;
+            "
+          >
+            {group.links.map((link) => (
+              <li
+                style="
+                  --display: flex;
+                  --items: center;
+                  --gap: 2;
+                "
+              >
+                <a data-ui="link" href={link.href}>
+                  {link.title}
+                </a>
+                <StatusBadge status={link.status} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )
+}

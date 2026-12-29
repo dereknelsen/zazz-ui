@@ -17,10 +17,6 @@ primitive: popover
 
 ## Previews in a page editor
 
-{% callout type="warning" title="Unreleased" %}
-The preview form ships in the next release. Version 0.17.2, the one on npm, ignores it.
-{% /callout %}
-
 A real popover is any element with the `popover` attribute, and it needs no `data-ui`. `data-ui="popover"` is for a page editor that has to draw one without opening it. It takes the same sides, alignment, and hooks. `data-popover-state="open"` shows it, and it is hidden otherwise.
 
 For a menu, command, tooltip, combobox, autocomplete, multiselect, or navigation menu, make the swap on the panel. Replace its `popover` attribute and keep its slot.

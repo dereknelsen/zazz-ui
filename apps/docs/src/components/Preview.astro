@@ -7,9 +7,10 @@
  * a container, so breakpoint tiers inside follow the stage's width.
  */
 import { Code } from "astro:components";
-import { readExample, readKitFile, readPrimitiveCss } from "../lib/kit.ts";
+import { ZAZZ_URL_BASE, readExample, readKitFile, readPrimitiveCss } from "../lib/kit.ts";
 import BandDiagram from "./BandDiagram.astro";
 import CopyButton from "./CopyButton.astro";
+import { PRIMITIVES } from "@zazz-ui/core/manifest.ts";
 import { liveHtml, nextPreviewId, previewMeta, primitiveOf, scriptsFor } from "../lib/preview.ts";
 
 interface Props {
@@ -26,6 +27,8 @@ const js = scriptsFor(src)
   .join("\n\n")
   .trim();
 const css = readPrimitiveCss(primitiveOf(src));
+// an optional font the primitive can use; the browser fetches it only where a demo does
+const fonts = (PRIMITIVES[primitiveOf(src)]?.font ?? []).filter((file) => file.endsWith(".css"));
 const place = meta.inline ?? "center";
 const uid = `pv-${src.replace(/[^a-z0-9]+/gi, "-")}-${nextPreviewId()}`;
 const tabs = [
@@ -37,6 +40,7 @@ const tabs = [
 const themes = { light: "github-light", dark: "github-dark" } as const;
 ---
 
+{fonts.map((file) => <link rel="stylesheet" href={`${ZAZZ_URL_BASE}/${file}`} />)}
 <ui-tabs style="
     --gap-y: 2;
     --my: 6;

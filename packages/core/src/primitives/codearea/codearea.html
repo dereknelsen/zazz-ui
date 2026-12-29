@@ -1,0 +1,43 @@
+<ui-codearea>
+  <pre><code>async function getUser(id) {
+  // Load a public profile
+  const url = `/users/${id}`;
+  const res = await fetch(url, { headers: { accept: "application/json" }, cache: "no-store" });
+
+  if (res.status === 404) throw new Error("Not found");
+  return res.json();
+}</code></pre>
+  <button
+    type="button"
+    data-ui="button"
+    data-button-variant="ghost"
+    data-button-size="icon"
+    data-codearea-slot="copy"
+  >
+    <span data-codearea-slot="idle">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        role="img"
+        aria-label="Copy"
+      >
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+      </svg>
+    </span>
+    <span data-codearea-slot="copied">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        role="img"
+        aria-label="Copied"
+      >
+        <path d="m5 12 5 5L20 7" />
+      </svg>
+    </span>
+  </button>
+</ui-codearea>

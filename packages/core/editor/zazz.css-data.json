@@ -139516,75 +139516,111 @@
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-bg",
+      "name": "--ui-codearea-bg",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-border-color",
+      "name": "--ui-codearea-border-color",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-border-style",
+      "name": "--ui-codearea-border-style",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-border-width",
+      "name": "--ui-codearea-border-width",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-corner-shape",
+      "name": "--ui-codearea-copy-m",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-filename-font-size",
+      "name": "--ui-codearea-corner-shape",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-filename-text",
+      "name": "--ui-codearea-filename-font-size",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-font-size",
+      "name": "--ui-codearea-filename-text",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-header-border",
+      "name": "--ui-codearea-font-depth",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-header-gap",
+      "name": "--ui-codearea-font-family",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-header-px",
+      "name": "--ui-codearea-font-feature-settings",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-header-py",
+      "name": "--ui-codearea-font-palette",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-leading",
+      "name": "--ui-codearea-font-size",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-max-h",
+      "name": "--ui-codearea-font-theme",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-px",
+      "name": "--ui-codearea-font-variation-settings",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-py",
+      "name": "--ui-codearea-header-border",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-radius",
+      "name": "--ui-codearea-header-gap",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-code-block-text",
+      "name": "--ui-codearea-header-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-header-py",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-leading",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-max-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-py",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-tab-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-codearea-w",
       "description": "Primitive hook: the public override surface."
     },
     {

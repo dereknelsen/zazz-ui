@@ -41,7 +41,7 @@ State tokens (`data-<identity>-state="active open"`) are written by the kit's sc
 - **Two-handle `<ui-slider>`:** an `aria-label` and a `name` on each input, and a name on the group. Keyboard and forms work without the script; the fill and the rule that stops the handles crossing need it.
 - **`<ui-embed>`:** a `title` on the `iframe`. The `cover` is a real link to the same content.
 - **`data-ui="rich-text"`:** `aria-labelledby` on the content slot, since a `<label>` can't point at a `contenteditable`. Invalid is `aria-invalid="true"` there, which also shows the field's error text. It is styles only, so bring an editor.
-- **`<ui-code-block>`:** the `idle` slot names the copy button, which works only in the tag form and over HTTPS. It has no highlighter.
+- **`<ui-codearea>`:** code to read (a `pre` and a `copy` button) or, with `data-codearea-variant="textarea"`, a `<textarea data-ui="textarea" spellcheck="false">` to write it in. The `idle` slot names the copy button, which works only in the tag form and over HTTPS. `data-codearea-theme` colors code only where the optional highlight font is loaded; use `off` around Shiki or Prism markup.
 - **`data-ui="list"`** with `data-list-marker="none"`: add `role="list"`, or Safari stops announcing a list.
 - **`<ui-combobox>`:** `required` goes on the visible input and follows the selection.
 

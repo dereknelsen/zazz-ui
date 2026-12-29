@@ -1,6 +1,6 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
-## 0.17.3 (unreleased)
+## 0.17.3 (2026-12-29)
 
 ### base
 
@@ -55,7 +55,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 ### sheet
 
-- New primitive: a dialog that slides in from one side, `data-ui="dialog sheet"`. `data-sheet-side` is `top`, `right` (default), `bottom`, or `left`, and left and right mirror in RTL. `data-sheet-size` is `sm`, `md`, `lg`, or `full`: the width of a side sheet, the height of a top or bottom one. It keeps its side on a phone and leaves some of the page in view unless it is `full`.
+- New primitive: a dialog that slides in from one side, `data-ui="dialog sheet"`. `data-sheet-side` is `top`, `right` (default), `bottom`, or `left`, and left and right mirror in RTL. `data-sheet-size` is `sm`, `md`, `lg`, or `full`: the width of a side sheet, the height of a top or bottom one. It keeps its side on a phone and leaves some of the page in view unless it is `full`. Its corners are square (`--ui-sheet-radius`).
 
 ### dialog
 
@@ -168,9 +168,11 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - The example names its `nav`, links every crumb, hides the separators from screen readers, and marks the last link with `aria-current="page"`.
 
-### code-block
+### codearea
 
-- New primitive: `<ui-code-block>` frames a `pre`, with optional `header` and `filename` slots and a `copy` button that shows its `copied` slot for two seconds and announces the copy. It has no syntax highlighter.
+- New primitive, in two variants. `static`, the default, frames a `pre`, with a copy button at the top right and an optional `header` with a `filename`. `data-codearea-variant="textarea"` holds a textarea to write code in, with the textarea's field styles, in monospace.
+- Optional highlighting with Geist Mono Highlight, a font that colors code without a script. It is 857 KB, so nothing loads it by default: run `zazz-ui add codearea --font` (needs `zazz-ui` 0.3.5), or load `fonts/mono/geist-mono-highlight.css`. `data-codearea-theme` picks `mono` (the default), `vercel`, `dracula`, `one-dark`, `monokai`, `tokyo-night`, or `off`.
+- The `--ui-codearea-font-*` hooks take another highlight font. With `off`, colors from Shiki, Prism, or a server show as they are. No highlighting library is included.
 
 ### embed
 

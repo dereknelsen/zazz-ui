@@ -29,10 +29,6 @@ Mark its direct children with `data-card-slot`:
 
 ## Link and button cards
 
-{% callout type="warning" title="Unreleased" %}
-The state hooks and the focus ring ship in the next release. Version 0.17.2, the one on npm, ignores the hooks.
-{% /callout %}
-
 A card can itself be a link (`<a data-ui="card" href="…">`) or a `<button>`. It then takes `--hover`, `--active`, and `--focus-visible` hooks for `--ui-card-bg`, `--ui-card-border-color`, and `--ui-card-shadow`, and draws the kit's focus ring.
 
 ```html
