@@ -30,7 +30,7 @@ const tip = `${scope}-status${href.replace(/\W+/g, "-").replace(/-$/, "")}`;
     data-badge-variant={status === "new" ? "success" : "info"}
     interestfor={tip}
   >
-    <Icon name={status === "new" ? "burst" : "caret-up"} />
+    <Icon name={status === "new" ? "burst" : "arrows-rotate"} />
   </a>
   <div data-tooltip-slot="content" id={tip} popover="hint">
     {statusLabel(status, href)}
