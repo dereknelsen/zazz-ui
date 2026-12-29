@@ -7,6 +7,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { stateHooks } from "./audit-core.ts";
 import { DEBUG_WARNING, audit, navigationReport } from "./debug.ts";
 
 function mount(html: string): HTMLElement {
@@ -35,6 +36,27 @@ function warningsFor(html: string, hooks: Record<string, string[]> = {}): string
     (warning) => warning.message,
   );
 }
+
+describe("stateHooks", () => {
+  const css = `:root {
+    --ui-button-bg--hover: red;
+    --ui-button-bg--current: initial;
+    --ui-toggle-bg--current: var(--ui-button-bg--current);
+    --ui-toggle-bg--checked: blue;
+    --ui-toggle-bg--checked-hover: navy;
+  }`;
+
+  it("lists the hooks with a look, and folds the checked refinements into checked", () => {
+    expect(stateHooks(css)).toEqual({ button: ["bg--hover"], toggle: ["bg--checked"] });
+  });
+
+  it("lists an unset hook, and one that follows it, once a theme sets it", () => {
+    expect(stateHooks(`${css} .theme { --ui-button-bg--current: green }`)).toEqual({
+      button: ["bg--hover", "bg--current"],
+      toggle: ["bg--current", "bg--checked"],
+    });
+  });
+});
 
 describe("exact-value keywords", () => {
   it.each(["--text-wrap:truncate", "--text-wrap--md:truncate", "--display:grid-pile"])(

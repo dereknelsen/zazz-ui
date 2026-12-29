@@ -723,14 +723,17 @@
       "summary": "link.css: Link ([data-ui~=\"link\"])",
       "tags": {
         "layer": [
-          "components"
+          "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css"
+          "_layers.css, _variables.css, _properties.css (--_text-resolved)"
         ],
         "uses": [
           "oklch(from currentColor …): the hover underline fades with the text color",
           "Decoration tokens: consumes --decoration-thickness, --decoration-offset, and the default transition tokens from _variables.css"
+        ],
+        "tokens": [
+          "--ui-link-text--current (@layer variables): the text color of a link to the page being viewed ([aria-current]). Unset, the link keeps its color"
         ]
       }
     },
@@ -1190,7 +1193,7 @@
       }
     },
     "primitives/toggle/toggle.css": {
-      "summary": "toggle.css: Toggle ([data-ui~=\"toggle\"]), a button-styled checkbox/radio Same look as the button (hooks default to the --ui-button-* family), but it wraps a native checkbox or radio inside a <label>. State is driven from the nested input via :has(): the checked state takes the primary role, so an \"on\" toggle reads like a primary button. Because the state lives on the input, the label's own state tiers (`--bg--checked`) do not fire; theme the checked look through the `--ui-toggle-*--checked` hooks.",
+      "summary": "toggle.css: Toggle ([data-ui~=\"toggle\"]), a button-styled checkbox/radio Same look as the button (hooks default to the --ui-button-* family), but it wraps a native checkbox or radio inside a <label>. State is driven from the nested input via :has(): the checked state takes the primary role, so an \"on\" toggle reads like a primary button. Because the state lives on the input, the label's own state tiers (`--bg--checked`) do not fire; theme the checked look through the `--ui-toggle-*--checked` hooks. The --focus-visible hooks follow the button's and ship unset. They apply only while the toggle is off: a checked toggle keeps its checked look under the focus ring, so focus never hides whether it is on.",
       "tags": {
         "layer": [
           "variables, components"
@@ -1366,6 +1369,10 @@
       "value": "lch(from var(--color-background) var(--state-l-active) c h)",
       "file": "primitives/badge/badge.css"
     },
+    "--ui-badge-bg--focus-visible": {
+      "value": "initial",
+      "file": "primitives/badge/badge.css"
+    },
     "--ui-badge-bg--hover": {
       "value": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "file": "primitives/badge/badge.css"
@@ -1376,6 +1383,10 @@
     },
     "--ui-badge-border-color--active": {
       "value": "var(--ui-field-border-color)",
+      "file": "primitives/badge/badge.css"
+    },
+    "--ui-badge-border-color--focus-visible": {
+      "value": "initial",
       "file": "primitives/badge/badge.css"
     },
     "--ui-badge-border-color--hover": {
@@ -1450,6 +1461,10 @@
       "value": "var(--color-foreground)",
       "file": "primitives/badge/badge.css"
     },
+    "--ui-badge-text--focus-visible": {
+      "value": "initial",
+      "file": "primitives/badge/badge.css"
+    },
     "--ui-badge-text--hover": {
       "value": "var(--color-foreground)",
       "file": "primitives/badge/badge.css"
@@ -1466,6 +1481,14 @@
       "value": "lch(from var(--color-background) var(--state-l-active) c h)",
       "file": "primitives/button/button.css"
     },
+    "--ui-button-bg--current": {
+      "value": "initial",
+      "file": "primitives/button/button.css"
+    },
+    "--ui-button-bg--focus-visible": {
+      "value": "initial",
+      "file": "primitives/button/button.css"
+    },
     "--ui-button-bg--hover": {
       "value": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "file": "primitives/button/button.css"
@@ -1476,6 +1499,14 @@
     },
     "--ui-button-border-color--active": {
       "value": "var(--ui-field-border-color)",
+      "file": "primitives/button/button.css"
+    },
+    "--ui-button-border-color--current": {
+      "value": "initial",
+      "file": "primitives/button/button.css"
+    },
+    "--ui-button-border-color--focus-visible": {
+      "value": "initial",
       "file": "primitives/button/button.css"
     },
     "--ui-button-border-color--hover": {
@@ -1560,6 +1591,14 @@
     },
     "--ui-button-text--active": {
       "value": "var(--color-foreground)",
+      "file": "primitives/button/button.css"
+    },
+    "--ui-button-text--current": {
+      "value": "initial",
+      "file": "primitives/button/button.css"
+    },
+    "--ui-button-text--focus-visible": {
+      "value": "initial",
       "file": "primitives/button/button.css"
     },
     "--ui-button-text--hover": {
@@ -2613,6 +2652,10 @@
     "--ui-lightbox-thumb-size": {
       "value": "calc(var(--spacing) * 16)",
       "file": "primitives/lightbox/lightbox.css"
+    },
+    "--ui-link-text--current": {
+      "value": "initial",
+      "file": "primitives/link/link.css"
     },
     "--ui-menu-button-corner-shape": {
       "value": "var(--radius-corner-shape)",
@@ -3942,6 +3985,10 @@
       "value": "lch(from var(--color-primary) var(--state-l-hover) c h)",
       "file": "primitives/toggle/toggle.css"
     },
+    "--ui-toggle-bg--focus-visible": {
+      "value": "var(--ui-button-bg--focus-visible)",
+      "file": "primitives/toggle/toggle.css"
+    },
     "--ui-toggle-bg--hover": {
       "value": "var(--ui-button-bg--hover)",
       "file": "primitives/toggle/toggle.css"
@@ -3964,6 +4011,10 @@
     },
     "--ui-toggle-border-color--checked-hover": {
       "value": "var(--color-border)",
+      "file": "primitives/toggle/toggle.css"
+    },
+    "--ui-toggle-border-color--focus-visible": {
+      "value": "var(--ui-button-border-color--focus-visible)",
       "file": "primitives/toggle/toggle.css"
     },
     "--ui-toggle-border-color--hover": {
@@ -4060,6 +4111,10 @@
     },
     "--ui-toggle-text--checked-hover": {
       "value": "var(--color-primary-foreground)",
+      "file": "primitives/toggle/toggle.css"
+    },
+    "--ui-toggle-text--focus-visible": {
+      "value": "var(--ui-button-text--focus-visible)",
       "file": "primitives/toggle/toggle.css"
     },
     "--ui-toggle-text--hover": {

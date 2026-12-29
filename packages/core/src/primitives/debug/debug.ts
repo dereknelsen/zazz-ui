@@ -23,6 +23,7 @@ import {
   auditPersistence,
   carriesIdentity,
   expandStyling,
+  stateHooks,
   type AuditNode,
   type RuleId,
 } from "./audit-core.ts";
@@ -76,10 +77,8 @@ function fromStylesheets(): {
 } {
   const identities = new Set<string>();
   const roles = new Set<string>();
-  const hooks: Record<string, string[]> = {};
+  const texts: string[] = [];
   let complete = true;
-  const hookPattern =
-    /--ui-([a-z]+(?:-[a-z]+)*?)-([a-z-]+?)--(hover|active|focus-visible|focus-within|checked|open|disabled)\b/g;
   const seen = new Set<CSSStyleSheet>();
   const read = (sheet: CSSStyleSheet | null): void => {
     if (!sheet || seen.has(sheet)) return;
@@ -100,14 +99,16 @@ function fromStylesheets(): {
       const text = rule.cssText;
       for (const m of text.matchAll(/\[data-ui~="([^"]+)"\]/g)) identities.add(m[1]!);
       for (const m of text.matchAll(/\[data-font="([^"]+)"\]/g)) roles.add(m[1]!);
-      for (const m of text.matchAll(hookPattern)) {
-        const list = (hooks[m[1]!] ??= []);
-        if (!list.includes(`${m[2]}--${m[3]}`)) list.push(`${m[2]}--${m[3]}`);
-      }
+      texts.push(text);
     }
   };
   for (const sheet of document.styleSheets) read(sheet);
-  return { identities: [...identities], roles: [...roles], hooks, complete };
+  return {
+    identities: [...identities],
+    roles: [...roles],
+    hooks: stateHooks(texts.join("\n")),
+    complete,
+  };
 }
 
 /** Audits every element under `root` (inclusive) and returns the findings. */

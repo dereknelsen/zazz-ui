@@ -7,6 +7,9 @@
  * like a primary button. Because the state lives on the input,
  * the label's own state tiers (`--bg--checked`) do not fire; theme the checked
  * look through the `--ui-toggle-*--checked` hooks.
+ * The --focus-visible hooks follow the button's and ship unset. They apply only while
+ * the toggle is off: a checked toggle keeps its checked look under the focus ring, so
+ * focus never hides whether it is on.
  *
  * @layer      variables, components
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow), button.css, kbd.css (--ui-kbd-*)
@@ -35,6 +38,7 @@
     --ui-toggle-bg: var(--ui-button-bg);
     --ui-toggle-bg--hover: var(--ui-button-bg--hover);
     --ui-toggle-bg--active: var(--ui-button-bg--active);
+    --ui-toggle-bg--focus-visible: var(--ui-button-bg--focus-visible);
 
     --ui-toggle-bg--checked: var(--color-primary);
     --ui-toggle-bg--checked-hover: lch(from var(--color-primary) var(--state-l-hover) c h);
@@ -43,6 +47,7 @@
     --ui-toggle-text: var(--ui-button-text);
     --ui-toggle-text--hover: var(--ui-button-text--hover);
     --ui-toggle-text--active: var(--ui-button-text--active);
+    --ui-toggle-text--focus-visible: var(--ui-button-text--focus-visible);
 
     --ui-toggle-text--checked: var(--color-primary-foreground);
     --ui-toggle-text--checked-hover: var(--color-primary-foreground);
@@ -53,6 +58,7 @@
     --ui-toggle-border-color: var(--ui-button-border-color);
     --ui-toggle-border-color--hover: var(--ui-button-border-color--hover);
     --ui-toggle-border-color--active: var(--ui-button-border-color--active);
+    --ui-toggle-border-color--focus-visible: var(--ui-button-border-color--focus-visible);
 
     --ui-toggle-border-color--checked: var(--color-border);
     --ui-toggle-border-color--checked-hover: var(--color-border);
@@ -116,6 +122,11 @@
   inherits: false;
 }
 
+@property --_toggle-bg--focus-visible {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_toggle-bg--checked {
   syntax: "*";
   inherits: false;
@@ -142,6 +153,11 @@
 }
 
 @property --_toggle-text--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_toggle-text--focus-visible {
   syntax: "*";
   inherits: false;
 }
@@ -182,6 +198,11 @@
 }
 
 @property --_toggle-border-color--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_toggle-border-color--focus-visible {
   syntax: "*";
   inherits: false;
 }
@@ -301,7 +322,10 @@
     );
     border-color: var(
       --_border-color-resolved,
-      var(--_toggle-border-color, var(--ui-toggle-border-color))
+      var(
+        --_toggle-border-color--focus-visible,
+        var(--_toggle-border-color, var(--ui-toggle-border-color))
+      )
     );
     --_radius-len: var(--_radius-resolved, var(--_toggle-radius, var(--ui-toggle-radius)));
     --_radius-num: var(--_radius-resolved, var(--_toggle-radius, var(--ui-toggle-radius)));
@@ -313,8 +337,14 @@
       var(--_toggle-corner-shape, var(--ui-toggle-corner-shape))
     );
 
-    color: var(--_text-resolved, var(--_toggle-text, var(--ui-toggle-text)));
-    background-color: var(--_bg-resolved, var(--_toggle-bg, var(--ui-toggle-bg)));
+    color: var(
+      --_text-resolved,
+      var(--_toggle-text--focus-visible, var(--_toggle-text, var(--ui-toggle-text)))
+    );
+    background-color: var(
+      --_bg-resolved,
+      var(--_toggle-bg--focus-visible, var(--_toggle-bg, var(--ui-toggle-bg)))
+    );
     background-clip: var(
       --_bg-clip-resolved,
       var(--_toggle-background-clip, var(--ui-toggle-background-clip))
@@ -436,6 +466,10 @@
   :where([data-ui~="toggle"]):has(> input:focus-visible) {
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+
+    --_toggle-bg--focus-visible: var(--ui-toggle-bg--focus-visible);
+    --_toggle-text--focus-visible: var(--ui-toggle-text--focus-visible);
+    --_toggle-border-color--focus-visible: var(--ui-toggle-border-color--focus-visible);
 
     outline-color: transparent;
   }

@@ -27,6 +27,10 @@
  * gains the muted role;
  * the translucent muted and faded roles deepen; status surfaces darken. Button
  * and badge resolve the same in every variant (badge-button-parity.browser.test.ts).
+ *
+ * The --current ([aria-current]) and --focus-visible hooks ship unset. One that is
+ * set applies in every variant, over the resting look and under hover and active;
+ * focus-visible beats current.
  */
 
 @layer variables {
@@ -44,16 +48,22 @@
     --ui-button-bg: var(--color-background);
     --ui-button-bg--hover: lch(from var(--color-background) var(--state-l-hover) c h);
     --ui-button-bg--active: lch(from var(--color-background) var(--state-l-active) c h);
+    --ui-button-bg--current: initial;
+    --ui-button-bg--focus-visible: initial;
 
     --ui-button-text: var(--color-foreground);
     --ui-button-text--hover: var(--color-foreground);
     --ui-button-text--active: var(--color-foreground);
+    --ui-button-text--current: initial;
+    --ui-button-text--focus-visible: initial;
 
     --ui-button-border-width: var(--ui-field-border-width);
     --ui-button-border-style: var(--ui-field-border-style);
     --ui-button-border-color: var(--ui-field-border-color);
     --ui-button-border-color--hover: var(--ui-field-border-color);
     --ui-button-border-color--active: var(--ui-field-border-color);
+    --ui-button-border-color--current: initial;
+    --ui-button-border-color--focus-visible: initial;
 
     /* dual-mode: a scale number or a length */
     --ui-button-gap: var(--spacing);
@@ -113,6 +123,16 @@
   inherits: false;
 }
 
+@property --_button-bg--current {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_button-bg--focus-visible {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_button-text {
   syntax: "*";
   inherits: false;
@@ -124,6 +144,16 @@
 }
 
 @property --_button-text--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_button-text--current {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_button-text--focus-visible {
   syntax: "*";
   inherits: false;
 }
@@ -149,6 +179,16 @@
 }
 
 @property --_button-border-color--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_button-border-color--current {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_button-border-color--focus-visible {
   syntax: "*";
   inherits: false;
 }
@@ -254,7 +294,13 @@
     );
     border-color: var(
       --_border-color-resolved,
-      var(--_button-border-color, var(--ui-button-border-color))
+      var(
+        --_button-border-color--focus-visible,
+        var(
+          --_button-border-color--current,
+          var(--_button-border-color, var(--ui-button-border-color))
+        )
+      )
     );
     --_radius-len: var(--_radius-resolved, var(--_button-radius, var(--ui-button-radius)));
     --_radius-num: var(--_radius-resolved, var(--_button-radius, var(--ui-button-radius)));
@@ -266,8 +312,20 @@
       var(--_button-corner-shape, var(--ui-button-corner-shape))
     );
 
-    color: var(--_text-resolved, var(--_button-text, var(--ui-button-text)));
-    background-color: var(--_bg-resolved, var(--_button-bg, var(--ui-button-bg)));
+    color: var(
+      --_text-resolved,
+      var(
+        --_button-text--focus-visible,
+        var(--_button-text--current, var(--_button-text, var(--ui-button-text)))
+      )
+    );
+    background-color: var(
+      --_bg-resolved,
+      var(
+        --_button-bg--focus-visible,
+        var(--_button-bg--current, var(--_button-bg, var(--ui-button-bg)))
+      )
+    );
     background-clip: var(
       --_bg-clip-resolved,
       var(--_button-background-clip, var(--ui-button-background-clip))
@@ -322,6 +380,16 @@
   BUTTON STATES
   =========================================================================== */
 
+  /* the page being viewed. Current and focus-visible write privates the resting
+     rule reads, so an unset hook falls through (focus-visible, current, variant,
+     hook) and hover and active still beat both. aria-disabled counts too: a
+     breadcrumb's last crumb is often both */
+  :where([data-ui~="button"])[aria-current]:not([aria-current="false"]) {
+    --_button-bg--current: var(--ui-button-bg--current);
+    --_button-text--current: var(--ui-button-text--current);
+    --_button-border-color--current: var(--ui-button-border-color--current);
+  }
+
   @media (hover: hover) {
     :where([data-ui~="button"]):hover:not(:disabled, [aria-disabled="true"]) {
       color: var(--_text-resolved, var(--_button-text--hover, var(--ui-button-text--hover)));
@@ -345,6 +413,10 @@
   :where([data-ui~="button"]):focus-visible:not(:disabled, [aria-disabled="true"]) {
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+
+    --_button-bg--focus-visible: var(--ui-button-bg--focus-visible);
+    --_button-text--focus-visible: var(--ui-button-text--focus-visible);
+    --_button-border-color--focus-visible: var(--ui-button-border-color--focus-visible);
 
     outline-color: transparent;
   }

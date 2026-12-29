@@ -64,6 +64,91 @@ describe("button chain (claim 10)", () => {
   });
 });
 
+describe("button current and focus-visible hooks", () => {
+  useKit();
+  useCss(`
+    [data-ui~="button"] { transition: none; }
+    .theme {
+      --ui-button-bg--current: rgb(1, 1, 1);
+      --ui-button-text--current: rgb(2, 2, 2);
+      --ui-button-border-color--current: rgb(3, 3, 3);
+    }
+    .focus {
+      --ui-button-bg--focus-visible: rgb(4, 4, 4);
+      --ui-button-text--focus-visible: rgb(5, 5, 5);
+      --ui-button-border-color--focus-visible: rgb(6, 6, 6);
+    }
+  `);
+  const VARIANTS = [
+    "default",
+    ...["outline", "primary", "secondary", "tertiary", "neutral", "muted", "faded", "ghost"],
+    ...["info", "success", "warning", "destructive", "link"],
+  ];
+  const colors = (el: Element) =>
+    ["background-color", "color", "border-block-start-color"].map((name) => style(el, name));
+
+  it.each(VARIANTS)("%s: unset, a current or focused button looks as it did", async (variant) => {
+    const root = mount(`<div>
+      <a href="#a" data-ui="button" data-button-variant="${variant}" data-focus aria-current="page">x</a>
+      <a href="#a" data-ui="button" data-button-variant="${variant}" data-plain>x</a>
+      <a data-ui="button" data-button-variant="${variant}" data-off aria-disabled="true">x</a>
+      <a data-ui="button" data-button-variant="${variant}" data-off-current aria-disabled="true" aria-current="page">x</a>
+    </div>`);
+    const at = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    expect(colors(at("[data-focus]"))).toEqual(colors(at("[data-plain]")));
+    expect(colors(at("[data-off-current]"))).toEqual(colors(at("[data-off]")));
+    await tabTo(at("[data-focus]"));
+    expect(at("[data-focus]").matches(":focus-visible")).toBe(true);
+    expect(colors(at("[data-focus]"))).toEqual(colors(at("[data-plain]")));
+  });
+
+  it.each(VARIANTS)("%s: a set current hook marks only the current page's link", (variant) => {
+    const root = mount(`<nav class="theme">
+      <a href="#a" data-ui="button" data-button-variant="${variant}" data-current aria-current="page">x</a>
+      <a href="#a" data-ui="button" data-button-variant="${variant}" data-false aria-current="false">x</a>
+      <a href="#a" data-ui="button" data-button-variant="${variant}" data-plain>x</a>
+      <a href="#a" data-ui="button" data-utility style="--bg: rgb(9, 9, 9)" aria-current="page">x</a>
+      <a href="#a" data-ui="button" data-reference style="--bg: rgb(9, 9, 9)">x</a>
+    </nav>`);
+    const at = (selector: string) => root.querySelector(selector)!;
+    expect(colors(at("[data-current]"))).toEqual(["rgb(1, 1, 1)", "rgb(2, 2, 2)", "rgb(3, 3, 3)"]);
+    expect(colors(at("[data-false]"))).toEqual(colors(at("[data-plain]")));
+    expect(background(at("[data-plain]"))).not.toBe("rgb(1, 1, 1)");
+    expect(background(at("[data-utility]"))).toBe(background(at("[data-reference]")));
+  });
+
+  it("focus-visible beats current, hover beats both, and either falls back to the other", async () => {
+    const root = mount(`<div>
+      <a href="#a" data-ui="button" class="theme focus" data-both aria-current="page">x</a>
+      <a href="#a" data-ui="button" data-plain>x</a>
+      <a href="#a" data-ui="button" class="theme" data-current aria-current="page">x</a>
+    </div>`);
+    const at = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    const both = at("[data-both]");
+    await tabTo(both);
+    expect(colors(both)).toEqual(["rgb(4, 4, 4)", "rgb(5, 5, 5)", "rgb(6, 6, 6)"]);
+    await userEvent.hover(at("[data-plain]"));
+    const hovered = colors(at("[data-plain]"));
+    await userEvent.hover(both);
+    expect(colors(both)).toEqual(hovered);
+    await userEvent.unhover(both);
+    // focused with only the current hook set: still the current look
+    at("[data-current]").focus();
+    expect(at("[data-current]").matches(":focus-visible")).toBe(true);
+    expect(colors(at("[data-current]"))).toEqual(["rgb(1, 1, 1)", "rgb(2, 2, 2)", "rgb(3, 3, 3)"]);
+  });
+
+  it("reaches a menu's links", () => {
+    const root = mount(`<div data-ui="menu" class="theme">
+      <button data-ui="button" popovertarget="m" type="button">Open</button>
+      <div id="m" popover data-menu-slot="popover">
+        <a href="#a" data-ui="button" data-button-variant="ghost" aria-current="page">x</a>
+      </div>
+    </div>`);
+    expect(background(root.querySelector("[aria-current]")!)).toBe("rgb(1, 1, 1)");
+  });
+});
+
 describe("button variants, hooks, and states (claims 26, 27, 28)", () => {
   useKit();
   useCss(`[data-ui~="button"] { transition: none; }`);

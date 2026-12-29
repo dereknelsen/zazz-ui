@@ -5,7 +5,11 @@
     "link"
   ],
   "tags": [],
-  "hooks": {},
+  "hooks": {
+    "Color & Backgrounds": {
+      "--ui-link-text--current": "initial"
+    }
+  },
   "attributes": {},
   "slots": {},
   "states": {},

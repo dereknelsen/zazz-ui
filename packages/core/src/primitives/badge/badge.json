@@ -25,14 +25,17 @@
       "--ui-badge-background-clip": "border-box",
       "--ui-badge-bg": "var(--color-background)",
       "--ui-badge-bg--active": "lch(from var(--color-background) var(--state-l-active) c h)",
+      "--ui-badge-bg--focus-visible": "initial",
       "--ui-badge-bg--hover": "lch(from var(--color-background) var(--state-l-hover) c h)",
       "--ui-badge-text": "var(--color-foreground)",
       "--ui-badge-text--active": "var(--color-foreground)",
+      "--ui-badge-text--focus-visible": "initial",
       "--ui-badge-text--hover": "var(--color-foreground)"
     },
     "Borders & Outlines": {
       "--ui-badge-border-color": "var(--ui-field-border-color)",
       "--ui-badge-border-color--active": "var(--ui-field-border-color)",
+      "--ui-badge-border-color--focus-visible": "initial",
       "--ui-badge-border-color--hover": "var(--ui-field-border-color)",
       "--ui-badge-border-style": "var(--ui-field-border-style)",
       "--ui-badge-border-width": "var(--ui-field-border-width)",

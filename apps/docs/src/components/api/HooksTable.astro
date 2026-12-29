@@ -22,7 +22,7 @@ const api = primitiveApi(Astro.props.primitive);
         {api.hooks.map((h) => (
           <tr>
             <td><code>{h.name}</code></td>
-            <td><code>{h.value}</code></td>
+            <td>{h.value ? <code>{h.value}</code> : "Unset"}</td>
             <td>{h.state ?? "—"}</td>
           </tr>
         ))}

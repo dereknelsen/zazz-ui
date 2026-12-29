@@ -11,6 +11,7 @@ import {
   ATTRIBUTES,
   HEADERS,
   HOOKS,
+  hookDefault,
   IDENTITIES,
   TAG_PRIMITIVES,
   TOKENS,
@@ -77,7 +78,7 @@ function styleName(context: StyleContext): ZazzHover | undefined {
   const hook = HOOKS[declaration.name];
   if (hook) {
     return {
-      markdown: `**\`${declaration.name}\`** · primitive hook\n\nDefault: \`${hook.value}\`\n\nDeclared in \`${hook.file}\`.`,
+      markdown: `**\`${declaration.name}\`** · primitive hook\n\nDefault: ${hookDefault(hook.value)}\n\nDeclared in \`${hook.file}\`.`,
       range,
     };
   }

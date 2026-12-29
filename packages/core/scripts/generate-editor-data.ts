@@ -28,6 +28,7 @@ import {
   type Utility,
 } from "../src/base/utilities.ts";
 import { PRIMITIVES } from "../src/manifest.ts";
+import { stateHooks } from "../src/primitives/debug/audit-core.ts";
 import { indexStyling, kitStyling } from "./generate-utilities.ts";
 import { languageData, type LanguageData } from "./language-data.ts";
 import { PRIMITIVE_FILES, primitiveData } from "./primitive-data.ts";
@@ -557,29 +558,23 @@ function blocksAndReads(): Pick<LintData, "selectors" | "reads" | "blocks"> {
 }
 
 /**
- * Identity tokens and state-bearing hooks from the stylesheets, with the
- * patterns `<ui-debug>`'s `fromStylesheets` applies to the live CSSOM.
+ * Identity tokens and state-bearing hooks from the stylesheets, read the way
+ * `<ui-debug>`'s `fromStylesheets` reads the live CSSOM.
  */
 function lintData(css: string[]): LintData {
   const identities = new Set<string>();
   const roles = new Set<string>();
-  const hooks = new Map<string, Set<string>>();
-  const hookPattern =
-    /--ui-([a-z]+(?:-[a-z]+)*?)-([a-z-]+?)--(hover|active|focus-visible|focus-within|checked|open|disabled)\b/g;
   for (const text of css) {
     for (const m of text.matchAll(/\[data-ui~="([^"]+)"\]/g)) identities.add(m[1]!);
     for (const m of text.matchAll(/\[data-font="([^"]+)"\]/g)) roles.add(m[1]!);
-    for (const m of text.matchAll(hookPattern)) {
-      const set = hooks.get(m[1]!) ?? new Set<string>();
-      set.add(`${m[2]}--${m[3]}`);
-      hooks.set(m[1]!, set);
-    }
   }
   return {
     identities: [...identities].sort(),
     roles: [...roles].sort(),
     hooks: Object.fromEntries(
-      [...hooks].sort(([a], [b]) => a.localeCompare(b)).map(([id, set]) => [id, [...set].sort()]),
+      Object.entries(stateHooks(css.join("\n")))
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([id, list]) => [id, list.sort()]),
     ),
     ...blocksAndReads(),
   };

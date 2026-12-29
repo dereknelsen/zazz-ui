@@ -22,6 +22,9 @@
  * gains the muted role;
  * the translucent muted and faded roles deepen; status surfaces darken. Button
  * and badge resolve the same in every variant (badge-button-parity.browser.test.ts).
+ *
+ * The --focus-visible hooks ship unset. One that is set applies in every variant,
+ * over the resting look and under hover and active.
  */
 
 @layer variables {
@@ -37,16 +40,19 @@
     --ui-badge-bg: var(--color-background);
     --ui-badge-bg--hover: lch(from var(--color-background) var(--state-l-hover) c h);
     --ui-badge-bg--active: lch(from var(--color-background) var(--state-l-active) c h);
+    --ui-badge-bg--focus-visible: initial;
 
     --ui-badge-text: var(--color-foreground);
     --ui-badge-text--hover: var(--color-foreground);
     --ui-badge-text--active: var(--color-foreground);
+    --ui-badge-text--focus-visible: initial;
 
     --ui-badge-border-width: var(--ui-field-border-width);
     --ui-badge-border-style: var(--ui-field-border-style);
     --ui-badge-border-color: var(--ui-field-border-color);
     --ui-badge-border-color--hover: var(--ui-field-border-color);
     --ui-badge-border-color--active: var(--ui-field-border-color);
+    --ui-badge-border-color--focus-visible: initial;
 
     /* dual-mode: a scale number or a length */
     --ui-badge-gap: var(--spacing);
@@ -108,6 +114,11 @@
   inherits: false;
 }
 
+@property --_badge-bg--focus-visible {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_badge-text {
   syntax: "*";
   inherits: false;
@@ -119,6 +130,11 @@
 }
 
 @property --_badge-text--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_badge-text--focus-visible {
   syntax: "*";
   inherits: false;
 }
@@ -144,6 +160,11 @@
 }
 
 @property --_badge-border-color--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_badge-border-color--focus-visible {
   syntax: "*";
   inherits: false;
 }
@@ -236,7 +257,10 @@
     );
     border-color: var(
       --_border-color-resolved,
-      var(--_badge-border-color, var(--ui-badge-border-color))
+      var(
+        --_badge-border-color--focus-visible,
+        var(--_badge-border-color, var(--ui-badge-border-color))
+      )
     );
     --_radius-len: var(--_radius-resolved, var(--_badge-radius, var(--ui-badge-radius)));
     --_radius-num: var(--_radius-resolved, var(--_badge-radius, var(--ui-badge-radius)));
@@ -245,8 +269,14 @@
     );
     corner-shape: var(--_corner-shape-resolved, var(--ui-badge-corner-shape));
 
-    color: var(--_text-resolved, var(--_badge-text, var(--ui-badge-text)));
-    background-color: var(--_bg-resolved, var(--_badge-bg, var(--ui-badge-bg)));
+    color: var(
+      --_text-resolved,
+      var(--_badge-text--focus-visible, var(--_badge-text, var(--ui-badge-text)))
+    );
+    background-color: var(
+      --_bg-resolved,
+      var(--_badge-bg--focus-visible, var(--_badge-bg, var(--ui-badge-bg)))
+    );
     background-clip: var(
       --_bg-clip-resolved,
       var(--_badge-background-clip, var(--ui-badge-background-clip))
@@ -339,6 +369,10 @@
     ) {
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+
+    --_badge-bg--focus-visible: var(--ui-badge-bg--focus-visible);
+    --_badge-text--focus-visible: var(--ui-badge-text--focus-visible);
+    --_badge-border-color--focus-visible: var(--ui-badge-border-color--focus-visible);
 
     outline-color: transparent;
   }

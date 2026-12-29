@@ -21,7 +21,8 @@ export interface AttributeRow {
 
 export interface HookRow {
   name: string;
-  value: string;
+  /** The default; absent for a hook that ships unset (declared `initial`), which falls through to the resting look. */
+  value?: string;
   /** The state suffix (`hover`), when the hook is a state hook. */
   state?: string;
 }
@@ -201,7 +202,11 @@ export function primitiveApi(name: string): PrimitiveApi {
     })
     .map(([hook, h]) => {
       const state = hook.match(/[a-z0-9]--([a-z][a-z-]*)$/)?.[1];
-      return { name: hook, value: h.value, ...(state ? { state } : {}) };
+      return {
+        name: hook,
+        ...(h.value === "initial" ? {} : { value: h.value }),
+        ...(state ? { state } : {}),
+      };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 

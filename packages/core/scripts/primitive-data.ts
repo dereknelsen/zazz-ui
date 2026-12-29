@@ -28,7 +28,7 @@ export interface PrimitiveData {
   identities: string[];
   /** Tag forms (`ui-card`). */
   tags: string[];
-  /** Each `--ui-*` hook with its default value, under its CSS property category (`hookCategory`). */
+  /** Each `--ui-*` hook with its default value (`initial`: it ships unset and falls through), under its CSS property category (`hookCategory`). */
   hooks: Record<string, Record<string, string>>;
   /** Presets and config attributes with their known values; empty = free text or boolean. */
   attributes: Record<string, string[]>;

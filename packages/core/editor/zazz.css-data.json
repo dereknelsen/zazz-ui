@@ -129798,6 +129798,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-badge-bg--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-badge-bg--hover",
       "description": "Primitive hook: the public override surface."
     },
@@ -129807,6 +129811,10 @@
     },
     {
       "name": "--ui-badge-border-color--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-badge-border-color--focus-visible",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -129882,6 +129890,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-badge-text--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-badge-text--hover",
       "description": "Primitive hook: the public override surface."
     },
@@ -129898,6 +129910,14 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-button-bg--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-button-bg--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-button-bg--hover",
       "description": "Primitive hook: the public override surface."
     },
@@ -129907,6 +129927,14 @@
     },
     {
       "name": "--ui-button-border-color--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-button-border-color--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-button-border-color--focus-visible",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -129991,6 +130019,14 @@
     },
     {
       "name": "--ui-button-text--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-button-text--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-button-text--focus-visible",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -131043,6 +131079,10 @@
     },
     {
       "name": "--ui-lightbox-thumb-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-link-text--current",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -132374,6 +132414,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-toggle-bg--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-toggle-bg--hover",
       "description": "Primitive hook: the public override surface."
     },
@@ -132395,6 +132439,10 @@
     },
     {
       "name": "--ui-toggle-border-color--checked-hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-toggle-border-color--focus-visible",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -132491,6 +132539,10 @@
     },
     {
       "name": "--ui-toggle-text--checked-hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-toggle-text--focus-visible",
       "description": "Primitive hook: the public override surface."
     },
     {

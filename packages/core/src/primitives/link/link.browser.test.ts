@@ -57,4 +57,22 @@ describe("link", () => {
     const link = mount(`<a href="#" data-ui="link" style="--text-decoration: none">a</a>`);
     expect(style(link, "text-decoration-line")).toBe("none");
   });
+
+  it("a link to the current page keeps its color until --ui-link-text--current is set", () => {
+    const root = mount(`<div style="color: rgb(7, 7, 7)">
+      <a href="#" data-ui="link" data-unset aria-current="page">a</a>
+      <article data-ui="prose"><p><a href="#" data-prose>a</a> <a href="#" data-ui="link" data-prose-current aria-current="page">a</a></p></article>
+      <nav style="--ui-link-text--current: rgb(1, 2, 3)">
+        <a href="#" data-ui="link" data-current aria-current="page">a</a>
+        <a href="#" data-ui="link" data-false aria-current="false">a</a>
+        <a href="#" data-ui="link" data-utility aria-current="page" style="--text: rgb(4, 5, 6)">a</a>
+      </nav>
+    </div>`);
+    const color = (selector: string) => style(root.querySelector(selector)!, "color");
+    expect(color("[data-unset]")).toBe("rgb(7, 7, 7)");
+    expect(color("[data-prose-current]")).toBe(color("[data-prose]"));
+    expect(color("[data-current]")).toBe("rgb(1, 2, 3)");
+    expect(color("[data-false]")).toBe("rgb(7, 7, 7)");
+    expect(color("[data-utility]")).toBe("rgb(4, 5, 6)");
+  });
 });

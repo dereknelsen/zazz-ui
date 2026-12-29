@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { mount, scale, style, useCss, useKit } from "../../../test/browser.ts";
+import { mount, scale, style, tabTo, useCss, useKit } from "../../../test/browser.ts";
 
 const background = (el: Element) => style(el, "background-color");
 
@@ -61,4 +61,29 @@ describe("toggle", () => {
       style(root.querySelector("[data-button]")!, "cursor"),
     );
   });
+
+  it.each(["default", "primary", "ghost"])(
+    "%s: the focus-visible hooks theme a focused toggle that is off; a checked one keeps its look",
+    async (variant) => {
+      const root = mount(`<div>
+        <label data-ui="toggle" data-toggle-variant="${variant}" data-unset><input type="checkbox" /><span>a</span></label>
+        <div style="--ui-toggle-bg--focus-visible: rgb(1, 1, 1); --ui-toggle-text--focus-visible: rgb(2, 2, 2); --ui-toggle-border-color--focus-visible: rgb(3, 3, 3)">
+          <label data-ui="toggle" data-toggle-variant="${variant}" data-off><input type="checkbox" /><span>a</span></label>
+          <label data-ui="toggle" data-toggle-variant="${variant}" data-on><input type="checkbox" checked /><span>a</span></label>
+        </div>
+      </div>`);
+      const at = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+      const colors = (el: Element) =>
+        ["background-color", "color", "border-block-start-color"].map((name) => style(el, name));
+      const [rest, checked] = [colors(at("[data-unset]")), colors(at("[data-on]"))];
+      expect(colors(at("[data-off]"))).toEqual(rest);
+      await tabTo(at("[data-unset] input"));
+      expect(colors(at("[data-unset]"))).toEqual(rest);
+      at("[data-off] input").focus();
+      expect(colors(at("[data-off]"))).toEqual(["rgb(1, 1, 1)", "rgb(2, 2, 2)", "rgb(3, 3, 3)"]);
+      at("[data-on] input").focus();
+      expect(at("[data-on] input").matches(":focus-visible")).toBe(true);
+      expect(colors(at("[data-on]"))).toEqual(checked);
+    },
+  );
 });
