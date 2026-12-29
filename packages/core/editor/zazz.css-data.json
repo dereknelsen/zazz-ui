@@ -140052,6 +140052,22 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-field-value-font-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-value-font-weight",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-value-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-value-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-field-w",
       "description": "Primitive hook: the public override surface."
     },
@@ -141017,6 +141033,170 @@
     },
     {
       "name": "--ui-scroll-fade-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-icon-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-border-style",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-border-width",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-inset",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-indicator-shadow",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg--checked",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg--checked-active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg--checked-hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-bg--hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-font-family",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-font-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-font-weight",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-leading",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-min-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-py",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-ring-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text--checked",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text--checked-active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text--checked-hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-label-text--hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-border-style",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-border-width",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-p",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-segmented-control-track-radius",
       "description": "Primitive hook: the public override surface."
     },
     {

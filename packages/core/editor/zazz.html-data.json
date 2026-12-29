@@ -87,6 +87,16 @@
       "attributes": []
     },
     {
+      "name": "ui-segmented-control",
+      "description": "Zazz segmented-control (tag form; the attribute form is data-ui=\"segmented-control\").",
+      "attributes": []
+    },
+    {
+      "name": "ui-slider",
+      "description": "Zazz slider (tag form; the attribute form is data-ui=\"slider\").",
+      "attributes": []
+    },
+    {
       "name": "ui-tabs",
       "description": "Zazz tabs (tag form; the attribute form is data-ui=\"tabs\").",
       "attributes": []
@@ -221,10 +231,16 @@
           "name": "scroll-fade"
         },
         {
+          "name": "segmented-control"
+        },
+        {
           "name": "select"
         },
         {
           "name": "separator"
+        },
+        {
+          "name": "slider"
         },
         {
           "name": "table"
@@ -1030,6 +1046,9 @@
         },
         {
           "name": "label"
+        },
+        {
+          "name": "value"
         }
       ]
     },
@@ -1634,6 +1653,18 @@
       ]
     },
     {
+      "name": "data-segmented-control-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "indicator"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    },
+    {
       "name": "data-select-align",
       "description": "Preset or config of the select primitive.",
       "values": [
@@ -1672,6 +1703,30 @@
       "values": [
         {
           "name": "vertical"
+        }
+      ]
+    },
+    {
+      "name": "data-slider-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "end"
+        },
+        {
+          "name": "start"
+        }
+      ]
+    },
+    {
+      "name": "data-slider-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "active"
+        },
+        {
+          "name": "ready"
         }
       ]
     },

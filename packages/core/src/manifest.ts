@@ -507,6 +507,20 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/scroll-fade/scroll-fade.html"],
     data: "primitives/scroll-fade/scroll-fade.json",
   },
+  "segmented-control": {
+    tags: ["ui-segmented-control"],
+    css: ["primitives/segmented-control/segmented-control.css"],
+    js: [],
+    base: [],
+    primitives: ["fields"],
+    bare: [],
+    examples: [
+      "primitives/segmented-control/segmented-control.html",
+      "primitives/segmented-control/segmented-control-icons.html",
+      "primitives/segmented-control/segmented-control-full.html",
+    ],
+    data: "primitives/segmented-control/segmented-control.json",
+  },
   select: {
     tags: ["ui-multiselect"],
     css: ["primitives/select/select.css"],
@@ -532,12 +546,17 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     data: "primitives/separator/separator.json",
   },
   slider: {
+    tags: ["ui-slider"],
     css: ["primitives/slider/slider.css"],
-    js: [],
+    js: ["primitives/slider/slider.js"],
     base: [],
     primitives: ["fields"],
     bare: [],
-    examples: ["primitives/slider/slider.html"],
+    examples: [
+      "primitives/slider/slider.html",
+      "primitives/slider/slider-field.html",
+      "primitives/slider/slider-range.html",
+    ],
     data: "primitives/slider/slider.json",
   },
   switch: {
@@ -871,6 +890,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "password-group",
   "otp",
   "radio",
+  "segmented-control",
   "tabs",
   "carousel",
   "lightbox",
@@ -933,6 +953,7 @@ export type ExampleScript =
   | "multiselect"
   | "otp"
   | "password"
+  | "slider"
   | "tabs"
   | "toaster";
 
@@ -983,6 +1004,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   multiselect: ["primitives/select/multiselect.js"],
   otp: ["primitives/otp/otp.js"],
   password: ["primitives/password-group/password-group.js"],
+  slider: ["primitives/slider/slider.js"],
   tabs: ["behaviors/list-navigation.js", "primitives/tabs/tabs.js"],
   toaster: ["behaviors/gesture.js", "primitives/toaster/toaster.js"],
 };

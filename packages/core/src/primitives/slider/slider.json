@@ -1,8 +1,12 @@
 {
   "name": "slider",
-  "summary": "slider.css — Range input (input[type=\"range\"])",
-  "identities": [],
-  "tags": [],
+  "summary": "slider.css — Range input (input[type=\"range\"]), and two of them on one track (ui-slider | [data-ui~=\"slider\"])",
+  "identities": [
+    "slider"
+  ],
+  "tags": [
+    "ui-slider"
+  ],
   "hooks": {
     "Layout & Positioning": {
       "--ui-slider-thumb-offset": "calc( (var(--ui-slider-track-h) - var(--ui-slider-thumb-size)) / 2 - var(--_slider-thumb-hit) - var(--ui-slider-track-border-width) )"
@@ -35,8 +39,18 @@
     }
   },
   "attributes": {},
-  "slots": {},
-  "states": {},
+  "slots": {
+    "data-slider-slot": [
+      "end",
+      "start"
+    ]
+  },
+  "states": {
+    "data-slider-state": [
+      "active",
+      "ready"
+    ]
+  },
   "requires": [
     "fields"
   ],
@@ -44,10 +58,14 @@
     "css": [
       "primitives/slider/slider.css"
     ],
-    "js": [],
+    "js": [
+      "primitives/slider/slider.js"
+    ],
     "base": [],
     "examples": [
-      "primitives/slider/slider.html"
+      "primitives/slider/slider.html",
+      "primitives/slider/slider-field.html",
+      "primitives/slider/slider-range.html"
     ]
   }
 }

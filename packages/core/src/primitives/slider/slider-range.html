@@ -1,0 +1,39 @@
+<div data-ui="field" style="--max-w: 96">
+  <span data-field-slot="label" id="slider-price-label">Price</span>
+  <output data-field-slot="value" id="slider-price-value" for="slider-price-min slider-price-max"
+    >$150 – $600</output
+  >
+  <ui-slider id="slider-price" role="group" aria-labelledby="slider-price-label">
+    <input
+      type="range"
+      data-slider-slot="start"
+      id="slider-price-min"
+      name="price-min"
+      min="0"
+      max="1000"
+      step="10"
+      value="150"
+      aria-label="Lowest price"
+    />
+    <input
+      type="range"
+      data-slider-slot="end"
+      id="slider-price-max"
+      name="price-max"
+      min="0"
+      max="1000"
+      step="10"
+      value="600"
+      aria-label="Highest price"
+    />
+  </ui-slider>
+</div>
+
+<script type="module">
+  const slider = document.getElementById("slider-price");
+  const output = document.getElementById("slider-price-value");
+  const [min, max] = slider.querySelectorAll("input");
+  slider.addEventListener("input", () => {
+    output.value = `$${min.value} – $${max.value}`;
+  });
+</script>

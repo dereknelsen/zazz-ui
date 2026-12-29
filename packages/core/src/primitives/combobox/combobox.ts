@@ -36,6 +36,13 @@
  * and the hidden input without focusing the input or dispatching `change`; an
  * unknown value clears the selection.
  *
+ * `required` goes on the visible input, and the selection decides whether it
+ * passes: typed text that was never picked does not. The message is the
+ * browser's own. The multiselect input is empty whatever is picked, so while
+ * something is selected its `required` attribute comes off and
+ * `aria-required="true"` stays. To switch the rule off at that point, set the
+ * element's `required` property to false: there is no attribute left to remove.
+ *
  * Attributes on the root: `data-combobox-variant="multiselect"`, `data-combobox-sort="score"`,
  * `data-combobox-filter="none"` (another source filters; the engine only navigates),
  * `data-combobox-min-length="<n>"`, `data-combobox-label-remove="Remove {label}"`.
@@ -70,6 +77,25 @@ function defaultTagBlueprint(): HTMLTemplateElement {
     defaultTagTemplate.innerHTML = TAG_MARKUP;
   }
   return defaultTagTemplate;
+}
+
+let requiredMessage: string | null = null;
+
+/**
+ * @description The text the browser shows for an empty required field, in the
+ * browser's own language, read once from an input that never joins the page.
+ *
+ * @returns The localized message.
+ * @private
+ */
+function browserRequiredMessage(): string {
+  if (requiredMessage === null) {
+    const probe = document.createElement("input");
+    probe.required = true;
+    // never empty: an empty custom validity would mean "valid"
+    requiredMessage = probe.validationMessage || "Required";
+  }
+  return requiredMessage;
 }
 
 /** What a blur does to the input's text and to the committed selection. */
@@ -117,6 +143,9 @@ class UiCombobox extends TypeaheadElement {
   #placeholder = "";
   #defaultValues: string[] = [];
   #serialized = "";
+  #required = false;
+  #authoredAriaRequired: string | null = null;
+  #requiredObserver: MutationObserver | null = null;
 
   protected setup(signal: AbortSignal): void {
     super.setup(signal);
@@ -124,6 +153,16 @@ class UiCombobox extends TypeaheadElement {
     if (!input) return;
     const multiselect = this.#multiselect();
     this.#placeholder = input.getAttribute("placeholder") ?? "";
+
+    // `required` can be toggled after setup; #syncValidity discards the records
+    // of its own writes, so a record that arrives here is someone else's
+    this.#required = input.required;
+    this.#authoredAriaRequired = input.getAttribute("aria-required");
+    this.#requiredObserver = new MutationObserver(() => {
+      this.#required = input.required;
+      this.#syncValidity();
+    });
+    this.#requiredObserver.observe(input, { attributeFilter: ["required"] });
 
     if (multiselect) {
       this.querySelector('[data-combobox-slot~="list"]')?.setAttribute(
@@ -239,11 +278,16 @@ class UiCombobox extends TypeaheadElement {
       { signal },
     );
 
-    // A form reset restores the selection the markup shipped with (reset
-    // applies after the event)
+    // A form reset restores the selection the markup shipped with. The reset
+    // applies after the event, and a microtask is too early when the user
+    // clicked the button: it runs between the listener and the reset, which
+    // then empties the restored label.
     (hidden ?? input).form?.addEventListener(
       "reset",
-      () => queueMicrotask(() => this.#restoreDefaults()),
+      (event) =>
+        setTimeout(() => {
+          if (!event.defaultPrevented && !signal.aborted) this.#restoreDefaults();
+        }),
       { signal },
     );
   }
@@ -254,7 +298,14 @@ class UiCombobox extends TypeaheadElement {
     )) {
       node.remove();
     }
-    if (this.searchInput) this.searchInput.placeholder = this.#placeholder;
+    this.#requiredObserver?.disconnect();
+    this.#requiredObserver = null;
+    const input = this.searchInput;
+    if (!input) return;
+    input.placeholder = this.#placeholder;
+    input.required = this.#required;
+    this.#writeAriaRequired(input, false);
+    this.#writeMissing(input, false);
   }
 
   /**
@@ -432,6 +483,7 @@ class UiCombobox extends TypeaheadElement {
     this.#serialized = serialized;
 
     if (input && this.#multiselect()) this.#renderTags(input);
+    this.#syncValidity();
 
     const hidden = this.#valueInput();
     if (!hidden) return;
@@ -449,6 +501,81 @@ class UiCombobox extends TypeaheadElement {
       anchor = extra;
     }
     if (notify && changed) hidden.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  /**
+   * @description Makes the visible input valid exactly when the selection
+   * satisfies `required`. The native check reads the input's text, which is
+   * wrong twice: typed text that was never picked would pass, and the
+   * multiselect input, always empty, never would.
+   * @private
+   */
+  #syncValidity(): void {
+    const input = this.searchInput;
+    const observer = this.#requiredObserver;
+    if (!input || !observer) return;
+    // A change made earlier in this same task has not reached the observer yet
+    if (observer.takeRecords().length > 0) this.#required = input.required;
+
+    const selected = this.#selectedItems().length > 0;
+    const multiselect = this.#multiselect();
+    const native = this.#required && !(multiselect && selected);
+    if (input.required !== native) input.required = native;
+    observer.takeRecords();
+    this.#writeAriaRequired(input, this.#required && multiselect);
+    this.#writeMissing(input, this.#required && !selected);
+  }
+
+  /**
+   * @description Sets `aria-required="true"`, or puts back what the markup had.
+   *
+   * @param input - The visible input.
+   * @param required - Whether to announce the input as required.
+   * @private
+   */
+  #writeAriaRequired(input: HTMLInputElement, required: boolean): void {
+    const value = required ? "true" : this.#authoredAriaRequired;
+    if (value === null) input.removeAttribute("aria-required");
+    else input.setAttribute("aria-required", value);
+  }
+
+  /**
+   * @description Sets or clears the "fill this in" message, and leaves a
+   * message the page set with `setCustomValidity()` alone.
+   *
+   * @param input - The visible input.
+   * @param missing - Whether a required selection is missing.
+   * @private
+   */
+  #writeMissing(input: HTMLInputElement, missing: boolean): void {
+    const message = browserRequiredMessage();
+    if (input.validity.customError && input.validationMessage !== message) return;
+    input.setCustomValidity(missing ? message : "");
+  }
+
+  /**
+   * @description Whether a selection is required, like `<select>.required`. It
+   * mirrors `required` on the visible input, and keeps answering while the
+   * multiselect variant has that attribute off.
+   *
+   * @returns True when an empty selection is invalid.
+   */
+  get required(): boolean {
+    return this.#requiredObserver ? this.#required : (this.searchInput?.required ?? false);
+  }
+
+  /**
+   * @description Switches the requirement on or off.
+   *
+   * @param required - Whether an empty selection is invalid.
+   */
+  set required(required: boolean) {
+    const input = this.searchInput;
+    if (!input) return;
+    input.required = required;
+    this.#requiredObserver?.takeRecords();
+    this.#required = required;
+    this.#syncValidity();
   }
 
   /**

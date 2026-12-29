@@ -55,6 +55,7 @@ const MIGRATED = [
   "password-group",
   "otp",
   "radio",
+  "segmented-control",
   "tabs",
   "carousel",
   "lightbox",

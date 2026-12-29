@@ -19,7 +19,8 @@
       "--ui-field-horizontal-justify": "flex-start",
       "--ui-field-option-gap": "1px",
       "--ui-field-self": "flex-start",
-      "--ui-field-template-cols": "1fr"
+      "--ui-field-template-cols": "1fr",
+      "--ui-field-value-gap": "var(--space-xs)"
     },
     "Box Model & Sizing": {
       "--ui-field-group-m": "0",
@@ -35,7 +36,9 @@
     },
     "Typography": {
       "--ui-field-font-size": "var(--font-size-sm)",
-      "--ui-field-leading": "1"
+      "--ui-field-leading": "1",
+      "--ui-field-value-font-size": "var(--font-size-xs)",
+      "--ui-field-value-font-weight": "var(--font-weight-strong)"
     },
     "Color & Backgrounds": {
       "--ui-field-bg": "var(--color-input)",
@@ -45,7 +48,8 @@
       "--ui-field-label-text": "inherit",
       "--ui-field-text": "var(--color-input-foreground)",
       "--ui-field-track-bg": "var(--color-muted)",
-      "--ui-field-track-fill-bg": "var(--color-primary)"
+      "--ui-field-track-fill-bg": "var(--color-primary)",
+      "--ui-field-value-text": "var(--color-muted-foreground)"
     },
     "Borders & Outlines": {
       "--ui-field-border-color": "var(--color-border)",
@@ -83,7 +87,8 @@
       "description",
       "error",
       "hint",
-      "label"
+      "label",
+      "value"
     ]
   },
   "states": {},

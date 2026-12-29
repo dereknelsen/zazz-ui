@@ -1,21 +1,7 @@
 <div data-ui="field">
-  <label
-    style="
-      --display: flex;
-      --items: center;
-      --justify: space-between;
-    "
-    data-field-slot="label"
-    for="f-upload"
-  >
+  <label data-field-slot="label" for="f-upload">
     <span>Reticulating splines…</span>
-    <span
-      style="
-        --font-size: var(--font-size-xs);
-        --text: var(--color-muted-foreground);
-      "
-      >62%</span
-    >
+    <span data-field-slot="value">62%</span>
   </label>
   <progress data-ui="progress" id="f-upload" max="100" value="62">62%</progress>
 </div>

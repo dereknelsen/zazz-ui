@@ -1,0 +1,14 @@
+<div data-ui="field" style="--max-w: 96">
+  <span data-field-slot="label" id="billing-period-label">Billing period</span>
+  <ui-segmented-control role="radiogroup" aria-labelledby="billing-period-label" style="--w: 100%">
+    <span data-segmented-control-slot="indicator" aria-hidden="true"></span>
+    <label data-segmented-control-slot="label">
+      <input type="radio" name="billing-period" value="monthly" checked />
+      Monthly
+    </label>
+    <label data-segmented-control-slot="label">
+      <input type="radio" name="billing-period" value="yearly" />
+      Yearly
+    </label>
+  </ui-segmented-control>
+</div>
