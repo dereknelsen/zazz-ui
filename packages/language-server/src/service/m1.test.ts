@@ -62,6 +62,14 @@ describe("diagnostics", () => {
       ["persist", `data-navigation-persist="cart"`],
     ]);
   });
+
+  it("checks resizable groups, in a fragment too", () => {
+    const text = `<ui-resizable data-resizable-persist="app"><div data-resizable-slot="panel"></div><div data-resizable-slot="handle" role="separator"></div><div id="b" data-resizable-slot="panel"></div></ui-resizable>`;
+    expect(diagnose(parseHtml(text)).map((d) => [d.rule, slice(text, d.range)])).toEqual([
+      ["resizable", `data-resizable-slot="panel"`],
+      ["resizable", `data-resizable-slot="handle"`],
+    ]);
+  });
 });
 
 describe("format", () => {

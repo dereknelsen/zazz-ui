@@ -141172,6 +141172,34 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-resizable-collapsed-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-resizable-handle-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-resizable-handle-bg--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-resizable-handle-bg--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-resizable-handle-bg--hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-resizable-handle-hit-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-resizable-handle-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-reveal-effective-distance",
       "description": "Primitive hook: the public override surface."
     },

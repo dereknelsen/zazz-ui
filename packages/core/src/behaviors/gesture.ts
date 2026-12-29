@@ -2,8 +2,8 @@
 
 /**
  * @fileoverview Shared drag tracking for gesture-driven primitives: toast
- * swipe-to-dismiss, the drawer, and the carousel's mouse drag
- * (`base/carousel-scroll.ts`).
+ * swipe-to-dismiss, the drawer, the resizable handle, and the carousel's mouse
+ * drag (`base/carousel-scroll.ts`).
  * @description A gesture has two phases, and this module owns only the first.
  *
  * - **Track** (pointer down): `trackDrag()` reports the pointer's offset along a
@@ -29,6 +29,11 @@
  * on state (a drawer's scrolling body), `trackDrag()` cancels the first
  * `touchmove` of a gesture it has claimed, which is the one moment a browser
  * lets a script take a touch away from native scrolling.
+ *
+ * On a single axis, a drag that sets off across it is left to the browser: it is
+ * a scroll. The first few px don't decide that, since a finger rarely starts out
+ * straight. A handle that does nothing but drag has no scroll to leave room for,
+ * and passes `lock: false`.
  */
 
 // --- Types ---
@@ -63,12 +68,18 @@ interface DragOptions {
   /** Px the pointer travels before a drag starts. Default: 6 for a mouse, 0 for touch and pen. */
   slop?: number;
   /**
+   * `false` starts a single-axis drag at the first movement in any direction and measures
+   * `offset` from the press, for a handle that is only ever dragged. Default `true`: movement
+   * across the axis is left to the browser, and `offset` starts at 0 once the drag does.
+   */
+  lock?: boolean;
+  /**
    * Veto, asked once when the axis locks. `offset` is the travel so far, so
    * its sign is the drag's direction. Returning false leaves the gesture to
    * the browser (scrolling, text selection) until the pointer lifts.
    */
   canStart?: (drag: DragState) => boolean;
-  /** The drag started; `offset` is 0. */
+  /** The drag started; `offset` is 0 (with `lock: false`, the first movement, and `onMove` follows). */
   onStart?: (drag: DragState) => void;
   /** The pointer moved. */
   onMove: (drag: DragState) => void;
@@ -105,6 +116,9 @@ const VELOCITY_WINDOW_MS = 100;
 
 /** Slop for a mouse: a click with a small wobble is not a drag. */
 const MOUSE_SLOP_PX = 6;
+
+/** Px of travel across a single axis before the gesture is given up as a scroll. */
+const CROSS_AXIS_PX = 6;
 
 /** Shortest release transition a flick can ask for, in ms. */
 const MIN_FLICK_MS = 120;
@@ -404,35 +418,37 @@ function trackDrag(element: HTMLElement, options: DragOptions): void {
       const dx = event.clientX - active.startX;
       const dy = event.clientY - active.startY;
       const slop = options.slop ?? (active.pointerType === "mouse" ? MOUSE_SLOP_PX : 0);
-      if (dx === 0 && dy === 0) return;
-      if (Math.hypot(dx, dy) < slop) return;
+      const locks = options.lock ?? true;
+      const travel = Math.hypot(dx, dy);
+      if (travel === 0 || (locks && travel < slop)) return;
 
       const dominant: DragAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       active.axis = options.axis === "both" ? dominant : options.axis;
+      const across = locks && dominant !== active.axis;
+      // too soon to call: if this is a scroll, the browser takes the pointer away
+      if (across && travel < CROSS_AXIS_PX) return;
       // a press that is selecting text keeps doing that; text selected before
       // the press, or elsewhere on the page, is no reason to refuse
       const selected = document.getSelection()?.toString() ?? "";
       const selecting = selected.length > 0 && selected !== active.selection;
       // decided on the travel so far, so `offset` carries the direction
-      if (
-        dominant !== active.axis ||
-        selecting ||
-        (options.canStart && !options.canStart(report(active, event)))
-      ) {
+      if (across || selecting || (options.canStart && !options.canStart(report(active, event)))) {
         active.phase = "rejected";
         return;
       }
 
       active.phase = "dragging";
-      active.originX = event.clientX;
-      active.originY = event.clientY;
+      if (locks) {
+        active.originX = event.clientX;
+        active.originY = event.clientY;
+      }
       try {
         element.setPointerCapture(active.pointerId);
       } catch {
         // a pointer that is already gone (or a synthetic one) cannot be captured
       }
       options.onStart?.(report(active, event));
-      return;
+      if (locks) return;
     }
 
     if (active.phase === "dragging") options.onMove(report(active, event));

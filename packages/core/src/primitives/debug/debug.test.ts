@@ -37,6 +37,51 @@ function warningsFor(html: string, hooks: Record<string, string[]> = {}): string
   );
 }
 
+describe("resizable groups", () => {
+  const PANEL = `<div id="a" data-resizable-slot="panel"></div>`;
+  const HANDLE = `<div data-resizable-slot="handle" role="separator" aria-label="A"></div>`;
+  const group = (inner: string, attributes = "") =>
+    `<ui-resizable ${attributes}>${inner}</ui-resizable>`;
+
+  it("has nothing to say about a sound group, saved and nested ones included", () => {
+    const inner = group(`<div id="c" data-resizable-slot="panel"></div>`, 'data-ui="resizable"');
+    const outer = `${PANEL}${HANDLE}<div id="b" data-resizable-slot="panel" style="--flex: 0 1 16rem">${inner}</div>`;
+    expect(warningsFor(group(outer, 'data-resizable-persist="app"'))).toEqual([]);
+  });
+
+  it("asks for a name on each handle", () => {
+    const bare = `<div data-resizable-slot="handle" role="separator"></div>`;
+    expect(warningsFor(group(PANEL + bare + PANEL)).join()).toContain("no name");
+  });
+
+  it("flags a button in a handle, at any depth", () => {
+    const handle = HANDLE.replace(
+      "></div>",
+      `><span><button type="button">x</button></span></div>`,
+    );
+    expect(warningsFor(group(PANEL + handle + PANEL)).join()).toContain("in a handle has no name");
+  });
+
+  it("asks for an id on the panels of a saved group only", () => {
+    const panels = `<div data-resizable-slot="panel"></div>`;
+    expect(warningsFor(group(panels))).toEqual([]);
+    expect(warningsFor(group(panels, 'data-resizable-persist="app"')).join()).toContain("no `id`");
+  });
+
+  it("flags a persist id two groups share", () => {
+    const saved = group(PANEL, 'data-resizable-persist="app"');
+    expect(warningsFor(saved + saved).join()).toContain("used twice");
+  });
+
+  it("flags a group where every panel is sized, but not one whose tier may take a share", () => {
+    const sized = (style: string) =>
+      group(`<div data-resizable-slot="panel" style="${style}"></div>`.repeat(2));
+    expect(warningsFor(sized("--flex: 0 1 16rem")).join()).toContain("nothing takes the space");
+    expect(warningsFor(sized("--flex: 0 1 16rem; --flex--md: 1"))).toEqual([]);
+    expect(warningsFor(sized("--flex: 2"))).toEqual([]);
+  });
+});
+
 describe("stateHooks", () => {
   const css = `:root {
     --ui-button-bg--hover: red;

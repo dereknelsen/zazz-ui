@@ -213,6 +213,68 @@ const themeScript = (
   })();
 </script>`;
 
+/**
+ * The resizable restore script. Watches the parser from `<head>` and gives each saved panel its
+ * size and collapsed state as it arrives, before it is painted; `resizable.ts` takes over later.
+ * It checks what it reads the way `parseLayout()` does, and leaves a panel alone when a policy
+ * blocked its `style` attribute, since a write would replace the attribute's text.
+ */
+const resizableScript = (
+  nonce?: string,
+) => `<!-- Resizable: put saved panel sizes back before first paint -->
+<script${nonceAttr(nonce)}>
+  (() => {
+    try {
+      const cookies = document.cookie.split("; ");
+      const stored = Object.keys(localStorage).some((key) => key.startsWith("zazz:resizable:"));
+      if (!stored && !cookies.some((pair) => pair.startsWith("zazz-resizable-"))) return;
+      const read = (group) => {
+        const id = group.getAttribute("data-resizable-persist");
+        if (group.getAttribute("data-resizable-persist-storage") !== "cookie") {
+          return localStorage.getItem("zazz:resizable:" + id);
+        }
+        const name = "zazz-resizable-" + id + "=";
+        const pair = cookies.find((entry) => entry.startsWith(name));
+        return pair && decodeURIComponent(pair.slice(name.length));
+      };
+      const restore = (panel) => {
+        try {
+          const layout = JSON.parse(read(panel.parentElement) || "null");
+          if (layout?.v !== 1 || (panel.getAttribute("style") && !panel.style.length)) return;
+          const size = String(layout.sizes?.[panel.id]);
+          if (/^\\d+(\\.\\d+)?(px|%)?$/.test(size) && parseFloat(size) > 0) {
+            panel.style.setProperty(/[%x]$/.test(size) ? "flex-basis" : "flex-grow", size);
+          }
+          const collapsed = layout.collapsed?.[panel.id];
+          if (typeof collapsed === "boolean" && panel.dataset.resizableCollapsible === "true") {
+            panel.dataset.resizableCollapsed = collapsed;
+          }
+        } catch {
+          /* not a layout: keep the markup's size */
+        }
+      };
+      const saved = '[data-resizable-persist] > [data-resizable-slot~="panel"][id]';
+      const look = (records) => {
+        for (const { addedNodes } of records) {
+          for (const node of addedNodes) {
+            if (node.nodeType !== 1) continue;
+            if (node.matches(saved)) restore(node);
+            node.querySelectorAll(saved).forEach(restore);
+          }
+        }
+      };
+      const observer = new MutationObserver(look);
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener("DOMContentLoaded", () => {
+        look(observer.takeRecords());
+        observer.disconnect();
+      });
+    } catch {
+      /* no storage access: sizes come from the markup */
+    }
+  })();
+</script>`;
+
 // --- Public API ---
 
 /** CDN mode for `buildHead` — kit files served from jsDelivr. */
@@ -258,8 +320,14 @@ export interface HeadOptions {
   /** Include the inline theme-persistence script (last in head). Default `true`. */
   theme?: boolean;
   /**
-   * A CSP nonce for the two inline scripts (the import map and the theme
-   * script), so a strict `script-src 'nonce-…'` allows them. The page's own
+   * Include the inline script that puts saved `<ui-resizable>` sizes back before
+   * first paint. For static pages with `data-resizable-persist`; a server that
+   * renders the sizes from the cookie doesn't need it. Default `false`.
+   */
+  resizable?: boolean;
+  /**
+   * A CSP nonce for the inline scripts (the import map, the theme script, and
+   * the resizable script), so a strict `script-src 'nonce-…'` allows them. The page's own
    * value, generated per response; never a constant.
    */
   nonce?: string;
@@ -275,7 +343,7 @@ export interface HeadOptions {
 /**
  * @description Builds the canonical Zazz `<head>` contents: meta tags, fonts,
  * the single stylesheet link, and (unless `scripts: false`) the import map,
- * polyfills, and `index.js` module tag, ending with the theme script. Page
+ * polyfills, and `index.js` module tag, ending with the inline scripts. Page
  * specifics (`<title>`, prefetch hints, override stylesheets) belong after
  * this block, outside the contract.
  *
@@ -292,6 +360,7 @@ export function buildHead(options: HeadOptions = {}): string {
     scripts = true,
     fontDisplay = "swap",
     theme = true,
+    resizable = false,
     nonce,
   } = options;
 
@@ -337,6 +406,7 @@ export function buildHead(options: HeadOptions = {}): string {
   }
 
   if (theme) parts.push(themeScript(nonce));
+  if (resizable) parts.push(resizableScript(nonce));
 
   return parts.join("\n");
 }

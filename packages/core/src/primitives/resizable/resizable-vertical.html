@@ -1,0 +1,96 @@
+<ui-resizable
+  id="sightings"
+  data-resizable-orientation="vertical"
+  style="
+    --w: 100%;
+    --h: 22rem;
+    --bg: var(--color-background);
+    --border: 1;
+    --radius: 4.5;
+  "
+>
+  <div
+    id="sightings-photo"
+    data-resizable-slot="panel"
+    style="
+      --flex: 0 1 9rem;
+      --min-h: 4rem;
+    "
+  >
+    <img
+      width="1200"
+      height="400"
+      loading="lazy"
+      src="https://images.unsplash.com/photo-1564760055775-d63b17a55c44?auto=format&fit=crop&w=1200&h=600&q=60"
+      alt="Elephants crossing a dusty riverbed"
+      style="
+        --size: 100%;
+        --object-fit: cover;
+      "
+    />
+  </div>
+  <div
+    data-resizable-slot="handle"
+    role="separator"
+    aria-orientation="horizontal"
+    aria-label="Photo"
+  >
+    <span data-resizable-slot="grip"
+      ><svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 256 256"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <circle cx="92" cy="56" r="16" />
+        <circle cx="164" cy="56" r="16" />
+        <circle cx="92" cy="128" r="16" />
+        <circle cx="164" cy="128" r="16" />
+        <circle cx="92" cy="200" r="16" />
+        <circle cx="164" cy="200" r="16" /></svg
+    ></span>
+  </div>
+  <section
+    id="sightings-results"
+    aria-label="Sightings"
+    data-resizable-slot="panel"
+    style="--min-h: 6rem"
+  >
+    <table data-ui="table" style="--ui-table-cell-px: calc(var(--spacing) * 4)">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Last seen</th>
+          <th scope="col">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Elephant</td>
+          <td>Today</td>
+          <td>14</td>
+        </tr>
+        <tr>
+          <td>Wildebeest</td>
+          <td>Yesterday</td>
+          <td>2,300</td>
+        </tr>
+        <tr>
+          <td>Zebra</td>
+          <td>Monday</td>
+          <td>410</td>
+        </tr>
+        <tr>
+          <td>Topi</td>
+          <td>Sunday</td>
+          <td>36</td>
+        </tr>
+        <tr>
+          <td>Hippo</td>
+          <td>Saturday</td>
+          <td>9</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</ui-resizable>

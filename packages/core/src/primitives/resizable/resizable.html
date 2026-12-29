@@ -1,0 +1,133 @@
+<ui-resizable
+  id="notes"
+  style="
+    --w: 100%;
+    --h: 18rem;
+    --bg: var(--color-background);
+    --border: 1;
+    --radius: 4.5;
+  "
+>
+  <nav
+    id="notes-list"
+    aria-label="Notes"
+    data-resizable-slot="panel"
+    style="
+      --flex: 0 1 11rem;
+      --min-w: 8rem;
+      --max-w: 18rem;
+    "
+  >
+    <ul
+      role="list"
+      style="
+        --display: grid;
+        --grid-cols: 1;
+        --p: 2;
+        --gap: 0.5;
+        --ui-button-bg--current: var(--color-muted);
+      "
+    >
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          aria-current="page"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+          >Field notes</a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+          >Packing list</a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+          >Route</a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+          >Contacts</a
+        >
+      </li>
+    </ul>
+  </nav>
+  <div data-resizable-slot="handle" role="separator" aria-label="Notes"></div>
+  <article id="notes-page" data-resizable-slot="panel" style="--min-w: 10rem">
+    <div
+      style="
+        --display: grid;
+        --p: 4;
+        --gap: 3;
+      "
+    >
+      <h3 data-font="lg">Field notes</h3>
+      <p>
+        The herd crossed at first light, two hours earlier than last year. Water is low, and the
+        eastern bank is firm enough to drive.
+      </p>
+      <p>Bring the long lens tomorrow, and leave before five.</p>
+    </div>
+  </article>
+  <div data-resizable-slot="handle" role="separator" aria-label="Details">
+    <span data-resizable-slot="grip"></span>
+  </div>
+  <aside
+    id="notes-details"
+    aria-label="Details"
+    data-resizable-slot="panel"
+    style="
+      --flex: 0 1 26%;
+      --min-w: 7rem;
+    "
+  >
+    <dl
+      data-font="sm"
+      style="
+        --display: grid;
+        --p: 4;
+        --gap: 3;
+      "
+    >
+      <div>
+        <dt style="--text: var(--color-muted-foreground)">Edited</dt>
+        <dd>Today, 6:40</dd>
+      </div>
+      <div>
+        <dt style="--text: var(--color-muted-foreground)">Place</dt>
+        <dd>Mara River</dd>
+      </div>
+      <div>
+        <dt style="--text: var(--color-muted-foreground)">Shared with</dt>
+        <dd>Ana, Tomas</dd>
+      </div>
+    </dl>
+  </aside>
+</ui-resizable>

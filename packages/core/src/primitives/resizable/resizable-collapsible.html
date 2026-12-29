@@ -1,0 +1,288 @@
+<ui-resizable
+  id="rail"
+  style="
+    --w: 100%;
+    --h: 16rem;
+    --bg: var(--color-background);
+    --border: 1;
+    --radius: 4.5;
+  "
+>
+  <nav
+    id="rail-nav"
+    aria-label="Main"
+    data-resizable-slot="panel"
+    data-resizable-collapsible="true"
+    style="
+      --flex: 0 1 13rem;
+      --min-w: 10rem;
+      --max-w: 18rem;
+      --ui-resizable-collapsed-size: calc(var(--spacing) * 13);
+    "
+  >
+    <ul
+      role="list"
+      style="
+        --display: grid;
+        --grid-cols: 1;
+        --p: 2;
+        --gap: 0.5;
+        --ui-button-bg--current: var(--color-muted);
+      "
+    >
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --justify: start;
+            --px: 2.5;
+            --gap: 3;
+            --w: 100%;
+            --min-w: 0;
+            --overflow: hidden;
+          "
+          ><svg
+            style="--shrink: 0"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <path
+              d="M104,216V152h48v64h64V120a8,8,0,0,0-2.34-5.66l-80-80a8,8,0,0,0-11.32,0l-80,80A8,8,0,0,0,40,120v96Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span>Home</span></a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          aria-current="page"
+          style="
+            --justify: start;
+            --px: 2.5;
+            --gap: 3;
+            --w: 100%;
+            --min-w: 0;
+            --overflow: hidden;
+          "
+          ><svg
+            style="--shrink: 0"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <rect
+              x="40"
+              y="40"
+              width="176"
+              height="176"
+              rx="8"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <path
+              d="M40,160H76.69a8,8,0,0,1,5.65,2.34l19.32,19.32a8,8,0,0,0,5.65,2.34h41.38a8,8,0,0,0,5.65-2.34l19.32-19.32a8,8,0,0,1,5.65-2.34H216"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span>Inbox</span></a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --justify: start;
+            --px: 2.5;
+            --gap: 3;
+            --w: 100%;
+            --min-w: 0;
+            --overflow: hidden;
+          "
+          ><svg
+            style="--shrink: 0"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="48 208 48 136 96 136"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <line
+              x1="224"
+              y1="208"
+              x2="32"
+              y2="208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <polyline
+              points="96 208 96 88 152 88"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <polyline
+              points="152 208 152 40 208 40 208 208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span>Reports</span></a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --justify: start;
+            --px: 2.5;
+            --gap: 3;
+            --w: 100%;
+            --min-w: 0;
+            --overflow: hidden;
+          "
+          ><svg
+            style="--shrink: 0"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <rect width="256" height="256" fill="none" />
+            <circle
+              cx="84"
+              cy="108"
+              r="52"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <path
+              d="M10.23,200a88,88,0,0,1,147.54,0"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <path
+              d="M172,160a87.93,87.93,0,0,1,73.77,40"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <path
+              d="M152.69,59.7A52,52,0,1,1,172,160"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            /></svg
+          ><span>Team</span></a
+        >
+      </li>
+    </ul>
+  </nav>
+  <div data-resizable-slot="handle" role="separator" aria-label="Main"></div>
+  <main id="rail-page" data-resizable-slot="panel" style="--min-w: 12rem">
+    <header
+      style="
+        --display: flex;
+        --items: center;
+        --p: 2;
+        --gap: 2;
+        --border-b: 1;
+      "
+    >
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        type="button"
+        commandfor="rail-nav"
+        command="--resizable-toggle"
+        aria-expanded="true"
+        aria-label="Main navigation"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+          <rect width="256" height="256" fill="none" />
+          <rect
+            x="32"
+            y="48"
+            width="192"
+            height="160"
+            rx="8"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="16"
+          />
+          <line
+            x1="88"
+            y1="48"
+            x2="88"
+            y2="208"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="16"
+          />
+        </svg>
+      </button>
+      <h3 data-font="md">Inbox</h3>
+    </header>
+    <div
+      style="
+        --display: grid;
+        --p: 4;
+        --gap: 3;
+      "
+    >
+      <p>Three messages are waiting. The oldest came in on Monday.</p>
+      <p style="--text: var(--color-muted-foreground)">
+        Press the button, press Enter on the line, or drag it past half the narrowest width.
+      </p>
+    </div>
+  </main>
+</ui-resizable>

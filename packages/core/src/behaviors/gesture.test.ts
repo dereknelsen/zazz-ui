@@ -5,7 +5,7 @@
  * @fileoverview Tests for the gesture module's pure release math: the velocity
  * window, boundary resistance, the dismiss decision, and the flick duration.
  * Pointer tracking itself (`trackDrag`) needs a real engine and is covered by
- * the toaster and drawer browser tests.
+ * `gesture.browser.test.ts` and the toaster and drawer browser tests.
  */
 
 import { describe, expect, it } from "vite-plus/test";

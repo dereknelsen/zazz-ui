@@ -20,6 +20,7 @@ import {
   attributeOf,
   auditTag,
   persistenceFindings,
+  resizableFindings,
   rangeOf,
   type Tag,
 } from "@zazz-ui/language-server/html";
@@ -92,9 +93,14 @@ function auditRule(id: RuleId): Rule.RuleModule {
   };
 }
 
-/** `data-navigation-persist` checks need the whole page; fragments without `<html>` are skipped. */
-const persistRule: Rule.RuleModule = {
-  meta: { type: "problem", docs: { description: RULE_DESCRIPTIONS.persist }, schema: [] },
+type PageFindings = (
+  tags: Tag[],
+  root: Tag | undefined,
+) => { message: string; range: [number, number] }[];
+
+/** A rule that looks at every tag of the file together. */
+const pageRule = (id: RuleId, findings: PageFindings): Rule.RuleModule => ({
+  meta: { type: "problem", docs: { description: RULE_DESCRIPTIONS[id] }, schema: [] },
   create(context) {
     let root: Tag | undefined;
     const tags: Tag[] = [];
@@ -105,13 +111,13 @@ const persistRule: Rule.RuleModule = {
         tags.push(tag);
       },
       "Program:exit"() {
-        for (const { message, range } of persistenceFindings(tags, root)) {
+        for (const { message, range } of findings(tags, root)) {
           context.report({ loc: locOf(context, range), message });
         }
       },
     } as Rule.RuleListener;
   },
-};
+});
 
 /**
  * `style` in cascade order, one utility per line, normalized. A formatter, not
@@ -148,7 +154,10 @@ const styleFormatRule: Rule.RuleModule = {
 };
 
 const rules: Record<string, Rule.RuleModule> = {
-  ...Object.fromEntries(RULE_IDS.map((id) => [id, id === "persist" ? persistRule : auditRule(id)])),
+  ...Object.fromEntries(RULE_IDS.map((id) => [id, auditRule(id)])),
+  // needs the whole page; a fragment without `<html>` has none
+  persist: pageRule("persist", persistenceFindings),
+  resizable: pageRule("resizable", resizableFindings),
   "style-format": styleFormatRule,
 };
 

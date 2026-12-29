@@ -164,6 +164,10 @@
       "primitive": "rating",
       "file": "primitives/rating/rating.css"
     },
+    "resizable": {
+      "primitive": "resizable",
+      "file": "primitives/resizable/resizable.css"
+    },
     "rich-text": {
       "primitive": "rich-text",
       "file": "primitives/rich-text/rich-text.css"
@@ -247,6 +251,7 @@
     "ui-menu": "menu",
     "ui-otp": "otp",
     "ui-password": "password-group",
+    "ui-resizable": "resizable",
     "ui-segmented-control": "segmented-control",
     "ui-multiselect": "select",
     "ui-slider": "slider",
@@ -1113,6 +1118,33 @@
         ],
         "tokens": [
           "--ui-rating-* (@layer variables)"
+        ]
+      }
+    },
+    "primitives/resizable/resizable.css": {
+      "summary": "resizable.css: Resizable panels (<ui-resizable>; slots panel, handle, grip) A flex row (or column) of panels with a line between them that a person can drag. A panel's size is its --flex: a share, a length (--flex: 0 1 16rem), or a percentage. Its limits are --min-w and --max-w (--min-h and --max-h in a vertical group). All of it is CSS, so the layout, the limits, and a panel that is collapsed or hidden are right before any script runs; the script adds dragging, keys, commands, and saving. Use rem or px for the lengths, not scale numbers: --spacing is fluid, so a scale number is a different size in a different window.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css ([hidden]), _properties.css (--_*-resolved, --_focus-shadow)"
+        ],
+        "uses": [
+          "!important in this layer: a collapsed panel outranks its own --flex and --min-w, which stay underneath for when it opens",
+          ":has(+ …) and :not(… ~ *): a handle beside nothing hides without a script",
+          "position: fixed on a dragged handle's ::after: covers iframes and keeps the cursor",
+          "--_touch-min (touch screens): the area that takes a drag grows to the touch floor",
+          "corner-shape: superellipse corners; unsupported browsers keep plain rounded corners",
+          "print-color-adjust: exact, because printing drops the background that is the line",
+          "forced-colors: opts the handle out and uses system colors, because the mode drops the background that is the line"
+        ],
+        "tokens": [
+          "--ui-resizable-* (@layer variables). --ui-resizable-collapsed-size is set on a panel, not on a parent. resizable.ts writes --ui-resizable-size, --ui-resizable-expanded-size, and --ui-resizable-<panel id>-size: read those only"
+        ],
+        "see": [
+          "resizable.ts: dragging, keys, commands, saving, and the published sizes",
+          "resizable-layout.ts: the arithmetic, and the saved format for a server"
         ]
       }
     },
@@ -3802,6 +3834,34 @@
     "--ui-rating-size": {
       "value": "6",
       "file": "primitives/rating/rating.css"
+    },
+    "--ui-resizable-collapsed-size": {
+      "value": "0px",
+      "file": "primitives/resizable/resizable.css"
+    },
+    "--ui-resizable-handle-bg": {
+      "value": "var(--color-border)",
+      "file": "primitives/resizable/resizable.css"
+    },
+    "--ui-resizable-handle-bg--active": {
+      "value": "var(--color-ring)",
+      "file": "primitives/resizable/resizable.css"
+    },
+    "--ui-resizable-handle-bg--focus-visible": {
+      "value": "var(--color-ring)",
+      "file": "primitives/resizable/resizable.css"
+    },
+    "--ui-resizable-handle-bg--hover": {
+      "value": "var(--color-ring)",
+      "file": "primitives/resizable/resizable.css"
+    },
+    "--ui-resizable-handle-hit-size": {
+      "value": "12px",
+      "file": "primitives/resizable/resizable.css"
+    },
+    "--ui-resizable-handle-size": {
+      "value": "1px",
+      "file": "primitives/resizable/resizable.css"
     },
     "--ui-reveal-effective-distance": {
       "value": "var(--ui-reveal-distance, var(--ui-reveal-global-distance))",

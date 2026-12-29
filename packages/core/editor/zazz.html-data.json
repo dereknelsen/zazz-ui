@@ -97,6 +97,11 @@
       "attributes": []
     },
     {
+      "name": "ui-resizable",
+      "description": "Zazz resizable (tag form; the attribute form is data-ui=\"resizable\").",
+      "attributes": []
+    },
+    {
       "name": "ui-segmented-control",
       "description": "Zazz segmented-control (tag form; the attribute form is data-ui=\"segmented-control\").",
       "attributes": []
@@ -254,6 +259,9 @@
         },
         {
           "name": "rating"
+        },
+        {
+          "name": "resizable"
         },
         {
           "name": "rich-text"
@@ -1749,6 +1757,87 @@
       "values": [
         {
           "name": "0.5"
+        }
+      ]
+    },
+    {
+      "name": "data-resizable-collapsed",
+      "description": "Preset or config of the resizable primitive.",
+      "values": [
+        {
+          "name": "true"
+        }
+      ]
+    },
+    {
+      "name": "data-resizable-collapsible",
+      "description": "Preset or config of the resizable primitive.",
+      "values": []
+    },
+    {
+      "name": "data-resizable-disabled",
+      "description": "Preset or config of the resizable primitive.",
+      "values": []
+    },
+    {
+      "name": "data-resizable-orientation",
+      "description": "Preset or config of the resizable primitive.",
+      "values": [
+        {
+          "name": "vertical"
+        }
+      ]
+    },
+    {
+      "name": "data-resizable-persist",
+      "description": "Preset or config of the resizable primitive.",
+      "values": []
+    },
+    {
+      "name": "data-resizable-persist-storage",
+      "description": "Preset or config of the resizable primitive.",
+      "values": []
+    },
+    {
+      "name": "data-resizable-publish",
+      "description": "Preset or config of the resizable primitive.",
+      "values": []
+    },
+    {
+      "name": "data-resizable-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "grip"
+        },
+        {
+          "name": "handle"
+        },
+        {
+          "name": "panel"
+        }
+      ]
+    },
+    {
+      "name": "data-resizable-snap",
+      "description": "Preset or config of the resizable primitive.",
+      "values": []
+    },
+    {
+      "name": "data-resizable-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "dragging"
+        },
+        {
+          "name": "filling"
+        },
+        {
+          "name": "measuring"
+        },
+        {
+          "name": "settling"
         }
       ]
     },

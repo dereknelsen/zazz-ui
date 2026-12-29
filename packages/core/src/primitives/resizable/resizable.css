@@ -1,0 +1,347 @@
+/**
+ * resizable.css: Resizable panels (<ui-resizable>; slots panel, handle, grip)
+ *
+ * A flex row (or column) of panels with a line between them that a person can drag. A panel's
+ * size is its --flex: a share, a length (--flex: 0 1 16rem), or a percentage. Its limits are
+ * --min-w and --max-w (--min-h and --max-h in a vertical group). All of it is CSS, so the layout,
+ * the limits, and a panel that is collapsed or hidden are right before any script runs; the script
+ * adds dragging, keys, commands, and saving.
+ *
+ * Use rem or px for the lengths, not scale numbers: --spacing is fluid, so a scale number is a
+ * different size in a different window.
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _reset.css ([hidden]), _properties.css (--_*-resolved,
+ *             --_focus-shadow)
+ * @uses       !important in this layer: a collapsed panel outranks its own --flex and --min-w,
+ *             which stay underneath for when it opens
+ * @uses       :has(+ …) and :not(… ~ *): a handle beside nothing hides without a script
+ * @uses       position: fixed on a dragged handle's ::after: covers iframes and keeps the cursor
+ * @uses       --_touch-min (touch screens): the area that takes a drag grows to the touch floor
+ * @uses       corner-shape: superellipse corners; unsupported browsers keep plain rounded corners
+ * @uses       print-color-adjust: exact, because printing drops the background that is the line
+ * @uses       forced-colors: opts the handle out and uses system colors, because the mode drops
+ *             the background that is the line
+ * @tokens     --ui-resizable-* (@layer variables). --ui-resizable-collapsed-size is set on a
+ *             panel, not on a parent. resizable.ts writes --ui-resizable-size,
+ *             --ui-resizable-expanded-size, and --ui-resizable-<panel id>-size: read those only
+ * @see        resizable.ts: dragging, keys, commands, saving, and the published sizes
+ * @see        resizable-layout.ts: the arithmetic, and the saved format for a server
+ *
+ * Pad what is in a panel, not the panel: padding can't be collapsed.
+ */
+
+/* Not inherited: a rail's 3rem must not reach a panel nested inside it */
+@property --ui-resizable-collapsed-size {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Written by the script on every frame of a drag. Not inherited, or each write would restyle
+   everything in the panel */
+@property --ui-resizable-size {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Written by the script on filling panels that share a gap */
+@property --_resizable-fill {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_resizable-hit {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Inherits: the grip takes the line's color */
+@property --_resizable-line {
+  syntax: "*";
+  inherits: true;
+}
+
+@layer variables {
+  :root {
+    --ui-resizable-handle-bg: var(--color-border);
+    --ui-resizable-handle-bg--hover: var(--color-ring);
+    /* while it is dragged */
+    --ui-resizable-handle-bg--active: var(--color-ring);
+    --ui-resizable-handle-bg--focus-visible: var(--color-ring);
+
+    /* the line's thickness, and that of the area around it that takes the pointer */
+    --ui-resizable-handle-size: 1px;
+    --ui-resizable-handle-hit-size: 12px;
+
+    /* set it on a panel. It doesn't inherit, so this only lists it with its default */
+    --ui-resizable-collapsed-size: 0px;
+  }
+}
+
+@layer ui.components {
+  /* ===========================================================================
+  GROUP
+  =========================================================================== */
+
+  :where(ui-resizable, [data-ui~="resizable"]) {
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"]) {
+    flex-direction: column;
+  }
+
+  /* ===========================================================================
+  PANEL
+  =========================================================================== */
+
+  :where(ui-resizable, [data-ui~="resizable"]) > :where([data-resizable-slot~="panel"]) {
+    flex: 1 1 0px;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  /* No open panel takes a share, so this one fills the group, past its maximum. The variable is only written when
+     several do it together, to keep their proportions */
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="panel"][data-resizable-state~="filling"]):not(
+      [data-resizable-state~="measuring"]
+    ) {
+    flex-grow: var(--_resizable-fill, 1) !important;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where(:not([data-resizable-orientation="vertical"]))
+    > :where([data-resizable-slot~="panel"][data-resizable-state~="filling"]):not(
+      [data-resizable-state~="measuring"]
+    ) {
+    max-inline-size: none !important;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"])
+    > :where([data-resizable-slot~="panel"][data-resizable-state~="filling"]):not(
+      [data-resizable-state~="measuring"]
+    ) {
+    max-block-size: none !important;
+  }
+
+  /* A panel in the top layer isn't in the group, so it isn't collapsed there. The script reads a
+     collapsed panel's own limits under "measuring" */
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="panel"][data-resizable-collapsed="true"]):not(
+      :popover-open,
+      [data-resizable-state~="measuring"]
+    ) {
+    flex: 0 0 var(--ui-resizable-collapsed-size) !important;
+    min-inline-size: 0 !important;
+    min-block-size: 0 !important;
+  }
+
+  /* Sizes change by themselves only here: a snap, a key, a command. A drag is never eased */
+  :where(ui-resizable, [data-ui~="resizable"])[data-resizable-state~="settling"]
+    > [data-resizable-slot~="panel"] {
+    transition-property: flex-basis, flex-grow, min-inline-size, min-block-size;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+
+  /* ===========================================================================
+  HANDLE
+  =========================================================================== */
+
+  :where(ui-resizable, [data-ui~="resizable"]) > :where([data-resizable-slot~="handle"]) {
+    --_resizable-line: var(--ui-resizable-handle-bg);
+    /* the ring's parts, resting; the focus rule fills them. Built from --color-ring here, not
+       from :root's --ring-shadow-color, so --color-ring on a group reaches it */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+    --_ring-fill: color-mix(in oklch, var(--color-ring) var(--ring-opacity), transparent);
+    --_focus-in: max(0, -1 * sign(var(--_focus-ring-w, 1px)));
+    --_focus-shadow:
+      0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_focus-in))) var(--ring-offset-shadow-color),
+      0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_focus-in)))
+        var(--_ring-fill, var(--ring-shadow-color)),
+      inset 0 0 0 calc(var(--_ring-offset-width) * var(--_focus-in)) var(--ring-offset-shadow-color),
+      inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
+        var(--_ring-fill, var(--ring-shadow-color));
+
+    position: relative;
+    /* over the panels, so the half of the hit area on each side is reachable */
+    z-index: 1;
+    flex: none;
+    inline-size: var(--ui-resizable-handle-size);
+    background-color: var(--_resizable-line);
+    box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: var(--outline-offset);
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"])
+    > :where([data-resizable-slot~="handle"]) {
+    inline-size: auto;
+    block-size: var(--ui-resizable-handle-size);
+  }
+
+  /* It separates nothing: the panel after it is hidden, or no panel shows before it */
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="handle"]):is(
+      :has(+ [data-resizable-slot~="panel"][hidden]),
+      :not([data-resizable-slot~="panel"]:not([hidden]) ~ *)
+    ) {
+    display: none;
+  }
+
+  /* The script makes a handle that can move focusable. Until then it is a plain line */
+  :where(ui-resizable, [data-ui~="resizable"]) > :where([data-resizable-slot~="handle"][tabindex]) {
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"])
+    > :where([data-resizable-slot~="handle"][tabindex]) {
+    cursor: row-resize;
+  }
+
+  /* what takes the pointer, centered on the line */
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="handle"][tabindex])::after {
+    --_resizable-hit: max(
+      var(--ui-resizable-handle-size),
+      var(--ui-resizable-handle-hit-size),
+      var(--_touch-min)
+    );
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((100% - var(--_resizable-hit)) / 2);
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"])
+    > :where([data-resizable-slot~="handle"][tabindex])::after {
+    inset-block: calc((100% - var(--_resizable-hit)) / 2);
+    inset-inline: 0;
+  }
+
+  @media (hover: hover) {
+    :where(ui-resizable, [data-ui~="resizable"])
+      > :where([data-resizable-slot~="handle"][tabindex]:hover) {
+      --_resizable-line: var(--ui-resizable-handle-bg--hover);
+    }
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="handle"]:focus-visible) {
+    --_resizable-line: var(--ui-resizable-handle-bg--focus-visible);
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
+    outline-color: transparent;
+  }
+
+  /* While it is dragged, the hit area is the window: the cursor holds, and no iframe or link
+     under the pointer takes part */
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="handle"][data-resizable-state~="dragging"]) {
+    --_resizable-line: var(--ui-resizable-handle-bg--active);
+    z-index: 999;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"])
+    > :where([data-resizable-slot~="handle"][data-resizable-state~="dragging"][tabindex])::after {
+    position: fixed;
+    inset: 0;
+  }
+
+  /* ===========================================================================
+  GRIP: a pill on the line, or a frame around an icon
+  =========================================================================== */
+
+  :where(ui-resizable, [data-ui~="resizable"])
+    > [data-resizable-slot~="handle"]
+    > :where([data-resizable-slot~="grip"]) {
+    /* centered on the line, which is far thinner. Odd sizes, so the edges land on whole pixels */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    inline-size: 5px;
+    block-size: 24px;
+    border-radius: var(--radius-full);
+    background-color: var(--_resizable-line);
+    transition: inherit;
+    transition-property: background-color, border-color;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"])
+    > [data-resizable-slot~="handle"]
+    > :where([data-resizable-slot~="grip"]) {
+    inline-size: 24px;
+    block-size: 5px;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"])
+    > [data-resizable-slot~="handle"]
+    > :where([data-resizable-slot~="grip"]:has(> svg)) {
+    inline-size: 15px;
+    block-size: 24px;
+    border: 1px solid var(--_resizable-line);
+    border-radius: var(--radius-sm);
+    corner-shape: var(--radius-corner-shape);
+    background-color: var(--color-background);
+    color: var(--color-muted-foreground);
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"]):where([data-resizable-orientation="vertical"])
+    > [data-resizable-slot~="handle"]
+    > :where([data-resizable-slot~="grip"]:has(> svg)) {
+    inline-size: 24px;
+    block-size: 15px;
+  }
+
+  :where(ui-resizable, [data-ui~="resizable"])
+    > [data-resizable-slot~="handle"]
+    > [data-resizable-slot~="grip"]
+    > :where(svg) {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+
+  /* ===========================================================================
+  FORCED COLORS, PRINT
+  =========================================================================== */
+
+  @media (forced-colors: active) {
+    :where(ui-resizable, [data-ui~="resizable"]) > :where([data-resizable-slot~="handle"]) {
+      --ui-resizable-handle-bg: CanvasText;
+      --ui-resizable-handle-bg--hover: Highlight;
+      --ui-resizable-handle-bg--active: Highlight;
+      --ui-resizable-handle-bg--focus-visible: Highlight;
+      --_ring-fill: Highlight;
+
+      forced-color-adjust: none;
+    }
+  }
+
+  @media print {
+    :where(ui-resizable, [data-ui~="resizable"]),
+    :where(ui-resizable, [data-ui~="resizable"]) > :where([data-resizable-slot~="panel"]) {
+      overflow: visible;
+    }
+  }
+}

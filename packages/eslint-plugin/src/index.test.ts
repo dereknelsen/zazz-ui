@@ -227,6 +227,12 @@ describe("@zazz-ui/eslint-plugin", () => {
     ).toEqual([`data-navigation-persist="a"`, `data-navigation-persist="inner"`]);
   });
 
+  it("checks resizable groups across the file", () => {
+    const group = `<ui-resizable data-resizable-persist="app"><div id="a" data-resizable-slot="panel"></div></ui-resizable>`;
+    expect(findings(group)).toEqual([]);
+    expect(findings(group + group)).toEqual([["resizable", `data-resizable-persist="app"`]]);
+  });
+
   it("recommends an error for a declaration that does nothing and a warning for the rest", () => {
     const { rules } = zazz.configs.recommended;
     expect(rules).toMatchObject({

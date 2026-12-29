@@ -13,7 +13,7 @@ enhances markup; you rarely touch it.
 | API                                   | Used by                                      | Markup hook                                                                                                                                                                                                                                                                                                        | Polyfill                                |
 | ------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
 | Popover API                           | tooltip, menu, navigation-menu, toaster      | `popover="auto"` / `popover="hint"` / `popover="manual"` (toaster region — no light dismiss), `popovertarget="<id>"`, `:popover-open`                                                                                                                                                                              | — (native; Baseline 2025)               |
-| Invoker Commands                      | dialog, lightbox, toaster, tree              | `command="show-modal"` / `command="close"` / custom `command="--toast[-variant]"`, `"--tree-expand-all"`, `"--tree-collapse-all"`, `commandfor="<id>"`                                                                                                                                                             | — (native; Baseline 2026)               |
+| Invoker Commands                      | dialog, lightbox, toaster, tree, resizable   | `command="show-modal"` / `command="close"` / custom `command="--toast[-variant]"`, `"--tree-expand-all"`, `"--tree-collapse-all"`, `"--resizable-toggle"`, `commandfor="<id>"`                                                                                                                                     | — (native; Baseline 2026)               |
 | Interest Invokers                     | tooltip, menu, menubar, navigation-menu      | `interestfor="<id>"` (hover/focus/long-press → hint, wires ARIA)                                                                                                                                                                                                                                                   | **`invokers/interest`** (Chromium-only) |
 | CSS Anchor Positioning                | popover/tooltip placement                    | `data-popover-side`, `data-popover-align` on the `[popover]` (drive `position-area`)                                                                                                                                                                                                                               | `@supports`-gated; UA-centered fallback |
 | Native `<dialog>`                     | dialog, sheet, drawer, lightbox, mobile-menu | `<dialog>`, `::backdrop`, `closedby="any"` (backdrop dismiss; `dialog-lifecycle.ts` fills it in for Safari)                                                                                                                                                                                                        | —                                       |
@@ -196,6 +196,24 @@ navigation that keeps the tree, it opens the branches around the new current pag
 Expand all skips a `<details>` with a `name`. Module exports: `expandTree(tree)`,
 `collapseTree(tree)`, `revealTreeItem(item)`. For lazy children, listen for the native `toggle`
 event on the `<details>`.
+
+### Resizable: `resizable.js`
+
+The layout, limits, and collapsed panels are CSS. The script adds dragging, the ARIA window
+splitter's keys (arrows 10px, Shift and an arrow 50px, Home, End, Enter to collapse or restore),
+Escape during a drag, and a double-click that resets. `command="--resizable-toggle"`,
+`"--resizable-collapse"`, and `"--resizable-expand"` with `commandfor="<panel id>"` work from
+any button, and it keeps `aria-expanded` right. Every collapsible panel needs such a button, for
+people who can't drag.
+`data-resizable-persist="<name>"` on the group saves sizes; each panel needs an `id`. To restore
+them before first paint, use `buildHead({ resizable: true })` on a static page, or
+`data-resizable-persist-storage="cookie"` with `parseLayout()` and `layoutStyle()` from
+`resizable-layout.js` on a server.
+Events on the group: `zazz:resizable-resize` (each frame) and `zazz:resizable-change` (when it is
+over). Methods: `collapse(id)`, `expand(id)`, `resize(id, "20rem")`, `reset()`, `getLayout()`,
+`setLayout(layout)`. In CSS, `--ui-resizable-size` is a panel's own size and
+`--ui-resizable-<panel id>-size` is readable across the group, both in px and written by the script.
+Around a whole app, set `data-resizable-publish="off"` unless something reads the group's.
 
 ### Helpers and app glue
 

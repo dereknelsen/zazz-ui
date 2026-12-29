@@ -5,6 +5,7 @@
  * generated head and the invariant that CDN pins match the installed packages.
  */
 
+import { Script } from "node:vm";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vite-plus/test";
 import {
@@ -125,6 +126,21 @@ describe("buildHead", () => {
     }
     expect(buildHead()).not.toContain("nonce");
     expect(buildHead({ nonce: 'a"b' })).toContain('nonce="a&quot;b"');
+  });
+
+  it("adds the resizable restore script on request, last, with the nonce", () => {
+    expect(buildHead()).not.toContain("zazz:resizable:");
+    const head = buildHead({ resizable: true, nonce: "r4nd0m" });
+    expect(head.indexOf("zazz:resizable:")).toBeGreaterThan(head.indexOf('getItem("theme")'));
+    expect(head.match(/nonce="r4nd0m"/g)).toHaveLength(3);
+    expect(head.trimEnd().endsWith("</script>")).toBe(true);
+    // the pattern survives the template literal, and the script parses
+    expect(head).toContain(String.raw`/^\d+(\.\d+)?(px|%)?$/`);
+    const script = head.slice(
+      head.lastIndexOf('<script nonce="r4nd0m">') + 23,
+      -"</script>".length,
+    );
+    expect(() => new Script(script)).not.toThrow();
   });
 
   it("honors fontDisplay and theme switches", () => {

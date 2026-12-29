@@ -52,6 +52,7 @@
 @import "./primitives/toggle-group/toggle-group.css";
 @import "./primitives/accordion/accordion.css";
 @import "./primitives/tree/tree.css";
+@import "./primitives/resizable/resizable.css";
 @import "./primitives/table/table.css";
 @import "./primitives/progress/progress.css";
 @import "./primitives/meter/meter.css";

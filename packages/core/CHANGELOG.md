@@ -7,9 +7,25 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Opening animates in Safari too, for any `<details>` whose content after the `<summary>` is one element, inside an accordion or not. It jumped open there. Closing still jumps.
 - `will-change` is gone from `::details-content`, so open content is no longer its own stacking context or the containing block of `position: fixed` children.
 
+### debug
+
+- New `resizable` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a handle with no name or with a button in it, a saved panel with no `id`, a saved name used twice, and a group where no panel takes the space left over.
+
+### drawer
+
+- A drag that starts with a small sideways wobble, up to 6px, is no longer dropped. The carousel's mouse drag has the same fix.
+
 ### layout
 
 - The example spaces its children with `--gap-y`. Its `--gap` also opened gaps between the band columns, so it overflowed.
+
+### resizable
+
+- New primitive. `<ui-resizable>` puts panels side by side or stacked, with a handle between them to drag. A panel's size and limits are the utilities `--flex`, `--min-w`, and `--max-w`, so the layout is right before the script runs, and without it.
+- Panels collapse (`data-resizable-collapsible`, with an optional rail), snap (`data-resizable-snap`), lock (`data-resizable-disabled`), hide with `hidden`, and nest. `command="--resizable-toggle"`, `"--resizable-collapse"`, and `"--resizable-expand"` work from any button.
+- The keys are the ARIA window splitter's: arrows, Home, End, and Enter, and Shift with an arrow for a larger step.
+- `data-resizable-persist` saves the sizes in local storage or a cookie. `buildHead({ resizable: true })` adds an inline script that restores them before first paint, and `resizable-layout.js` has `parseLayout()` and `layoutStyle()` for a server.
+- Each panel's size is in `--ui-resizable-size`, and in `--ui-resizable-<panel id>-size` on the group. `zazz:resizable-resize` and `zazz:resizable-change` report it to a script.
 
 ### rating
 

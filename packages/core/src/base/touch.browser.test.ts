@@ -133,6 +133,28 @@ describe("touch targets", () => {
     expect(box(at("[data-tree-toggle]")).width).toBeGreaterThanOrEqual(floor);
   });
 
+  it("a resizable handle keeps its 1px line and takes the pointer across the floor", () => {
+    const floor = withTouchFloor();
+    const handle = `<div data-resizable-slot="handle" role="separator" tabindex="0"></div>`;
+    const panel = `<div data-resizable-slot="panel"></div>`;
+    const root = mount(
+      `<div>${["horizontal", "vertical"]
+        .map(
+          (orientation) =>
+            `<ui-resizable data-resizable-orientation="${orientation}" style="--w: 300px; --h: 200px">${panel}${handle}${panel}</ui-resizable>`,
+        )
+        .join("")}</div>`,
+    );
+    const [across, down] = [...root.querySelectorAll("[role=separator]")];
+    expect(box(across!).width).toBe(1);
+    expect(box(down!).height).toBe(1);
+    expect(px(style(across!, "width", "::after"))).toBeCloseTo(floor, 1);
+    expect(px(style(down!, "height", "::after"))).toBeCloseTo(floor, 1);
+    const { left, top } = box(across!);
+    expect(tapped(left - floor / 2 + 2, top + 20)).toBe(across);
+    expect(tapped(left + floor / 2 - 2, top + 20)).toBe(across);
+  });
+
   it("controls that grow to the floor add the growth to their inline padding", () => {
     const FIXTURE = `<div style="--display: grid; --gap: 12; --justify-items: start">
       <button data-ui="button" data-default>Save</button>

@@ -1,0 +1,78 @@
+{
+  "name": "resizable",
+  "summary": "resizable.css: Resizable panels (<ui-resizable>; slots panel, handle, grip) A flex row (or column) of panels with a line between them that a person can drag. A panel's size is its --flex: a share, a length (--flex: 0 1 16rem), or a percentage. Its limits are --min-w and --max-w (--min-h and --max-h in a vertical group). All of it is CSS, so the layout, the limits, and a panel that is collapsed or hidden are right before any script runs; the script adds dragging, keys, commands, and saving. Use rem or px for the lengths, not scale numbers: --spacing is fluid, so a scale number is a different size in a different window.",
+  "identities": [
+    "resizable"
+  ],
+  "tags": [
+    "ui-resizable"
+  ],
+  "hooks": {
+    "Box Model & Sizing": {
+      "--ui-resizable-collapsed-size": "0px",
+      "--ui-resizable-handle-hit-size": "12px",
+      "--ui-resizable-handle-size": "1px"
+    },
+    "Color & Backgrounds": {
+      "--ui-resizable-handle-bg": "var(--color-border)",
+      "--ui-resizable-handle-bg--active": "var(--color-ring)",
+      "--ui-resizable-handle-bg--focus-visible": "var(--color-ring)",
+      "--ui-resizable-handle-bg--hover": "var(--color-ring)"
+    }
+  },
+  "attributes": {
+    "data-resizable-collapsed": [
+      "true"
+    ],
+    "data-resizable-collapsible": [],
+    "data-resizable-disabled": [],
+    "data-resizable-orientation": [
+      "vertical"
+    ],
+    "data-resizable-persist": [],
+    "data-resizable-persist-storage": [],
+    "data-resizable-publish": [],
+    "data-resizable-snap": []
+  },
+  "slots": {
+    "data-resizable-slot": [
+      "grip",
+      "handle",
+      "panel"
+    ]
+  },
+  "states": {
+    "data-resizable-state": [
+      "dragging",
+      "filling",
+      "measuring",
+      "settling"
+    ]
+  },
+  "requires": [
+    "button",
+    "table",
+    "font"
+  ],
+  "files": {
+    "css": [
+      "primitives/resizable/resizable.css"
+    ],
+    "js": [
+      "primitives/resizable/resizable-layout.js",
+      "primitives/resizable/resizable.js"
+    ],
+    "base": [
+      "behaviors/gesture.js",
+      "base/declarations.js"
+    ],
+    "examples": [
+      "primitives/resizable/resizable.html",
+      "primitives/resizable/resizable-vertical.html",
+      "primitives/resizable/resizable-collapsible.html",
+      "primitives/resizable/resizable-snap.html",
+      "primitives/resizable/resizable-nested.html",
+      "primitives/resizable/resizable-conditional.html"
+    ]
+  }
+}

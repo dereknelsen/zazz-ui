@@ -60,6 +60,12 @@ const CONTROLS: [name: string, html: string, drawn: string, focused: string][] =
     "summary",
   ],
   [
+    "resizable",
+    `<ui-resizable style="--h: 100px"><div data-resizable-slot="panel"></div><div data-resizable-slot="handle" role="separator" aria-label="a" tabindex="0"></div><div data-resizable-slot="panel"></div></ui-resizable>`,
+    "[role=separator]",
+    "[role=separator]",
+  ],
+  [
     "tabs",
     `<div data-ui="tabs"><div data-tabs-slot="list"><input type="radio" id="t" name="t" checked /><label for="t" data-tabs-slot="label">a</label></div></div>`,
     "label",
@@ -211,6 +217,22 @@ describe.runIf(server.browser === "chromium")("forced colors", () => {
       expect(style(item, "outline-color", "::before")).toBe(system("Highlight"));
     }
     expect(style(plain!, "outline-style", "::before")).toBe("none");
+  });
+
+  it("a resizable handle keeps its line and its grip, and takes Highlight on focus", async () => {
+    const root = mount(
+      `<ui-resizable style="--h: 100px"><div data-resizable-slot="panel"></div>` +
+        `<div data-resizable-slot="handle" role="separator" aria-label="a" tabindex="0"><span data-resizable-slot="grip"></span></div>` +
+        `<div data-resizable-slot="panel"></div></ui-resizable>`,
+    );
+    const handle = root.querySelector("[role=separator]")!;
+    const grip = handle.firstElementChild!;
+    for (const part of [handle, grip]) {
+      expect(style(part, "background-color")).toBe(system("CanvasText"));
+    }
+    await tabTo(handle as HTMLElement);
+    await settled(handle);
+    expect(style(handle, "background-color")).toBe(system("Highlight"));
   });
 
   it("a selectable tree outlines a checked row and its group, and the row with focus", async () => {

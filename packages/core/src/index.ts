@@ -5,8 +5,8 @@
  * Each module runs for its side effects: global/utility setup, scroll-reveal
  * and carousel auto-initialization, drawer dragging, tree keys, SPA navigation, and the custom-element
  * registrations (`<ui-autocomplete>`, `<ui-carousel>`, `<ui-codearea>`, `<ui-combobox>`,
- * `<ui-command>`, `<ui-embed>`, `<ui-lightbox>`, `<ui-menu>`, `<ui-password>`, `<ui-slider>`,
- * `<ui-tabs>`, `<ui-toaster>`), plus the `<ui-drawer-indent>` wrapper the drawer script finds by
+ * `<ui-command>`, `<ui-embed>`, `<ui-lightbox>`, `<ui-menu>`, `<ui-password>`, `<ui-resizable>`,
+ * `<ui-slider>`, `<ui-tabs>`, `<ui-toaster>`), plus the `<ui-drawer-indent>` wrapper the drawer script finds by
  * selector.
  *
  * Internal dependencies are resolved by the module graph — utils loads
@@ -34,6 +34,7 @@ import "./primitives/lightbox/lightbox.ts";
 import "./primitives/menu/menu.ts";
 import "./primitives/otp/otp.ts";
 import "./primitives/password-group/password-group.ts";
+import "./primitives/resizable/resizable.ts";
 import "./primitives/select/multiselect.ts";
 import "./primitives/slider/slider.ts";
 import "./primitives/tabs/tabs.ts";

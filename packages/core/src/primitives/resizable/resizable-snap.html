@@ -1,0 +1,74 @@
+<ui-resizable
+  id="sizes"
+  style="
+    --w: 100%;
+    --h: 20rem;
+    --bg: var(--color-background);
+    --border: 1;
+    --radius: 4.5;
+  "
+>
+  <section
+    id="sizes-preview"
+    aria-label="Preview"
+    data-resizable-slot="panel"
+    data-resizable-snap="33.333% 50% 66.667%"
+    style="
+      --flex: 0 1 50%;
+      --min-w: 9rem;
+      --max-w: 80%;
+    "
+  >
+    <div style="--container-type: inline-size">
+      <div
+        style="
+          --display: grid;
+          --template-cols: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+          --p: 2;
+          --gap: 2;
+          --ui-card-radius: var(--radius-md);
+        "
+      >
+        <ui-card data-card-variant="outline" style="--p: 4"
+          ><hgroup data-card-slot="body">
+            <h3 data-font="md">Morning</h3>
+            <p data-font="sm" style="--text: var(--color-muted-foreground)">6:00 to 10:00</p>
+          </hgroup></ui-card
+        >
+        <ui-card data-card-variant="outline" style="--p: 4"
+          ><hgroup data-card-slot="body">
+            <h3 data-font="md">Midday</h3>
+            <p data-font="sm" style="--text: var(--color-muted-foreground)">11:00 to 14:00</p>
+          </hgroup></ui-card
+        >
+        <ui-card data-card-variant="outline" style="--p: 4"
+          ><hgroup data-card-slot="body">
+            <h3 data-font="md">Dusk</h3>
+            <p data-font="sm" style="--text: var(--color-muted-foreground)">17:00 to 19:00</p>
+          </hgroup></ui-card
+        >
+      </div>
+    </div>
+  </section>
+  <div data-resizable-slot="handle" role="separator" aria-label="Preview">
+    <span data-resizable-slot="grip"></span>
+  </div>
+  <div
+    id="sizes-rest"
+    data-resizable-slot="panel"
+    style="
+      --min-w: 5rem;
+      --bg: var(--color-muted);
+    "
+  >
+    <p
+      data-font="sm"
+      style="
+        --p: 4;
+        --text: var(--color-muted-foreground);
+      "
+    >
+      Let go near a third, a half, or two thirds, and it settles there.
+    </p>
+  </div>
+</ui-resizable>

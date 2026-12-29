@@ -8,6 +8,7 @@
 import {
   auditNode,
   auditPersistence,
+  auditResizable,
   type PersistMode,
   carriesIdentity,
   expandStyling,
@@ -19,7 +20,14 @@ import {
 import lintData from "@zazz-ui/core/editor/zazz.lint-data.json" with { type: "json" };
 import { isColor } from "./colors.ts";
 import { matches } from "./matches.ts";
-import { attributeOf, namedAttributes, selfAndAncestors, valueOf, type Tag } from "./nodes.ts";
+import {
+  attributeOf,
+  isTag,
+  namedAttributes,
+  selfAndAncestors,
+  valueOf,
+  type Tag,
+} from "./nodes.ts";
 
 /** Identities and hooks from the generated lint data, where `<ui-debug>` reads the page's stylesheets. */
 export const AUDIT_CONTEXT: AuditContext = {
@@ -118,6 +126,22 @@ export function persistenceFindings(
       ).range,
     }));
   return [...findings("element"), ...findings("scroll")];
+}
+
+/** The findings for a file's `<ui-resizable>` groups. */
+export function resizableFindings(
+  tags: readonly Tag[],
+): { tag: Tag; message: string; range: [number, number] }[] {
+  const ordered = [...tags].sort((a, b) => a.range[0] - b.range[0]);
+  return auditResizable(ordered, {
+    tagName: (tag) => tag.name,
+    attribute: valueOf,
+    parent: (tag) => (isTag(tag.parent) ? tag.parent : null),
+  }).map((finding) => ({
+    tag: finding.el,
+    message: finding.message,
+    range: rangeOf(finding.el, finding),
+  }));
 }
 
 /** The indent a style is laid out under: the attribute's line, one step in when the tag starts there. */

@@ -1,0 +1,164 @@
+<ui-resizable
+  id="mail"
+  style="
+    --w: 100%;
+    --h: 22rem;
+    --bg: var(--color-background);
+    --border: 1;
+    --radius: 4.5;
+  "
+>
+  <nav
+    id="mail-list"
+    aria-label="Messages"
+    data-resizable-slot="panel"
+    style="
+      --flex: 0 1 14rem;
+      --min-w: 9rem;
+      --max-w: 60%;
+    "
+  >
+    <ul
+      role="list"
+      style="
+        --display: grid;
+        --grid-cols: 1;
+        --p: 2;
+        --gap: 0.5;
+        --ui-button-bg--current: var(--color-muted);
+      "
+    >
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          aria-current="page"
+          style="
+            --display: grid;
+            --justify: start;
+            --py: 2;
+            --gap: 0;
+            --w: 100%;
+            --h: auto;
+            --min-w: 0;
+            --text-align: start;
+          "
+          ><span>Ana Costa</span
+          ><span
+            data-font="sm"
+            style="
+              --min-w: 0;
+              --text-wrap: truncate;
+              --text: var(--color-muted-foreground);
+            "
+            >Crossing at dawn</span
+          ></a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --display: grid;
+            --justify: start;
+            --py: 2;
+            --gap: 0;
+            --w: 100%;
+            --h: auto;
+            --min-w: 0;
+            --text-align: start;
+          "
+          ><span>Tomas Berg</span
+          ><span
+            data-font="sm"
+            style="
+              --min-w: 0;
+              --text-wrap: truncate;
+              --text: var(--color-muted-foreground);
+            "
+            >Lens for tomorrow</span
+          ></a
+        >
+      </li>
+      <li>
+        <a
+          href="#"
+          data-ui="button"
+          data-button-variant="ghost"
+          style="
+            --display: grid;
+            --justify: start;
+            --py: 2;
+            --gap: 0;
+            --w: 100%;
+            --h: auto;
+            --min-w: 0;
+            --text-align: start;
+          "
+          ><span>Park office</span
+          ><span
+            data-font="sm"
+            style="
+              --min-w: 0;
+              --text-wrap: truncate;
+              --text: var(--color-muted-foreground);
+            "
+            >Permit renewed</span
+          ></a
+        >
+      </li>
+    </ul>
+  </nav>
+  <div data-resizable-slot="handle" role="separator" aria-label="Messages"></div>
+  <div id="mail-detail" data-resizable-slot="panel" style="--min-w: 12rem">
+    <ui-resizable id="mail-split" data-resizable-orientation="vertical" style="--h: 100%">
+      <article id="mail-message" data-resizable-slot="panel" style="--min-h: 6rem">
+        <div
+          style="
+            --display: grid;
+            --p: 4;
+            --gap: 3;
+          "
+        >
+          <h3 data-font="lg">Crossing at dawn</h3>
+          <p>
+            They were already in the water when we got there. Fourteen, with two calves in the
+            middle.
+          </p>
+          <p>I marked the spot on the map.</p>
+        </div>
+      </article>
+      <div
+        data-resizable-slot="handle"
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Attachments"
+      ></div>
+      <section
+        id="mail-files"
+        aria-label="Attachments"
+        data-resizable-slot="panel"
+        style="
+          --flex: 0 1 8rem;
+          --min-h: 4rem;
+        "
+      >
+        <div
+          data-font="sm"
+          style="
+            --display: grid;
+            --p: 4;
+            --gap: 1;
+          "
+        >
+          <h4 data-font="sm">Attachments</h4>
+          <p style="--text: var(--color-muted-foreground)">herd-north-bank.jpg, 4 MB</p>
+          <p style="--text: var(--color-muted-foreground)">crossing-map.pdf, 210 KB</p>
+        </div>
+      </section>
+    </ui-resizable>
+  </div>
+</ui-resizable>

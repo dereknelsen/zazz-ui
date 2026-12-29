@@ -1,6 +1,6 @@
 /**
  * @fileoverview The audit as diagnostics: every tag's findings plus the page's
- * `data-navigation-persist` checks, on the same ranges the lint rules report.
+ * `data-navigation-persist` and `<ui-resizable>` checks, on the same ranges the lint rules report.
  */
 
 import type { Finding, RuleId } from "@zazz-ui/core/primitives/debug/audit-core.ts";
@@ -11,6 +11,7 @@ import {
   auditTag,
   persistenceFindings,
   rangeOf,
+  resizableFindings,
 } from "../html/index.ts";
 import type { ParsedHtml } from "../html/parse.ts";
 import type { Edit } from "./format.ts";
@@ -77,6 +78,9 @@ export function diagnose(parsed: ParsedHtml): ZazzDiagnostic[] {
   }
   for (const { message, range } of persistenceFindings(parsed.tags, parsed.root)) {
     found.push({ range, message, rule: "persist" });
+  }
+  for (const { message, range } of resizableFindings(parsed.tags)) {
+    found.push({ range, message, rule: "resizable" });
   }
   for (const { range, primitive, fix } of missingImports(parsed)) {
     found.push({

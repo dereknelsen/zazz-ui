@@ -545,6 +545,23 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     ],
     data: "primitives/rating/rating.json",
   },
+  resizable: {
+    tags: ["ui-resizable"],
+    css: ["primitives/resizable/resizable.css"],
+    js: ["primitives/resizable/resizable-layout.js", "primitives/resizable/resizable.js"],
+    base: ["behaviors/gesture.js", "base/declarations.js"],
+    primitives: ["button", "table", "font"],
+    bare: [],
+    examples: [
+      "primitives/resizable/resizable.html",
+      "primitives/resizable/resizable-vertical.html",
+      "primitives/resizable/resizable-collapsible.html",
+      "primitives/resizable/resizable-snap.html",
+      "primitives/resizable/resizable-nested.html",
+      "primitives/resizable/resizable-conditional.html",
+    ],
+    data: "primitives/resizable/resizable.json",
+  },
   reveal: {
     css: ["primitives/reveal/reveal.css"],
     js: [],
@@ -984,6 +1001,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "toggle-group",
   "accordion",
   "tree",
+  "resizable",
   "table",
   "progress",
   "meter",
@@ -1070,6 +1088,7 @@ export type ExampleScript =
   | "command-actions"
   | "drawer"
   | "embed"
+  | "resizable"
   | "reveal"
   | "carousel"
   | "checkbox"
@@ -1132,6 +1151,12 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   multiselect: ["primitives/select/multiselect.js"],
   otp: ["primitives/otp/otp.js"],
   password: ["primitives/password-group/password-group.js"],
+  resizable: [
+    "behaviors/gesture.js",
+    "base/declarations.js",
+    "primitives/resizable/resizable-layout.js",
+    "primitives/resizable/resizable.js",
+  ],
   slider: ["primitives/slider/slider.js"],
   tabs: ["behaviors/list-navigation.js", "primitives/tabs/tabs.js"],
   toaster: ["behaviors/gesture.js", "primitives/toaster/toaster.js"],

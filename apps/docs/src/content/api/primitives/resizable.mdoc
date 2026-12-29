@@ -1,0 +1,241 @@
+---
+title: "Resizable"
+description: "Panels side by side or stacked, with a line between them to drag."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: resizable
+---
+
+{% callout type="warning" title="Unreleased" %}
+Resizable ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="resizable" /%}
+
+## Examples
+
+{% examples primitive="resizable" /%}
+
+## Anatomy
+
+A `<ui-resizable>` holds two or more panels, with a handle between each pair. All of them are direct children.
+
+```html
+<ui-resizable style="--h: 100%">
+  <nav
+    id="files"
+    aria-label="Files"
+    data-resizable-slot="panel"
+    style="--flex: 0 1 16rem; --min-w: 12rem; --max-w: 24rem"
+  >…</nav>
+  <div data-resizable-slot="handle" role="separator" aria-label="Files"></div>
+  <main id="editor" data-resizable-slot="panel" style="--min-w: 20rem">…</main>
+</ui-resizable>
+```
+
+- **`panel`** is a region that resizes. Give it an `id` if you save it, control it with a button, or read its size.
+- **`handle`** is the line. Its `aria-label` is the name of the panel it sizes. Leave the handle out and the panel can still collapse and be saved.
+- **`grip`** is an optional `<span>` in the handle: a small pill, or a frame around an icon with `aria-hidden="true"`.
+
+Don't put a button in a handle. A screen reader treats what is inside a separator as decoration.
+
+The group fills its height only if something gives it one, such as `--h: 100%`. Pad what is in a panel, not the panel, because padding can't be collapsed.
+
+## Sizes
+
+A panel's size is its `--flex`:
+
+| `--flex` | The panel |
+| --- | --- |
+| Not set | Shares the space that is left |
+| `2` | Shares it, and takes twice as much as a panel with `1` |
+| `0 1 16rem` | Is 16rem, and stays 16rem when the window resizes |
+| `0 1 30%` | Is 30% of the group |
+
+Leave at least one panel to share. If every open panel has a fixed size, one of them fills the gap.
+
+The limits are `--min-w` and `--max-w`, or `--min-h` and `--max-h` in a vertical group. They take breakpoints, such as `--min-w: 0; --min-w--md: 12rem`. Write sizes with a unit: a plain number is a multiple of `--spacing`, which changes with the window.
+
+`data-resizable-orientation="vertical"` stacks the panels.
+
+All of this is CSS, so the layout is the same before the script runs, or without it. The script adds the dragging.
+
+## Collapsing
+
+`data-resizable-collapsible="true"` lets a panel collapse. It does when it is dragged below half its minimum, so give it a minimum. It collapses to nothing, or to a rail if you set `--ui-resizable-collapsed-size: 3rem` on the panel.
+
+Add a button that does the same. Some people can press a button but can't drag:
+
+```html
+<button data-ui="button" type="button" commandfor="files" command="--resizable-toggle">
+  Files
+</button>
+```
+
+`"--resizable-collapse"` and `"--resizable-expand"` work too. The button can be anywhere on the page, and the script keeps its `aria-expanded` right.
+
+To start collapsed, write `data-resizable-collapsed="true"`. A panel that collapses to nothing is `inert` until it opens, so the Tab key skips what is in it.
+
+Text wraps again while a panel closes. To slide it out instead, keep its width: `--min-w: var(--ui-resizable-expanded-size, 16rem)` on the panel's child.
+
+## Snapping
+
+`data-resizable-snap="16rem 24rem 50%"` on a panel makes it settle on the nearest of those sizes when the drag ends. The arrow keys move from one to the next.
+
+## Hiding and locking panels
+
+Set `hidden` on a panel, or add and remove it. The other panels fill the group, and a handle that separates nothing hides with it.
+
+`data-resizable-disabled="true"` on a panel locks its size. On a handle it stops the dragging there, and on the group it stops all of it.
+
+## Nested groups
+
+Put a group in a panel of another. Each one has its own handles, limits, and saved sizes. Events bubble from the inner group through the outer one, so compare `event.target`.
+
+## Saving sizes
+
+`data-resizable-persist="workspace"` on the group saves the sizes a person sets, in local storage under that name. Each group needs its own name, and each panel an `id`. Resizing the window is never saved.
+
+Saved sizes apply when the script runs, which is after the first paint. To have them there from the start, use one of these.
+
+### On a static page
+
+Add the restore script to the head. It reads the saved sizes and applies them as the page loads:
+
+```ts
+import { buildHead } from "@zazz-ui/core/head";
+
+const head = buildHead({ resizable: true });
+```
+
+It is an inline script, so with a strict content security policy pass the same `nonce` you use for the theme script.
+
+### On a server
+
+Save in a cookie with `data-resizable-persist-storage="cookie"`, and write the sizes into the markup. `resizable-layout.js` doesn't touch the DOM, so it runs on a server:
+
+```ts
+import {
+  layoutCookieName,
+  layoutStyle,
+  parseLayout,
+} from "@zazz-ui/core/primitives/resizable/resizable-layout.js";
+
+const layout = parseLayout(cookies.get(layoutCookieName("workspace")));
+const collapsed = layout?.collapsed.files ?? false;
+
+const html = `
+  <ui-resizable data-resizable-persist="workspace" data-resizable-persist-storage="cookie">
+    <nav
+      id="files"
+      data-resizable-slot="panel"
+      data-resizable-collapsible="true"
+      data-resizable-collapsed="${collapsed}"
+      style="--flex: 0 1 16rem; ${layoutStyle(layout, "files")}"
+    >…</nav>
+    …
+  </ui-resizable>`;
+```
+
+A cookie can hold anything, so both functions check it. `parseLayout()` returns `null` for a value it doesn't know, and `layoutStyle()` returns only a size, or nothing.
+
+After an [in-page navigation](/api/javascript/navigation/) there is nothing to add.
+
+## Using the size in CSS
+
+| Variable | Where it works | When it changes |
+| --- | --- | --- |
+| `--ui-resizable-size` | On the panel itself | On every frame |
+| `--ui-resizable-files-size` | Anywhere in the group, for the panel with the id `files` | When a drag ends |
+| `--ui-resizable-expanded-size` | In a collapsible panel | Before it collapses, with the size it had open |
+
+All three are in px and only the script writes them, so give them a fallback: `var(--ui-resizable-files-size, 16rem)`.
+
+`data-resizable-publish="live"` updates the group's variables on every frame too. `"off"` doesn't write them. Each write restyles everything in the group: about 0.1 to 0.25 seconds with 2,000 elements in it. Around a whole app, use `"off"` unless you read them.
+
+To respond to a panel's width without a script, put `--container-type: inline-size` on it. The breakpoints inside then follow the panel and not the window. Safari redraws a large panel slowly this way.
+
+## Keyboard
+
+The keys follow the [ARIA window splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/). Tab reaches each handle.
+
+| Key | What it does |
+| --- | --- |
+| Left, Right | Moves the line 10px that way, or to the next snap size |
+| Up, Down | The same, in a vertical group |
+| Shift and an arrow | Moves it 50px. This one is not in the pattern |
+| Home | The panel's smallest size. If it can collapse, it does |
+| End | Its largest size |
+| Enter | Collapses the panel, or opens it at the size it had |
+| Escape | During a drag, puts everything back |
+
+The arrows go the way they point in a right-to-left page too. The pattern's optional F6 is left out: browsers use it to leave the page.
+
+A handle works on the panel before it. If only the panel after it can collapse, or only that one has a fixed size, it works on that one. `aria-controls` on the handle with a panel's `id` decides it yourself.
+
+A double-click, or a double-tap, returns the two panels to the sizes in the markup.
+
+## Scripting
+
+| Event | When |
+| --- | --- |
+| `zazz:resizable-resize` | While a drag or a key changes sizes, at most once a frame |
+| `zazz:resizable-change` | Once, when a change is over |
+
+`event.detail` has `layout` (what is saved), `pixels` (each panel's width or height, by id), and `handle`, which is `null` for a command or a method. Neither event fires when the window resizes.
+
+The group has these methods. A panel is an element or its `id`:
+
+```js
+const group = document.querySelector("ui-resizable");
+
+group.collapse("files");
+group.expand("files");
+group.resize("files", "20rem"); // or "300px", or "30%"
+group.reset(); // the sizes in the markup
+const layout = group.getLayout();
+group.setLayout(layout);
+```
+
+To save somewhere else, listen for `zazz:resizable-change`, store `detail.layout`, and give it to `setLayout()` or `layoutStyle()` later.
+
+### In React
+
+This hook gives you the element, and calls you when a change is over. It hasn't been tested in an app yet.
+
+```tsx
+import { useEffect, useRef } from "react";
+import type { ResizableDetail, UiResizable } from "@zazz-ui/core/primitives/resizable/resizable.js";
+
+export function useResizable(onChange?: (detail: ResizableDetail) => void) {
+  const ref = useRef<UiResizable>(null);
+  const latest = useRef(onChange);
+  useEffect(() => {
+    latest.current = onChange;
+  });
+  useEffect(() => {
+    const group = ref.current;
+    const listener = (event: Event) => {
+      if (event.target === group) latest.current?.((event as CustomEvent).detail);
+    };
+    group?.addEventListener("zazz:resizable-change", listener);
+    return () => group?.removeEventListener("zazz:resizable-change", listener);
+  }, []);
+  return ref;
+}
+```
+
+Keep each panel's `style` the same between renders. If it changes, React can write over the size a person set.
+
+## Attributes
+
+{% attributes primitive="resizable" /%}
+
+## Hooks
+
+Set `--ui-resizable-collapsed-size` on a panel. It doesn't inherit, so a rail's size never reaches a panel nested inside it.
+
+{% hooks primitive="resizable" /%}

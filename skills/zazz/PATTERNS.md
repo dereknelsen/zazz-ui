@@ -275,6 +275,12 @@ will read across rows.
   `data-tree-variant="selectable"`: each row a `<label>` around a radio (one) or a checkbox
   (many), before the `<details>`. Only the marker opens the branch. Name the group with a
   `<fieldset>` and `<legend>`.
+- Panels a person resizes (an editor, a mail app, an inspector) are `<ui-resizable>`: panels with a
+  `<div data-resizable-slot="handle" role="separator">` between each pair, all direct children.
+  Name each handle after the panel it sizes, and put no button in it. Size a panel with
+  `--flex: 0 1 16rem`, limit it with `--min-w` and `--max-w` in rem, and leave `--flex` off one
+  panel so it takes the rest. Give a panel that collapses a minimum and a toggle button. Splits
+  rarely work on a phone, so hide a panel there.
 
 ### Inline text
 

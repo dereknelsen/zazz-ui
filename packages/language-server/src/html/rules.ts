@@ -35,6 +35,8 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   "retired-token": "A `data-ui` token that is gone, with what replaces it.",
   "font-role": "A `data-font` value that is not exactly one typography role the kit styles.",
   persist: "`data-navigation-persist` that cannot work as written.",
+  resizable:
+    "A `<ui-resizable>` with a handle that has no name or holds a button, a saved panel with no `id`, a persist id used twice, or no panel to take the space left over.",
 };
 
 export const STYLE_FORMAT_DESCRIPTION =

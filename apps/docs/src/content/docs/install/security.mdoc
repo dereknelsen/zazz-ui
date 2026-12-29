@@ -39,7 +39,7 @@ Two costs come with it. Utilities now need JavaScript, and they apply after the 
 
 ## The head under a strict script policy
 
-`buildHead()` writes two inline scripts: the import map and the theme script. Under `script-src` without `'unsafe-inline'`, both need the response's nonce:
+`buildHead()` writes two inline scripts: the import map and the theme script. With `resizable: true` it adds a third, which restores saved [panel sizes](/api/primitives/resizable/#saving-sizes). Under `script-src` without `'unsafe-inline'`, they all need the response's nonce:
 
 ```js
 import { buildHead } from "@zazz-ui/core/head";
@@ -47,7 +47,7 @@ import { buildHead } from "@zazz-ui/core/head";
 const head = buildHead({ nonce: res.locals.nonce });
 ```
 
-The import map tag and the theme script tag then carry `nonce="…"`, and nothing else does; the kit's module and polyfill tags are external files allowed by their origin. The CDN snippet on the [installation page](/docs/install/installation/#cdn) has the same two inline tags, so add the nonce there by hand. The CLI's `head.html` is static, so a site that needs nonces generates the head per response instead of pasting the file.
+Those tags then carry `nonce="…"`, and nothing else does; the kit's module and polyfill tags are external files allowed by their origin. The CDN snippet on the [installation page](/docs/install/installation/#cdn) has the same two inline tags, so add the nonce there by hand. The CLI's `head.html` is static, so a site that needs nonces generates the head per response instead of pasting the file.
 
 ## Sanitized content
 

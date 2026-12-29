@@ -44,7 +44,7 @@
  *     <details>
  *       <summary><svg data-tree-slot="marker">…</svg><span data-tree-slot="label">src</span></summary>
  *       <ul role="list">
- *         <li data-tree-slot="item"><a href="/a"><span data-tree-slot="label">a.ts</span></a></li>
+ *         <li data-tree-slot="item"><a href="#"><span data-tree-slot="label">a.ts</span></a></li>
  *       </ul>
  *     </details>
  *     <div data-tree-slot="actions"><button type="button" aria-label="Rename src">…</button></div>

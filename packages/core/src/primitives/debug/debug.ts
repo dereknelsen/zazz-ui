@@ -21,6 +21,7 @@ import { ZazzElement, defineZazzElement } from "../../base/zazz-element.ts";
 import {
   auditNode,
   auditPersistence,
+  auditResizable,
   carriesIdentity,
   expandStyling,
   stateHooks,
@@ -133,11 +134,18 @@ export function audit(root: Element, options: AuditOptions = {}): Warning[] {
     isColor: (value: string) => CSS.supports("color", value),
   };
   const found: Warning[] = [];
-  for (const el of [root, ...root.querySelectorAll("*")]) {
+  const elements = [root, ...root.querySelectorAll("*")];
+  for (const el of elements) {
     if (el.tagName === "UI-DEBUG") continue;
     for (const { message, rule } of auditNode(auditNodeOf(el), context))
       found.push({ el, message, rule });
   }
+  const resizable = auditResizable(elements, {
+    tagName: (el) => el.tagName,
+    attribute: (el, name) => el.getAttribute(name),
+    parent: (el) => el.parentElement,
+  });
+  for (const { el, message, rule } of resizable) found.push({ el, message, rule });
   return found;
 }
 

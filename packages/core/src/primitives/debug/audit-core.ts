@@ -51,7 +51,8 @@ export type RuleId =
   | "retired-token"
   | "font-role"
   | "field-id-or-name"
-  | "persist";
+  | "persist"
+  | "resizable";
 
 export const RULE_IDS: readonly RuleId[] = [
   "unknown-utility",
@@ -75,6 +76,7 @@ export const RULE_IDS: readonly RuleId[] = [
   "font-role",
   "field-id-or-name",
   "persist",
+  "resizable",
 ];
 
 /** `[start, end)` offsets into the `style` attribute's value. */
@@ -854,4 +856,92 @@ export function auditPersistence<T>(
     kept.push(el);
   }
   return { kept, warnings };
+}
+
+/** How {@link auditResizable} reads an element, in the DOM or in parsed source. */
+export interface ResizableReader<T> {
+  tagName: (el: T) => string;
+  attribute: (el: T, name: string) => string | null;
+  parent: (el: T) => T | null;
+}
+
+/**
+ * Checks the resizable groups among `elements`, which are in document order: each handle has a
+ * name and no button in it, each saved panel has an `id`, each group has its own persist id, and
+ * one panel takes the space the others leave.
+ */
+export function auditResizable<T>(
+  elements: readonly T[],
+  { tagName, attribute, parent }: ResizableReader<T>,
+): (Finding & { el: T; rule: "resizable" })[] {
+  const found: (Finding & { el: T; rule: "resizable" })[] = [];
+  const warn = (el: T, message: string, on: string) =>
+    found.push({ el, rule: "resizable", message, attribute: on });
+  const has = (el: T, name: string, token: string) =>
+    (attribute(el, name) ?? "").split(/\s+/).includes(token);
+  const isGroup = (el: T | null): el is T =>
+    el !== null &&
+    (tagName(el).toLowerCase() === "ui-resizable" || has(el, "data-ui", "resizable"));
+  const SLOT = "data-resizable-slot";
+  const PERSIST = "data-resizable-persist";
+  const persisted = new Set<string>();
+  const panelsOf = new Map<T, T[]>();
+  for (const el of elements) {
+    if (isGroup(el)) {
+      panelsOf.set(el, []);
+      const id = attribute(el, PERSIST)?.trim();
+      if (id && persisted.has(id)) {
+        warn(
+          el,
+          `\`${PERSIST}="${id}"\` is used twice, so each group overwrites the sizes of the other. Give each its own.`,
+          PERSIST,
+        );
+      }
+      if (id) persisted.add(id);
+    }
+    const group = parent(el);
+    if (isGroup(group) && has(el, SLOT, "panel")) {
+      panelsOf.get(group)?.push(el);
+      // the script names a panel with no id itself, for aria-controls, and doesn't save it
+      const id = attribute(el, "id") ?? "";
+      if (attribute(group, PERSIST) && (!id || id.startsWith("ui-resizable-panel-"))) {
+        warn(el, "This panel has no `id`, so its size is not saved with the group's.", SLOT);
+      }
+    }
+    if (isGroup(group) && has(el, SLOT, "handle")) {
+      // a template expression reads as spaces, and it may well be a name
+      const named = ["aria-label", "aria-labelledby", "title"].some((name) => attribute(el, name));
+      if (!named) {
+        warn(el, "This handle has no name. Give it an `aria-label` that names its panel.", SLOT);
+      }
+    }
+    if (["button", "a"].includes(tagName(el).toLowerCase())) {
+      for (let around = parent(el); around !== null; around = parent(around)) {
+        if (!has(around, SLOT, "handle")) continue;
+        warn(
+          el,
+          'A button or link in a handle has no name or role for a screen reader, because everything in a `role="separator"` is presentational. Put it in a panel or a toolbar.',
+          "type",
+        );
+        break;
+      }
+    }
+  }
+  // only what `style` says for sure: a panel with no --flex, or a tier of it, may take a share
+  const sized = (panel: T) => {
+    const flex = declarations(attribute(panel, "style") ?? "").filter((declaration) =>
+      declaration.name.trim().startsWith("--flex"),
+    );
+    return flex.length === 1 && flex[0]!.name.trim() === "--flex" && /^0\s/.test(flex[0]!.value);
+  };
+  for (const [group, panels] of panelsOf) {
+    if (panels.length > 1 && panels.every(sized)) {
+      warn(
+        group,
+        "Every panel in this group has a fixed size, so nothing takes the space left over. Leave `--flex` off one panel.",
+        "id",
+      );
+    }
+  }
+  return found;
 }
