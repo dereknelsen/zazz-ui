@@ -1,0 +1,420 @@
+/**
+ * segmented-control.css: Segmented control (ui-segmented-control | [data-ui~="segmented-control"])
+ *
+ * One choice from a few, on one track, with a pill that slides to the checked option. Each label
+ * wraps a real radio, so it submits, resets, and moves with the arrow keys without a script.
+ *
+ * Not a toggle group: that joins separate toggles, each with its own border and checked color,
+ * and it can hold checkboxes, so any number can be on. Here exactly one is on, always. And not
+ * tabs: those own panels, where this only holds a value.
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow),
+ *             fields.css (--ui-field-* metrics)
+ * @uses       :has(): each label reads its state from the radio inside it
+ * @uses       anchor-name, position-anchor, anchor(): the sliding indicator (@supports gated;
+ *             without them the checked label paints the indicator's fill and nothing slides)
+ * @uses       anchor-scope: two controls on a page, or one inside tabs or a menu, each keep
+ *             their own anchor
+ * @uses       text-box: label trim (patchy browser support)
+ * @uses       forced-colors: the indicator and its label take the system highlight pair,
+ *             because the mode drops the fill that marks the choice
+ * @uses       --_touch-min (touch screens): labels grow to the touch floor,
+ *             and each inline side gains half of what the height grew
+ * @uses       corner-shape: superellipse corners; unsupported browsers keep plain
+ *             rounded corners
+ * @tokens     --ui-segmented-control-* (@layer variables)
+ * @consumedby tabs.css (the track, indicator, and label hooks)
+ */
+
+@layer variables {
+  :root {
+    /* metrics default to the shared --ui-field-* family so the track matches adjacent
+       fields and buttons; the label's minimum height is deliberately shorter */
+    --ui-segmented-control-track-p: var(--ui-field-inset-p);
+    --ui-segmented-control-track-radius: var(--ui-field-radius);
+    --ui-segmented-control-track-corner-shape: var(--ui-field-corner-shape);
+    --ui-segmented-control-track-gap: var(--ui-field-gap);
+    --ui-segmented-control-track-bg: var(--ui-field-bg);
+    --ui-segmented-control-track-border-width: var(--ui-field-border-width);
+    --ui-segmented-control-track-border-style: var(--ui-field-border-style);
+    --ui-segmented-control-track-border-color: var(--ui-field-border-color);
+
+    --ui-segmented-control-indicator-bg: var(--color-muted);
+    /* concentric with the track: its radius less the track border, the track padding
+       (where the label sits), and the indicator's inset within the label */
+    --ui-segmented-control-indicator-radius: max(
+      0px,
+      var(--ui-segmented-control-track-radius) - var(--ui-segmented-control-track-border-width) -
+        var(--ui-segmented-control-track-p) - var(--ui-segmented-control-indicator-inset)
+    );
+    --ui-segmented-control-indicator-corner-shape: var(--ui-field-corner-shape);
+    --ui-segmented-control-indicator-shadow: none;
+    /* 0: the pill covers the checked label, one track padding in from the border */
+    --ui-segmented-control-indicator-inset: 0px;
+    --ui-segmented-control-indicator-border-width: var(--ui-field-border-width);
+    --ui-segmented-control-indicator-border-style: var(--ui-field-border-style);
+    --ui-segmented-control-indicator-border-color: transparent;
+
+    --ui-segmented-control-label-font-family: var(--font-family-body);
+    --ui-segmented-control-label-font-size: var(--font-size-sm);
+    --ui-segmented-control-label-font-weight: var(--font-weight-strong);
+    --ui-segmented-control-label-leading: var(--leading-sm);
+
+    /* the label paints over the indicator, so the checked fills start out transparent */
+    --ui-segmented-control-label-bg: transparent;
+    --ui-segmented-control-label-bg--hover: transparent;
+    --ui-segmented-control-label-bg--active: transparent;
+    --ui-segmented-control-label-bg--checked: transparent;
+    --ui-segmented-control-label-bg--checked-hover: var(--ui-segmented-control-label-bg--checked);
+    --ui-segmented-control-label-bg--checked-active: var(--ui-segmented-control-label-bg--checked);
+    /* unset: keyboard focus keeps the resting or the checked fill */
+    --ui-segmented-control-label-bg--focus-visible: initial;
+
+    --ui-segmented-control-label-text: var(--color-muted-foreground);
+    --ui-segmented-control-label-text--hover: var(--color-foreground);
+    --ui-segmented-control-label-text--active: var(--color-foreground);
+    --ui-segmented-control-label-text--checked: var(--color-foreground);
+    --ui-segmented-control-label-text--checked-hover: var(
+      --ui-segmented-control-label-text--checked
+    );
+    --ui-segmented-control-label-text--checked-active: var(
+      --ui-segmented-control-label-text--checked
+    );
+    /* unset: keyboard focus keeps the resting or the checked color */
+    --ui-segmented-control-label-text--focus-visible: initial;
+
+    --ui-segmented-control-label-px: var(--ui-field-px);
+    /* half the field value: labels sit inside the track's padding, and in a browser
+       without text-box trim the full line plus this still fits the default height */
+    --ui-segmented-control-label-py: calc(var(--ui-field-py) / 2);
+    --ui-segmented-control-label-min-h: calc(var(--spacing) * 7);
+    /* between an icon and its text */
+    --ui-segmented-control-label-gap: calc(var(--spacing) * 1.5);
+    /* the label sits one track padding in, so its corners (focus ring, the checked
+       fill without anchor positioning) are concentric one level up from the pill's */
+    --ui-segmented-control-label-radius: max(
+      0px,
+      var(--ui-segmented-control-track-radius) - var(--ui-segmented-control-track-border-width) -
+        var(--ui-segmented-control-track-p)
+    );
+    --ui-segmented-control-label-ring-color: var(--ui-field-ring-color);
+
+    --ui-segmented-control-icon-size: var(--ui-field-icon-size);
+  }
+}
+
+@layer ui.components {
+  /* ===========================================================================
+  TRACK: the root
+  =========================================================================== */
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"]) {
+    position: relative;
+    /* keeps the indicator, behind the labels, above what the control sits on */
+    isolation: isolate;
+    display: flex;
+    align-items: stretch;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+
+    --_gap-len: var(--_gap-resolved, var(--ui-segmented-control-track-gap));
+    --_gap-num: var(--_gap-resolved, var(--ui-segmented-control-track-gap));
+    gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+    --_p-len: var(--_p-resolved, var(--ui-segmented-control-track-p));
+    --_p-num: var(--_p-resolved, var(--ui-segmented-control-track-p));
+    padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
+
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-track-bg));
+    border-width: var(--_border-width-resolved, var(--ui-segmented-control-track-border-width));
+    border-style: var(--_border-style-resolved, var(--ui-segmented-control-track-border-style));
+    border-color: var(--_border-color-resolved, var(--ui-segmented-control-track-border-color));
+    --_radius-len: var(--_radius-resolved, var(--ui-segmented-control-track-radius));
+    --_radius-num: var(--_radius-resolved, var(--ui-segmented-control-track-radius));
+    border-radius: calc(
+      var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
+    );
+    corner-shape: var(--_corner-shape-resolved, var(--ui-segmented-control-track-corner-shape));
+
+    anchor-scope: --ui-segmented-control-checked;
+  }
+
+  /* ===========================================================================
+  INDICATOR: the pill behind the checked label
+  =========================================================================== */
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="indicator"] {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    border: var(--ui-segmented-control-indicator-border-width)
+      var(--ui-segmented-control-indicator-border-style)
+      var(--ui-segmented-control-indicator-border-color);
+    border-radius: var(--ui-segmented-control-indicator-radius);
+    corner-shape: var(--ui-segmented-control-indicator-corner-shape);
+    background-color: var(--ui-segmented-control-indicator-bg);
+    box-shadow: var(--ui-segmented-control-indicator-shadow);
+    /* the used insets are physical, so these are the properties that change */
+    transition-property: left, right, top, bottom;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+
+  /* With nothing checked there is no anchor, and the pill would collapse to a dot. */
+  :where(ui-segmented-control, [data-ui~="segmented-control"]):where(:not(:has(input:checked)))
+    [data-segmented-control-slot~="indicator"] {
+    display: none;
+  }
+
+  /* ===========================================================================
+  LABEL: one option, wrapping its radio
+  =========================================================================== */
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"] {
+    position: relative;
+    z-index: 1;
+    /* shares out the extra width when the control is wider than its labels */
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-segmented-control-label-gap);
+
+    font-family: var(--_font-family-resolved, var(--ui-segmented-control-label-font-family));
+    font-size: var(--_font-size-resolved, var(--ui-segmented-control-label-font-size));
+    font-weight: var(--_font-weight-resolved, var(--ui-segmented-control-label-font-weight));
+    line-height: var(--_leading-resolved, var(--ui-segmented-control-label-leading));
+    text-align: center;
+    text-wrap: balance;
+    text-box: trim-both ex alphabetic;
+
+    min-block-size: max(var(--ui-segmented-control-label-min-h), var(--_touch-min));
+    padding-block: var(--ui-segmented-control-label-py);
+    /* each side gains half of what the touch floor added to the height */
+    padding-inline: calc(
+      var(--ui-segmented-control-label-px) +
+        max(0px, (var(--_touch-min) - var(--ui-segmented-control-label-min-h)) / 2)
+    );
+
+    color: var(--_text-resolved, var(--ui-segmented-control-label-text));
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg));
+    border-radius: var(--ui-segmented-control-label-radius);
+    corner-shape: var(--ui-segmented-control-indicator-corner-shape);
+
+    cursor: pointer;
+    user-select: none;
+
+    /* the ring widths animate from 0 so the ring grows in on focus; published to
+       --_focus-shadow so a --shadow utility keeps it */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+    --_focus-in: max(0, -1 * sign(var(--_focus-ring-w, 1px)));
+    --_ring-fill: color-mix(
+      in oklch,
+      var(--ui-segmented-control-label-ring-color) var(--ring-opacity),
+      transparent
+    );
+    --_focus-shadow:
+      0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_focus-in))) var(--ring-offset-shadow-color),
+      0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_focus-in)))
+        var(--_ring-fill, var(--ring-shadow-color)),
+      inset 0 0 0 calc(var(--_ring-offset-width) * var(--_focus-in)) var(--ring-offset-shadow-color),
+      inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
+        var(--_ring-fill, var(--ring-shadow-color));
+    box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
+
+    transition: var(--default-transition);
+  }
+
+  /* The radio covers its label unseen, so a click, a validation message, and a
+     scroll into view all land on the option. */
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]
+    > input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]
+    svg {
+    inline-size: var(--ui-segmented-control-icon-size);
+    block-size: var(--ui-segmented-control-icon-size);
+    flex-shrink: 0;
+  }
+
+  /* ===========================================================================
+  LABEL STATES: read from the radio
+  - An arrow key both focuses and checks, so focus-visible comes after checked and
+    falls back to it; the pointer states come last.
+  =========================================================================== */
+
+  @media (hover: hover) {
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="label"]:hover {
+      color: var(--_text-resolved, var(--ui-segmented-control-label-text--hover));
+      background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg--hover));
+    }
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:active {
+    color: var(--_text-resolved, var(--ui-segmented-control-label-text--active));
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg--active));
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:where(:has(> input:focus-visible)) {
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    z-index: 2;
+    color: var(
+      --_text-resolved,
+      var(--ui-segmented-control-label-text--focus-visible, var(--ui-segmented-control-label-text))
+    );
+    background-color: var(
+      --_bg-resolved,
+      var(--ui-segmented-control-label-bg--focus-visible, var(--ui-segmented-control-label-bg))
+    );
+    /* transparent twin of the ring: forced-colors modes drop the shadow and paint this */
+    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline-offset: calc(
+      var(--outline-offset) - var(--_focus-in) *
+        (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
+    );
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:where(:has(> input:checked)) {
+    color: var(--_text-resolved, var(--ui-segmented-control-label-text--checked));
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg--checked));
+    anchor-name: --ui-segmented-control-checked;
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:where(:has(> input:checked:focus-visible)) {
+    color: var(
+      --_text-resolved,
+      var(
+        --ui-segmented-control-label-text--focus-visible,
+        var(--ui-segmented-control-label-text--checked)
+      )
+    );
+    background-color: var(
+      --_bg-resolved,
+      var(
+        --ui-segmented-control-label-bg--focus-visible,
+        var(--ui-segmented-control-label-bg--checked)
+      )
+    );
+  }
+
+  @media (hover: hover) {
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="label"]:hover:where(:has(> input:checked)) {
+      color: var(--_text-resolved, var(--ui-segmented-control-label-text--checked-hover));
+      background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg--checked-hover));
+    }
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:active:where(:has(> input:checked)) {
+    color: var(--_text-resolved, var(--ui-segmented-control-label-text--checked-active));
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg--checked-active));
+  }
+
+  /* Disabled, through the radio or a fieldset: no pointer states */
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:where(:has(> input:disabled)) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:is(:hover, :active):where(
+      :has(> input:disabled:not(:checked))
+    ) {
+    color: var(--_text-resolved, var(--ui-segmented-control-label-text));
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg));
+  }
+
+  :where(ui-segmented-control, [data-ui~="segmented-control"])
+    [data-segmented-control-slot~="label"]:is(:hover, :active):where(
+      :has(> input:disabled:checked)
+    ) {
+    color: var(--_text-resolved, var(--ui-segmented-control-label-text--checked));
+    background-color: var(--_bg-resolved, var(--ui-segmented-control-label-bg--checked));
+  }
+
+  /* ===========================================================================
+  INDICATOR POSITION: the pill takes its box from the checked label through anchor()
+  insets. Without anchor positioning the insets are invalid, so the pill is hidden and
+  the checked label paints its fill and shadow; only the slide is lost.
+  =========================================================================== */
+
+  @supports (anchor-name: --ui-segmented-control-checked) {
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="indicator"] {
+      position-anchor: --ui-segmented-control-checked;
+      /* start / end resolve on the axis of the inset property they sit in */
+      inset-block-start: calc(
+        anchor(--ui-segmented-control-checked start) + var(--ui-segmented-control-indicator-inset)
+      );
+      inset-inline-start: calc(
+        anchor(--ui-segmented-control-checked start) + var(--ui-segmented-control-indicator-inset)
+      );
+      inset-inline-end: calc(
+        anchor(--ui-segmented-control-checked end) + var(--ui-segmented-control-indicator-inset)
+      );
+      inset-block-end: calc(
+        anchor(--ui-segmented-control-checked end) + var(--ui-segmented-control-indicator-inset)
+      );
+    }
+  }
+
+  @supports not (anchor-name: --ui-segmented-control-checked) {
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="indicator"] {
+      display: none;
+    }
+
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="label"]:where(:has(> input:checked)) {
+      background-color: var(--_bg-resolved, var(--ui-segmented-control-indicator-bg));
+      box-shadow:
+        var(--_focus-shadow, 0 0 #0000),
+        var(--_shadow-resolved, var(--ui-segmented-control-indicator-shadow));
+    }
+  }
+
+  /* Forced colors drop every fill, which is all that marks the choice here. */
+  @media (forced-colors: active) {
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="indicator"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    :where(ui-segmented-control, [data-ui~="segmented-control"])
+      [data-segmented-control-slot~="label"]:where(:has(> input:checked)) {
+      forced-color-adjust: none;
+      /* over the hover and active colors too: with the adjustment off, they would show */
+      color: HighlightText !important;
+      outline-color: CanvasText;
+    }
+
+    @supports not (anchor-name: --ui-segmented-control-checked) {
+      :where(ui-segmented-control, [data-ui~="segmented-control"])
+        [data-segmented-control-slot~="label"]:where(:has(> input:checked)) {
+        background-color: Highlight !important;
+      }
+    }
+  }
+}

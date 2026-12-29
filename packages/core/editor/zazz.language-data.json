@@ -144,6 +144,10 @@
       "primitive": "scroll-fade",
       "file": "primitives/scroll-fade/scroll-fade.css"
     },
+    "segmented-control": {
+      "primitive": "segmented-control",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
     "select": {
       "primitive": "select",
       "file": "primitives/select/select.css"
@@ -197,6 +201,7 @@
     "ui-menu": "menu",
     "ui-otp": "otp",
     "ui-password": "password-group",
+    "ui-segmented-control": "segmented-control",
     "ui-multiselect": "select",
     "ui-tabs": "tabs",
     "ui-toaster": "toaster",
@@ -577,7 +582,7 @@
           "--ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)"
         ],
         "consumedby": [
-          "input.css, textarea.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), tabs.css (same metrics), badge.css (border/ring), menu.css (option gap)"
+          "input.css, textarea.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap)"
         ]
       }
     },
@@ -1001,6 +1006,32 @@
         ]
       }
     },
+    "primitives/segmented-control/segmented-control.css": {
+      "summary": "segmented-control.css: Segmented control (ui-segmented-control | [data-ui~=\"segmented-control\"]) One choice from a few, on one track, with a pill that slides to the checked option. Each label wraps a real radio, so it submits, resets, and moves with the arrow keys without a script. Not a toggle group: that joins separate toggles, each with its own border and checked color, and it can hold checkboxes, so any number can be on. Here exactly one is on, always. And not tabs: those own panels, where this only holds a value.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow), fields.css (--ui-field-* metrics)"
+        ],
+        "uses": [
+          ":has(): each label reads its state from the radio inside it",
+          "anchor-name, position-anchor, anchor(): the sliding indicator (@supports gated; without them the checked label paints the indicator's fill and nothing slides)",
+          "anchor-scope: two controls on a page, or one inside tabs or a menu, each keep their own anchor",
+          "text-box: label trim (patchy browser support)",
+          "forced-colors: the indicator and its label take the system highlight pair, because the mode drops the fill that marks the choice",
+          "--_touch-min (touch screens): labels grow to the touch floor, and each inline side gains half of what the height grew",
+          "corner-shape: superellipse corners; unsupported browsers keep plain rounded corners"
+        ],
+        "tokens": [
+          "--ui-segmented-control-* (@layer variables)"
+        ],
+        "consumedby": [
+          "tabs.css (the track, indicator, and label hooks)"
+        ]
+      }
+    },
     "primitives/select/select.css": {
       "summary": "select.css: Select (:where([data-ui~=\"select\"]) on customizable <select>)",
       "tags": {
@@ -1114,7 +1145,7 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, fields.css (--ui-field-* metrics)"
+          "_layers.css, _variables.css, fields.css (--ui-field-option-gap), segmented-control.css (the track, indicator, and label hooks)"
         ],
         "uses": [
           "input[type=\"radio\"] + :checked — panel visibility via :has() (no JS)",
@@ -3267,6 +3298,170 @@
       "value": "min(12%, calc(var(--spacing) * 10))",
       "file": "primitives/scroll-fade/scroll-fade.css"
     },
+    "--ui-segmented-control-icon-size": {
+      "value": "var(--ui-field-icon-size)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-bg": {
+      "value": "var(--color-muted)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-border-color": {
+      "value": "transparent",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-border-style": {
+      "value": "var(--ui-field-border-style)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-border-width": {
+      "value": "var(--ui-field-border-width)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-corner-shape": {
+      "value": "var(--ui-field-corner-shape)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-inset": {
+      "value": "0px",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-radius": {
+      "value": "max( 0px, var(--ui-segmented-control-track-radius) - var(--ui-segmented-control-track-border-width) - var(--ui-segmented-control-track-p) - var(--ui-segmented-control-indicator-inset) )",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-indicator-shadow": {
+      "value": "none",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg": {
+      "value": "transparent",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg--active": {
+      "value": "transparent",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg--checked": {
+      "value": "transparent",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg--checked-active": {
+      "value": "var(--ui-segmented-control-label-bg--checked)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg--checked-hover": {
+      "value": "var(--ui-segmented-control-label-bg--checked)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg--focus-visible": {
+      "value": "initial",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-bg--hover": {
+      "value": "transparent",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-font-family": {
+      "value": "var(--font-family-body)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-font-size": {
+      "value": "var(--font-size-sm)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-font-weight": {
+      "value": "var(--font-weight-strong)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-gap": {
+      "value": "calc(var(--spacing) * 1.5)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-leading": {
+      "value": "var(--leading-sm)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-min-h": {
+      "value": "calc(var(--spacing) * 7)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-px": {
+      "value": "var(--ui-field-px)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-py": {
+      "value": "calc(var(--ui-field-py) / 2)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-radius": {
+      "value": "max( 0px, var(--ui-segmented-control-track-radius) - var(--ui-segmented-control-track-border-width) - var(--ui-segmented-control-track-p) )",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-ring-color": {
+      "value": "var(--ui-field-ring-color)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text": {
+      "value": "var(--color-muted-foreground)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text--active": {
+      "value": "var(--color-foreground)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text--checked": {
+      "value": "var(--color-foreground)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text--checked-active": {
+      "value": "var( --ui-segmented-control-label-text--checked )",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text--checked-hover": {
+      "value": "var( --ui-segmented-control-label-text--checked )",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text--focus-visible": {
+      "value": "initial",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-label-text--hover": {
+      "value": "var(--color-foreground)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-bg": {
+      "value": "var(--ui-field-bg)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-border-color": {
+      "value": "var(--ui-field-border-color)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-border-style": {
+      "value": "var(--ui-field-border-style)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-border-width": {
+      "value": "var(--ui-field-border-width)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-corner-shape": {
+      "value": "var(--ui-field-corner-shape)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-gap": {
+      "value": "var(--ui-field-gap)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-p": {
+      "value": "var(--ui-field-inset-p)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
+    "--ui-segmented-control-track-radius": {
+      "value": "var(--ui-field-radius)",
+      "file": "primitives/segmented-control/segmented-control.css"
+    },
     "--ui-select-border-color": {
       "value": "var(--ui-field-border-color)",
       "file": "primitives/select/select.css"
@@ -3664,27 +3859,27 @@
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-bg": {
-      "value": "var(--color-muted)",
+      "value": "var(--ui-segmented-control-indicator-bg)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-border-color": {
-      "value": "transparent",
+      "value": "var(--ui-segmented-control-indicator-border-color)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-border-style": {
-      "value": "var(--ui-field-border-style)",
+      "value": "var(--ui-segmented-control-indicator-border-style)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-border-width": {
-      "value": "var(--ui-field-border-width)",
+      "value": "var(--ui-segmented-control-indicator-border-width)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-corner-shape": {
-      "value": "var(--ui-field-corner-shape)",
+      "value": "var(--ui-segmented-control-indicator-corner-shape)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-inset": {
-      "value": "0px",
+      "value": "var(--ui-segmented-control-indicator-inset)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-radius": {
@@ -3692,47 +3887,47 @@
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-indicator-shadow": {
-      "value": "none",
+      "value": "var(--ui-segmented-control-indicator-shadow)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-bg": {
-      "value": "transparent",
+      "value": "var(--ui-segmented-control-label-bg)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-bg--active": {
-      "value": "transparent",
+      "value": "var(--ui-segmented-control-label-bg--checked)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-bg--hover": {
-      "value": "transparent",
+      "value": "var(--ui-segmented-control-label-bg--hover)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-font-family": {
-      "value": "var(--font-family-body)",
+      "value": "var(--ui-segmented-control-label-font-family)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-font-size": {
-      "value": "var(--font-size-sm)",
+      "value": "var(--ui-segmented-control-label-font-size)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-font-weight": {
-      "value": "var(--font-weight-strong)",
+      "value": "var(--ui-segmented-control-label-font-weight)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-leading": {
-      "value": "var(--leading-sm)",
+      "value": "var(--ui-segmented-control-label-leading)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-min-h": {
-      "value": "calc(var(--spacing) * 7)",
+      "value": "var(--ui-segmented-control-label-min-h)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-px": {
-      "value": "var(--ui-field-px)",
+      "value": "var(--ui-segmented-control-label-px)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-py": {
-      "value": "calc(var(--ui-field-py) / 2)",
+      "value": "var(--ui-segmented-control-label-py)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-radius": {
@@ -3740,51 +3935,51 @@
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-ring-color": {
-      "value": "var(--ui-field-ring-color)",
+      "value": "var(--ui-segmented-control-label-ring-color)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-text": {
-      "value": "var(--color-muted-foreground)",
+      "value": "var(--ui-segmented-control-label-text)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-text--active": {
-      "value": "var(--color-foreground)",
+      "value": "var(--ui-segmented-control-label-text--checked)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-label-text--hover": {
-      "value": "var(--color-foreground)",
+      "value": "var(--ui-segmented-control-label-text--hover)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-bg": {
-      "value": "var(--ui-field-bg)",
+      "value": "var(--ui-segmented-control-track-bg)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-border-color": {
-      "value": "var(--ui-field-border-color)",
+      "value": "var(--ui-segmented-control-track-border-color)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-border-style": {
-      "value": "var(--ui-field-border-style)",
+      "value": "var(--ui-segmented-control-track-border-style)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-border-width": {
-      "value": "var(--ui-field-border-width)",
+      "value": "var(--ui-segmented-control-track-border-width)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-corner-shape": {
-      "value": "var(--ui-field-corner-shape)",
+      "value": "var(--ui-segmented-control-track-corner-shape)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-gap": {
-      "value": "var(--ui-field-gap)",
+      "value": "var(--ui-segmented-control-track-gap)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-p": {
-      "value": "var(--ui-field-inset-p)",
+      "value": "var(--ui-segmented-control-track-p)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-track-radius": {
-      "value": "var(--ui-field-radius)",
+      "value": "var(--ui-segmented-control-track-radius)",
       "file": "primitives/tabs/tabs.css"
     },
     "--ui-tabs-underline-color": {

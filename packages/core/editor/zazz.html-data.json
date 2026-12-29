@@ -87,6 +87,11 @@
       "attributes": []
     },
     {
+      "name": "ui-segmented-control",
+      "description": "Zazz segmented-control (tag form; the attribute form is data-ui=\"segmented-control\").",
+      "attributes": []
+    },
+    {
       "name": "ui-tabs",
       "description": "Zazz tabs (tag form; the attribute form is data-ui=\"tabs\").",
       "attributes": []
@@ -219,6 +224,9 @@
         },
         {
           "name": "scroll-fade"
+        },
+        {
+          "name": "segmented-control"
         },
         {
           "name": "select"
@@ -1633,6 +1641,18 @@
       "values": [
         {
           "name": "x"
+        }
+      ]
+    },
+    {
+      "name": "data-segmented-control-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "indicator"
+        },
+        {
+          "name": "label"
         }
       ]
     },
