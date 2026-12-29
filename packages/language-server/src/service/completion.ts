@@ -25,6 +25,7 @@ import {
   ATTRIBUTES,
   HEADERS,
   HOOKS,
+  hookDefault,
   IDENTITIES,
   PROPERTY_VALUES,
   TAGS,
@@ -252,8 +253,8 @@ function hooks(
     .map(([hook, { value, file }]) => ({
       label: hook,
       kind: "hook" as const,
-      detail: `hook · default ${value}`,
-      documentation: `Primitive hook declared in \`${file}\`. Default: \`${value}\`.`,
+      detail: `hook · default ${value === "initial" ? "unset" : value}`,
+      documentation: `Primitive hook declared in \`${file}\`. Default: ${hookDefault(value)}.`,
       ...name(hook),
       range,
       sortText: `3${hook}`,

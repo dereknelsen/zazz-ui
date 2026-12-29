@@ -34,7 +34,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(position-anchor|place-content|position-area|anchor-name|place-items|auto-cols|auto-rows|col-start|flex-wrap|grid-flow|isolation|row-start|col-span|position|row-span|col-end|display|justify|row-end|shrink|basis|items|order|band|flex|self)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(position-anchor|place-content|position-area|anchor-name|place-items|auto-cols|auto-rows|col-start|flex-wrap|grid-flow|isolation|row-start|col-span|position|row-span|col-end|display|justify|row-end|shrink|basis|items|order|band|flex|self)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -57,7 +57,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(template-cols|template-rows|grid-cols|grid-rows|grid-fit)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(template-cols|template-rows|grid-cols|grid-rows|grid-fit)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -80,7 +80,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(scroll-m|scroll-p|inset-x|inset-y|space-x|space-y|bottom|gap-x|gap-y|inset|right|left|gap|top|pb|pl|pr|pt|px|py|p)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(scroll-m|scroll-p|inset-x|inset-y|space-x|space-y|bottom|gap-x|gap-y|inset|right|left|gap|top|pb|pl|pr|pt|px|py|p)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -103,7 +103,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(mb|ml|mr|mt|mx|my|m)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(mb|ml|mr|mt|mx|my|m)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -126,7 +126,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(aspect|max-h|max-w|min-h|min-w|size|h|w)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(aspect|max-h|max-w|min-h|min-w|size|h|w)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -149,7 +149,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(text-decoration|text-transform|font-family|font-weight|font-style|line-clamp|text-align|whitespace|font-size|text-wrap|tracking|leading)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(text-decoration|text-transform|font-family|font-weight|font-style|line-clamp|text-align|whitespace|font-size|text-wrap|tracking|leading)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -172,7 +172,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(border-color|border-style|border-width|bg-linear|bg-radial|bg-alpha|bg-conic|bg-stops|border-b|border-l|border-r|border-t|border-x|border-y|divide-x|divide-y|bg-clip|border|divide|text|bg)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(border-color|border-style|border-width|bg-linear|bg-radial|bg-alpha|bg-conic|bg-stops|border-b|border-l|border-r|border-t|border-x|border-y|divide-x|divide-y|bg-clip|border|divide|text|bg)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -195,7 +195,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(transition-duration|ring-offset-color|transition-delay|backdrop-filter|shadow-angle|mask-linear|ring-offset|focus-ring|mask-stops|ring-color|transition|animation|elevation|mix-blend|translate|opacity|filter|rotate|shadow|scale|ring)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(transition-duration|ring-offset-color|transition-delay|backdrop-filter|shadow-angle|mask-linear|ring-offset|focus-ring|mask-stops|ring-color|transition|animation|elevation|mix-blend|translate|opacity|filter|rotate|shadow|scale|ring)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -218,7 +218,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(object-position|container-name|container-type|pointer-events|corner-shape|shadow-tint|object-fit|overflow-x|overflow-y|visibility|container|overflow|radius-b|radius-l|radius-r|radius-t|content|outline|cursor|radius|z)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(object-position|container-name|container-type|pointer-events|corner-shape|shadow-tint|object-fit|overflow-x|overflow-y|visibility|container|overflow|radius-b|radius-l|radius-r|radius-t|content|outline|cursor|radius|z)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"
@@ -241,7 +241,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(sr)(?:(--)(focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(sr)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"

@@ -11,11 +11,15 @@
     "Color & Backgrounds": {
       "--ui-checkbox-bg": "var(--ui-field-bg)",
       "--ui-checkbox-bg--checked": "var(--color-primary)",
+      "--ui-checkbox-bg--checked-active": "initial",
+      "--ui-checkbox-bg--checked-hover": "initial",
       "--ui-checkbox-glyph-color": "var(--color-primary-foreground)"
     },
     "Borders & Outlines": {
       "--ui-checkbox-border-color": "var(--ui-field-border-color)",
       "--ui-checkbox-border-color--checked": "var(--color-primary)",
+      "--ui-checkbox-border-color--checked-active": "initial",
+      "--ui-checkbox-border-color--checked-hover": "initial",
       "--ui-checkbox-border-color--hover": "var(--ui-field-border-color--hover)",
       "--ui-checkbox-border-style": "var(--ui-field-border-style)",
       "--ui-checkbox-border-width": "var(--ui-field-border-width)",

@@ -21,8 +21,10 @@ import {
   FONT_WEIGHT_NAMES,
   STUCK_STATE,
   STATES,
+  hasGroup,
   parseUtilityName,
   tiersOf,
+  type State,
   type Utility,
   type UtilityName,
 } from "../../base/utilities.ts";
@@ -112,7 +114,7 @@ export interface AuditNode {
 }
 
 export interface AuditContext {
-  /** State-bearing hooks per identity as `<utility>--<state>` (`bg--hover`). */
+  /** State-bearing hooks per identity as `<utility>--<state>` (`bg--hover`); see {@link stateHooks}. */
   hooks: Record<string, string[]>;
   /** Identity tokens the kit declares (`button`, `field-group`). */
   identities: readonly string[];
@@ -128,6 +130,35 @@ export interface AuditContext {
   blocks: Readonly<Record<string, readonly string[]>>;
   /** True when `value` is a color identifier (`red`, `currentcolor`); the browser asks `CSS.supports`. */
   isColor: (value: string) => boolean;
+}
+
+/** A state hook's identity, utility, and state. A `--checked-hover` hook counts under `checked`, the look it refines. */
+const STATE_HOOK =
+  /--ui-([a-z]+(?:-[a-z]+)*?)-([a-z-]+?)--(hover|active|current|focus-visible|focus-within|checked|open|disabled)(?:-(?:hover|active))?\b/g;
+
+/**
+ * The state-bearing hooks in `css`, per identity as `<utility>--<state>`. A hook
+ * left unset everywhere (`initial`, or an alias of one that is) has no look for a
+ * base utility to flatten, so it is not listed.
+ */
+export function stateHooks(css: string): Record<string, string[]> {
+  const values = new Map<string, string[]>();
+  for (const [, hook, value] of css.matchAll(/(--ui-[a-z0-9-]+)\s*:\s*([^;{}]*)/g)) {
+    values.set(hook!, [...(values.get(hook!) ?? []), value!.trim()]);
+  }
+  const unset = (hook: string, seen: readonly string[] = []): boolean =>
+    !!values.get(hook)?.every((value) => {
+      if (value === "initial") return true;
+      const alias = /^var\(\s*(--ui-[a-z0-9-]+)\s*\)$/.exec(value)?.[1];
+      return !!alias && !seen.includes(alias) && unset(alias, [...seen, hook]);
+    });
+  const hooks: Record<string, string[]> = {};
+  for (const [hook, identity, utility, state] of css.matchAll(STATE_HOOK)) {
+    if (unset(hook)) continue;
+    const list = (hooks[identity!] ??= []);
+    if (!list.includes(`${utility}--${state}`)) list.push(`${utility}--${state}`);
+  }
+  return hooks;
 }
 
 const UTILITY_BY_NAME = new Map<string, Utility>(
@@ -465,6 +496,13 @@ export function auditNode(node: AuditNode, context: AuditContext): Finding[] {
       warn(
         "group-needs-state",
         `\`${name}\` needs a state tier: group utilities take \`--group-${utility.name}--<state>\`.`,
+      );
+      continue;
+    }
+    if (parsed.group && parsed.tier && !hasGroup(parsed.tier as State)) {
+      warn(
+        "group-needs-state",
+        `\`${name}\` has no group form: the ${parsed.tier} state belongs to the control itself, so write \`--${utility.name}--${parsed.tier}\` on it.`,
       );
       continue;
     }

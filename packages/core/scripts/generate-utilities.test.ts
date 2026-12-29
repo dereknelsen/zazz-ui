@@ -295,7 +295,7 @@ describe("state tiers", () => {
     expect(squash(baseRule(OPACITY, STATES))).toBe(
       squash(`
         :where([style*="--opacity:"], [style*="--opacity--"], [style*="--group-opacity--"]) {
-          --_opacity-resolved: var(--_opacity-starting, var(--_opacity-disabled, var(--_opacity-active, var(--_opacity-focus-visible, var(--_opacity-focus-within, var(--_opacity-hover, var(--_opacity-checked, var(--_opacity-current, var(--_opacity-open, var(--_opacity-g-disabled, var(--_opacity-g-active, var(--_opacity-g-focus-visible, var(--_opacity-g-focus-within, var(--_opacity-g-hover, var(--_opacity-g-checked, var(--_opacity-g-current, var(--_opacity-g-open, var(--_opacity-stuck, var(--_opacity)))))))))))))))))));
+          --_opacity-resolved: var(--_opacity-starting, var(--_opacity-disabled, var(--_opacity-checked-active, var(--_opacity-active, var(--_opacity-focus-visible, var(--_opacity-focus-within, var(--_opacity-checked-hover, var(--_opacity-hover, var(--_opacity-checked, var(--_opacity-current, var(--_opacity-open, var(--_opacity-g-disabled, var(--_opacity-g-active, var(--_opacity-g-focus-visible, var(--_opacity-g-focus-within, var(--_opacity-g-hover, var(--_opacity-g-checked, var(--_opacity-g-current, var(--_opacity-g-open, var(--_opacity-stuck, var(--_opacity)))))))))))))))))))));
         }
         :where([style*="--opacity:"]) {
           --_opacity: var(--opacity);
@@ -303,6 +303,35 @@ describe("state tiers", () => {
         }
       `),
     );
+  });
+});
+
+describe("checked-hover and checked-active", () => {
+  const PAIR = ["checked-active", "checked-hover"];
+
+  it("tier the color and effects families only", () => {
+    for (const utility of UTILITIES) {
+      const taken = tiersOf(utility).filter((tier) => PAIR.includes(tier));
+      const paint = utility.family === "color" || utility.family === "effects";
+      const states = tiersOf(utility).includes("checked");
+      expect(taken, utility.name).toEqual(paint && states ? PAIR : []);
+    }
+  });
+
+  it("have no group form, and cost four substrings", () => {
+    const files = generate();
+    const css = [...files].filter(([name]) => name.endsWith(".css")).map(([, text]) => text);
+    const all = css.join("\n");
+    expect(all).not.toMatch(/--group-[a-z-]+--checked-(?:hover|active)/);
+    expect(all).not.toMatch(/-g-checked-(?:hover|active)/);
+    expect(all.match(/\[style\*="[^"]*--checked-(?:hover|active)[^"]*"\]/g)).toHaveLength(4);
+    expect(files.get("_utilities-tier-checked-hover.css")).toContain("@media (hover: hover)");
+  });
+
+  it("no tier's gate matches inside another tier's utility", () => {
+    for (const tier of STATES)
+      for (const other of STATES)
+        if (tier !== other) expect(`--bg--${other}: red`).not.toContain(`--${tier}:`);
   });
 });
 

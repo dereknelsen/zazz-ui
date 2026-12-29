@@ -23,6 +23,11 @@ describe("primitiveApi", () => {
     expect(api.summary).toMatch(/^button\.css/);
   });
 
+  it("gives a hook that ships unset no default", () => {
+    const hook = primitiveApi("button").hooks.find((h) => h.name === "--ui-button-bg--current");
+    expect(hook).toEqual({ name: "--ui-button-bg--current", state: "current" });
+  });
+
   it("includes tag forms, slots, states, config, behavior, and events for a scripted primitive", () => {
     const api = primitiveApi("command");
     expect(api.tags).toEqual(["ui-command"]);

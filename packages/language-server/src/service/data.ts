@@ -51,6 +51,10 @@ export const IDENTITIES = languageData.identities as Record<
 export const TAG_PRIMITIVES = languageData.tags as Record<string, string>;
 export const HEADERS = languageData.primitives as Record<string, HeaderData>;
 export const HOOKS = languageData.hooks as Record<string, { value: string; file: string }>;
+
+/** A hook's default as Markdown; one declared `initial` ships unset and falls through until it is set. */
+export const hookDefault = (value: string): string =>
+  value === "initial" ? "unset" : `\`${value}\``;
 export const TOKENS = languageData.tokens as Record<string, TokenData>;
 
 /** One line for a token's value: its rem range, its light / dark literals, or as written. */

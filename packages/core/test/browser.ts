@@ -103,6 +103,19 @@ export async function tabTo(el: HTMLElement): Promise<void> {
   await settled(el);
 }
 
+/**
+ * Moves the pointer to the page's bottom corner. It stays where the last test left it,
+ * so a test that reads resting styles parks it first.
+ */
+export async function parkPointer(): Promise<void> {
+  const spot = document.createElement("div");
+  spot.style.cssText = "position: fixed; inset: auto 0 0 auto; inline-size: 2px; block-size: 2px";
+  document.body.append(spot);
+  await userEvent.hover(spot);
+  spot.remove();
+  await frame();
+}
+
 /** Two animation frames: enough for a viewport change or pointer event to settle. */
 export async function frame(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(resolve));

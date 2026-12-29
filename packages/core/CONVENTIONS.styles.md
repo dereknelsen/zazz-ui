@@ -313,9 +313,10 @@ this?" decides between the first two kinds; a role word never appears outside `-
   (`--ui-card-bg` / `--ui-card-text`); a theme role's text color is `-foreground`, paired with
   the role (`--color-card` / `--color-card-foreground`). Never `-fg`, and never `-foreground`
   on a hook: a part's tint is `-color` (`--ui-checkbox-glyph-color`, `--ui-radio-dot-color`).
-- `--ui-{component}-{utility}--{state}`: a **double dash** before one of the seven states
-  (`disabled`, `active`, `focus-visible`, `focus-within`, `hover`, `checked`, `open`):
-  `--ui-button-bg--hover`, `--ui-field-bg--focus-within`, `--ui-button-bg--active`.
+- `--ui-{component}-{utility}--{state}`: a **double dash** before one of the ten states
+  (`disabled`, `checked-active`, `active`, `focus-visible`, `focus-within`, `checked-hover`,
+  `hover`, `checked`, `current`, `open`): `--ui-button-bg--hover`,
+  `--ui-field-bg--focus-within`, `--ui-checkbox-bg--checked-hover`, `--ui-button-bg--current`.
 - Theme colors are read through the `--color-*` aliases (`var(--color-primary)`), never a
   bare Shadcn role: `--ring` and friends are utility names and registered non-inheriting.
 - **A hook with no utility behind it uses the full _logical_ property name, never an
@@ -438,6 +439,60 @@ because the resolver wins in every state; and a hook that is read on a _descenda
 hook, so presets set the hook there rather than a private. Hover rules sit behind
 `@media (hover: hover)`, and every ring-bearing primitive publishes its ring to `--_focus-shadow`
 so a `--shadow` or `--ring` utility composes with it instead of replacing it.
+
+### Optional state hooks
+
+A state the kit leaves alone still gets a hook, so a theme can use it: declare the hook
+`initial` on `:root`. It is then listed (the docs table and the editor show it as unset) but
+guaranteed-invalid, so every `var()` that reads it falls through. Only setting the hook
+changes a look.
+
+The state rule writes the state's private from the hook, and the resting rule reads that
+private **ahead of the variant's**. A theme that sets the hook therefore reaches every variant,
+and an unset one falls through to whatever the element looked like before, whether that is
+another state, a variant, or the disabled look:
+
+```css
+@layer variables {
+  :root {
+    --ui-button-bg--current: initial;
+    --ui-button-bg--focus-visible: initial;
+  }
+}
+
+@layer ui.components {
+  :where([data-ui~="button"]) {
+    background-color: var(
+      --_bg-resolved,
+      var(
+        --_button-bg--focus-visible,
+        var(--_button-bg--current, var(--_button-bg, var(--ui-button-bg)))
+      )
+    );
+  }
+
+  :where([data-ui~="button"])[aria-current]:not([aria-current="false"]) {
+    --_button-bg--current: var(--ui-button-bg--current);
+  }
+
+  :where([data-ui~="button"]):focus-visible:not(:disabled, [aria-disabled="true"]) {
+    --_button-bg--focus-visible: var(--ui-button-bg--focus-visible);
+  }
+}
+```
+
+- **Never declare the property in the state rule.** `:focus-visible { background-color: … }` would
+  have to repeat every look the element can already have, and it would flatten the one it misses.
+- **Order**, highest first: `active`, `hover`, `focus-visible`, `current`, then the variant.
+  Hover and active stay ordinary rules, so they beat both.
+- **Register the private** like a variant private, so a state never leaks into a nested primitive.
+- **Never alias an optional hook to its resting one on `:root`** (`--ui-x-bg--checked-hover:
+  var(--ui-x-bg--checked)`): the alias resolves on `:root`, so it would ignore a
+  `--ui-x-bg--checked` set on a subtree. Use `initial` and let the rule fall through. An alias to
+  another primitive's optional hook (`--ui-toggle-bg--focus-visible` to the button's) is unset
+  too until that hook is set.
+- When nothing is set below the component layer and there is no resting chain to join
+  (`link` has no color of its own), end the chain in `revert-layer`.
 
 ### The three override surfaces (the hooks)
 

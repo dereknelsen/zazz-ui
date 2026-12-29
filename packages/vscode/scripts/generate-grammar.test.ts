@@ -48,6 +48,9 @@ describe("injection grammar", () => {
       px: "support.type.property-name.css.zazz.utility.spacing",
       md: "entity.other.attribute-name.pseudo-class.css.zazz.tier",
     });
+    expect(scopes("--bg--checked-hover: red", style)).toMatchObject({
+      "checked-hover": "entity.other.attribute-name.pseudo-class.css.zazz.tier",
+    });
     expect(scopes("--group-bg--hover: red", style)).toMatchObject({
       "group-": "storage.modifier.group.zazz",
       bg: "support.type.property-name.css.zazz.utility.color",

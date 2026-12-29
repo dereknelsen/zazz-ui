@@ -15,12 +15,16 @@
     --ui-radio-size: calc(var(--spacing) * 4.5);
     --ui-radio-bg: var(--ui-field-bg);
     --ui-radio-bg--checked: var(--color-primary);
+    --ui-radio-bg--checked-hover: initial;
+    --ui-radio-bg--checked-active: initial;
     --ui-radio-dot-color: var(--color-primary-foreground);
     --ui-radio-border-width: var(--ui-field-border-width);
     --ui-radio-border-style: var(--ui-field-border-style);
     --ui-radio-border-color: var(--ui-field-border-color);
     --ui-radio-border-color--hover: var(--ui-field-border-color--hover);
     --ui-radio-border-color--checked: var(--ui-field-border-color--hover);
+    --ui-radio-border-color--checked-hover: initial;
+    --ui-radio-border-color--checked-active: initial;
     --ui-radio-radius: var(--radius-full);
     --ui-radio-corner-shape: round;
     --ui-radio-dot-size: calc(var(--ui-radio-size) * 0.85);
@@ -33,6 +37,27 @@
       #0000 calc(100% + 0.5px)
     );
   }
+}
+
+/* the hovered and pressed checked looks, written by their state rules */
+@property --_radio-bg--checked-hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_radio-bg--checked-active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_radio-border-color--checked-hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_radio-border-color--checked-active {
+  syntax: "*";
+  inherits: false;
 }
 
 @layer ui.components {
@@ -116,9 +141,32 @@
   }
 
   :where([data-ui~="radio"]):checked {
-    background-color: var(--_bg-resolved, var(--ui-radio-bg--checked));
-    border-color: var(--_border-color-resolved, var(--ui-radio-border-color--checked));
+    background-color: var(
+      --_bg-resolved,
+      var(--_radio-bg--checked-active, var(--_radio-bg--checked-hover, var(--ui-radio-bg--checked)))
+    );
+    border-color: var(
+      --_border-color-resolved,
+      var(
+        --_radio-border-color--checked-active,
+        var(--_radio-border-color--checked-hover, var(--ui-radio-border-color--checked))
+      )
+    );
     color: var(--ui-radio-dot-color);
+  }
+
+  /* These ship unset, so hovering or pressing a checked radio keeps the checked look
+     (the --hover border above loses to it) until a theme sets them */
+  @media (hover: hover) {
+    :where([data-ui~="radio"]):checked:hover:not(:disabled) {
+      --_radio-bg--checked-hover: var(--ui-radio-bg--checked-hover);
+      --_radio-border-color--checked-hover: var(--ui-radio-border-color--checked-hover);
+    }
+  }
+
+  :where([data-ui~="radio"]):checked:active:not(:disabled) {
+    --_radio-bg--checked-active: var(--ui-radio-bg--checked-active);
+    --_radio-border-color--checked-active: var(--ui-radio-border-color--checked-active);
   }
 
   /* masked ::before dot painted in currentColor; the :where() closes before

@@ -14,11 +14,15 @@
     "Color & Backgrounds": {
       "--ui-radio-bg": "var(--ui-field-bg)",
       "--ui-radio-bg--checked": "var(--color-primary)",
+      "--ui-radio-bg--checked-active": "initial",
+      "--ui-radio-bg--checked-hover": "initial",
       "--ui-radio-dot-color": "var(--color-primary-foreground)"
     },
     "Borders & Outlines": {
       "--ui-radio-border-color": "var(--ui-field-border-color)",
       "--ui-radio-border-color--checked": "var(--ui-field-border-color--hover)",
+      "--ui-radio-border-color--checked-active": "initial",
+      "--ui-radio-border-color--checked-hover": "initial",
       "--ui-radio-border-color--hover": "var(--ui-field-border-color--hover)",
       "--ui-radio-border-style": "var(--ui-field-border-style)",
       "--ui-radio-border-width": "var(--ui-field-border-width)",

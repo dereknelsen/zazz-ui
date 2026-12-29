@@ -93,6 +93,13 @@ describe("hover", () => {
     expect(markdown).not.toContain("box-shadow");
   });
 
+  it("calls a hook that ships unset unset", () => {
+    const { parsed, offset } = cursor(
+      `<a href="#" data-ui="button" style="--ui-button-bg--cur|rent: red">a</a>`,
+    );
+    expect(hover(parsed, offset)!.markdown).toMatch(/Default: unset/);
+  });
+
   it("describes group and starting states", () => {
     const group = cursor(`<p style="--opacity: 1; --group-opa|city--hover: 0.5">a</p>`);
     expect(hover(group.parsed, group.offset)!.markdown).toMatch(/ancestor .*group.*:hover/);

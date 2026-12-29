@@ -1883,6 +1883,18 @@
       ]
     },
     {
+      "name": "data-toggle-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "checked"
+        },
+        {
+          "name": "unchecked"
+        }
+      ]
+    },
+    {
       "name": "data-toggle-variant",
       "description": "Preset or config of the toggle primitive.",
       "values": [

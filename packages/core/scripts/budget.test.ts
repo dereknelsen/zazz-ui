@@ -71,11 +71,12 @@ describe("utilities layer budget", { timeout: 20_000 }, () => {
     // 1,393 without the tiers that had no use (2026-11-13): breakpoints on --isolation,
     // --font-family, --font-style, and --container-name, and the group gate on --shadow-angle;
     // the limit lowered again. 1,383 with --scroll-m and --scroll-p (2026-12-03; shorthands only,
-    // no sides or `auto`, which would cost ~16 substrings each).
+    // no sides or `auto`, which would cost ~16 substrings each). 1,387 with --checked-hover and
+    // --checked-active (2026-12-29): a setter and a `--bg: none` rule each, and no group form.
     expect(substrings).toBeLessThanOrEqual(1393);
   });
 
-  it("claim 15 (ratchet): the generated layer stays under 26.5 KB with Brotli", () => {
+  it("claim 15 (ratchet): the generated layer stays under 27.5 KB with Brotli", () => {
     const raw = Buffer.byteLength(all);
     const compressed = brotli(all);
     console.log(`utilities layer bytes: raw ${raw}, brotli ${compressed}`);
@@ -101,6 +102,9 @@ describe("utilities layer budget", { timeout: 20_000 }, () => {
     // joins the --position tier-only exclusions; limit raised to 27 KB.
     // 25.9 KB without the tiers that had no use (2026-11-13): the breakpoints above, states on
     // --shadow-angle, and --starting on twelve utilities where an entry value has no use; limit 26.5 KB.
-    expect(compressed).toBeLessThan(26.5 * 1024);
+    // 27.2 KB with --checked-hover and --checked-active on the color and effects families
+    // (2026-12-29; 26.2 KB before): almost all of it is the names of 30 utilities in two tiers,
+    // since the pair has no group form and costs four substrings. Limit raised to 27.5 KB.
+    expect(compressed).toBeLessThan(27.5 * 1024);
   });
 });

@@ -6,8 +6,8 @@
  * every step is one a reader can see. Disabled looks the same on both.
  */
 
-import { describe, expect, it } from "vite-plus/test";
-import { mount, style, useKit } from "../../../test/browser.ts";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { mount, parkPointer, style, tabTo, useKit } from "../../../test/browser.ts";
 
 const VARIANTS = [
   "default",
@@ -91,6 +91,7 @@ function mountPair(theme: string, variant: string) {
 
 describe("button and badge states", () => {
   useKit();
+  beforeEach(parkPointer);
 
   for (const theme of THEMES) {
     it.each(VARIANTS)(`%s resolves the same on both in every state (${theme})`, (variant) => {
@@ -155,6 +156,33 @@ describe("button and badge states", () => {
       expect(style(badge, property), property).toBe(style(button, property));
     }
   });
+
+  it.each(["default", "primary", "ghost"])(
+    "a %s badge takes its focus-visible hooks as a button does, and only when interactive",
+    async (variant) => {
+      const hooks = (name: string) =>
+        `--ui-${name}-bg--focus-visible: rgb(1, 1, 1); --ui-${name}-text--focus-visible: rgb(2, 2, 2); --ui-${name}-border-color--focus-visible: rgb(3, 3, 3); transition: none`;
+      const root = mount(`<div>
+        <a href="#x" data-ui="button" data-button-variant="${variant}" style="${hooks("button")}">b</a>
+        <a href="#x" data-ui="badge" data-badge-variant="${variant}" style="${hooks("badge")}">b</a>
+        <a href="#x" data-ui="badge" data-badge-variant="${variant}" style="transition: none" data-unset>b</a>
+        <span tabindex="0" data-ui="badge" data-badge-variant="${variant}" style="${hooks("badge")}">b</span>
+      </div>`);
+      const colors = (el: Element) =>
+        ["background-color", "color", "border-block-start-color"].map((name) => style(el, name));
+      const [button, badge, unset, text] = [...root.children] as HTMLElement[];
+      const rest = colors(unset!);
+      expect(colors(badge!)).toEqual(rest);
+      await tabTo(button!);
+      expect(colors(button!)).toEqual(["rgb(1, 1, 1)", "rgb(2, 2, 2)", "rgb(3, 3, 3)"]);
+      badge!.focus();
+      expect(colors(badge!)).toEqual(["rgb(1, 1, 1)", "rgb(2, 2, 2)", "rgb(3, 3, 3)"]);
+      unset!.focus();
+      expect(colors(unset!)).toEqual(rest);
+      text!.focus();
+      expect(colors(text!)).toEqual(rest);
+    },
+  );
 
   it("an outline badge is see-through at rest and keeps its border", () => {
     const root = mount(`<a href="#x" data-ui="badge" data-badge-variant="outline">b</a>`);

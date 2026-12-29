@@ -1,17 +1,26 @@
 /**
  * link.css: Link ([data-ui~="link"])
  *
- * @layer      components
- * @requires   _layers.css, _variables.css
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _properties.css (--_text-resolved)
  * @uses       oklch(from currentColor …): the hover underline fades with the text color
  * @uses       Decoration tokens: consumes --decoration-thickness, --decoration-offset,
  *             and the default transition tokens from _variables.css
+ * @tokens     --ui-link-text--current (@layer variables): the text color of a link to the
+ *             page being viewed ([aria-current]). Unset, the link keeps its color
  */
+
+@layer variables {
+  :root {
+    --ui-link-text--current: initial;
+  }
+}
 
 @layer ui.components {
   /* ===========================================================================
   LINK: the underline prose gives its anchors, for a link outside prose
-  - The color is the surrounding text's; set it with the --text utility.
+  - The color is the surrounding text's; set it with the --text utility, or
+    --ui-link-text--current for a link to the page being viewed.
   =========================================================================== */
 
   :where([data-ui~="link"]) {
@@ -20,6 +29,11 @@
     text-underline-offset: var(--decoration-offset);
     transition: text-decoration-color var(--default-transition-duration)
       var(--default-transition-timing-function);
+  }
+
+  /* unset, revert-layer hands the color back to whatever set it below this layer */
+  :where([data-ui~="link"][aria-current]:not([aria-current="false"])) {
+    color: var(--_text-resolved, var(--ui-link-text--current, revert-layer));
   }
 
   :where([data-ui~="link"]:hover) {

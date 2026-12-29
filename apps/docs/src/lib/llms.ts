@@ -76,7 +76,7 @@ function hooksMarkdown(name: string): string {
   if (api.hooks.length === 0) return "No hooks: this primitive has no stylesheet of its own.";
   return table(
     ["Hook", "Default", "State"],
-    api.hooks.map((h) => [`\`${h.name}\``, `\`${h.value}\``, h.state ?? "—"]),
+    api.hooks.map((h) => [`\`${h.name}\``, h.value ? `\`${h.value}\`` : "Unset", h.state ?? "—"]),
   );
 }
 
