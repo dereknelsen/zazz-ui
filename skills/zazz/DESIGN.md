@@ -443,13 +443,17 @@ Native `<dialog data-ui="dialog">` via Invoker Commands API. `--color-card` surf
 
 A bottom sheet on the same `<dialog>`, rising from the bottom edge with only its top corners rounded and a short grab handle. It follows the finger 1:1 and settles with the dialog's easing. Snap points (`data-drawer-snap`) give it a peek height and a full height. A drawer stacked over another scales the one behind back, and wrapping the page in `<ui-drawer-indent>` gives the iOS sheet look where the page recedes. Use it for mobile filters, pickers, and short forms. On desktop, keep a dialog (`data-ui="dialog drawer"` does both).
 
+### Sheet
+
+A dialog against one side of the screen (`data-ui="dialog sheet"`, `data-sheet-side`, right by default), for filters, settings, or a cart beside the page. `--shadow-lg`, rounded only on the edge that faces the page. It keeps its side on a phone and leaves a strip of the page in view unless `data-sheet-size="full"`. It isn't dragged; that's the drawer.
+
 ### Menu & Navigation Menu
 
 Popover API + CSS anchor positioning. Native light-dismiss. Menu items are `data-ui="button" data-button-variant="ghost"`. Navigation menu supports mega-panels with a `data-navigation-menu-slot="viewport"` grid and rich `data-navigation-menu-slot="link"` rows (title + description); featured panels are built from utilities (`--bg: var(--color-muted); --radius: 1.5; --p: 4`) plus a `text-eyebrow`.
 
 ### Tabs
 
-CSS-first grouped radio inputs wrapped in `<ui-tabs>`. Segmented control with a sliding muted pill indicator. Panel order must match radio order. The element adds orientation-aware arrow keys, Home/End, and wrap-around; radios still work without JS.
+CSS-first grouped radio inputs wrapped in `<ui-tabs>`, on a track with a sliding muted pill indicator. The track hooks follow `<ui-segmented-control>`, the same look for a value with no panels, so `--ui-segmented-control-*` restyles both. Panel order must match radio order. The element adds orientation-aware arrow keys, Home/End, and wrap-around; radios still work without JS.
 
 ### Cards
 
@@ -459,7 +463,7 @@ CSS-first grouped radio inputs wrapped in `<ui-tabs>`. Segmented control with a 
 
 ### Forms
 
-Shared `--ui-field-*` hooks unify `input`, `textarea`, `select`, `input-group`, and `password-group` — and feed the defaults for button/toggle/tabs metrics, checkbox/radio surface+border, and badge border/ring, so grouped controls read as one family. Tracks share `--ui-field-track-*` (height, background, border, radius, corner shape, `-fill-bg`): the slider, progress, and meter read it, and `--track-h-coefficient` scales every track's height. Validation via `:user-invalid` (surfaces after blur/submit, never while typing). `data-ui="field"` wrapper (`data-field-slot`: label, description, hint, error). Password visibility uses `<ui-password>` around `data-ui="password-group"`; checkbox, switch, and radio are restyled native inputs.
+Shared `--ui-field-*` hooks unify `input`, `textarea`, `select`, `input-group`, and `password-group` — and feed the defaults for button/toggle/tabs metrics, checkbox/radio surface+border, and badge border/ring, so grouped controls read as one family. Tracks share `--ui-field-track-*` (height, background, border, radius, corner shape, `-fill-bg`): the slider, progress, and meter read it, and `--track-h-coefficient` scales every track's height. Validation via `:user-invalid` (surfaces after blur/submit, never while typing). `data-ui="field"` wrapper (`data-field-slot`: label, value, description, hint, error). Password visibility uses `<ui-password>` around `data-ui="password-group"`; checkbox, switch, and radio are restyled native inputs.
 
 ---
 

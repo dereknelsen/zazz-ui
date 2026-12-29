@@ -254,7 +254,8 @@ side at a breakpoint). `--cursor`, `--pointer-events` (takes breakpoint tiers), 
 
 Color utilities also take breakpoint tiers (`--bg--md: var(--color-muted)`; a state still beats
 them). Color and effects utilities take state tiers: `hover active focus-visible focus-within disabled open
-checked current starting` (`current` is `[aria-current]`, not `"false"`), e.g. `--text: var(--color-muted-foreground); --text--hover: var(--color-foreground)`.
+checked current starting checked-hover checked-active` (`current` is `[aria-current]`, not `"false"`; the last two
+match an element that is itself checked, have no group form, and don't fire on a toggle), e.g. `--text: var(--color-muted-foreground); --text--hover: var(--color-foreground)`.
 Group tiers react to an ancestor with `data-ui="group"`:
 `--opacity: 1; --group-opacity--hover: 0.85`. On a primitive, prefer the state hook
 (`--ui-button-bg--hover`) so its own states stay intact.
@@ -269,7 +270,9 @@ padding, sizing and `--aspect`, `--text`, `--bg` (+ `--bg-alpha`), the border lo
 
 `--<utility>--starting` is the `@starting-style` value: an element starts there when it first
 renders or leaves `display: none`, and a `--transition` animates it in; e.g.
-`--opacity--starting: 0; --opacity: 1; --transition: opacity 0.3s` fades in. No group form.
+`--opacity--starting: 0; --opacity: 1; --transition: opacity 0.3s` fades in. No group form, and none
+needed: a child also starts there when its group, popover, or dialog opens, so stagger children with
+`--transition-delay`.
 No starting tier where an entry value has no use: the `--transition*` and anchor utilities,
 `--animation`, `--text-wrap`, `--text-decoration`, `--border-style`, `--mix-blend`, `--z`.
 

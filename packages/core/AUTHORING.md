@@ -11,7 +11,7 @@ Zazz markup needs no classes. Every styling decision is one of four things:
 | **Slot**: a part inside it  | `data-<identity>-slot`         | `<header data-dialog-slot="header">`                     |
 | **Utility**: one value      | `style="--<utility>: <value>"` | `style="--px: 6; --bg: var(--color-muted)"`              |
 
-State tokens (`data-<identity>-state="active open"`) are written by the kit's scripts. Read them in selectors; never author them.
+State tokens (`data-<identity>-state="active open"`) are written by the kit's scripts. Read them in selectors; never author them. The one exception is the look-only [preview form](#previews-in-a-page-editor) of a dialog or popover.
 
 ## Identity
 
@@ -25,10 +25,31 @@ State tokens (`data-<identity>-state="active open"`) are written by the kit's sc
 ## Presets and slots
 
 - A preset attribute only works on an element whose `data-ui` carries that identity (or the matching `ui-*` tag). `data-button-variant` on a bare `<button>` does nothing.
-- Four primitives are native or attribute-based instead of a `data-ui` token: popovers are any `[popover]` element (`data-popover-side`, `data-popover-align`), typography roles are the values of `data-font`, reveal animations are the attributes `data-reveal` / `data-reveal-each` themselves, and `data-transition-layer` names view-transition groups.
+- Four primitives are native or attribute-based instead of a `data-ui` token: popovers are any `[popover]` element (`data-popover-side`, `data-popover-align`; `data-ui="popover"` is only for [previews](#previews-in-a-page-editor)), typography roles are the values of `data-font`, reveal animations are the attributes `data-reveal` / `data-reveal-each` themselves, and `data-transition-layer` names view-transition groups.
 - Slots sit on children, inside the identity: `<div data-ui="dialog"><header data-dialog-slot="header">`.
 - One exception: a button that fires a primitive's custom command carries that primitive's attributes. `<button commandfor="toasts" command="--toast" data-toaster-title="Saved">` works because the toaster reads them off the button.
 - Copy the real fragment for a primitive from `src/primitives/<name>/<name>.html` and adapt it. Do not reconstruct a primitive's anatomy from memory.
+
+### Choosing between similar primitives
+
+- **Sheet, drawer, or mobile menu.** `data-ui="dialog sheet"` is a dialog on one side of the screen (`data-sheet-side`), for filters, settings, or a cart. `data-ui="drawer"` rises from the bottom and is dragged away. `data-ui="dialog mobile-menu"` is a site's navigation on a phone.
+- **Segmented control, toggle group, or tabs.** `<ui-segmented-control>` holds one value from a few radios, and one is always on. `<ui-toggle-group>` joins separate toggles, and any number can be on. `<ui-tabs>` shows and hides panels.
+
+### Details that are easy to miss
+
+- **Icon toggle:** one fixed `aria-label` on the input. The checked state already says on or off, so the name must not change with it, even when `data-toggle-slot="checked"` and `"unchecked"` swap the icon.
+- **Two-handle `<ui-slider>`:** an `aria-label` and a `name` on each input, and a name on the group. Keyboard and forms work without the script; the fill and the rule that stops the handles crossing need it.
+- **`<ui-embed>`:** a `title` on the `iframe`. The `cover` is a real link to the same content.
+- **`data-ui="rich-text"`:** `aria-labelledby` on the content slot, since a `<label>` can't point at a `contenteditable`. Invalid is `aria-invalid="true"` there, which also shows the field's error text. It is styles only, so bring an editor.
+- **`<ui-code-block>`:** the `idle` slot names the copy button, which works only in the tag form and over HTTPS. It has no highlighter.
+- **`data-ui="list"`** with `data-list-marker="none"`: add `role="list"`, or Safari stops announcing a list.
+- **`<ui-combobox>`:** `required` goes on the visible input and follows the selection.
+
+### Previews in a page editor
+
+A page editor can't open a real dialog or popover on its canvas, so both have a look-only form on a plain element (ADR-0020). `data-ui="dialog" data-dialog-state="open"` draws the dialog, `data-ui="dialog-backdrop" data-dialog-state="open"` before it draws the backdrop, and `data-ui="popover" data-popover-state="open"` stands in for the `popover` attribute on a popover or a panel slot. Any other state hides it.
+
+Never publish one. It has no focus trap, Escape, or top layer. The kit doesn't position it, so give the canvas `--position: relative; --display: flex; --overflow: clip` and a height. `--open` tiers don't react to it.
 
 ## Style utilities
 
@@ -48,14 +69,16 @@ State tokens (`data-<identity>-state="active open"`) are written by the kit's sc
 
 `--<utility>--<breakpoint>` or `--<utility>--<state>`, joined with a double hyphen.
 
-| Modifier    | Values                                                                            | Families                                                                                                                                                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Breakpoint  | `sm md lg xl 2xl` (nearest container's width in `rem`, mobile first)              | flow, grid, spacing, margin, sizing, typography, color, plus `--transition-duration`, `--transition-delay`, `--animation`, `--sr`, the `--container` utilities, the `--ring*` utilities, `--focus-ring`, `--shadow-angle`, `--elevation`, `--radius`, and `--radius-t/-b/-l/-r` |
-| State       | `hover active focus-visible focus-within disabled open checked current`           | color, effects (`--bg`, `--text`, `--opacity`, `--shadow`, `--elevation`, `--filter`, `--animation`…), `--radius`, and `--text-wrap`                                                                                                                                            |
-| Group state | `--group-<utility>--hover` reacts to a `data-ui="group"` or `<ui-group>` ancestor | color, effects                                                                                                                                                                                                                                                                  |
-| Starting    | `--<utility>--starting`: the value a `--transition` animates from                 | color, effects                                                                                                                                                                                                                                                                  |
-| Stuck       | `--<utility>--stuck` inside a sticky element (experimental)                       | color, effects                                                                                                                                                                                                                                                                  |
-| Pseudo      | `--before-<utility>`, `--after-<utility>`, plus `--before-content: ''`            | sizing, spacing (padding, inset), position, display, z, color, `--radius`, opacity, `--filter`, `--backdrop-filter`, `--mix-blend`, transforms, transition (and its duration and delay), font-size/weight                                                                       |
+| Modifier    | Values                                                                                                                                 | Families                                                                                                                                                                                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Breakpoint  | `sm md lg xl 2xl` (nearest container's width in `rem`, mobile first)                                                                   | flow, grid, spacing, margin, sizing, typography, color, plus `--transition-duration`, `--transition-delay`, `--animation`, `--sr`, the `--container` utilities, the `--ring*` utilities, `--focus-ring`, `--shadow-angle`, `--elevation`, `--radius`, and `--radius-t/-b/-l/-r` |
+| State       | `hover active focus-visible focus-within disabled open checked current`, plus `checked-hover checked-active` on color and effects only | color, effects (`--bg`, `--text`, `--opacity`, `--shadow`, `--elevation`, `--filter`, `--animation`…), `--radius`, and `--text-wrap`                                                                                                                                            |
+| Group state | `--group-<utility>--hover` reacts to a `data-ui="group"` or `<ui-group>` ancestor                                                      | color, effects                                                                                                                                                                                                                                                                  |
+| Starting    | `--<utility>--starting`: the value a `--transition` animates from                                                                      | color, effects                                                                                                                                                                                                                                                                  |
+| Stuck       | `--<utility>--stuck` inside a sticky element (experimental)                                                                            | color, effects                                                                                                                                                                                                                                                                  |
+| Pseudo      | `--before-<utility>`, `--after-<utility>`, plus `--before-content: ''`                                                                 | sizing, spacing (padding, inset), position, display, z, color, `--radius`, opacity, `--filter`, `--backdrop-filter`, `--mix-blend`, transforms, transition (and its duration and delay), font-size/weight                                                                       |
+
+`--checked-hover` and `--checked-active` apply while the element itself is checked and hovered or pressed. They have no `--group-*` form and don't fire on a toggle, whose state is on its input; use the toggle's hooks (`--ui-toggle-bg--checked-hover`).
 
 A few utilities break the family rule. `--divide`, `--divide-x`, and `--divide-y` sit in the color family but take breakpoints only, so `--divide-y--hover` does nothing. `--text-wrap` sits in typography but takes states as well. Four utilities take no tiers at all: `--isolation`, `--font-family`, `--font-style`, and `--container-name`. `--border-style` takes states but no breakpoints (a border that comes and goes by width changes its width: `--border--md: 0`), and `--shadow-angle` takes breakpoints but no states (`--shadow--hover` or `--elevation--hover` changes one element's shadow). There is no `--starting` tier where an entry value has no use: on a property that is discrete or not animatable (`--transition`, `--transition-duration`, `--transition-delay`, `--animation`, `--anchor-name`, `--position-anchor`, `--position-area`, `--text-wrap`, `--text-decoration`, `--border-style`, `--mix-blend`), and on `--z`.
 
@@ -90,6 +113,8 @@ A few utilities break the family rule. `--divide`, `--divide-x`, and `--divide-y
 </div>
 ```
 
+The start applies whenever something around the element opens, too. A child with `--opacity--starting: 0` animates in each time its group, popover, or dialog leaves `display: none`, and a longer `--transition-delay` on each child staggers them.
+
 **Stuck (experimental).** `--<utility>--stuck` applies while the nearest sticky ancestor is stuck: the sticky element (`--position: sticky`, or raw `position: sticky`) is the container, and `--stuck-state` on it names the side to track (`top right bottom left block-start block-end inline-start inline-end`; default `top`). A container query never matches the container itself, so put the `--*--stuck` utilities on a **child** of the sticky element. It ranks below every other state (`--bg--hover` beats `--bg--stuck`), has no `--group-*` form, and `--stuck-state` takes no tiers: switch `--position` at a breakpoint to drop the state there. Chromium evaluates it natively (container scroll-state queries); elsewhere `index.js` loads a small polyfill (`base/scroll-state.js`) that writes the stuck sides to the container's `data-ui-stuck`, so markup does not change.
 
 ```html
@@ -114,7 +139,7 @@ Rules that bite:
 
 ## Theming primitives: hooks
 
-Every primitive reads `--ui-<identity>-<utility>` hooks that inherit and keep the primitive's own states. Where a primitive has a state, it also reads a state hook such as `--ui-button-bg--hover`; the editor lists exactly which hooks each primitive declares.
+Every primitive reads `--ui-<identity>-<utility>` hooks that inherit and keep the primitive's own states. Where a primitive has a state, it also reads a state hook such as `--ui-button-bg--hover`; the editor lists exactly which hooks each primitive declares. Some state hooks ship unset (`--ui-button-bg--current`, the `--focus-visible` ones, a link card's `--hover`), and the element keeps its usual look until you set one.
 
 ```html
 <nav style="--ui-button-px: 2; --ui-button-bg--hover: var(--color-muted)">
@@ -147,7 +172,7 @@ Size is not an instance change. Buttons and toggles have the default size and `i
 
 Pages navigate normally by default, with no transition. To animate full loads, add `@view-transition { navigation: auto; }` to the site's own CSS; `_view-transitions.css` styles it. To keep state across pages (a toast stack, a playing video, an open mini-cart), opt in with `<html data-navigation="swap">` on every page that should swap. A navigation between two opted-in pages replaces the whole `<body>` in place, except elements marked `data-navigation-persist="<id>"` that both pages contain: those keep their live DOM, state, and scroll offsets, and their links take `aria-current` from the new page. Nothing else persists, so headers and footers come from the new page unless marked. The window scrolls to the top (or the target) instantly; back and forward restore it.
 
-A region whose content depends on the page, such as a section sidebar, should not persist: add `data-navigation-persist-mode="scroll"` beside its `data-navigation-persist="<id>"`. It renders from the new page and keeps only its scroll offset. Style current-page links with the `current` state (`aria-current`), so a persisted header updates too: `aria-current="page"` with `--bg: transparent; --bg--current: var(--color-muted)` on the link.
+A region whose content depends on the page, such as a section sidebar, should not persist: add `data-navigation-persist-mode="scroll"` beside its `data-navigation-persist="<id>"`. It renders from the new page and keeps only its scroll offset. Style current-page links with the `current` state (`aria-current="page"`), so a persisted header updates too. On anything that is a button, menu links included, set `--ui-button-bg--current` on the `nav`; an inline `link` takes `--ui-link-text--current`. The `link` slots in a navigation menu's panel aren't buttons, so give those `--bg--current: var(--color-muted)`, without a `--bg` base, which would cover their hover color.
 
 ```html
 <html data-navigation="swap">

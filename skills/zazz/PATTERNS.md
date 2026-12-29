@@ -88,7 +88,9 @@ heading as bold text; use `--font-weight: strong`.
   when there is any, otherwise `aria-label="Footer"` or `aria-label="Breadcrumb"`. Don't put
   the word "navigation" in the label; the role already says it.
 - Mark the current page's link with `aria-current="page"` and style it through the `current`
-  state: `--bg: transparent; --bg--current: var(--color-muted)`. Under swap navigation (the
+  state. For link buttons, set `--ui-button-bg--current: var(--color-muted)` on the `<nav>`; it
+  reaches menu links too. An inline `link` takes `--ui-link-text--current`. Links in a navigation
+  menu's panel aren't buttons, so give them `--bg--current` with no `--bg` base. Under swap navigation (the
   kit's same-document page swaps; see `references/apis.md`), the kit moves the attribute in a
   persisted header, so the style follows.
 - Put a skip link first in `<body>`, visible only on focus, targeting `<main id="main">`:
@@ -110,9 +112,9 @@ heading as bold text; use `--font-weight: strong`.
 >
 ```
 
-- Breadcrumbs: copy the `breadcrumbs` fragment, add `aria-label="Breadcrumb"` to its `<nav>`,
-  and replace its last `aria-disabled` item with `<span aria-current="page">`: the current page
-  is text, not a link. Breadcrumbs show the site hierarchy, never the visitor's history.
+- Breadcrumbs: copy the `breadcrumbs` fragment as it is. Its `<nav>` is named, its separators are
+  hidden from screen readers, and its last link carries `aria-current="page"`. Breadcrumbs show
+  the site hierarchy, never the visitor's history.
 - Render the link list once, not a desktop and a mobile copy. The page shell below hides the
   desktop `<nav>` on small screens and the mobile control on large ones. The mobile menu's
   dialog is the one permitted duplicate, and it is inert until opened. The `mobile-menu`
@@ -135,7 +137,9 @@ badge, so sighted mouse and keyboard users can learn what it does without trying
 in `<ui-tooltip>` and point `interestfor` at a `popover="hint"` content slot. Write a few
 words, at most about 16 characters so the tooltip stays on one line. The `aria-label` can
 match it or say more. The tooltip only adds a description and never names the control, so
-the `aria-label` stays in every case. Chromium skips a description that repeats the name, so
+the `aria-label` stays in every case. An icon toggle keeps one fixed `aria-label` on its input
+while `data-toggle-slot="checked"` and `"unchecked"` swap the icon, because the checked state
+already says on or off. Chromium skips a description that repeats the name, so
 matching text isn't read twice there.
 
 ```html
@@ -168,7 +172,8 @@ with `--display: grid` on it (or `--display: grid-gallery` when the number of ca
 picks the column count from the item count), not a `<table>` and not a run of `<div>`s.
 
 The reset sets `list-style: none` on every list. Inside `data-ui="prose"` the markers come
-back on `ul` and `ol`; outside it, a content list that should still announce as a list (so the reader hears
+back on `ul` and `ol`. Outside it, `data-ui="list"` brings them back, with `data-list-marker` for
+dashes, checks, letters, or roman numerals. A content list with no markers that should still announce as a list (so the reader hears
 "list, 4 items") gets `role="list"`, because Safari drops list semantics along with the markers.
 
 ### Forms
@@ -203,6 +208,12 @@ Copy the `fields` fragment. The parts carry the meaning the kit and the browser 
   never by dropping it.
 - Use the most specific `type` (`email`, `tel`, `url`, `number`, `date`) and the matching
   `autocomplete` token. The mobile keyboard and the browser's autofill both read them.
+- Put a reading beside a label ("52/100 GB", "62%") in `data-field-slot="value"`, not in a
+  hand-built flex row.
+- One choice from two to five short options can be a `<ui-segmented-control>`. A price or date
+  range is a `<ui-slider>` around two named range inputs.
+- A required combobox takes `required` on its visible input; the selection decides whether it
+  passes.
 - Validate with constraint attributes first (`required`, `min`, `max`, `pattern`, `minlength`).
   The kit surfaces errors through `:user-invalid`, after blur or submit, so don't show them
   while typing, and don't keep the submit button disabled until the form is valid: a disabled
@@ -244,6 +255,8 @@ will read across rows.
   screen, with the same slots. A sheet on every device is `data-ui="drawer"` with
   `data-drawer-slot` parts; copy the `drawer` fragment. Give it `closedby="any"` so the
   backdrop and the drag both dismiss it.
+- A panel on one side of the screen (filters, settings, a cart) is a sheet: `data-ui="dialog sheet"`
+  with `data-sheet-side`. It takes the dialog's slots and `closedby="any"`, and it isn't dragged.
 - Never open a dialog without a user action; modal dialogs interrupt, so use them for things
   that need a decision. A hint or a menu is a `[popover]`, not a dialog.
 - An accordion is `<ui-accordion>` over native `<details>` and `<summary>`, with `<summary>`

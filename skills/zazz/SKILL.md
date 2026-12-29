@@ -137,7 +137,8 @@ Zazz markup needs no classes. Every styling decision is one of four channels:
   `flex-row` (with `-reverse` and `inline-flex-` forms), `grid-pile`, `grid-gallery`, `subgrid`,
   `subgrid-col`, and `subgrid-row` (`references/tokens.md`). Breakpoint tiers (`--grid-cols--md: 3`) work on layout,
   spacing, sizing, typography, and color utilities, plus `--radius`, `--elevation`, and the
-  rings; state tiers (`--bg--hover: …`) on color and effects utilities and `--radius`. `--isolation`,
+  rings; state tiers (`--bg--hover: …`) on color and effects utilities and `--radius`
+  (`--checked-hover` and `--checked-active` on color and effects only). `--isolation`,
   `--font-family`, `--font-style`, and `--container-name` take no tiers; `--border-style` takes
   states only and `--shadow-angle` breakpoints only. A tier
   needs a base unless the utility is on the tier-only list (AUTHORING.md, "Rules that bite").
@@ -160,7 +161,9 @@ Behind the channels:
   both. So never write a utility for a property the primitive owns: see "Don't restyle a
   primitive with utilities" below.
 - **Kit JS writes state** (`data-<identity>-state`, `data-theme` on `<html>`). Read it
-  in selectors; never author it.
+  in selectors; never author it. The exception is a page editor's canvas, where
+  `data-dialog-state="open"` and `data-popover-state="open"` draw a look-only preview. Never
+  publish one: it has no focus trap, Escape, or top layer.
 - **Modern APIs do the work.** Popover, native `<dialog>`, Invoker Commands, View Transitions,
   and `<details>` are native across the support floor (latest Chrome, Firefox, and Safari, two
   versions back). Anchor positioning is below the floor and `@supports`-gated. The head loads
@@ -308,8 +311,11 @@ that has neither.
 Cards are `<ui-card>` (or `data-ui="card"` on an `<article>` or `<form>`), with
 `data-card-slot="header"`, `"body"`, and `"footer"` on their parts. An avatar is
 `data-ui="avatar"` with `data-avatar-slot="image"` over `data-avatar-slot="fallback"`;
-breadcrumbs are a utility composition (copy the fragment). Tables are `data-ui="table"` on a semantic `<table>`. Rich text goes in
-`data-ui="prose"`.
+breadcrumbs are a utility composition (copy the fragment). A card can be a link itself
+(`<a data-ui="card" href>`), with `--ui-card-*--hover` hooks and its own focus ring. Tables are `data-ui="table"` on a semantic `<table>`. Rich text goes in
+`data-ui="prose"`; the frame for an editor that writes it is `data-ui="rich-text"`, styles only.
+A list with markers outside prose is `data-ui="list"`, code with a copy button is `<ui-code-block>`,
+and a video or map in an iframe is `<ui-embed>`.
 
 ## Modern APIs and JS behaviors
 
@@ -317,7 +323,8 @@ Author behavior in HTML; the scripts enhance light-DOM markup. `<ui-carousel>`, 
 `<ui-password>`, `<ui-tabs>`, `<ui-toaster>` (fired via `command="--toast"` or `window.Toaster`)
 and friends take their parts as slots (`data-carousel-slot="viewport"`). A bottom sheet is a
 `<dialog data-ui="drawer">` (drag to dismiss, optional snap points); `data-ui="dialog drawer"`
-is a dialog that turns into one on phones. Tooltips
+is a dialog that turns into one on phones. A panel that slides in from any side is
+`data-ui="dialog sheet"`, and it isn't dragged. Tooltips
 (`interestfor`), dialogs (`command`/`commandfor`), and popovers (`popovertarget`) use the
 native invoker and popover APIs; only `interestfor` is polyfilled. The custom elements and the
 `data-carousel-*` and `data-reveal-*` catalogs are in `references/apis.md`.
