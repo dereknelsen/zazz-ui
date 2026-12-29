@@ -257,7 +257,7 @@
      opened from the addon (a menu's items) keeps its own sizes. */
   :where([data-ui~="input-group"] [data-input-group-slot~="addon"])
     :is([data-ui~="button"], [data-ui~="toggle"]):not(
-      :where([popover], dialog, [data-ui~="popover"], [data-ui~="dialog"]) *
+      :where([popover], dialog, [data-ui~="popover"], [data-ui~="dialog"][data-dialog-state]) *
     ) {
     --ui-button-min-h: calc(
       max(var(--ui-field-h), var(--_touch-min)) - 2 * var(--ui-field-inset-p)
@@ -286,7 +286,7 @@
 
   :where([data-ui~="input-group"] [data-input-group-slot~="addon"])
     :is([data-ui~="button"], [data-ui~="toggle"]):not(
-      :where([popover], dialog, [data-ui~="popover"], [data-ui~="dialog"]) *
+      :where([popover], dialog, [data-ui~="popover"], [data-ui~="dialog"][data-dialog-state]) *
     )::after {
     content: "";
     position: absolute;

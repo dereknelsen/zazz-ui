@@ -201,14 +201,16 @@ describe("dialog preview form", () => {
     expect([box.width, box.height]).toEqual([500, 300]);
   });
 
-  it("is hidden without the open state, and never shows a closed native element", () => {
+  it("is hidden at any state but open, and never shows a closed native element", () => {
     const root = mount(`<div>
-      <div data-ui="dialog" data-hidden>${PARTS}</div>
+      <div data-ui="dialog" data-dialog-state="closed" data-hidden>${PARTS}</div>
+      <div data-ui="dialog" data-dialog-state="" data-empty>${PARTS}</div>
       <dialog data-ui="dialog" data-dialog-state="open" data-native>${PARTS}</dialog>
       <div popover="manual" data-ui="dialog" data-dialog-state="open" data-popover>${PARTS}</div>
     </div>`);
     const display = (selector: string) => style(root.querySelector(selector)!, "display");
     expect(display("[data-hidden]")).toBe("none");
+    expect(display("[data-empty]")).toBe("none");
     expect(display("[data-native]")).toBe("none");
     expect(display("[data-popover]")).toBe("none");
     const native = root.querySelector<HTMLDialogElement>("[data-native]")!;
@@ -217,6 +219,42 @@ describe("dialog preview form", () => {
     expect(style(native, "display")).toBe("grid");
     native.close();
     expect(display("[data-native]")).toBe("none");
+  });
+
+  // the values the kit gave this markup before the preview form existed (0.17.2)
+  it("a plain element without the state keeps its look: visible, still, and in flow", () => {
+    const root = mount(`<div style="--divide-y: 3">
+      <div data-ui="dialog" data-stateless style="--mt: 0">${PARTS}</div>
+      <div data-ui="dialog" data-dialog-size="bleed" data-stateless>${PARTS}</div>
+      <div data-ui="dialog alert-dialog" data-stateless>${PARTS}</div>
+      <div data-ui="dialog mobile-menu" data-mobile-menu-animation="slide-right" data-stateless>${PARTS}</div>
+      <p>last</p>
+    </div>`);
+    for (const el of root.querySelectorAll("[data-stateless]")) {
+      const css = getComputedStyle(el);
+      expect(
+        {
+          display: css.display,
+          opacity: css.opacity,
+          transform: css.transform,
+          position: css.position,
+          margin: css.margin,
+          contain: css.contain,
+          transition: css.transitionDuration,
+          border: css.borderWidth,
+        },
+        el.outerHTML.slice(0, 90),
+      ).toEqual({
+        display: "block",
+        opacity: "1",
+        transform: "none",
+        position: "static",
+        margin: "0px",
+        contain: "none",
+        transition: "0s",
+        border: "0px 0px 3px",
+      });
+    }
   });
 
   it("the command panel takes the dialog's preview form", () => {
@@ -257,15 +295,15 @@ describe("dialog preview form", () => {
 describe("dialog preview form with transitions on", () => {
   useKit();
 
-  it("fades in when the state is added and is hidden after it is removed", async () => {
-    const dialog = mount(`<div data-ui="dialog">${PARTS}</div>`);
+  it("fades in when the state opens and is hidden after it closes", async () => {
+    const dialog = mount(`<div data-ui="dialog" data-dialog-state="closed">${PARTS}</div>`);
     // the first style pass holds transitions at 0s (`ui-first-style`)
     await settled(document.documentElement);
     dialog.dataset["dialogState"] = "open";
     expect(Number.parseFloat(style(dialog, "opacity"))).toBeLessThan(1);
     await settled(dialog);
     expect(style(dialog, "opacity")).toBe("1");
-    delete dialog.dataset["dialogState"];
+    dialog.dataset["dialogState"] = "closed";
     expect(style(dialog, "display")).toBe("grid");
     await settled(dialog);
     expect(style(dialog, "display")).toBe("none");

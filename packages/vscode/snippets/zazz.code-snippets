@@ -3207,7 +3207,7 @@
       "  </button>",
       "</dialog>"
     ],
-    "description": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element (`<div data-ui=\"dialog\">`) the identity is a preview, for places that cannot open a real dialog, such as a page editor's canvas. It is hidden until data-dialog-state=\"open\", and it is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020)."
+    "description": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element, data-dialog-state makes the identity a preview, for places that cannot open a real dialog, such as a page editor's canvas: `<div data-ui=\"dialog\" data-dialog-state=\"open\">` draws it, and any other value hides it. It is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020). Without the attribute a plain element takes the surface and slots alone and stays visible."
   },
   "Zazz: dialog-with-form": {
     "prefix": "zazz-dialog-with-form",
@@ -3435,7 +3435,7 @@
       "  </div>",
       "</dialog>"
     ],
-    "description": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element (`<div data-ui=\"dialog\">`) the identity is a preview, for places that cannot open a real dialog, such as a page editor's canvas. It is hidden until data-dialog-state=\"open\", and it is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020)."
+    "description": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element, data-dialog-state makes the identity a preview, for places that cannot open a real dialog, such as a page editor's canvas: `<div data-ui=\"dialog\" data-dialog-state=\"open\">` draws it, and any other value hides it. It is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020). Without the attribute a plain element takes the surface and slots alone and stays visible."
   },
   "Zazz: drawer": {
     "prefix": "zazz-drawer",
@@ -10160,7 +10160,7 @@
       "  </div>",
       "</div>"
     ],
-    "description": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\", and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020)."
+    "description": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\" (the identity is new, so no earlier markup is hidden by it), and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020)."
   },
   "Zazz: progress": {
     "prefix": "zazz-progress",

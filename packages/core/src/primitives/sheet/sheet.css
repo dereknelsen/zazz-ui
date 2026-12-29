@@ -9,8 +9,9 @@
  *
  * @layer      variables, components
  * @requires   _layers.css, _variables.css, dialog.css
- * @uses       Overrides --ui-dialog-* motion hooks: the dialog's own transition slides the
- *             sheet by its own size, so reduced motion stops it with the default duration
+ * @uses       Writes the dialog's --_dialog-* privates, not its hooks: its own transition
+ *             slides the sheet by its own size (reduced motion stops it with the default
+ *             duration), and a dialog nested in the sheet inherits none of it
  * @uses       :dir(rtl): left and right follow data-popover-side, so right is the inline-end
  *             side and mirrors in RTL; the translate is physical and turns with it
  * @uses       env(safe-area-inset-*): content clears the notch and the home indicator on
@@ -79,13 +80,11 @@
     --_dialog-radius: var(--ui-sheet-radius);
     --_dialog-shadow: var(--ui-sheet-shadow);
 
-    --ui-dialog-transition-duration: var(--ui-sheet-transition-duration);
-    --ui-dialog-transition-timing-function: var(--ui-sheet-transition-timing-function);
-    --ui-dialog-backdrop-transition-duration: var(--ui-dialog-transition-duration);
-    --ui-dialog-backdrop-transition-timing-function: var(--ui-sheet-transition-timing-function);
-    --ui-dialog-opacity--start: 1;
-    --ui-dialog-scale--start: 1;
-    --ui-dialog-translate--start: 100%, 0, 0;
+    --_dialog-transition-duration: var(--ui-sheet-transition-duration);
+    --_dialog-transition-timing-function: var(--ui-sheet-transition-timing-function);
+    --_dialog-opacity--start: 1;
+    --_dialog-scale--start: 1;
+    --_dialog-translate--start: 100%, 0, 0;
 
     /* the insets are physical, the sides logical */
     --_safe-block-start: env(safe-area-inset-top, 0px);
@@ -101,12 +100,18 @@
     padding-inline: var(--_safe-inline-start) var(--_safe-inline-end);
   }
 
+  /* the backdrop fades for as long as the sheet slides */
+  :where([data-ui~="sheet"])::backdrop {
+    transition: opacity var(--ui-sheet-transition-duration)
+      var(--ui-sheet-transition-timing-function);
+  }
+
   :where([data-ui~="sheet"]:not(dialog)) {
     --_extent: 100%;
   }
 
   :where([data-ui~="sheet"]:dir(rtl)) {
-    --ui-dialog-translate--start: -100%, 0, 0;
+    --_dialog-translate--start: -100%, 0, 0;
     --_safe-inline-start: env(safe-area-inset-right, 0px);
     --_safe-inline-end: env(safe-area-inset-left, 0px);
   }
@@ -116,12 +121,12 @@
   =========================================================================== */
 
   :where([data-ui~="sheet"][data-sheet-side="left"]) {
-    --ui-dialog-translate--start: -100%, 0, 0;
+    --_dialog-translate--start: -100%, 0, 0;
     margin-inline: 0 auto;
   }
 
   :where([data-ui~="sheet"][data-sheet-side="left"]:dir(rtl)) {
-    --ui-dialog-translate--start: 100%, 0, 0;
+    --_dialog-translate--start: 100%, 0, 0;
   }
 
   :where([data-ui~="sheet"]:is([data-sheet-side="top"], [data-sheet-side="bottom"])) {
@@ -133,12 +138,12 @@
   }
 
   :where([data-ui~="sheet"][data-sheet-side="top"]) {
-    --ui-dialog-translate--start: 0, -100%, 0;
+    --_dialog-translate--start: 0, -100%, 0;
     margin-block: 0 auto;
   }
 
   :where([data-ui~="sheet"][data-sheet-side="bottom"]) {
-    --ui-dialog-translate--start: 0, 100%, 0;
+    --_dialog-translate--start: 0, 100%, 0;
     margin-block: auto 0;
   }
 
@@ -214,17 +219,17 @@
   }
 
   /* ===========================================================================
-  PARTS
+  PARTS: children only, so a dialog nested in the sheet keeps its own
   =========================================================================== */
 
   /* The content fills the sheet, so the footer sits at its far end */
-  :where([data-ui~="sheet"]) [data-dialog-slot~="content"] {
+  :where([data-ui~="sheet"]) > [data-dialog-slot~="content"] {
     align-self: stretch;
   }
 
   /* The body gives way to the sheet's height and scrolls. The dialog's own minimum is the
      body's content height in Chromium, which would scroll the sheet and its footer instead. */
-  :where([data-ui~="sheet"]) [data-dialog-slot~="body"] {
+  :where([data-ui~="sheet"]) > [data-dialog-slot~="content"] > [data-dialog-slot~="body"] {
     min-block-size: 0;
   }
 

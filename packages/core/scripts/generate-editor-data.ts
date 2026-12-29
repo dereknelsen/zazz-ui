@@ -235,7 +235,7 @@ function describeAttribute(name: string): string {
   if (name.endsWith("-slot")) return "Slot: a part inside the primitive.";
   // no script writes these two: the native element has its own open state (ADR-0020)
   if (name === "data-dialog-state" || name === "data-popover-state")
-    return "State: open, written by whoever draws a look-only preview; a native element ignores it.";
+    return "State: open draws a look-only preview, any other value hides it; a native element ignores it.";
   if (name.endsWith("-state")) return "State: tokens the primitive's script writes.";
   const owner = Object.keys(PRIMITIVES)
     .sort((a, b) => b.length - a.length)

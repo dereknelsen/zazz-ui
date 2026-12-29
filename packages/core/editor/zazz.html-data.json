@@ -947,7 +947,7 @@
     },
     {
       "name": "data-dialog-state",
-      "description": "State: open, written by whoever draws a look-only preview; a native element ignores it.",
+      "description": "State: open draws a look-only preview, any other value hides it; a native element ignores it.",
       "values": [
         {
           "name": "open"
@@ -1508,7 +1508,7 @@
     },
     {
       "name": "data-popover-state",
-      "description": "State: open, written by whoever draws a look-only preview; a native element ignores it.",
+      "description": "State: open draws a look-only preview, any other value hides it; a native element ignores it.",
       "values": [
         {
           "name": "open"

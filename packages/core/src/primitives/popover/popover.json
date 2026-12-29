@@ -1,6 +1,6 @@
 {
   "name": "popover",
-  "summary": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\", and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020).",
+  "summary": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\" (the identity is new, so no earlier markup is hidden by it), and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020).",
   "identities": [
     "popover"
   ],

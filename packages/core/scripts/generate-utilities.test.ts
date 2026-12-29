@@ -102,7 +102,7 @@ describe("breakpoint queries", () => {
     expect(rules).toContain("@container style(--_space-y-slot: a) {");
     expect(rules).toContain("--_space-y-slot: b;");
     expect(rules).toContain(
-      ':where(:not(:last-child, dialog, [popover], [data-ui~="dialog"], [data-ui~="popover"])) { --_space-y-b: inherit; margin-block-end: var(--_space-y-b); }',
+      ':where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"])) { --_space-y-b: inherit; margin-block-end: var(--_space-y-b); }',
     );
     // no rule names an ancestor gate (CONVENTIONS §6): every [style*=] is the subject
     for (const [, selector] of rules.matchAll(/^\s*([^@\s][^{;\n]*)\{/gm))

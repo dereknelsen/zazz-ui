@@ -226,7 +226,7 @@ function spaceGap(utility: Utility): string {
  * match by identity, so a canvas draws no gap or divider the page would not.
  */
 const SPACED_CHILD =
-  ':where(:not(:last-child, dialog, [popover], [data-ui~="dialog"], [data-ui~="popover"]))';
+  ':where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"]))';
 
 /**
  * A `space` utility's child rules. The container writes its gap into a slot

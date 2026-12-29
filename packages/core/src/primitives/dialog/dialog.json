@@ -1,6 +1,6 @@
 {
   "name": "dialog",
-  "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element (`<div data-ui=\"dialog\">`) the identity is a preview, for places that cannot open a real dialog, such as a page editor's canvas. It is hidden until data-dialog-state=\"open\", and it is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020).",
+  "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element, data-dialog-state makes the identity a preview, for places that cannot open a real dialog, such as a page editor's canvas: `<div data-ui=\"dialog\" data-dialog-state=\"open\">` draws it, and any other value hides it. It is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020). Without the attribute a plain element takes the surface and slots alone and stays visible.",
   "identities": [
     "dialog",
     "dialog-backdrop"

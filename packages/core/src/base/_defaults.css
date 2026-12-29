@@ -252,7 +252,7 @@
 
 
 
-  :where(:is([style*="--opacity--"], [style*="--group-opacity--"]):not([data-tooltip-slot~="content"], [data-ui~="dialog"]:not([popover]), [data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover]), [data-ui~="popover"], [popover], dialog, input[type="range"], label:has(> input[role="switch"]))) {
+  :where(:is([style*="--opacity--"], [style*="--group-opacity--"]):not([data-tooltip-slot~="content"], [data-ui~="dialog"][data-dialog-state]:not(dialog, [popover]), [data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover]), [data-ui~="popover"], [popover], dialog, input[type="range"], label:has(> input[role="switch"]))) {
     opacity: var(--_opacity-resolved, 1);
   }
 
@@ -349,7 +349,7 @@
 
 
 
-  :where(:is(:is([style*="--shadow--"], [style*="--ring--"], [style*="--ring-color--"], [style*="--ring-offset--"], [style*="--ring-offset-color--"], [style*="--elevation--"]), :is([style*="--group-shadow--"], [style*="--group-ring--"], [style*="--group-ring-color--"], [style*="--group-ring-offset--"], [style*="--group-ring-offset-color--"], [style*="--group-elevation--"])):not([data-ui~="dialog"]:not([popover]), [data-ui~="popover"], [popover], dialog, input[role="switch"], input[type="checkbox"]:not([role="switch"]))) {
+  :where(:is(:is([style*="--shadow--"], [style*="--ring--"], [style*="--ring-color--"], [style*="--ring-offset--"], [style*="--ring-offset-color--"], [style*="--elevation--"]), :is([style*="--group-shadow--"], [style*="--group-ring--"], [style*="--group-ring-color--"], [style*="--group-ring-offset--"], [style*="--group-ring-offset-color--"], [style*="--group-elevation--"])):not([data-ui~="dialog"][data-dialog-state]:not(dialog, [popover]), [data-ui~="popover"], [popover], dialog, input[role="switch"], input[type="checkbox"]:not([role="switch"]))) {
     box-shadow: var(--_focus-shadow, 0 0 #0000), 0 0 0 calc(abs(var(--_ring-offset-w, 0px)) * (1 - max(0, -1 * sign(var(--_ring-w, 0px))))) var(--_ring-offset-color-resolved, transparent), 0 0 0 calc((abs(var(--_ring-offset-w, 0px)) + abs(var(--_ring-w, 0px))) * (1 - max(0, -1 * sign(var(--_ring-w, 0px))))) var(--_ring-color-resolved, var(--color-ring)), inset 0 0 0 calc(abs(var(--_ring-offset-w, 0px)) * max(0, -1 * sign(var(--_ring-w, 0px)))) var(--_ring-offset-color-resolved, transparent), inset 0 0 0 calc((abs(var(--_ring-offset-w, 0px)) + abs(var(--_ring-w, 0px))) * max(0, -1 * sign(var(--_ring-w, 0px)))) var(--_ring-color-resolved, var(--color-ring)), var(--_shadow-resolved, var(--_elevation-shadow, 0 0 #0000));
   }
 

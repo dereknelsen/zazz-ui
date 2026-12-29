@@ -3,18 +3,20 @@
  *             data-dialog-slot="content | header | body | footer | close";
  *             [data-ui~="dialog-backdrop"], the backdrop as an element, for previews)
  *
- * On a plain element (`<div data-ui="dialog">`) the identity is a preview, for
- * places that cannot open a real dialog, such as a page editor's canvas. It is
- * hidden until data-dialog-state="open", and it is the look only: no focus trap,
- * no Escape, no top layer, no inert page, and the kit does not position it.
- * Never ship it as a working dialog (ADR-0020).
+ * On a plain element, data-dialog-state makes the identity a preview, for places
+ * that cannot open a real dialog, such as a page editor's canvas:
+ * `<div data-ui="dialog" data-dialog-state="open">` draws it, and any other value
+ * hides it. It is the look only: no focus trap, no Escape, no top layer, no inert
+ * page, and the kit does not position it. Never ship it as a working dialog
+ * (ADR-0020). Without the attribute a plain element takes the surface and slots
+ * alone and stays visible.
  *
  * @layer      variables, reset, components
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved)
  * @uses       <dialog>, ::backdrop — native modal + backdrop
  * @uses       :root:has(dialog:modal) — overflow: hidden + scrollbar-gutter: stable while a modal
  *             is open (WebKit ignores overscroll-behavior on boxes that do not overflow)
- * @uses       data-dialog-state="open" — the open state of the preview form and its backdrop,
+ * @uses       data-dialog-state="open" — the open state of a preview and its backdrop,
  *             written by whoever draws them; a real <dialog> ignores it
  * @uses       @starting-style + allow-discrete — open/close opacity, transform, overlay
  * @uses       anchor-name, container-type — layout hooks for sized variants
@@ -76,16 +78,49 @@
   }
 }
 
+/* Motion privates: written by a specialization (sheet.css), non-inheriting, so a dialog
+   nested in its markup keeps the plain motion. */
+@property --_dialog-transition-duration {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_dialog-transition-timing-function {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_dialog-opacity--start {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_dialog-scale--start {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_dialog-translate--start {
+  syntax: "*";
+  inherits: false;
+}
+
 @layer reset {
   /* ===========================================================================
   DIALOG — native <dialog> open/close animation, sizing, backdrop fade
   - In the reset layer so the dialog component styling below wins.
   =========================================================================== */
 
-  /* Spring-eased open/close. The preview form shares it; an element that is also a
-     [popover] keeps the popover's own. */
+  /* Spring-eased open/close, shared by the preview form. A specialization retunes the
+     motion through the --_dialog-* privates, which a dialog nested inside it does not
+     inherit; the hooks do inherit. */
   :where(dialog),
-  :where([data-ui~="dialog"]:not([popover])) {
+  :where([data-ui~="dialog"][data-dialog-state]:not(dialog, [popover])) {
+    --_duration: var(--_dialog-transition-duration, var(--ui-dialog-transition-duration));
+    --_easing: var(
+      --_dialog-transition-timing-function,
+      var(--ui-dialog-transition-timing-function)
+    );
     isolation: isolate;
     margin: auto;
     max-inline-size: calc(100% - var(--space-md));
@@ -93,28 +128,27 @@
     border: var(--ui-dialog-border-width) var(--ui-dialog-border-style)
       var(--ui-dialog-border-color);
     contain: layout style;
-    opacity: var(--ui-dialog-opacity--start);
+    opacity: var(--_dialog-opacity--start, var(--ui-dialog-opacity--start));
     box-shadow: var(--ui-dialog-shadow);
     overscroll-behavior: contain;
     overflow: hidden;
-    transform: translate3d(var(--ui-dialog-translate--start)) scale(var(--ui-dialog-scale--start));
+    transform: translate3d(var(--_dialog-translate--start, var(--ui-dialog-translate--start)))
+      scale(var(--_dialog-scale--start, var(--ui-dialog-scale--start)));
     transition:
-      opacity var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      transform var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      translate var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      scale var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      padding var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      block-size var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      inline-size var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function),
-      overlay var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function)
-        allow-discrete,
-      display var(--ui-dialog-transition-duration) var(--ui-dialog-transition-timing-function)
-        allow-discrete;
+      opacity var(--_duration) var(--_easing),
+      transform var(--_duration) var(--_easing),
+      translate var(--_duration) var(--_easing),
+      scale var(--_duration) var(--_easing),
+      padding var(--_duration) var(--_easing),
+      block-size var(--_duration) var(--_easing),
+      inline-size var(--_duration) var(--_easing),
+      overlay var(--_duration) var(--_easing) allow-discrete,
+      display var(--_duration) var(--_easing) allow-discrete;
     transition-delay: var(--ui-dialog-transition-delay--start);
   }
 
-  /* The preview form is closed until its state says open, as the UA closes a dialog */
-  :where([data-ui~="dialog"]:not(dialog, [popover])) {
+  /* A preview is closed at any state but open, as the UA closes a dialog */
+  :where([data-ui~="dialog"][data-dialog-state]:not(dialog, [popover])) {
     display: none;
   }
 
@@ -126,8 +160,9 @@
 
     @starting-style {
       transition-delay: var(--ui-dialog-transition-delay--start);
-      transform: translate3d(var(--ui-dialog-translate--start)) scale(var(--ui-dialog-scale--start));
-      opacity: var(--ui-dialog-opacity--start);
+      transform: translate3d(var(--_dialog-translate--start, var(--ui-dialog-translate--start)))
+        scale(var(--_dialog-scale--start, var(--ui-dialog-scale--start)));
+      opacity: var(--_dialog-opacity--start, var(--ui-dialog-opacity--start));
     }
   }
 
@@ -362,7 +397,7 @@
   }
 
   /* The preview fills the box it is drawn in: a canvas is rarely the viewport */
-  :where([data-ui~="dialog"][data-dialog-size="bleed"]:not(dialog, [popover])) {
+  :where([data-ui~="dialog"][data-dialog-state][data-dialog-size="bleed"]:not(dialog, [popover])) {
     --_dialog-w: 100%;
     --_dialog-h: 100%;
     max-inline-size: 100%;
@@ -440,7 +475,14 @@
       }
 
       /* the preview's phone is the box it is drawn in */
-      :where([data-ui~="dialog"]:not(dialog, [popover], [data-ui~="drawer"], [data-ui~="sheet"])) {
+      :where(
+        [data-ui~="dialog"][data-dialog-state]:not(
+            dialog,
+            [popover],
+            [data-ui~="drawer"],
+            [data-ui~="sheet"]
+          )
+      ) {
         --_dialog-w: 100%;
         --_dialog-h: 100%;
         max-inline-size: 100%;
@@ -462,7 +504,14 @@
         --_dialog-w: calc(100dvi - var(--gutters) * 2);
       }
 
-      :where([data-ui~="dialog"]:not(dialog, [popover], [data-ui~="drawer"], [data-ui~="sheet"])) {
+      :where(
+        [data-ui~="dialog"][data-dialog-state]:not(
+            dialog,
+            [popover],
+            [data-ui~="drawer"],
+            [data-ui~="sheet"]
+          )
+      ) {
         --_dialog-w: calc(100% - var(--gutters) * 2);
       }
     }

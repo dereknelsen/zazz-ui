@@ -509,7 +509,7 @@
       }
     },
     "primitives/dialog/dialog.css": {
-      "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element (`<div data-ui=\"dialog\">`) the identity is a preview, for places that cannot open a real dialog, such as a page editor's canvas. It is hidden until data-dialog-state=\"open\", and it is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020).",
+      "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element, data-dialog-state makes the identity a preview, for places that cannot open a real dialog, such as a page editor's canvas: `<div data-ui=\"dialog\" data-dialog-state=\"open\">` draws it, and any other value hides it. It is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020). Without the attribute a plain element takes the surface and slots alone and stays visible.",
       "tags": {
         "layer": [
           "variables, reset, components"
@@ -520,7 +520,7 @@
         "uses": [
           "<dialog>, ::backdrop — native modal + backdrop",
           ":root:has(dialog:modal) — overflow: hidden + scrollbar-gutter: stable while a modal is open (WebKit ignores overscroll-behavior on boxes that do not overflow)",
-          "data-dialog-state=\"open\" — the open state of the preview form and its backdrop, written by whoever draws them; a real <dialog> ignores it",
+          "data-dialog-state=\"open\" — the open state of a preview and its backdrop, written by whoever draws them; a real <dialog> ignores it",
           "@starting-style + allow-discrete — open/close opacity, transform, overlay",
           "anchor-name, container-type — layout hooks for sized variants",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
@@ -888,7 +888,7 @@
       }
     },
     "primitives/popover/popover.css": {
-      "summary": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\", and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020).",
+      "summary": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\" (the identity is new, so no earlier markup is hidden by it), and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020).",
       "tags": {
         "layer": [
           "variables, reset, components"
@@ -1070,7 +1070,7 @@
           "_layers.css, _variables.css, dialog.css"
         ],
         "uses": [
-          "Overrides --ui-dialog-* motion hooks: the dialog's own transition slides the sheet by its own size, so reduced motion stops it with the default duration",
+          "Writes the dialog's --_dialog-* privates, not its hooks: its own transition slides the sheet by its own size (reduced motion stops it with the default duration), and a dialog nested in the sheet inherits none of it",
           ":dir(rtl): left and right follow data-popover-side, so right is the inline-end side and mirrors in RTL; the translate is physical and turns with it",
           "env(safe-area-inset-*): content clears the notch and the home indicator on every edge the sheet touches",
           "closedby=\"any\": a tap on the page closes it (markup; polyfilled by dialog-lifecycle.js)"

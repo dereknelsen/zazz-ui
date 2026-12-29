@@ -73,7 +73,8 @@
   /* Dialog form: the palette owns its interior, edge to edge. A palette is
      asked for, so it skips the dialog's backdrop-first delay and opens at once. */
   :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where(dialog),
-  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where([data-ui~="dialog"]) {
+  :where(ui-command, [data-ui~="command"])
+    [data-command-slot~="panel"]:where([data-ui~="dialog"][data-dialog-state]) {
     --ui-dialog-w: min(var(--layout-sm), 100% - var(--gutters) * 2);
     --ui-dialog-transition-delay--end: 0ms;
     padding: 0;

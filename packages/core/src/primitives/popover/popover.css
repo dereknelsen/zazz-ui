@@ -3,8 +3,8 @@
  *
  * The native attribute is enough: a real popover needs no data-ui. The identity
  * draws the same surface on a plain element, for previews such as a page
- * editor's canvas. That form is hidden until data-popover-state="open", and it
- * is the look only: no top layer, light dismiss, Escape, or focus handling, and
+ * editor's canvas. That form is hidden until data-popover-state="open" (the
+ * identity is new, so no earlier markup is hidden by it), and it is the look only: no top layer, light dismiss, Escape, or focus handling, and
  * the kit does not position it. Never ship it as a working popover (ADR-0020).
  *
  * @layer      variables, reset, components

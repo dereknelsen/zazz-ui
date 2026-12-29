@@ -276,6 +276,60 @@ describe("sheet with transitions on", () => {
     },
   );
 
+  it.each(["dialog", "dialog alert-dialog"])(
+    "a nested %s keeps its own look and motion",
+    async (identity) => {
+      await atWidth(1000);
+      const inner = `<dialog data-ui="${identity}" data-inner>${parts()}</dialog>`;
+      /** The dialog's look at the first frame of its entry, and once settled. */
+      const looks = async (html: string) => {
+        const root = mount(html);
+        await settled(document.documentElement);
+        root.querySelector<HTMLDialogElement>("[data-outer]")?.showModal();
+        const dialog = root.querySelector<HTMLDialogElement>("[data-inner]")!;
+        dialog.showModal();
+        const backdrop = getComputedStyle(dialog, "::backdrop");
+        const start = {
+          opacity: style(dialog, "opacity"),
+          transform: style(dialog, "transform"),
+          duration: style(dialog, "transition-duration"),
+          easing: style(dialog, "transition-timing-function"),
+          backdropDuration: backdrop.transitionDuration,
+          backdropEasing: backdrop.transitionTimingFunction,
+        };
+        await settled(dialog);
+        const box = dialog.getBoundingClientRect();
+        const of = (el: Element, names: string[]) => names.map((name) => style(el, name));
+        const slot = (name: string) => dialog.querySelector(`[data-dialog-slot="${name}"]`)!;
+        const end = {
+          box: [box.x, box.y, box.width, box.height],
+          surface: of(dialog, [
+            "border-width",
+            "border-radius",
+            "box-shadow",
+            "padding",
+            "margin",
+            "max-inline-size",
+            "max-block-size",
+            "background-color",
+            "font-size",
+          ]),
+          content: of(slot("content"), ["align-self", "grid-template-rows"]),
+          body: of(slot("body"), ["min-block-size", "padding"]),
+          close: of(slot("close"), ["top", "right"]),
+        };
+        for (const open of root.querySelectorAll("dialog")) open.close();
+        return { start, end };
+      };
+      const alone = await looks(`<div>${inner}</div>`);
+      const nested = await looks(
+        `<div><dialog data-ui="dialog sheet" data-outer>${parts(inner)}</dialog></div>`,
+      );
+      expect(nested).toEqual(alone);
+      expect(Number(alone.start.opacity)).toBeLessThan(0.5);
+    },
+  );
+
   it("does not slide when the default duration is 0s, as reduced motion sets it", async () => {
     const root = mount(
       `<div style="--default-transition-duration: 0s; --ui-sheet-transition-duration: calc(var(--default-transition-duration) * 2)"><dialog data-ui="dialog sheet">${parts()}</dialog></div>`,
