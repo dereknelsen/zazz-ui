@@ -267,9 +267,16 @@ describe("sheet with transitions on", () => {
       // WebKit removes a closed dialog without its exit transition
       if (server.browser !== "webkit") {
         expect(style(dialog, "display")).toBe("grid");
-        await new Promise((resolve) => setTimeout(resolve, 60));
+        // halfway out by the transition's own clock: a timeout can end before a busy machine paints
+        const leaving = dialog.getAnimations();
+        expect(leaving.length).toBeGreaterThan(0);
+        for (const animation of leaving) {
+          animation.pause();
+          animation.currentTime = Number(animation.effect!.getComputedTiming().duration) / 2;
+        }
         expect(gaps(dialog)[edge]).toBeLessThan(0);
         expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+        for (const animation of leaving) animation.play();
       }
       await settled(dialog);
       expect(style(dialog, "display")).toBe("none");
