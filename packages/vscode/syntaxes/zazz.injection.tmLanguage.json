@@ -268,7 +268,7 @@
     "identities": {
       "patterns": [
         {
-          "match": "(?<=[\"'\\s])(segmented-control|navigation-menu|password-group|drawer-indent|alert-dialog|autocomplete|button-group|toggle-group|field-group|input-group|mobile-menu|multiselect|radio-group|scroll-fade|code-block|accordion|kbd-group|rich-text|separator|carousel|combobox|lightbox|progress|textarea|callout|command|toaster|tooltip|avatar|button|dialog|drawer|layout|select|slider|toggle|badge|embed|field|group|input|meter|prose|radio|table|card|link|list|menu|tabs|otp)(?=[\"'\\s])",
+          "match": "(?<=[\"'\\s])(segmented-control|dialog-backdrop|navigation-menu|password-group|drawer-indent|alert-dialog|autocomplete|button-group|toggle-group|field-group|input-group|mobile-menu|multiselect|radio-group|scroll-fade|code-block|accordion|kbd-group|rich-text|separator|carousel|combobox|lightbox|progress|textarea|callout|command|popover|toaster|tooltip|avatar|button|dialog|drawer|layout|select|slider|toggle|badge|embed|field|group|input|meter|prose|radio|sheet|table|card|link|list|menu|tabs|otp)(?=[\"'\\s])",
           "captures": {
             "1": {
               "name": "support.class.zazz.identity"

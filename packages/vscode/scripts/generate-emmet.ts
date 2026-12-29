@@ -46,6 +46,9 @@ function elementsByIdentity(): Map<string, string> {
   return found;
 }
 
+/** An identity's working form where the token alone is a preview: a popover is the native attribute. */
+const NATIVE_FORM: Record<string, string> = { popover: "div[popover=auto]" };
+
 export function generateEmmet(): object {
   const elements = elementsByIdentity();
   const tags = new Set(Object.keys(languageData.tags));
@@ -54,7 +57,7 @@ export function generateEmmet(): object {
     if (tags.has(`ui-${identity}`)) continue;
     const element = elements.get(identity) ?? "div";
     const extra = element === "button" ? " type=button" : "";
-    snippets[`ui-${identity}`] = `${element}[data-ui=${identity}${extra}]`;
+    snippets[`ui-${identity}`] = NATIVE_FORM[identity] ?? `${element}[data-ui=${identity}${extra}]`;
   }
   const roles = htmlData.globalAttributes.find((attribute) => attribute.name === "data-font");
   for (const { name } of roles?.values ?? []) {

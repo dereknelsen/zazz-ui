@@ -1,0 +1,266 @@
+<div
+  style="
+    --display: flex-row;
+    --flex-wrap: wrap;
+    --gap: 2;
+  "
+>
+  <button data-ui="button" type="button" command="show-modal" commandfor="sheet-top">Top</button>
+  <button data-ui="button" type="button" command="show-modal" commandfor="sheet-left">Left</button>
+  <button data-ui="button" type="button" command="show-modal" commandfor="sheet-bottom">
+    Bottom
+  </button>
+  <button data-ui="button" type="button" command="show-modal" commandfor="sheet-right">
+    Right
+  </button>
+</div>
+<dialog
+  id="sheet-top"
+  data-ui="dialog sheet"
+  data-sheet-side="top"
+  closedby="any"
+  aria-labelledby="sheet-top-title"
+>
+  <div data-dialog-slot="content">
+    <header data-dialog-slot="header">
+      <h2
+        id="sheet-top-title"
+        style="
+          --font-size: var(--font-size-lg);
+          --font-weight: strong;
+          --font-family: var(--font-family-heading);
+        "
+      >
+        Scheduled maintenance
+      </h2>
+    </header>
+    <div data-dialog-slot="body">
+      <p>The dashboard is read-only on Sunday from 2:00 to 4:00.</p>
+    </div>
+    <footer data-dialog-slot="footer">
+      <button data-ui="button" type="button" commandfor="sheet-top" command="close">Done</button>
+    </footer>
+  </div>
+  <button
+    data-ui="button"
+    data-dialog-slot="close"
+    data-button-size="icon"
+    data-button-variant="ghost"
+    type="button"
+    commandfor="sheet-top"
+    command="close"
+    aria-label="Close"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+      <rect width="256" height="256" fill="none" />
+      <line
+        x1="200"
+        y1="56"
+        x2="56"
+        y2="200"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+      <line
+        x1="200"
+        y1="200"
+        x2="56"
+        y2="56"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+    </svg>
+  </button>
+</dialog>
+<dialog
+  id="sheet-left"
+  data-ui="dialog sheet"
+  data-sheet-side="left"
+  data-sheet-size="sm"
+  closedby="any"
+  aria-labelledby="sheet-left-title"
+>
+  <div data-dialog-slot="content">
+    <header data-dialog-slot="header">
+      <h2
+        id="sheet-left-title"
+        style="
+          --font-size: var(--font-size-lg);
+          --font-weight: strong;
+          --font-family: var(--font-family-heading);
+        "
+      >
+        Collections
+      </h2>
+    </header>
+    <div data-dialog-slot="body">
+      <p>Browse saved work without leaving the page.</p>
+    </div>
+    <footer data-dialog-slot="footer">
+      <button data-ui="button" type="button" commandfor="sheet-left" command="close">Done</button>
+    </footer>
+  </div>
+  <button
+    data-ui="button"
+    data-dialog-slot="close"
+    data-button-size="icon"
+    data-button-variant="ghost"
+    type="button"
+    commandfor="sheet-left"
+    command="close"
+    aria-label="Close"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+      <rect width="256" height="256" fill="none" />
+      <line
+        x1="200"
+        y1="56"
+        x2="56"
+        y2="200"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+      <line
+        x1="200"
+        y1="200"
+        x2="56"
+        y2="56"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+    </svg>
+  </button>
+</dialog>
+<dialog
+  id="sheet-bottom"
+  data-ui="dialog sheet"
+  data-sheet-side="bottom"
+  closedby="any"
+  aria-labelledby="sheet-bottom-title"
+>
+  <div data-dialog-slot="content">
+    <header data-dialog-slot="header">
+      <h2
+        id="sheet-bottom-title"
+        style="
+          --font-size: var(--font-size-lg);
+          --font-weight: strong;
+          --font-family: var(--font-family-heading);
+        "
+      >
+        Export report
+      </h2>
+    </header>
+    <div data-dialog-slot="body">
+      <p>Choose a format. The file downloads when it is ready.</p>
+    </div>
+    <footer data-dialog-slot="footer">
+      <button data-ui="button" type="button" commandfor="sheet-bottom" command="close">Done</button>
+    </footer>
+  </div>
+  <button
+    data-ui="button"
+    data-dialog-slot="close"
+    data-button-size="icon"
+    data-button-variant="ghost"
+    type="button"
+    commandfor="sheet-bottom"
+    command="close"
+    aria-label="Close"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+      <rect width="256" height="256" fill="none" />
+      <line
+        x1="200"
+        y1="56"
+        x2="56"
+        y2="200"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+      <line
+        x1="200"
+        y1="200"
+        x2="56"
+        y2="56"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+    </svg>
+  </button>
+</dialog>
+<dialog
+  id="sheet-right"
+  data-ui="dialog sheet"
+  data-sheet-side="right"
+  data-sheet-size="sm"
+  closedby="any"
+  aria-labelledby="sheet-right-title"
+>
+  <div data-dialog-slot="content">
+    <header data-dialog-slot="header">
+      <h2
+        id="sheet-right-title"
+        style="
+          --font-size: var(--font-size-lg);
+          --font-weight: strong;
+          --font-family: var(--font-family-heading);
+        "
+      >
+        Order 1042
+      </h2>
+    </header>
+    <div data-dialog-slot="body">
+      <p>Placed on March 3, shipped on March 5.</p>
+    </div>
+    <footer data-dialog-slot="footer">
+      <button data-ui="button" type="button" commandfor="sheet-right" command="close">Done</button>
+    </footer>
+  </div>
+  <button
+    data-ui="button"
+    data-dialog-slot="close"
+    data-button-size="icon"
+    data-button-variant="ghost"
+    type="button"
+    commandfor="sheet-right"
+    command="close"
+    aria-label="Close"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+      <rect width="256" height="256" fill="none" />
+      <line
+        x1="200"
+        y1="56"
+        x2="56"
+        y2="200"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+      <line
+        x1="200"
+        y1="200"
+        x2="56"
+        y2="56"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+    </svg>
+  </button>
+</dialog>

@@ -81,19 +81,19 @@
     :where([style*="--divide"]) { --_divide-x-b: var(--_divide-x-w) solid var(--_divide-x-c); --_divide-x-slot: b; }
   }
   @container style(--_divide-x-slot: a) and (not style(--_divide-x-resolved: none)) {
-    :where(:not(:last-child, dialog, [popover])) { --_divide-x-a: inherit; border-inline-end: var(--_divide-x-a); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"])) { --_divide-x-a: inherit; border-inline-end: var(--_divide-x-a); }
   }
   @container style(--_divide-x-slot: b) and (not style(--_divide-x-resolved: none)) {
-    :where(:not(:last-child, dialog, [popover])) { --_divide-x-b: inherit; border-inline-end: var(--_divide-x-b); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"])) { --_divide-x-b: inherit; border-inline-end: var(--_divide-x-b); }
   }
   @container style(--_divide-y-slot: a) {
     :where([style*="--divide"]) { --_divide-y-b: var(--_divide-y-w) solid var(--_divide-y-c); --_divide-y-slot: b; }
   }
   @container style(--_divide-y-slot: a) and (not style(--_divide-y-resolved: none)) {
-    :where(:not(:last-child, dialog, [popover])) { --_divide-y-a: inherit; border-block-end: var(--_divide-y-a); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"])) { --_divide-y-a: inherit; border-block-end: var(--_divide-y-a); }
   }
   @container style(--_divide-y-slot: b) and (not style(--_divide-y-resolved: none)) {
-    :where(:not(:last-child, dialog, [popover])) { --_divide-y-b: inherit; border-block-end: var(--_divide-y-b); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"])) { --_divide-y-b: inherit; border-block-end: var(--_divide-y-b); }
   }
 
 

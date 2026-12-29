@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { mount, scale, style, useCss, useKit } from "../../../test/browser.ts";
+import { mount, scale, settled, style, useCss, useKit } from "../../../test/browser.ts";
 
 describe("popover", () => {
   useKit();
@@ -65,5 +65,155 @@ describe("popover", () => {
     expect(style(el, "display")).toBe("grid");
     expect(Number.parseFloat(style(el, "padding-inline-start"))).toBeCloseTo(scale(4), 1);
     el.hidePopover();
+  });
+});
+
+/** What a surface looks like. Position is left out: the kit does not place a preview. */
+const LOOK = [
+  "display",
+  "flex-direction",
+  "gap",
+  "color",
+  "background-color",
+  "border-width",
+  "border-style",
+  "border-color",
+  "border-radius",
+  "box-shadow",
+  "padding",
+  "opacity",
+  "transform",
+  "max-block-size",
+  "font-size",
+  "overflow",
+] as const;
+const look = (el: Element) => Object.fromEntries(LOOK.map((name) => [name, style(el, name)]));
+
+/** Each primitive with a popover panel: its name and markup around the panel's own attributes. */
+const PANELS: readonly (readonly [string, (attributes: string) => string])[] = [
+  ["a bare popover", (a) => `<div><div data-panel ${a}>x</div></div>`],
+  [
+    "menu",
+    (a) => `<div data-ui="menu"><div data-panel data-menu-slot="popover" ${a}>x</div></div>`,
+  ],
+  [
+    "command",
+    (a) =>
+      `<div data-ui="command"><div data-panel data-command-slot="panel" ${a}><div data-command-slot="list">x</div></div></div>`,
+  ],
+  [
+    "tooltip",
+    (a) => `<div data-ui="tooltip"><div data-panel data-tooltip-slot="content" ${a}>x</div></div>`,
+  ],
+  [
+    "combobox",
+    (a) => `<div data-ui="combobox"><div data-panel data-combobox-slot="panel" ${a}>x</div></div>`,
+  ],
+  [
+    "autocomplete",
+    (a) =>
+      `<div data-ui="autocomplete"><div data-panel data-autocomplete-slot="panel" ${a}>x</div></div>`,
+  ],
+  [
+    "multiselect",
+    (a) =>
+      `<div data-ui="multiselect"><div data-panel data-multiselect-slot="panel" ${a}>x</div></div>`,
+  ],
+  [
+    "navigation menu",
+    (a) =>
+      `<nav data-ui="navigation-menu"><div data-navigation-menu-slot="item"><div data-panel data-navigation-menu-slot="popover" data-navigation-menu-animation="slide-down" ${a}><div data-navigation-menu-slot="viewport">x</div></div></div></nav>`,
+  ],
+];
+
+describe("popover preview form", () => {
+  useKit();
+  useCss(`[data-panel], [data-panel] * { transition: none !important; }`);
+  const panelIn = (html: string) => mount(html).querySelector<HTMLElement>("[data-panel]")!;
+
+  it.each(PANELS)("%s: an open preview looks like the open popover", (_, markup) => {
+    const native = panelIn(markup(`popover="manual"`));
+    native.showPopover();
+    const expected = look(native);
+    const viewport = native.querySelector("[data-navigation-menu-slot='viewport']");
+    const height = viewport?.getBoundingClientRect().height;
+    native.hidePopover();
+    const preview = panelIn(markup(`data-ui="popover" data-popover-state="open"`));
+    expect(look(preview)).toEqual(expected);
+    expect(expected["display"]).not.toBe("none");
+    if (height !== undefined) {
+      const drawn = preview.querySelector("[data-navigation-menu-slot='viewport']")!;
+      expect(drawn.getBoundingClientRect().height).toBeCloseTo(height, 0);
+    }
+  });
+
+  it.each(PANELS)("%s: a preview without the open state is hidden", (_, markup) => {
+    expect(style(panelIn(markup(`data-ui="popover"`)), "display")).toBe("none");
+  });
+
+  it.each(PANELS)("%s: the state never shows a closed native popover", (_, markup) => {
+    const attributes = `popover="manual" data-popover-state="open"`;
+    expect(style(panelIn(markup(attributes)), "display")).toBe("none");
+    const named = panelIn(markup(`${attributes} data-ui="popover"`));
+    expect(style(named, "display")).toBe("none");
+    named.showPopover();
+    expect(style(named, "display")).not.toBe("none");
+    expect(style(named, "position")).toBe("fixed");
+    named.hidePopover();
+  });
+
+  it("the identity changes nothing on a native popover", () => {
+    const root = mount(`<div>
+      <div popover="manual" data-plain>x</div><div popover="manual" data-ui="popover" data-named>x</div>
+    </div>`);
+    const all = (selector: string, open: boolean) => {
+      const el = root.querySelector<HTMLElement>(selector)!;
+      if (open) el.showPopover();
+      const { display, opacity, transform, position, margin, width, height } = getComputedStyle(el);
+      const area = style(el, "position-area");
+      if (open) el.hidePopover();
+      return { display, opacity, transform, position, margin, width, height, area };
+    };
+    for (const open of [false, true])
+      expect(all("[data-named]", open)).toEqual(all("[data-plain]", open));
+  });
+
+  it("stays where the page puts it, keeping the side's gap as its margin", () => {
+    const panel = panelIn(
+      `<div style="position: relative"><div data-panel data-ui="popover" data-popover-state="open" data-popover-side="right">x</div></div>`,
+    );
+    expect(style(panel, "position")).toBe("static");
+    expect(["none", ""]).toContain(style(panel, "position-area"));
+    expect(Number.parseFloat(style(panel, "margin-inline-start"))).toBeCloseTo(scale(1.5), 1);
+    expect(style(panel, "margin-block-start")).toBe("0px");
+  });
+
+  it("the inline combobox and autocomplete panels stay in flow and open", () => {
+    for (const name of ["combobox", "autocomplete"]) {
+      const panel = panelIn(
+        `<div data-ui="${name}"><div data-panel data-${name}-slot="panel">x</div></div>`,
+      );
+      expect(style(panel, "display"), name).toBe("flex");
+      expect(style(panel, "box-shadow"), name).toBe("none");
+      expect(style(panel, "border-width"), name).toBe("0px");
+    }
+  });
+});
+
+describe("popover preview form with transitions on", () => {
+  useKit();
+
+  it("fades in when the state is added and is hidden after it is removed", async () => {
+    const panel = mount(`<div data-ui="popover">x</div>`);
+    // the first style pass holds transitions at 0s (`ui-first-style`)
+    await settled(document.documentElement);
+    panel.dataset["popoverState"] = "open";
+    expect(Number.parseFloat(style(panel, "opacity"))).toBeLessThan(1);
+    await settled(panel);
+    expect(style(panel, "opacity")).toBe("1");
+    delete panel.dataset["popoverState"];
+    expect(style(panel, "display")).toBe("grid");
+    await settled(panel);
+    expect(style(panel, "display")).toBe("none");
   });
 });

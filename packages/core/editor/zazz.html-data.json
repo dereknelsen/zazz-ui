@@ -175,6 +175,9 @@
           "name": "dialog"
         },
         {
+          "name": "dialog-backdrop"
+        },
+        {
           "name": "drawer"
         },
         {
@@ -235,6 +238,9 @@
           "name": "password-group"
         },
         {
+          "name": "popover"
+        },
+        {
           "name": "progress"
         },
         {
@@ -260,6 +266,9 @@
         },
         {
           "name": "separator"
+        },
+        {
+          "name": "sheet"
         },
         {
           "name": "slider"
@@ -1028,6 +1037,15 @@
       ]
     },
     {
+      "name": "data-dialog-state",
+      "description": "State: open draws a look-only preview, any other value hides it; a native element ignores it.",
+      "values": [
+        {
+          "name": "open"
+        }
+      ]
+    },
+    {
       "name": "data-drawer-indent-state",
       "description": "State: tokens the primitive's script writes.",
       "values": [
@@ -1633,6 +1651,15 @@
       ]
     },
     {
+      "name": "data-popover-state",
+      "description": "State: open draws a look-only preview, any other value hides it; a native element ignores it.",
+      "values": [
+        {
+          "name": "open"
+        }
+      ]
+    },
+    {
       "name": "data-prose-size",
       "description": "Preset or config of the prose primitive.",
       "values": [
@@ -1840,6 +1867,42 @@
       "values": [
         {
           "name": "vertical"
+        }
+      ]
+    },
+    {
+      "name": "data-sheet-side",
+      "description": "Preset or config of the sheet primitive.",
+      "values": [
+        {
+          "name": "bottom"
+        },
+        {
+          "name": "left"
+        },
+        {
+          "name": "right"
+        },
+        {
+          "name": "top"
+        }
+      ]
+    },
+    {
+      "name": "data-sheet-size",
+      "description": "Preset or config of the sheet primitive.",
+      "values": [
+        {
+          "name": "full"
+        },
+        {
+          "name": "lg"
+        },
+        {
+          "name": "md"
+        },
+        {
+          "name": "sm"
         }
       ]
     },

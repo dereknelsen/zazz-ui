@@ -78,7 +78,10 @@
   }
 
   :where([data-ui~="navigation-menu"])
-    [data-navigation-menu-slot~="item"]:has([data-navigation-menu-slot~="popover"]:popover-open)
+    [data-navigation-menu-slot~="item"]:has(
+      [data-navigation-menu-slot~="popover"]:popover-open,
+      [data-navigation-menu-slot~="popover"][data-popover-state~="open"]:where(:not([popover]))
+    )
     [data-navigation-menu-slot~="trigger"]
     > [data-navigation-menu-slot~="marker"] {
     transform: var(--ui-navigation-menu-icon-transform);
@@ -152,7 +155,10 @@
 
   :where([data-ui~="navigation-menu"])
     [data-navigation-menu-slot~="submenu"]:has(
-      [data-navigation-menu-slot~="popover"][data-navigation-menu-variant="submenu"]:popover-open
+      [data-navigation-menu-slot~="popover"][data-navigation-menu-variant="submenu"]:popover-open,
+      [data-navigation-menu-slot~="popover"][data-navigation-menu-variant="submenu"][data-popover-state~="open"]:where(
+          :not([popover])
+        )
     )
     [data-navigation-menu-slot~="submenu-trigger"] {
     background-color: var(--color-muted);
@@ -240,7 +246,11 @@
   }
 
   :where([data-ui~="navigation-menu"])
-    [data-navigation-menu-slot~="popover"][data-navigation-menu-animation="slide-down"]:popover-open {
+    [data-navigation-menu-slot~="popover"][data-navigation-menu-animation="slide-down"]:popover-open,
+  :where([data-ui~="navigation-menu"])
+    [data-navigation-menu-slot~="popover"][data-navigation-menu-animation="slide-down"][data-popover-state~="open"]:where(
+      :not([popover])
+    ) {
     opacity: var(--ui-popover-opacity--end);
     transform: scale(var(--ui-popover-scale--end)) translate3d(var(--ui-popover-translate--end));
 
@@ -253,6 +263,11 @@
 
   :where([data-ui~="navigation-menu"])
     [data-navigation-menu-slot~="popover"][data-navigation-menu-animation="slide-down"]:popover-open
+    [data-navigation-menu-slot~="viewport"],
+  :where([data-ui~="navigation-menu"])
+    [data-navigation-menu-slot~="popover"][data-navigation-menu-animation="slide-down"][data-popover-state~="open"]:where(
+      :not([popover])
+    )
     [data-navigation-menu-slot~="viewport"] {
     block-size: auto;
     transform: scale(1) translateY(0);

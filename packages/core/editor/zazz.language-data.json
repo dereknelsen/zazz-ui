@@ -56,6 +56,10 @@
       "primitive": "dialog",
       "file": "primitives/dialog/dialog.css"
     },
+    "dialog-backdrop": {
+      "primitive": "dialog",
+      "file": "primitives/dialog/dialog.css"
+    },
     "drawer": {
       "primitive": "drawer",
       "file": "primitives/drawer/drawer.css"
@@ -136,6 +140,10 @@
       "primitive": "password-group",
       "file": "primitives/password-group/password-group.css"
     },
+    "popover": {
+      "primitive": "popover",
+      "file": "primitives/popover/popover.css"
+    },
     "progress": {
       "primitive": "progress",
       "file": "primitives/progress/progress.css"
@@ -171,6 +179,10 @@
     "separator": {
       "primitive": "separator",
       "file": "primitives/separator/separator.css"
+    },
+    "sheet": {
+      "primitive": "sheet",
+      "file": "primitives/sheet/sheet.css"
     },
     "slider": {
       "primitive": "slider",
@@ -544,7 +556,7 @@
       }
     },
     "primitives/dialog/dialog.css": {
-      "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\")",
+      "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element, data-dialog-state makes the identity a preview, for places that cannot open a real dialog, such as a page editor's canvas: `<div data-ui=\"dialog\" data-dialog-state=\"open\">` draws it, and any other value hides it. It is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020). Without the attribute a plain element takes the surface and slots alone and stays visible.",
       "tags": {
         "layer": [
           "variables, reset, components"
@@ -555,6 +567,7 @@
         "uses": [
           "<dialog>, ::backdrop — native modal + backdrop",
           ":root:has(dialog:modal) — overflow: hidden + scrollbar-gutter: stable while a modal is open (WebKit ignores overscroll-behavior on boxes that do not overflow)",
+          "data-dialog-state=\"open\" — the open state of a preview and its backdrop, written by whoever draws them; a real <dialog> ignores it",
           "@starting-style + allow-discrete — open/close opacity, transform, overlay",
           "anchor-name, container-type — layout hooks for sized variants",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
@@ -569,7 +582,7 @@
           "data-dialog-size=\"sm | md | lg | xl | 2xl | full | bleed\" (the layout bands; sm when absent)"
         ],
         "consumedby": [
-          "alert-dialog.css, command.css, drawer.css, lightbox.css, mobile-menu.css"
+          "alert-dialog.css, command.css, drawer.css, lightbox.css, mobile-menu.css, sheet.css"
         ]
       }
     },
@@ -966,7 +979,7 @@
       }
     },
     "primitives/popover/popover.css": {
-      "summary": "popover.css: Shared [popover] primitive (Tier 3 owner for --ui-popover-*)",
+      "summary": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\" (the identity is new, so no earlier markup is hidden by it), and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020).",
       "tags": {
         "layer": [
           "variables, reset, components"
@@ -978,6 +991,7 @@
           "[popover], popovertarget, :popover-open: Popover API (native, no polyfill)",
           "@starting-style + allow-discrete: enter/exit opacity/transform",
           "anchor-name, position-anchor, position-area, position-try-fallbacks: anchor positioning (gated behind @supports; Safari 26.x falls back to the UA-centered popover)",
+          "data-popover-state=\"open\": the open state of the preview form, written by whoever draws it; a real [popover] ignores it",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
           ":dir(rtl): inline-side transform origins mirror in RTL (transform-origin has no logical keywords); origins follow the declared side, not an active position-try fallback"
         ],
@@ -985,7 +999,7 @@
           "--ui-popover-* (Tier 3 owner; @layer variables)"
         ],
         "presets": [
-          "data-popover-side=\"top | bottom | left | right\", data-popover-align=\"start | center | end\" on the [popover] element (the identity is the native attribute)"
+          "data-popover-side=\"top | bottom | left | right\", data-popover-align=\"start | center | end\" on the popover element"
         ],
         "consumedby": [
           "select.css (picker placement), menu.css, navigation-menu.css, tooltip.css, toaster.css, autocomplete.css, combobox.css, command.css"
@@ -1182,6 +1196,32 @@
         ]
       }
     },
+    "primitives/sheet/sheet.css": {
+      "summary": "sheet.css: Sheet ([data-ui~=\"sheet\"] on a [data-ui~=\"dialog\"] <dialog>) A dialog that slides in from one side of the screen and stays against it, for filters, settings, or a cart beside the page. Compose it: data-ui=\"dialog sheet\". It keeps its side on a phone, and always leaves some of the page in view unless its size is full. For a panel that is dragged away, use drawer; for a site's navigation on a phone, mobile-menu.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, dialog.css"
+        ],
+        "uses": [
+          "Writes the dialog's --_dialog-* privates, not its hooks: its own transition slides the sheet by its own size (reduced motion stops it with the default duration), and a dialog nested in the sheet inherits none of it",
+          ":dir(rtl): left and right follow data-popover-side, so right is the inline-end side and mirrors in RTL; the translate is physical and turns with it",
+          "env(safe-area-inset-*): content clears the notch and the home indicator on every edge the sheet touches",
+          "closedby=\"any\": a tap on the page closes it (markup; polyfilled by dialog-lifecycle.js)"
+        ],
+        "tokens": [
+          "--ui-sheet-* (@layer variables)"
+        ],
+        "presets": [
+          "data-sheet-side=\"top | right | bottom | left\" (right when absent), data-sheet-size=\"sm | md | lg | full\" (the width of a left or right sheet, the height of a top or bottom one; without it the --ui-sheet-w and --ui-sheet-h hooks)"
+        ],
+        "see": [
+          "dialog.css: owns the slots, surface, and backdrop this composes, and the preview form (ADR-0020). Its phone sizing skips a sheet"
+        ]
+      }
+    },
     "primitives/slider/slider.css": {
       "summary": "slider.css — Range input (input[type=\"range\"]), and two of them on one track (ui-slider | [data-ui~=\"slider\"])",
       "tags": {
@@ -1365,6 +1405,7 @@
         ],
         "uses": [
           "interestfor: Interest Invokers API (Chromium 142+; polyfill via invokers)",
+          "data-popover-state=\"open\" on a content slot with data-ui=\"popover\" and no popover attribute: the preview form, look only (popover.css)",
           "data-tooltip-slot=\"content\": hint popover (light dismiss, auto-hides sibling hints)",
           "anchor-name, position-anchor, position-area, position-try-fallbacks: explicit anchors for polyfill; data-popover-side maps to --ui-popover-position-*. Chromium (151) draws one of a newly opened anchored element's first two frames without its scroll compensation, so in a scrolled container or page the tooltip flashes far from its trigger. Opening, the fade starts 34ms (two 60Hz frames) late, so that frame paints transparent; a later one would be nearly so. A custom --ui-tooltip-transition keeps the delay on its first entry.",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
@@ -3910,6 +3951,34 @@
     "--ui-separator-thickness": {
       "value": "1px",
       "file": "primitives/separator/separator.css"
+    },
+    "--ui-sheet-h": {
+      "value": "fit-content",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-page-gap": {
+      "value": "max(var(--space-lg), var(--spacing-touch-min))",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-radius": {
+      "value": "var(--ui-dialog-radius)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-shadow": {
+      "value": "var(--shadow-lg)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-transition-duration": {
+      "value": "calc(var(--default-transition-duration) * 2)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-transition-timing-function": {
+      "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-w": {
+      "value": "var(--article-xs)",
+      "file": "primitives/sheet/sheet.css"
     },
     "--ui-slider-fill-bg": {
       "value": "var(--ui-field-track-fill-bg)",

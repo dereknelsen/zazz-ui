@@ -47,7 +47,7 @@
     place-items: var(--_place-items-resolved, normal);
   }
 
-  :where([style*="--place-content--"]:not([popover], kbd)) {
+  :where([style*="--place-content--"]:not([data-ui~="popover"], [popover], kbd)) {
     place-content: var(--_place-content-resolved, normal);
   }
 
@@ -227,7 +227,7 @@
 
 
 
-  :where(:is([style*="--bg--"], [style*="--group-bg--"]):not(:is(input[type="checkbox"]:not([role="switch"]), input[type="checkbox"]:not([role="switch"])), :is(progress, meter), [data-tooltip-slot~="content"], [data-ui~="meter"], [data-ui~="progress"], [popover], body, code, hr, hr[data-orientation="vertical"], html, input[role="switch"], input[type="checkbox"]:not([role="switch"]), kbd)) {
+  :where(:is([style*="--bg--"], [style*="--group-bg--"]):not(:is(input[type="checkbox"]:not([role="switch"]), input[type="checkbox"]:not([role="switch"])), :is(progress, meter), [data-tooltip-slot~="content"], [data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], body, code, hr, html, input[role="switch"], input[type="checkbox"]:not([role="switch"]), kbd)) {
     background-color: oklch(from var(--_bg-resolved, transparent) l c h / calc(alpha * var(--_bg-alpha-resolved, 1)));
   }
 
@@ -252,7 +252,7 @@
 
 
 
-  :where(:is([style*="--opacity--"], [style*="--group-opacity--"]):not([data-tooltip-slot~="content"], [popover], dialog, dialog[open], input[type="range"], label:has(> input[role="switch"]))) {
+  :where(:is([style*="--opacity--"], [style*="--group-opacity--"]):not([data-tooltip-slot~="content"], [data-ui~="dialog"][data-dialog-state]:not(dialog, [popover]), [data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover]), [data-ui~="popover"], [popover], dialog, input[type="range"], label:has(> input[role="switch"]))) {
     opacity: var(--_opacity-resolved, 1);
   }
 
@@ -296,34 +296,34 @@
 
 
 
-  :where(:is([style*="--radius--"], [style*="--group-radius--"]):not([data-ui~="meter"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
+  :where(:is([style*="--radius--"], [style*="--group-radius--"]):not([data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
     --_radius-len: var(--_radius-resolved, 0);
     --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient));
   }
 
-  :where([style*="--radius-t--"]:not([data-ui~="meter"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
+  :where([style*="--radius-t--"]:not([data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
     --_radius-t-len: var(--_radius-t-resolved, 0);
     --_radius-t-num: var(--_radius-t-resolved, 0);
     border-start-start-radius: calc(var(--_radius-t-len) + var(--_radius-t-num) * var(--spacing) * var(--radius-coefficient));
     border-start-end-radius: calc(var(--_radius-t-len) + var(--_radius-t-num) * var(--spacing) * var(--radius-coefficient));
   }
 
-  :where([style*="--radius-b--"]:not([data-ui~="meter"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
+  :where([style*="--radius-b--"]:not([data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
     --_radius-b-len: var(--_radius-b-resolved, 0);
     --_radius-b-num: var(--_radius-b-resolved, 0);
     border-end-start-radius: calc(var(--_radius-b-len) + var(--_radius-b-num) * var(--spacing) * var(--radius-coefficient));
     border-end-end-radius: calc(var(--_radius-b-len) + var(--_radius-b-num) * var(--spacing) * var(--radius-coefficient));
   }
 
-  :where([style*="--radius-l--"]:not([data-ui~="meter"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
+  :where([style*="--radius-l--"]:not([data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
     --_radius-l-len: var(--_radius-l-resolved, 0);
     --_radius-l-num: var(--_radius-l-resolved, 0);
     border-start-start-radius: calc(var(--_radius-l-len) + var(--_radius-l-num) * var(--spacing) * var(--radius-coefficient));
     border-end-start-radius: calc(var(--_radius-l-len) + var(--_radius-l-num) * var(--spacing) * var(--radius-coefficient));
   }
 
-  :where([style*="--radius-r--"]:not([data-ui~="meter"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
+  :where([style*="--radius-r--"]:not([data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
     --_radius-r-len: var(--_radius-r-resolved, 0);
     --_radius-r-num: var(--_radius-r-resolved, 0);
     border-start-end-radius: calc(var(--_radius-r-len) + var(--_radius-r-num) * var(--spacing) * var(--radius-coefficient));
@@ -349,15 +349,15 @@
 
 
 
-  :where(:is(:is([style*="--shadow--"], [style*="--ring--"], [style*="--ring-color--"], [style*="--ring-offset--"], [style*="--ring-offset-color--"], [style*="--elevation--"]), :is([style*="--group-shadow--"], [style*="--group-ring--"], [style*="--group-ring-color--"], [style*="--group-ring-offset--"], [style*="--group-ring-offset-color--"], [style*="--group-elevation--"])):not([popover], dialog, input[role="switch"], input[type="checkbox"]:not([role="switch"]))) {
+  :where(:is(:is([style*="--shadow--"], [style*="--ring--"], [style*="--ring-color--"], [style*="--ring-offset--"], [style*="--ring-offset-color--"], [style*="--elevation--"]), :is([style*="--group-shadow--"], [style*="--group-ring--"], [style*="--group-ring-color--"], [style*="--group-ring-offset--"], [style*="--group-ring-offset-color--"], [style*="--group-elevation--"])):not([data-ui~="dialog"][data-dialog-state]:not(dialog, [popover]), [data-ui~="popover"], [popover], dialog, input[role="switch"], input[type="checkbox"]:not([role="switch"]))) {
     box-shadow: var(--_focus-shadow, 0 0 #0000), 0 0 0 calc(abs(var(--_ring-offset-w, 0px)) * (1 - max(0, -1 * sign(var(--_ring-w, 0px))))) var(--_ring-offset-color-resolved, transparent), 0 0 0 calc((abs(var(--_ring-offset-w, 0px)) + abs(var(--_ring-w, 0px))) * (1 - max(0, -1 * sign(var(--_ring-w, 0px))))) var(--_ring-color-resolved, var(--color-ring)), inset 0 0 0 calc(abs(var(--_ring-offset-w, 0px)) * max(0, -1 * sign(var(--_ring-w, 0px)))) var(--_ring-offset-color-resolved, transparent), inset 0 0 0 calc((abs(var(--_ring-offset-w, 0px)) + abs(var(--_ring-w, 0px))) * max(0, -1 * sign(var(--_ring-w, 0px)))) var(--_ring-color-resolved, var(--color-ring)), var(--_shadow-resolved, var(--_elevation-shadow, 0 0 #0000));
   }
 
-  :where(:is([style*="--radius"], [style*="--group-radius"]):not([data-ui~="meter"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
+  :where(:is([style*="--radius"], [style*="--group-radius"]):not([data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], code, input[role="switch"], input[type="checkbox"]:not([role="switch"]), input[type="range"], kbd)) {
     corner-shape: var(--radius-corner-shape);
   }
 
-  :where(:is([style*="--display: grid"], [style*="--display: inline-grid"]):not([style*="grid-pile"], [style*="--place-items"], [style*="--items"], [data-ui], ui-accordion, ui-autocomplete, ui-button-group, ui-card, ui-carousel, ui-code-block, ui-combobox, ui-command, ui-drawer-indent, ui-embed, ui-group, ui-kbd-group, ui-layout, ui-lightbox, ui-menu, ui-multiselect, ui-otp, ui-password, ui-segmented-control, ui-slider, ui-tabs, ui-toaster, ui-toggle-group, ui-tooltip, [popover], kbd)) {
+  :where(:is([style*="--display: grid"], [style*="--display: inline-grid"]):not([style*="grid-pile"], [style*="--place-items"], [style*="--items"], [data-ui], ui-accordion, ui-autocomplete, ui-button-group, ui-card, ui-carousel, ui-code-block, ui-combobox, ui-command, ui-drawer-indent, ui-embed, ui-group, ui-kbd-group, ui-layout, ui-lightbox, ui-menu, ui-multiselect, ui-otp, ui-password, ui-segmented-control, ui-slider, ui-tabs, ui-toaster, ui-toggle-group, ui-tooltip, [data-ui~="popover"], [popover], kbd)) {
     place-content: var(--_place-content-resolved, start stretch);
   }
 }

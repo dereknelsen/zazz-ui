@@ -242,13 +242,16 @@
   }
 
   /* Only display is gated: closed popovers stay display: none */
-  :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="panel"]:popover-open {
+  :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="panel"]:popover-open,
+  :where(ui-combobox, [data-ui~="combobox"])
+    [data-combobox-slot~="panel"][data-popover-state~="open"]:where(:not([popover])) {
     display: flex;
   }
 
-  /* Inline variant (no [popover]): the list renders in flow, always open,
+  /* Inline variant (no [popover], and not a preview of one): the list renders in flow, always open,
      without the floating surface chrome */
-  :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="panel"]:not([popover]) {
+  :where(ui-combobox, [data-ui~="combobox"])
+    [data-combobox-slot~="panel"]:not([popover], [data-ui~="popover"]) {
     display: flex;
     box-shadow: none;
   }

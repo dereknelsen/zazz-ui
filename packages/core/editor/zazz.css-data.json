@@ -141432,6 +141432,34 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-sheet-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-sheet-page-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-sheet-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-sheet-shadow",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-sheet-transition-duration",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-sheet-transition-timing-function",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-sheet-w",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-slider-fill-bg",
       "description": "Primitive hook: the public override surface."
     },

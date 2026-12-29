@@ -223,19 +223,27 @@ function spaceGap(utility: Utility): string {
 }
 
 /**
+ * The children `--space-*` and `--divide-*` reach: every one but the last, less
+ * dialogs and popovers, which leave the flow. Their preview forms (ADR-0020)
+ * match by identity, so a canvas draws no gap or divider the page would not.
+ */
+const SPACED_CHILD =
+  ':where(:not(:last-child, dialog, [popover], [data-ui~="dialog"][data-dialog-state], [data-ui~="popover"]))';
+
+/**
  * A `space` utility's child rules. The container writes its gap into a slot
  * and names the slot in a flag; each child reads its parent's flag through a
  * style query (every element is a style container) and copies the slot with
  * `inherit`, so no `[style*=]` gate sits in an ancestor compound (CONVENTIONS
  * §6). A container whose parent is one too writes the other slot, so its own margin is its
  * parent's gap and its children get its own: the slots alternate at any depth.
- * Out-of-flow children (a dialog, a popover) keep their own margins.
+ * Out-of-flow children (a dialog, a popover, and their previews) keep their own margins.
  */
 export function spaceRules(utility: Utility): string {
   if (utility.emit !== "space") return "";
   const n = utility.name;
   const property = SPACE_PROPERTIES[n];
-  const child = `:where(:not(:last-child, dialog, [popover]))`;
+  const child = SPACED_CHILD;
   return [
     `@container style(--_${n}-slot: a) {`,
     `  :where([style*="--${n}:"]) {`,
@@ -357,7 +365,7 @@ const DIVIDE_AXES = { "divide-x": "border-inline-end", "divide-y": "border-block
 export function divideRules(utility: Utility): string {
   if (utility.name !== "divide") return "";
   const tiers = [...BREAKPOINTS].reverse();
-  const child = `:where(:not(:last-child, dialog, [popover]))`;
+  const child = SPACED_CHILD;
   const line = (n: string) => `var(--_${n}-w) solid var(--_${n}-c)`;
   const axes = Object.keys(DIVIDE_AXES) as (keyof typeof DIVIDE_AXES)[];
   const lines = [
@@ -1713,6 +1721,16 @@ export function kitStyling(
   for (const [name, selectors] of Object.entries(USER_AGENT_STYLED)) {
     add(maps.blocks, name, selectors);
     add(maps.skips, name, selectors);
+  }
+  // `dialog` already skips `dialog[open]`: only the widest selector goes into the CSS
+  for (const set of maps.skips.values()) {
+    for (const selector of set) {
+      const covered = [...set].some((other: string) => {
+        const rest = selector.startsWith(other) ? selector.slice(other.length) : "";
+        return /^[[:]/.test(rest) && splitOutside(rest, " >+~").length === 1;
+      });
+      if (covered) set.delete(selector);
+    }
   }
   return { reads: sorted(maps.reads), blocks: sorted(maps.blocks), skips: sorted(maps.skips) };
 }

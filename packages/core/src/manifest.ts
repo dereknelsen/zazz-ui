@@ -587,6 +587,15 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/separator/separator.html"],
     data: "primitives/separator/separator.json",
   },
+  sheet: {
+    css: ["primitives/sheet/sheet.css"],
+    js: [],
+    base: [],
+    primitives: ["dialog"],
+    bare: [],
+    examples: ["primitives/sheet/sheet.html", "primitives/sheet/sheet-sides.html"],
+    data: "primitives/sheet/sheet.json",
+  },
   slider: {
     tags: ["ui-slider"],
     css: ["primitives/slider/slider.css"],
@@ -916,6 +925,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "tooltip",
   "dialog",
   "alert-dialog",
+  "sheet",
   "drawer",
   "menu",
   "navigation-menu",

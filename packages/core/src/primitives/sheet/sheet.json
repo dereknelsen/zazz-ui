@@ -1,0 +1,57 @@
+{
+  "name": "sheet",
+  "summary": "sheet.css: Sheet ([data-ui~=\"sheet\"] on a [data-ui~=\"dialog\"] <dialog>) A dialog that slides in from one side of the screen and stays against it, for filters, settings, or a cart beside the page. Compose it: data-ui=\"dialog sheet\". It keeps its side on a phone, and always leaves some of the page in view unless its size is full. For a panel that is dragged away, use drawer; for a site's navigation on a phone, mobile-menu.",
+  "identities": [
+    "sheet"
+  ],
+  "tags": [],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-sheet-page-gap": "max(var(--space-lg), var(--spacing-touch-min))"
+    },
+    "Box Model & Sizing": {
+      "--ui-sheet-h": "fit-content",
+      "--ui-sheet-w": "var(--article-xs)"
+    },
+    "Borders & Outlines": {
+      "--ui-sheet-radius": "var(--ui-dialog-radius)"
+    },
+    "Visual Effects": {
+      "--ui-sheet-shadow": "var(--shadow-lg)"
+    },
+    "Transforms & Animation": {
+      "--ui-sheet-transition-duration": "calc(var(--default-transition-duration) * 2)",
+      "--ui-sheet-transition-timing-function": "cubic-bezier(0.32, 0.72, 0, 1)"
+    }
+  },
+  "attributes": {
+    "data-sheet-side": [
+      "bottom",
+      "left",
+      "right",
+      "top"
+    ],
+    "data-sheet-size": [
+      "full",
+      "lg",
+      "md",
+      "sm"
+    ]
+  },
+  "slots": {},
+  "states": {},
+  "requires": [
+    "dialog"
+  ],
+  "files": {
+    "css": [
+      "primitives/sheet/sheet.css"
+    ],
+    "js": [],
+    "base": [],
+    "examples": [
+      "primitives/sheet/sheet.html",
+      "primitives/sheet/sheet-sides.html"
+    ]
+  }
+}
