@@ -74,17 +74,18 @@ const MIGRATED = [
 
 /**
  * Primitives whose attribute prefix or identity selectors differ from their
- * manifest name: fields owns `data-field-*` on three identities; the popover's
- * identity is the native attribute.
+ * manifest name: fields owns `data-field-*` on three identities; a popover is
+ * the native attribute, or the identity on a preview of one.
  */
 const IDENTITY: Record<string, { prefix: string; selectors: string[] }> = {
   // the page wrapper a drawer indents is a second identity in the drawer's stylesheet
   drawer: { prefix: "drawer", selectors: ['[data-ui~="drawer"]', '[data-ui~="drawer-indent"]'] },
+  dialog: { prefix: "dialog", selectors: ['[data-ui~="dialog"]', '[data-ui~="dialog-backdrop"]'] },
   fields: {
     prefix: "field",
     selectors: ['[data-ui~="field"]', '[data-ui~="field-group"]', '[data-ui~="radio-group"]'],
   },
-  popover: { prefix: "popover", selectors: ["[popover]"] },
+  popover: { prefix: "popover", selectors: ["[popover]", '[data-ui~="popover"]'] },
   reveal: { prefix: "reveal", selectors: ["[data-reveal", "[data-reveal-each"] },
 };
 

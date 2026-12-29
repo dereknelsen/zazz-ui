@@ -50,15 +50,16 @@
   }
 
   /* Only display is gated: closed popovers stay display: none */
+  :where(ui-autocomplete, [data-ui~="autocomplete"]) [data-autocomplete-slot~="panel"]:popover-open,
   :where(ui-autocomplete, [data-ui~="autocomplete"])
-    [data-autocomplete-slot~="panel"]:popover-open {
+    [data-autocomplete-slot~="panel"][data-popover-state~="open"]:where(:not([popover])) {
     display: flex;
   }
 
-  /* Inline variant (no [popover]): the list renders in flow, always open,
+  /* Inline variant (no [popover], and not a preview of one): the list renders in flow, always open,
      without the floating surface chrome */
   :where(ui-autocomplete, [data-ui~="autocomplete"])
-    [data-autocomplete-slot~="panel"]:not([popover]) {
+    [data-autocomplete-slot~="panel"]:not([popover], [data-ui~="popover"]) {
     display: flex;
     box-shadow: none;
   }

@@ -4,6 +4,8 @@
  * @layer      variables, reset, components
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved), popover.css, kbd.css (--ui-kbd-*)
  * @uses       interestfor: Interest Invokers API (Chromium 142+; polyfill via invokers)
+ * @uses       data-popover-state="open" on a content slot with data-ui="popover" and no popover
+ *             attribute: the preview form, look only (popover.css)
  * @uses       data-tooltip-slot="content": hint popover (light dismiss, auto-hides sibling hints)
  * @uses       anchor-name, position-anchor, position-area, position-try-fallbacks:
  *             explicit anchors for polyfill; data-popover-side maps to --ui-popover-position-*.
@@ -147,7 +149,9 @@
     }
   }
 
-  :where(ui-tooltip, [data-ui~="tooltip"]) [data-tooltip-slot~="content"]:popover-open {
+  :where(ui-tooltip, [data-ui~="tooltip"]) [data-tooltip-slot~="content"]:popover-open,
+  :where(ui-tooltip, [data-ui~="tooltip"])
+    [data-tooltip-slot~="content"][data-popover-state~="open"]:where(:not([popover])) {
     display: flex;
     opacity: var(--ui-tooltip-opacity--end);
     transform: scale(var(--ui-tooltip-scale--end)) translate3d(var(--ui-tooltip-translate--end));

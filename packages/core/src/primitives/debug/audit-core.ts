@@ -719,6 +719,9 @@ export function auditNode(node: AuditNode, context: AuditContext): Finding[] {
     if (attribute.endsWith("-slot") || attribute.endsWith("-state")) continue;
     const owner = byLength.find((name) => attribute.startsWith(`data-${name}-`));
     if (!owner || (commandRoot && owner.startsWith(commandRoot))) continue;
+    // the placement presets work without the `popover` identity: on any [popover]
+    // element, a select, and the panel slots of other primitives
+    if (owner === "popover") continue;
     const root = owner.split("-")[0]!;
     if (
       !node.withinIdentity(root, context.identities) &&

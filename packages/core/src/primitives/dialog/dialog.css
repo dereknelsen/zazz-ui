@@ -1,12 +1,21 @@
 /**
  * dialog.css — Dialog ([data-ui~="dialog"] on native <dialog>; slots
- *             data-dialog-slot="content | header | body | footer | close")
+ *             data-dialog-slot="content | header | body | footer | close";
+ *             [data-ui~="dialog-backdrop"], the backdrop as an element, for previews)
+ *
+ * On a plain element (`<div data-ui="dialog">`) the identity is a preview, for
+ * places that cannot open a real dialog, such as a page editor's canvas. It is
+ * hidden until data-dialog-state="open", and it is the look only: no focus trap,
+ * no Escape, no top layer, no inert page, and the kit does not position it.
+ * Never ship it as a working dialog (ADR-0020).
  *
  * @layer      variables, reset, components
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved)
  * @uses       <dialog>, ::backdrop — native modal + backdrop
  * @uses       :root:has(dialog:modal) — overflow: hidden + scrollbar-gutter: stable while a modal
  *             is open (WebKit ignores overscroll-behavior on boxes that do not overflow)
+ * @uses       data-dialog-state="open" — the open state of the preview form and its backdrop,
+ *             written by whoever draws them; a real <dialog> ignores it
  * @uses       @starting-style + allow-discrete — open/close opacity, transform, overlay
  * @uses       anchor-name, container-type — layout hooks for sized variants
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
@@ -72,8 +81,10 @@
   - In the reset layer so the dialog component styling below wins.
   =========================================================================== */
 
-  /* Spring-eased open/close */
-  :where(dialog) {
+  /* Spring-eased open/close. The preview form shares it; an element that is also a
+     [popover] keeps the popover's own. */
+  :where(dialog),
+  :where([data-ui~="dialog"]:not([popover])) {
     isolation: isolate;
     margin: auto;
     max-inline-size: calc(100% - var(--space-md));
@@ -101,7 +112,13 @@
     transition-delay: var(--ui-dialog-transition-delay--start);
   }
 
-  :where(dialog[open]) {
+  /* The preview form is closed until its state says open, as the UA closes a dialog */
+  :where([data-ui~="dialog"]:not(dialog, [popover])) {
+    display: none;
+  }
+
+  :where(dialog[open]),
+  :where([data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover])) {
     transform: translate3d(var(--ui-dialog-translate--end)) scale(var(--ui-dialog-scale--end));
     opacity: var(--ui-dialog-opacity--end);
     transition-delay: var(--ui-dialog-transition-delay--end);
@@ -213,7 +230,8 @@
 
   /* A one-row grid, so the content slot is capped by the dialog's height rather than
      sizing it (display went missing with the --ui-dialog-display token in 0.2). */
-  :where([data-ui~="dialog"][open]) {
+  :where([data-ui~="dialog"][open]),
+  :where([data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover])) {
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     min-block-size: 0;
@@ -342,6 +360,42 @@
     max-block-size: 100dvb;
   }
 
+  /* The preview fills the box it is drawn in: a canvas is rarely the viewport */
+  :where([data-ui~="dialog"][data-dialog-size="bleed"]:not(dialog, [popover])) {
+    --_dialog-w: 100%;
+    --_dialog-h: 100%;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+  }
+
+  /* ===========================================================================
+  BACKDROP ELEMENT: ::backdrop belongs to the top layer, so a preview draws its
+  own, on the same hooks. It fills its containing block (a positioned canvas),
+  and goes before the dialog in the markup so the dialog paints over it.
+  =========================================================================== */
+
+  :where([data-ui~="dialog-backdrop"]) {
+    display: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background-color: var(--_bg-resolved, var(--ui-dialog-backdrop-color));
+    backdrop-filter: var(--_backdrop-filter-resolved, var(--ui-dialog-backdrop-filter));
+    transition:
+      opacity var(--ui-dialog-backdrop-transition-duration)
+        var(--ui-dialog-backdrop-transition-timing-function),
+      display var(--ui-dialog-backdrop-transition-duration) allow-discrete;
+  }
+
+  :where([data-ui~="dialog-backdrop"][data-dialog-state~="open"]) {
+    display: block;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
   /* Below the sm band the viewport is a phone, and every dialog takes --ui-dialog-mobile-size
      over its preset: layout-bleed by default, so there is no page to see behind it. A style
      query reads the hook on the dialog's parent, never on the dialog itself: set it on :root
@@ -381,6 +435,14 @@
         container: none;
       }
 
+      /* the preview's phone is the box it is drawn in */
+      :where([data-ui~="dialog"]:not(dialog, [popover], [data-ui~="drawer"])) {
+        --_dialog-w: 100%;
+        --_dialog-h: 100%;
+        max-inline-size: 100%;
+        max-block-size: 100%;
+      }
+
       :where(dialog:not([data-ui~="drawer"]))::backdrop {
         inline-size: 100dvi;
         block-size: 100dvb;
@@ -394,6 +456,10 @@
     @container style(--ui-dialog-mobile-size: layout-full) {
       :where([data-ui~="dialog"]:not([data-ui~="drawer"])) {
         --_dialog-w: calc(100dvi - var(--gutters) * 2);
+      }
+
+      :where([data-ui~="dialog"]:not(dialog, [popover], [data-ui~="drawer"])) {
+        --_dialog-w: calc(100% - var(--gutters) * 2);
       }
     }
   }

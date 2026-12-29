@@ -56,11 +56,15 @@
      the open state (unconditional, it would defeat the UA's display: none on a
      closed popover); flex-direction stays ungated so the close fade (display held
      by the allow-discrete transition) keeps the column layout to the last frame */
-  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where(:popover-open) {
+  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where(:popover-open),
+  :where(ui-command, [data-ui~="command"])
+    [data-command-slot~="panel"]:where([data-popover-state~="open"]:not([popover], dialog)) {
     display: flex;
   }
 
-  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where([popover]) {
+  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where([popover]),
+  :where(ui-command, [data-ui~="command"])
+    [data-command-slot~="panel"]:where([data-ui~="popover"]) {
     position-anchor: --ui-command-trigger;
     flex-direction: column;
     padding: 0;
@@ -68,7 +72,8 @@
 
   /* Dialog form: the palette owns its interior, edge to edge. A palette is
      asked for, so it skips the dialog's backdrop-first delay and opens at once. */
-  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where(dialog) {
+  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where(dialog),
+  :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"]:where([data-ui~="dialog"]) {
     --ui-dialog-w: min(var(--layout-sm), 100% - var(--gutters) * 2);
     --ui-dialog-transition-delay--end: 0ms;
     padding: 0;

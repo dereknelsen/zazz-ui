@@ -8,7 +8,16 @@
 
 import { describe, expect, it } from "vite-plus/test";
 import { commands, server } from "vite-plus/test/browser/context";
-import { atWidth, below, mount, scale, style, useCss, useKit } from "../../../test/browser.ts";
+import {
+  atWidth,
+  below,
+  mount,
+  scale,
+  settled,
+  style,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 
 const held = commands as unknown as { emulateTouch(enabled: boolean): Promise<void> };
 
@@ -123,4 +132,142 @@ describe("dialog", () => {
       }
     },
   );
+});
+
+/** What a surface looks like. Position is left out: the kit does not place a preview. */
+const LOOK = [
+  "display",
+  "grid-template-rows",
+  "color",
+  "background-color",
+  "border-width",
+  "border-style",
+  "border-color",
+  "border-radius",
+  "box-shadow",
+  "padding",
+  "opacity",
+  "transform",
+  "font-size",
+  "inline-size",
+  "overflow",
+] as const;
+const look = (el: Element) => Object.fromEntries(LOOK.map((name) => [name, style(el, name)]));
+
+describe("dialog preview form", () => {
+  useKit();
+  useCss(`dialog, dialog::backdrop, [data-ui~="dialog"], [data-ui~="dialog-backdrop"] {
+    transition: none !important;
+  }`);
+
+  it.each([
+    ["dialog", ""],
+    ["dialog", `data-dialog-size="lg"`],
+    ["dialog", `data-dialog-size="bleed"`],
+    ["dialog alert-dialog", ""],
+  ])("an open preview of %s %s looks like the open dialog", async (identity, attributes) => {
+    await atWidth(1200);
+    const native = mount(
+      `<dialog data-ui="${identity}" ${attributes}>${PARTS}</dialog>`,
+    ) as HTMLDialogElement;
+    native.showModal();
+    const expected = look(native);
+    // not the close button: the native dialog focuses it
+    const parts = (el: Element) => [
+      ...el.querySelectorAll("[data-dialog-slot]:not([data-dialog-slot='close'])"),
+    ];
+    const slots = parts(native).map(look);
+    native.close();
+    // a canvas the size of the viewport
+    const canvas = mount(
+      `<div style="position: relative; display: grid; inline-size: 100vw; block-size: 100vh; margin: 0">
+        <div data-ui="${identity}" data-dialog-state="open" ${attributes}>${PARTS}</div>
+      </div>`,
+    );
+    const preview = canvas.firstElementChild!;
+    expect(look(preview)).toEqual(expected);
+    expect(parts(preview).map(look)).toEqual(slots);
+    expect(style(preview, "position")).toBe("static");
+  });
+
+  it("fills its canvas, not the viewport, at the bleed size", async () => {
+    await atWidth(1200);
+    const canvas = mount(
+      `<div style="display: grid; inline-size: 500px; block-size: 300px">
+        <div data-ui="dialog" data-dialog-state="open" data-dialog-size="bleed">${PARTS}</div>
+      </div>`,
+    );
+    const box = canvas.firstElementChild!.getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([500, 300]);
+  });
+
+  it("is hidden without the open state, and never shows a closed native element", () => {
+    const root = mount(`<div>
+      <div data-ui="dialog" data-hidden>${PARTS}</div>
+      <dialog data-ui="dialog" data-dialog-state="open" data-native>${PARTS}</dialog>
+      <div popover="manual" data-ui="dialog" data-dialog-state="open" data-popover>${PARTS}</div>
+    </div>`);
+    const display = (selector: string) => style(root.querySelector(selector)!, "display");
+    expect(display("[data-hidden]")).toBe("none");
+    expect(display("[data-native]")).toBe("none");
+    expect(display("[data-popover]")).toBe("none");
+    const native = root.querySelector<HTMLDialogElement>("[data-native]")!;
+    expect(style(native, "opacity")).toBe("0");
+    native.showModal();
+    expect(style(native, "display")).toBe("grid");
+    native.close();
+    expect(display("[data-native]")).toBe("none");
+  });
+
+  it("the command panel takes the dialog's preview form", () => {
+    const panel = (tag: string, attributes: string) =>
+      mount(
+        `<div data-ui="command"><${tag} data-ui="dialog" data-command-slot="panel" ${attributes}>x</${tag}></div>`,
+      ).firstElementChild as HTMLDialogElement;
+    const native = panel("dialog", "");
+    native.showModal();
+    const { padding, boxShadow, display } = getComputedStyle(native);
+    const expected = { padding, boxShadow, display };
+    native.close();
+    expect(getComputedStyle(panel("div", `data-dialog-state="open"`))).toMatchObject(expected);
+  });
+
+  it("the backdrop element covers its canvas under the dialog, from the backdrop hooks", () => {
+    const canvas = mount(
+      `<div style="position: relative; display: grid; inline-size: 600px; block-size: 400px; --ui-dialog-backdrop-color: rgb(1, 2, 3)">
+        <div data-ui="dialog-backdrop" data-dialog-state="open"></div>
+        <div data-ui="dialog" data-dialog-state="open">${PARTS}</div>
+      </div>`,
+    );
+    const backdrop = canvas.querySelector<HTMLElement>("[data-ui='dialog-backdrop']")!;
+    expect(style(backdrop, "background-color")).toBe("rgb(1, 2, 3)");
+    expect(style(backdrop, "opacity")).toBe("1");
+    const box = canvas.getBoundingClientRect();
+    const covered = backdrop.getBoundingClientRect();
+    expect([covered.width, covered.height]).toEqual([box.width, box.height]);
+    const dialog = canvas.querySelector("[data-ui='dialog']")!;
+    const at = dialog.getBoundingClientRect();
+    const hit = document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2);
+    expect(dialog.contains(hit)).toBe(true);
+    delete backdrop.dataset["dialogState"];
+    expect(style(backdrop, "display")).toBe("none");
+  });
+});
+
+describe("dialog preview form with transitions on", () => {
+  useKit();
+
+  it("fades in when the state is added and is hidden after it is removed", async () => {
+    const dialog = mount(`<div data-ui="dialog">${PARTS}</div>`);
+    // the first style pass holds transitions at 0s (`ui-first-style`)
+    await settled(document.documentElement);
+    dialog.dataset["dialogState"] = "open";
+    expect(Number.parseFloat(style(dialog, "opacity"))).toBeLessThan(1);
+    await settled(dialog);
+    expect(style(dialog, "opacity")).toBe("1");
+    delete dialog.dataset["dialogState"];
+    expect(style(dialog, "display")).toBe("grid");
+    await settled(dialog);
+    expect(style(dialog, "display")).toBe("none");
+  });
 });

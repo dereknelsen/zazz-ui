@@ -483,6 +483,8 @@ describe("audit warnings", () => {
     expect(warningsFor(`<div data-ui="dialog"><h2 data-dialog-slot="title"></h2></div>`)).toEqual(
       [],
     );
+    // the placement presets need no identity: a popover is its native attribute
+    expect(warningsFor(`<div popover data-popover-side="top"></div>`)).toEqual([]);
     expect(warningsFor(`<div data-carousel-state="active"></div>`)).toEqual([]);
     expect(
       warningsFor(

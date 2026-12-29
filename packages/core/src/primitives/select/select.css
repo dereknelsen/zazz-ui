@@ -457,7 +457,9 @@
     box-shadow: var(--ui-menu-shadow);
   }
 
-  :where(ui-multiselect, [data-ui~="multiselect"]) [data-multiselect-slot~="panel"]:popover-open {
+  :where(ui-multiselect, [data-ui~="multiselect"]) [data-multiselect-slot~="panel"]:popover-open,
+  :where(ui-multiselect, [data-ui~="multiselect"])
+    [data-multiselect-slot~="panel"][data-popover-state~="open"]:where(:not([popover])) {
     display: flex;
   }
 

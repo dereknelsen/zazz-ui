@@ -152,6 +152,9 @@
           "name": "dialog"
         },
         {
+          "name": "dialog-backdrop"
+        },
+        {
           "name": "drawer"
         },
         {
@@ -204,6 +207,9 @@
         },
         {
           "name": "password-group"
+        },
+        {
+          "name": "popover"
         },
         {
           "name": "progress"
@@ -937,6 +943,15 @@
       ]
     },
     {
+      "name": "data-dialog-state",
+      "description": "State: open, written by whoever draws a look-only preview; a native element ignores it.",
+      "values": [
+        {
+          "name": "open"
+        }
+      ]
+    },
+    {
       "name": "data-drawer-indent-state",
       "description": "State: tokens the primitive's script writes.",
       "values": [
@@ -1485,6 +1500,15 @@
         },
         {
           "name": "top"
+        }
+      ]
+    },
+    {
+      "name": "data-popover-state",
+      "description": "State: open, written by whoever draws a look-only preview; a native element ignores it.",
+      "values": [
+        {
+          "name": "open"
         }
       ]
     },

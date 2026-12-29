@@ -71,6 +71,10 @@
   }
 
   :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"])[open]
+    [data-mobile-menu-slot~="viewport"],
+  :where(
+      [data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]:not(dialog)
+    )[data-dialog-state~="open"]
     [data-mobile-menu-slot~="viewport"] {
     opacity: var(--ui-mobile-menu-viewport-opacity--end);
     transform: scale(var(--ui-mobile-menu-viewport-scale--end))

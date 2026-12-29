@@ -52,6 +52,10 @@
       "primitive": "dialog",
       "file": "primitives/dialog/dialog.css"
     },
+    "dialog-backdrop": {
+      "primitive": "dialog",
+      "file": "primitives/dialog/dialog.css"
+    },
     "drawer": {
       "primitive": "drawer",
       "file": "primitives/drawer/drawer.css"
@@ -123,6 +127,10 @@
     "password-group": {
       "primitive": "password-group",
       "file": "primitives/password-group/password-group.css"
+    },
+    "popover": {
+      "primitive": "popover",
+      "file": "primitives/popover/popover.css"
     },
     "progress": {
       "primitive": "progress",
@@ -497,7 +505,7 @@
       }
     },
     "primitives/dialog/dialog.css": {
-      "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\")",
+      "summary": "dialog.css — Dialog ([data-ui~=\"dialog\"] on native <dialog>; slots data-dialog-slot=\"content | header | body | footer | close\"; [data-ui~=\"dialog-backdrop\"], the backdrop as an element, for previews) On a plain element (`<div data-ui=\"dialog\">`) the identity is a preview, for places that cannot open a real dialog, such as a page editor's canvas. It is hidden until data-dialog-state=\"open\", and it is the look only: no focus trap, no Escape, no top layer, no inert page, and the kit does not position it. Never ship it as a working dialog (ADR-0020).",
       "tags": {
         "layer": [
           "variables, reset, components"
@@ -508,6 +516,7 @@
         "uses": [
           "<dialog>, ::backdrop — native modal + backdrop",
           ":root:has(dialog:modal) — overflow: hidden + scrollbar-gutter: stable while a modal is open (WebKit ignores overscroll-behavior on boxes that do not overflow)",
+          "data-dialog-state=\"open\" — the open state of the preview form and its backdrop, written by whoever draws them; a real <dialog> ignores it",
           "@starting-style + allow-discrete — open/close opacity, transform, overlay",
           "anchor-name, container-type — layout hooks for sized variants",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
@@ -875,7 +884,7 @@
       }
     },
     "primitives/popover/popover.css": {
-      "summary": "popover.css: Shared [popover] primitive (Tier 3 owner for --ui-popover-*)",
+      "summary": "popover.css: Popover (any [popover] element, or [data-ui~=\"popover\"]; Tier 3 owner for --ui-popover-*) The native attribute is enough: a real popover needs no data-ui. The identity draws the same surface on a plain element, for previews such as a page editor's canvas. That form is hidden until data-popover-state=\"open\", and it is the look only: no top layer, light dismiss, Escape, or focus handling, and the kit does not position it. Never ship it as a working popover (ADR-0020).",
       "tags": {
         "layer": [
           "variables, reset, components"
@@ -887,6 +896,7 @@
           "[popover], popovertarget, :popover-open: Popover API (native, no polyfill)",
           "@starting-style + allow-discrete: enter/exit opacity/transform",
           "anchor-name, position-anchor, position-area, position-try-fallbacks: anchor positioning (gated behind @supports; Safari 26.x falls back to the UA-centered popover)",
+          "data-popover-state=\"open\": the open state of the preview form, written by whoever draws it; a real [popover] ignores it",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
           ":dir(rtl): inline-side transform origins mirror in RTL (transform-origin has no logical keywords); origins follow the declared side, not an active position-try fallback"
         ],
@@ -894,7 +904,7 @@
           "--ui-popover-* (Tier 3 owner; @layer variables)"
         ],
         "presets": [
-          "data-popover-side=\"top | bottom | left | right\", data-popover-align=\"start | center | end\" on the [popover] element (the identity is the native attribute)"
+          "data-popover-side=\"top | bottom | left | right\", data-popover-align=\"start | center | end\" on the popover element"
         ],
         "consumedby": [
           "select.css (picker placement), menu.css, navigation-menu.css, tooltip.css, toaster.css, autocomplete.css, combobox.css, command.css"
@@ -1224,6 +1234,7 @@
         ],
         "uses": [
           "interestfor: Interest Invokers API (Chromium 142+; polyfill via invokers)",
+          "data-popover-state=\"open\" on a content slot with data-ui=\"popover\" and no popover attribute: the preview form, look only (popover.css)",
           "data-tooltip-slot=\"content\": hint popover (light dismiss, auto-hides sibling hints)",
           "anchor-name, position-anchor, position-area, position-try-fallbacks: explicit anchors for polyfill; data-popover-side maps to --ui-popover-position-*. Chromium (151) draws one of a newly opened anchored element's first two frames without its scroll compensation, so in a scrolled container or page the tooltip flashes far from its trigger. Opening, the fade starts 34ms (two 60Hz frames) late, so that frame paints transparent; a later one would be nearly so. A custom --ui-tooltip-transition keeps the delay on its first entry.",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",

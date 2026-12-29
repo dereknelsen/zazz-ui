@@ -1,5 +1,11 @@
 /**
- * popover.css: Shared [popover] primitive (Tier 3 owner for --ui-popover-*)
+ * popover.css: Popover (any [popover] element, or [data-ui~="popover"]; Tier 3 owner for --ui-popover-*)
+ *
+ * The native attribute is enough: a real popover needs no data-ui. The identity
+ * draws the same surface on a plain element, for previews such as a page
+ * editor's canvas. That form is hidden until data-popover-state="open", and it
+ * is the look only: no top layer, light dismiss, Escape, or focus handling, and
+ * the kit does not position it. Never ship it as a working popover (ADR-0020).
  *
  * @layer      variables, reset, components
  * @requires   _layers.css, _variables.css (--color-popover, --color-popover-foreground), _properties.css (--_*-resolved)
@@ -8,6 +14,8 @@
  * @uses       anchor-name, position-anchor, position-area, position-try-fallbacks:
  *             anchor positioning (gated behind @supports; Safari 26.x falls
  *             back to the UA-centered popover)
+ * @uses       data-popover-state="open": the open state of the preview form, written by whoever
+ *             draws it; a real [popover] ignores it
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @uses       :dir(rtl): inline-side transform origins mirror in RTL (transform-origin
@@ -15,7 +23,7 @@
  *             active position-try fallback
  * @tokens     --ui-popover-* (Tier 3 owner; @layer variables)
  * @presets    data-popover-side="top | bottom | left | right", data-popover-align="start | center | end"
- *             on the [popover] element (the identity is the native attribute)
+ *             on the popover element
  * @consumedby select.css (picker placement), menu.css, navigation-menu.css, tooltip.css, toaster.css,
  *             autocomplete.css, combobox.css, command.css
  */
@@ -57,7 +65,8 @@
   @layer ui.components below.
   =========================================================================== */
 
-  :where([popover]) {
+  :where([popover]),
+  :where([data-ui~="popover"]) {
     color: var(--color-popover-foreground);
     background-color: var(--color-popover);
 
@@ -89,7 +98,8 @@
         allow-discrete;
   }
 
-  :where([popover]:dir(rtl)) {
+  :where([popover]:dir(rtl)),
+  :where([data-ui~="popover"]:dir(rtl)) {
     --_origin-inline-start: right;
     --_origin-inline-end: left;
   }
@@ -113,8 +123,26 @@
     }
   }
 
-  /* Closed popovers keep the UA's display: none; allow-discrete animates the switch. */
-  [popover]:popover-open {
+  /* The preview form: what the UA sheet gives a [popover], less the position. The
+     margin is the gap to the trigger, so a box placed on the trigger's edge lands
+     where the real popover would. */
+  :where([data-ui~="popover"]:not([popover], dialog)) {
+    display: none;
+    inline-size: fit-content;
+    block-size: fit-content;
+    overflow: auto;
+    --_my-len: var(--_my-resolved, var(--ui-popover-my));
+    --_my-num: var(--_my-resolved, var(--ui-popover-my));
+    margin-block: calc(var(--_my-len) + var(--_my-num) * var(--spacing));
+    --_mx-len: var(--_mx-resolved, var(--ui-popover-mx));
+    --_mx-num: var(--_mx-resolved, var(--ui-popover-mx));
+    margin-inline: calc(var(--_mx-len) + var(--_mx-num) * var(--spacing));
+  }
+
+  /* Closed popovers keep the UA's display: none; allow-discrete animates the switch.
+     The preview selector carries the same specificity as the native one. */
+  [popover]:popover-open,
+  [data-ui~="popover"][data-popover-state~="open"]:where(:not([popover], dialog)) {
     display: grid;
     align-content: start;
     opacity: var(--ui-popover-opacity--end);
@@ -133,7 +161,8 @@
   POPOVER SURFACE — shared chrome for every [popover] consumer
   =========================================================================== */
 
-  :where([popover]) {
+  :where([popover]),
+  :where([data-ui~="popover"]) {
     border: 1px solid var(--_border-color-resolved, var(--ui-popover-border-color));
     --_p-len: var(--_p-resolved, var(--ui-popover-p));
     --_p-num: var(--_p-resolved, var(--ui-popover-p));
@@ -146,7 +175,8 @@
     max-inline-size: calc(var(--_max-w-len) + var(--_max-w-num) * var(--spacing));
   }
 
-  :where([popover] [data-ui~="button"]) {
+  :where([popover] [data-ui~="button"]),
+  :where([data-ui~="popover"] [data-ui~="button"]) {
     --ui-button-radius: var(--ui-popover-button-radius);
     --ui-button-corner-shape: var(--ui-popover-button-corner-shape);
   }
@@ -162,88 +192,88 @@
   ::picker(select).
   =========================================================================== */
 
-  :where([popover])[data-popover-side="bottom"]:not([data-popover-align]),
-  :where([popover])[data-popover-side="bottom"][data-popover-align="start"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="bottom"]:not([data-popover-align]),
+  :where([popover], [data-ui~="popover"])[data-popover-side="bottom"][data-popover-align="start"] {
     --ui-popover-position-area: block-end span-inline-end;
     --ui-popover-origin: top var(--_origin-inline-start);
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
   }
 
-  :where([popover])[data-popover-side="bottom"][data-popover-align="center"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="bottom"][data-popover-align="center"] {
     --ui-popover-position-area: block-end span-all;
     --ui-popover-origin: top center;
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
   }
 
-  :where([popover])[data-popover-side="bottom"][data-popover-align="end"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="bottom"][data-popover-align="end"] {
     --ui-popover-position-area: block-end span-inline-start;
     --ui-popover-origin: top var(--_origin-inline-end);
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
   }
 
-  :where([popover])[data-popover-side="top"]:not([data-popover-align]),
-  :where([popover])[data-popover-side="top"][data-popover-align="start"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="top"]:not([data-popover-align]),
+  :where([popover], [data-ui~="popover"])[data-popover-side="top"][data-popover-align="start"] {
     --ui-popover-position-area: block-start span-inline-end;
     --ui-popover-origin: bottom var(--_origin-inline-start);
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
   }
 
-  :where([popover])[data-popover-side="top"][data-popover-align="center"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="top"][data-popover-align="center"] {
     --ui-popover-position-area: block-start span-all;
     --ui-popover-origin: bottom center;
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
   }
 
-  :where([popover])[data-popover-side="top"][data-popover-align="end"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="top"][data-popover-align="end"] {
     --ui-popover-position-area: block-start span-inline-start;
     --ui-popover-origin: bottom var(--_origin-inline-end);
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
   }
 
-  :where([popover])[data-popover-side="right"]:not([data-popover-align]),
-  :where([popover])[data-popover-side="right"][data-popover-align="start"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="right"]:not([data-popover-align]),
+  :where([popover], [data-ui~="popover"])[data-popover-side="right"][data-popover-align="start"] {
     --ui-popover-position-area: inline-end span-block-end;
     --ui-popover-origin: top var(--_origin-inline-start);
     --ui-popover-my: 0;
     --ui-popover-mx: calc(var(--spacing) * 1.5);
   }
 
-  :where([popover])[data-popover-side="right"][data-popover-align="center"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="right"][data-popover-align="center"] {
     --ui-popover-position-area: inline-end span-all;
     --ui-popover-origin: center var(--_origin-inline-start);
     --ui-popover-my: 0;
     --ui-popover-mx: calc(var(--spacing) * 1.5);
   }
 
-  :where([popover])[data-popover-side="right"][data-popover-align="end"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="right"][data-popover-align="end"] {
     --ui-popover-position-area: inline-end span-block-start;
     --ui-popover-origin: bottom var(--_origin-inline-start);
     --ui-popover-my: 0;
     --ui-popover-mx: calc(var(--spacing) * 1.5);
   }
 
-  :where([popover])[data-popover-side="left"]:not([data-popover-align]),
-  :where([popover])[data-popover-side="left"][data-popover-align="start"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="left"]:not([data-popover-align]),
+  :where([popover], [data-ui~="popover"])[data-popover-side="left"][data-popover-align="start"] {
     --ui-popover-position-area: inline-start span-block-end;
     --ui-popover-origin: top var(--_origin-inline-end);
     --ui-popover-my: 0;
     --ui-popover-mx: calc(var(--spacing) * 1.5);
   }
 
-  :where([popover])[data-popover-side="left"][data-popover-align="center"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="left"][data-popover-align="center"] {
     --ui-popover-position-area: inline-start span-all;
     --ui-popover-origin: center var(--_origin-inline-end);
     --ui-popover-my: 0;
     --ui-popover-mx: calc(var(--spacing) * 1.5);
   }
 
-  :where([popover])[data-popover-side="left"][data-popover-align="end"] {
+  :where([popover], [data-ui~="popover"])[data-popover-side="left"][data-popover-align="end"] {
     --ui-popover-position-area: inline-start span-block-start;
     --ui-popover-origin: bottom var(--_origin-inline-end);
     --ui-popover-my: 0;

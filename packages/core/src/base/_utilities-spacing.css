@@ -157,10 +157,10 @@
       --_space-x-b: calc(var(--_space-x-len) + var(--_space-x-num) * var(--spacing));
       --_space-x-slot: b;
     }
-    :where(:not(:last-child, dialog, [popover])) { --_space-x-a: inherit; margin-inline-end: var(--_space-x-a); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"], [data-ui~="popover"])) { --_space-x-a: inherit; margin-inline-end: var(--_space-x-a); }
   }
   @container style(--_space-x-slot: b) {
-    :where(:not(:last-child, dialog, [popover])) { --_space-x-b: inherit; margin-inline-end: var(--_space-x-b); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"], [data-ui~="popover"])) { --_space-x-b: inherit; margin-inline-end: var(--_space-x-b); }
   }
 
   :where([style*="--space-y:"], [style*="--space-y--"], [style*="--group-space-y--"]) {
@@ -178,10 +178,10 @@
       --_space-y-b: calc(var(--_space-y-len) + var(--_space-y-num) * var(--spacing));
       --_space-y-slot: b;
     }
-    :where(:not(:last-child, dialog, [popover])) { --_space-y-a: inherit; margin-block-end: var(--_space-y-a); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"], [data-ui~="popover"])) { --_space-y-a: inherit; margin-block-end: var(--_space-y-a); }
   }
   @container style(--_space-y-slot: b) {
-    :where(:not(:last-child, dialog, [popover])) { --_space-y-b: inherit; margin-block-end: var(--_space-y-b); }
+    :where(:not(:last-child, dialog, [popover], [data-ui~="dialog"], [data-ui~="popover"])) { --_space-y-b: inherit; margin-block-end: var(--_space-y-b); }
   }
 
   :where([style*="--scroll-m:"], [style*="--scroll-m--"]) {

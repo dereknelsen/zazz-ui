@@ -256,7 +256,9 @@
      and comes out square. The hooks go on the control itself, so a popover or dialog
      opened from the addon (a menu's items) keeps its own sizes. */
   :where([data-ui~="input-group"] [data-input-group-slot~="addon"])
-    :is([data-ui~="button"], [data-ui~="toggle"]):not(:where([popover], dialog) *) {
+    :is([data-ui~="button"], [data-ui~="toggle"]):not(
+      :where([popover], dialog, [data-ui~="popover"], [data-ui~="dialog"]) *
+    ) {
     --ui-button-min-h: calc(
       max(var(--ui-field-h), var(--_touch-min)) - 2 * var(--ui-field-inset-p)
     );
@@ -283,7 +285,9 @@
   }
 
   :where([data-ui~="input-group"] [data-input-group-slot~="addon"])
-    :is([data-ui~="button"], [data-ui~="toggle"]):not(:where([popover], dialog) *)::after {
+    :is([data-ui~="button"], [data-ui~="toggle"]):not(
+      :where([popover], dialog, [data-ui~="popover"], [data-ui~="dialog"]) *
+    )::after {
     content: "";
     position: absolute;
     inset: min(0px, calc((100% - var(--_touch-min)) / 2));
