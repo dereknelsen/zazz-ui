@@ -1,0 +1,237 @@
+/**
+ * sheet.css: Sheet ([data-ui~="sheet"] on a [data-ui~="dialog"] <dialog>)
+ *
+ * A dialog that slides in from one side of the screen and stays against it, for
+ * filters, settings, or a cart beside the page. Compose it: data-ui="dialog sheet".
+ * It keeps its side on a phone, and always leaves some of the page in view unless
+ * its size is full. For a panel that is dragged away, use drawer; for a site's
+ * navigation on a phone, mobile-menu.
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, dialog.css
+ * @uses       Overrides --ui-dialog-* motion hooks: the dialog's own transition slides the
+ *             sheet by its own size, so reduced motion stops it with the default duration
+ * @uses       :dir(rtl): left and right follow data-popover-side, so right is the inline-end
+ *             side and mirrors in RTL; the translate is physical and turns with it
+ * @uses       env(safe-area-inset-*): content clears the notch and the home indicator on
+ *             every edge the sheet touches
+ * @uses       closedby="any": a tap on the page closes it (markup; polyfilled by dialog-lifecycle.js)
+ * @tokens     --ui-sheet-* (@layer variables)
+ * @presets    data-sheet-side="top | right | bottom | left" (right when absent),
+ *             data-sheet-size="sm | md | lg | full" (the width of a left or right sheet, the
+ *             height of a top or bottom one; without it the --ui-sheet-w and --ui-sheet-h hooks)
+ * @see        dialog.css: owns the slots, surface, and backdrop this composes, and the
+ *             preview form (ADR-0020). Its phone sizing skips a sheet
+ */
+
+@layer variables {
+  :root {
+    /* surface */
+    --ui-sheet-radius: var(--ui-dialog-radius);
+    --ui-sheet-shadow: var(--shadow-lg);
+
+    /* metrics: the width of a left or right sheet, the height of a top or bottom one */
+    --ui-sheet-w: var(--article-xs);
+    --ui-sheet-h: fit-content;
+    /* the strip of page left in view beside a sheet that would fill the screen, at least
+       a touch target wide, so there is always a place to tap it closed */
+    --ui-sheet-page-gap: max(var(--space-lg), var(--spacing-touch-min));
+
+    /* motion: a panel this large needs longer than a dialog's fade; 0s under reduced
+       motion like the default */
+    --ui-sheet-transition-duration: calc(var(--default-transition-duration) * 2);
+    --ui-sheet-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+/* Size privates: written by data-sheet-size, non-inheriting. */
+@property --_sheet-w {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_sheet-h {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_sheet-page-gap {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer ui.components {
+  /* ===========================================================================
+  SHEET: a dialog against one edge
+  - The size goes through the dialog's own privates (--_dialog-*), so a --w or --h
+    utility still wins.
+  - Margins place it, not insets: the browser stretches a modal's insets to the
+    viewport, and an auto margin then picks the side, in either direction.
+  =========================================================================== */
+
+  :where([data-ui~="sheet"]) {
+    /* the full extent of the screen across the sheet; a preview has only its canvas */
+    --_extent: 100dvb;
+    --_page-gap: var(--_sheet-page-gap, var(--ui-sheet-page-gap));
+
+    --_dialog-w: var(--_sheet-w, var(--ui-sheet-w));
+    --_dialog-h: var(--_extent);
+    --_dialog-radius: var(--ui-sheet-radius);
+    --_dialog-shadow: var(--ui-sheet-shadow);
+
+    --ui-dialog-transition-duration: var(--ui-sheet-transition-duration);
+    --ui-dialog-transition-timing-function: var(--ui-sheet-transition-timing-function);
+    --ui-dialog-backdrop-transition-duration: var(--ui-dialog-transition-duration);
+    --ui-dialog-backdrop-transition-timing-function: var(--ui-sheet-transition-timing-function);
+    --ui-dialog-opacity--start: 1;
+    --ui-dialog-scale--start: 1;
+    --ui-dialog-translate--start: 100%, 0, 0;
+
+    /* the insets are physical, the sides logical */
+    --_safe-block-start: env(safe-area-inset-top, 0px);
+    --_safe-block-end: env(safe-area-inset-bottom, 0px);
+    --_safe-inline-start: env(safe-area-inset-left, 0px);
+    --_safe-inline-end: env(safe-area-inset-right, 0px);
+
+    margin-block: 0;
+    margin-inline: auto 0;
+    max-inline-size: calc(100% - var(--_page-gap));
+    max-block-size: var(--_extent);
+    padding-block: var(--_safe-block-start) var(--_safe-block-end);
+    padding-inline: var(--_safe-inline-start) var(--_safe-inline-end);
+  }
+
+  :where([data-ui~="sheet"]:not(dialog)) {
+    --_extent: 100%;
+  }
+
+  :where([data-ui~="sheet"]:dir(rtl)) {
+    --ui-dialog-translate--start: -100%, 0, 0;
+    --_safe-inline-start: env(safe-area-inset-right, 0px);
+    --_safe-inline-end: env(safe-area-inset-left, 0px);
+  }
+
+  /* ===========================================================================
+  SIDES
+  =========================================================================== */
+
+  :where([data-ui~="sheet"][data-sheet-side="left"]) {
+    --ui-dialog-translate--start: -100%, 0, 0;
+    margin-inline: 0 auto;
+  }
+
+  :where([data-ui~="sheet"][data-sheet-side="left"]:dir(rtl)) {
+    --ui-dialog-translate--start: 100%, 0, 0;
+  }
+
+  :where([data-ui~="sheet"]:is([data-sheet-side="top"], [data-sheet-side="bottom"])) {
+    --_dialog-w: 100%;
+    --_dialog-h: var(--_sheet-h, var(--ui-sheet-h));
+    margin-inline: 0;
+    max-inline-size: 100%;
+    max-block-size: calc(var(--_extent) - var(--_page-gap));
+  }
+
+  :where([data-ui~="sheet"][data-sheet-side="top"]) {
+    --ui-dialog-translate--start: 0, -100%, 0;
+    margin-block: 0 auto;
+  }
+
+  :where([data-ui~="sheet"][data-sheet-side="bottom"]) {
+    --ui-dialog-translate--start: 0, 100%, 0;
+    margin-block: auto 0;
+  }
+
+  /* ===========================================================================
+  SIZES
+  =========================================================================== */
+
+  :where([data-ui~="sheet"][data-sheet-size="sm"]) {
+    --_sheet-w: var(--article-2xs);
+    --_sheet-h: calc(var(--_extent) / 3);
+  }
+
+  :where([data-ui~="sheet"][data-sheet-size="md"]) {
+    --_sheet-w: var(--article-xs);
+    --_sheet-h: calc(var(--_extent) / 2);
+  }
+
+  :where([data-ui~="sheet"][data-sheet-size="lg"]) {
+    --_sheet-w: var(--article-md);
+    --_sheet-h: calc(var(--_extent) * 3 / 4);
+  }
+
+  :where([data-ui~="sheet"][data-sheet-size="full"]) {
+    --_sheet-w: 100%;
+    --_sheet-h: var(--_extent);
+    --_sheet-page-gap: 0px;
+    --_dialog-radius: 0;
+    border-width: 0;
+  }
+
+  /* ===========================================================================
+  INNER EDGE: the one side that faces the page keeps its border, its corners, and
+  no safe area. A full sheet has no such edge.
+  =========================================================================== */
+
+  :where(
+    [data-ui~="sheet"]:not(
+      [data-sheet-size="full"],
+      [data-sheet-side="left"],
+      [data-sheet-side="top"],
+      [data-sheet-side="bottom"]
+    )
+  ) {
+    --_safe-inline-start: 0px;
+    border-block-width: 0;
+    border-inline-end-width: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  :where([data-ui~="sheet"][data-sheet-side="left"]:not([data-sheet-size="full"])) {
+    --_safe-inline-end: 0px;
+    border-block-width: 0;
+    border-inline-start-width: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  :where([data-ui~="sheet"][data-sheet-side="top"]:not([data-sheet-size="full"])) {
+    --_safe-block-end: 0px;
+    border-inline-width: 0;
+    border-block-start-width: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  :where([data-ui~="sheet"][data-sheet-side="bottom"]:not([data-sheet-size="full"])) {
+    --_safe-block-start: 0px;
+    border-inline-width: 0;
+    border-block-end-width: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* ===========================================================================
+  PARTS
+  =========================================================================== */
+
+  /* The content fills the sheet, so the footer sits at its far end */
+  :where([data-ui~="sheet"]) [data-dialog-slot~="content"] {
+    align-self: stretch;
+  }
+
+  /* The body gives way to the sheet's height and scrolls. The dialog's own minimum is the
+     body's content height in Chromium, which would scroll the sheet and its footer instead. */
+  :where([data-ui~="sheet"]) [data-dialog-slot~="body"] {
+    min-block-size: 0;
+  }
+
+  /* A close button beside the content is placed from the sheet's own edge, outside its
+     padding; one inside the content is already clear */
+  :where([data-ui~="sheet"]) > [data-dialog-slot~="close"] {
+    inset-block-start: calc(var(--space-xs) + var(--_safe-block-start));
+    inset-inline-end: calc(var(--space-xs) + var(--_safe-inline-end));
+  }
+}

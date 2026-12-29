@@ -38,6 +38,7 @@ const MIGRATED = [
   "tooltip",
   "dialog",
   "alert-dialog",
+  "sheet",
   "drawer",
   "menu",
   "navigation-menu",

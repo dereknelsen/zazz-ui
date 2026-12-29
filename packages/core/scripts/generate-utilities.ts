@@ -1720,6 +1720,16 @@ export function kitStyling(
     add(maps.blocks, name, selectors);
     add(maps.skips, name, selectors);
   }
+  // `dialog` already skips `dialog[open]`: only the widest selector goes into the CSS
+  for (const set of maps.skips.values()) {
+    for (const selector of set) {
+      const covered = [...set].some((other: string) => {
+        const rest = selector.startsWith(other) ? selector.slice(other.length) : "";
+        return /^[[:]/.test(rest) && splitOutside(rest, " >+~").length === 1;
+      });
+      if (covered) set.delete(selector);
+    }
+  }
   return { reads: sorted(maps.reads), blocks: sorted(maps.blocks), skips: sorted(maps.skips) };
 }
 

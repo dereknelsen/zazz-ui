@@ -14,11 +14,11 @@ Status: accepted (2026-12-29).
 - **An open state stands in for the platform's:** `data-dialog-state="open"` and `data-popover-state="open"`, written by whoever draws the preview. Without it the preview is hidden, as a closed dialog is.
 - **Native elements ignore that state.** Every preview selector excludes `dialog` and `[popover]`, so the state can never show a closed native element, and native specificity is unchanged.
 - **`data-ui="dialog-backdrop"` draws the backdrop,** from the same `--ui-dialog-backdrop-*` hooks and with the same open state. It is absolute and fills its containing block. It goes before the dialog in the markup, so the dialog paints over it.
-- **The kit does not position a preview.** A dialog keeps `margin: auto`, so a grid canvas centers it. A popover keeps its side's gap as a margin. Neither gets `position: fixed` or a `position-area`.
+- **The kit does not position a preview.** A dialog keeps `margin: auto`, so a flex canvas centers it (`--display: grid` packs its rows at the top), and a sheet its side. A popover keeps its side's gap as a margin. Neither gets `position: fixed` or a `position-area`.
 - **Panels take the popover identity.** The panel of a menu, command, tooltip, combobox, autocomplete, multiselect, or navigation menu swaps its `popover` attribute for `data-ui="popover" data-popover-state="open"`. A combobox or autocomplete panel with neither is still the inline variant.
 
 ```html
-<div style="--position: relative; --display: grid; --overflow: clip">
+<div style="--position: relative; --display: flex; --overflow: clip">
   <div data-ui="dialog-backdrop" data-dialog-state="open"></div>
   <div data-ui="dialog" data-dialog-state="open">…</div>
 </div>
@@ -44,4 +44,5 @@ The preview form has no focus trap, no Escape, no top layer, no light dismiss, n
 - `data-ui="dialog"` on a plain element used to be always visible. It is now hidden until its state says open.
 - The `--open` utility tier does not read the preview state, so `--opacity--open` has no effect on a preview.
 - On a touch screen below the `sm` band a preview dialog fills its canvas, as a real one fills the screen. An editor on a desktop can show that with `data-dialog-size="bleed"`.
+- A preview sized in percentages (a side sheet, the `bleed` size) needs a canvas with a height of its own.
 - A standalone drawer (`data-ui="drawer"` without `dialog`) has no preview form.

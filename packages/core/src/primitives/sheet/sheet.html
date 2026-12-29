@@ -1,0 +1,141 @@
+<button data-ui="button" type="button" command="show-modal" commandfor="sheet-example">
+  Filters
+</button>
+<dialog
+  id="sheet-example"
+  data-ui="dialog sheet"
+  closedby="any"
+  aria-labelledby="sheet-example-title"
+>
+  <div data-dialog-slot="content">
+    <header data-dialog-slot="header">
+      <h2
+        id="sheet-example-title"
+        style="
+          --font-size: var(--font-size-lg);
+          --font-weight: strong;
+          --font-family: var(--font-family-heading);
+        "
+      >
+        Filters
+      </h2>
+      <p style="--text: var(--color-muted-foreground)">Narrow the list of 248 products.</p>
+    </header>
+    <form
+      id="sheet-example-form"
+      data-dialog-slot="body"
+      method="dialog"
+      style="
+        --display: flex-col;
+        --gap: 6;
+      "
+    >
+      <fieldset data-ui="field-group">
+        <legend>Category</legend>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="category" value="chairs" checked />
+          <span data-field-slot="label">Chairs</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="category" value="tables" />
+          <span data-field-slot="label">Tables</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="category" value="lighting" checked />
+          <span data-field-slot="label">Lighting</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="category" value="storage" />
+          <span data-field-slot="label">Storage</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="category" value="rugs" />
+          <span data-field-slot="label">Rugs</span>
+        </label>
+      </fieldset>
+      <fieldset data-ui="field-group">
+        <legend>Material</legend>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="material" value="oak" />
+          <span data-field-slot="label">Oak</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="material" value="walnut" />
+          <span data-field-slot="label">Walnut</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="material" value="steel" />
+          <span data-field-slot="label">Steel</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="material" value="linen" />
+          <span data-field-slot="label">Linen</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input type="checkbox" name="material" value="wool" />
+          <span data-field-slot="label">Wool</span>
+        </label>
+      </fieldset>
+      <fieldset data-ui="radio-group">
+        <legend>Delivery</legend>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input data-ui="radio" type="radio" name="delivery" value="any" checked />
+          <span data-field-slot="label">Any time</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input data-ui="radio" type="radio" name="delivery" value="week" />
+          <span data-field-slot="label">Within a week</span>
+        </label>
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input data-ui="radio" type="radio" name="delivery" value="stock" />
+          <span data-field-slot="label">In stock today</span>
+        </label>
+      </fieldset>
+    </form>
+    <footer data-dialog-slot="footer">
+      <button data-ui="button" type="reset" form="sheet-example-form">Clear all</button>
+      <button
+        data-ui="button"
+        data-button-variant="primary"
+        type="submit"
+        form="sheet-example-form"
+      >
+        Show results
+      </button>
+    </footer>
+  </div>
+  <button
+    data-ui="button"
+    data-dialog-slot="close"
+    data-button-size="icon"
+    data-button-variant="ghost"
+    type="button"
+    commandfor="sheet-example"
+    command="close"
+    aria-label="Close"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+      <rect width="256" height="256" fill="none" />
+      <line
+        x1="200"
+        y1="56"
+        x2="56"
+        y2="200"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+      <line
+        x1="200"
+        y1="200"
+        x2="56"
+        y2="56"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="16"
+      />
+    </svg>
+  </button>
+</dialog>

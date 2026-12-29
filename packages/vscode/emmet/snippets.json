@@ -26,6 +26,7 @@
       "ui-scroll-fade": "div[data-ui=scroll-fade]",
       "ui-select": "select[data-ui=select]",
       "ui-separator": "hr[data-ui=separator]",
+      "ui-sheet": "dialog[data-ui=sheet]",
       "ui-table": "table[data-ui=table]",
       "ui-textarea": "textarea[data-ui=textarea]",
       "ui-toggle": "label[data-ui=toggle]",

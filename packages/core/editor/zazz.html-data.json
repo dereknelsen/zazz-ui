@@ -233,6 +233,9 @@
           "name": "separator"
         },
         {
+          "name": "sheet"
+        },
+        {
           "name": "table"
         },
         {
@@ -1696,6 +1699,42 @@
       "values": [
         {
           "name": "vertical"
+        }
+      ]
+    },
+    {
+      "name": "data-sheet-side",
+      "description": "Preset or config of the sheet primitive.",
+      "values": [
+        {
+          "name": "bottom"
+        },
+        {
+          "name": "left"
+        },
+        {
+          "name": "right"
+        },
+        {
+          "name": "top"
+        }
+      ]
+    },
+    {
+      "name": "data-sheet-size",
+      "description": "Preset or config of the sheet primitive.",
+      "values": [
+        {
+          "name": "full"
+        },
+        {
+          "name": "lg"
+        },
+        {
+          "name": "md"
+        },
+        {
+          "name": "sm"
         }
       ]
     },

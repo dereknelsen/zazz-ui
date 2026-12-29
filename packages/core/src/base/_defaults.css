@@ -47,7 +47,7 @@
     place-items: var(--_place-items-resolved, normal);
   }
 
-  :where([style*="--place-content--"]:not([data-ui~="popover"], [data-ui~="popover"][data-popover-state~="open"]:not([popover], dialog), [popover], kbd)) {
+  :where([style*="--place-content--"]:not([data-ui~="popover"], [popover], kbd)) {
     place-content: var(--_place-content-resolved, normal);
   }
 
@@ -227,7 +227,7 @@
 
 
 
-  :where(:is([style*="--bg--"], [style*="--group-bg--"]):not(:is(input[type="checkbox"]:not([role="switch"]), input[type="checkbox"]:not([role="switch"])), :is(progress, meter), [data-tooltip-slot~="content"], [data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], body, code, hr, hr[data-orientation="vertical"], html, input[role="switch"], input[type="checkbox"]:not([role="switch"]), kbd)) {
+  :where(:is([style*="--bg--"], [style*="--group-bg--"]):not(:is(input[type="checkbox"]:not([role="switch"]), input[type="checkbox"]:not([role="switch"])), :is(progress, meter), [data-tooltip-slot~="content"], [data-ui~="meter"], [data-ui~="popover"], [data-ui~="progress"], [popover], body, code, hr, html, input[role="switch"], input[type="checkbox"]:not([role="switch"]), kbd)) {
     background-color: oklch(from var(--_bg-resolved, transparent) l c h / calc(alpha * var(--_bg-alpha-resolved, 1)));
   }
 
@@ -252,7 +252,7 @@
 
 
 
-  :where(:is([style*="--opacity--"], [style*="--group-opacity--"]):not([data-tooltip-slot~="content"], [data-tooltip-slot~="content"][data-popover-state~="open"]:not([popover]), [data-ui~="dialog"]:not([popover]), [data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover]), [data-ui~="popover"], [data-ui~="popover"][data-popover-state~="open"]:not([popover], dialog), [popover], dialog, dialog[open], input[type="range"], label:has(> input[role="switch"]))) {
+  :where(:is([style*="--opacity--"], [style*="--group-opacity--"]):not([data-tooltip-slot~="content"], [data-ui~="dialog"]:not([popover]), [data-ui~="dialog"][data-dialog-state~="open"]:not(dialog, [popover]), [data-ui~="popover"], [popover], dialog, input[type="range"], label:has(> input[role="switch"]))) {
     opacity: var(--_opacity-resolved, 1);
   }
 
@@ -357,7 +357,7 @@
     corner-shape: var(--radius-corner-shape);
   }
 
-  :where(:is([style*="--display: grid"], [style*="--display: inline-grid"]):not([style*="grid-pile"], [style*="--place-items"], [style*="--items"], [data-ui], ui-accordion, ui-autocomplete, ui-button-group, ui-card, ui-carousel, ui-combobox, ui-command, ui-drawer-indent, ui-group, ui-kbd-group, ui-layout, ui-lightbox, ui-menu, ui-multiselect, ui-otp, ui-password, ui-tabs, ui-toaster, ui-toggle-group, ui-tooltip, [data-ui~="popover"], [data-ui~="popover"][data-popover-state~="open"]:not([popover], dialog), [popover], kbd)) {
+  :where(:is([style*="--display: grid"], [style*="--display: inline-grid"]):not([style*="grid-pile"], [style*="--place-items"], [style*="--items"], [data-ui], ui-accordion, ui-autocomplete, ui-button-group, ui-card, ui-carousel, ui-combobox, ui-command, ui-drawer-indent, ui-group, ui-kbd-group, ui-layout, ui-lightbox, ui-menu, ui-multiselect, ui-otp, ui-password, ui-tabs, ui-toaster, ui-toggle-group, ui-tooltip, [data-ui~="popover"], [popover], kbd)) {
     place-content: var(--_place-content-resolved, start stretch);
   }
 }

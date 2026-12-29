@@ -180,7 +180,7 @@ describe("dialog preview form", () => {
     native.close();
     // a canvas the size of the viewport
     const canvas = mount(
-      `<div style="position: relative; display: grid; inline-size: 100vw; block-size: 100vh; margin: 0">
+      `<div style="--position: relative; --display: flex; inline-size: 100vw; block-size: 100vh; margin: 0">
         <div data-ui="${identity}" data-dialog-state="open" ${attributes}>${PARTS}</div>
       </div>`,
     );
@@ -234,7 +234,7 @@ describe("dialog preview form", () => {
 
   it("the backdrop element covers its canvas under the dialog, from the backdrop hooks", () => {
     const canvas = mount(
-      `<div style="position: relative; display: grid; inline-size: 600px; block-size: 400px; --ui-dialog-backdrop-color: rgb(1, 2, 3)">
+      `<div style="--position: relative; --display: flex; inline-size: 600px; block-size: 400px; --ui-dialog-backdrop-color: rgb(1, 2, 3)">
         <div data-ui="dialog-backdrop" data-dialog-state="open"></div>
         <div data-ui="dialog" data-dialog-state="open">${PARTS}</div>
       </div>`,

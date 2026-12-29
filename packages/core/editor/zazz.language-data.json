@@ -160,6 +160,10 @@
       "primitive": "separator",
       "file": "primitives/separator/separator.css"
     },
+    "sheet": {
+      "primitive": "sheet",
+      "file": "primitives/sheet/sheet.css"
+    },
     "table": {
       "primitive": "table",
       "file": "primitives/table/table.css"
@@ -531,7 +535,7 @@
           "data-dialog-size=\"sm | md | lg | xl | 2xl | full | bleed\" (the layout bands; sm when absent)"
         ],
         "consumedby": [
-          "alert-dialog.css, command.css, drawer.css, lightbox.css, mobile-menu.css"
+          "alert-dialog.css, command.css, drawer.css, lightbox.css, mobile-menu.css, sheet.css"
         ]
       }
     },
@@ -1053,6 +1057,32 @@
         ],
         "tokens": [
           "--ui-separator-* (@layer variables; --ui-separator-bg backs the --bg utility)"
+        ]
+      }
+    },
+    "primitives/sheet/sheet.css": {
+      "summary": "sheet.css: Sheet ([data-ui~=\"sheet\"] on a [data-ui~=\"dialog\"] <dialog>) A dialog that slides in from one side of the screen and stays against it, for filters, settings, or a cart beside the page. Compose it: data-ui=\"dialog sheet\". It keeps its side on a phone, and always leaves some of the page in view unless its size is full. For a panel that is dragged away, use drawer; for a site's navigation on a phone, mobile-menu.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, dialog.css"
+        ],
+        "uses": [
+          "Overrides --ui-dialog-* motion hooks: the dialog's own transition slides the sheet by its own size, so reduced motion stops it with the default duration",
+          ":dir(rtl): left and right follow data-popover-side, so right is the inline-end side and mirrors in RTL; the translate is physical and turns with it",
+          "env(safe-area-inset-*): content clears the notch and the home indicator on every edge the sheet touches",
+          "closedby=\"any\": a tap on the page closes it (markup; polyfilled by dialog-lifecycle.js)"
+        ],
+        "tokens": [
+          "--ui-sheet-* (@layer variables)"
+        ],
+        "presets": [
+          "data-sheet-side=\"top | right | bottom | left\" (right when absent), data-sheet-size=\"sm | md | lg | full\" (the width of a left or right sheet, the height of a top or bottom one; without it the --ui-sheet-w and --ui-sheet-h hooks)"
+        ],
+        "see": [
+          "dialog.css: owns the slots, surface, and backdrop this composes, and the preview form (ADR-0020). Its phone sizing skips a sheet"
         ]
       }
     },
@@ -3332,6 +3362,34 @@
     "--ui-separator-thickness": {
       "value": "1px",
       "file": "primitives/separator/separator.css"
+    },
+    "--ui-sheet-h": {
+      "value": "fit-content",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-page-gap": {
+      "value": "max(var(--space-lg), var(--spacing-touch-min))",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-radius": {
+      "value": "var(--ui-dialog-radius)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-shadow": {
+      "value": "var(--shadow-lg)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-transition-duration": {
+      "value": "calc(var(--default-transition-duration) * 2)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-transition-timing-function": {
+      "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+      "file": "primitives/sheet/sheet.css"
+    },
+    "--ui-sheet-w": {
+      "value": "var(--article-xs)",
+      "file": "primitives/sheet/sheet.css"
     },
     "--ui-slider-fill-bg": {
       "value": "var(--ui-field-track-fill-bg)",
