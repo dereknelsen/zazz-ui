@@ -1,0 +1,177 @@
+/**
+ * rich-text.css: Rich text field ([data-ui~="rich-text"])
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow),
+ *             fields.css, prose.css (loads first; the content slot undoes its flex column)
+ * @uses       :has() — the content's focus, aria-invalid, and aria-disabled style the frame
+ * @uses       --_touch-min (touch screens) — a one-line field grows to the touch floor
+ * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
+ *             rounded corners
+ * @tokens     --ui-rich-text-* (@layer variables; the surface, border, radius, and ring read
+ *             the --ui-field-* family directly)
+ *
+ * Styles only. The editing engine (Tiptap, Lexical, ProseMirror, your own) is the app's job:
+ * the commands, the toolbar's pressed states, a placeholder, pasting, and the value the form
+ * submits.
+ *
+ * Slots: data-rich-text-slot="toolbar | content". The toolbar holds the toolbar primitive's
+ * controls and can come before or after the content. The content is the contenteditable
+ * element. Give it role="textbox", a name (aria-labelledby, since a label element can't point
+ * at it), aria-multiline="true" where Enter adds a line, and data-ui="prose" for the spacing of
+ * its paragraphs, headings, and lists.
+ *
+ * States come from the content slot: aria-invalid="true" and aria-disabled="true" (with
+ * contenteditable="false"). :user-invalid never matches a contenteditable.
+ *
+ * For a field one line high, set --ui-rich-text-min-h: var(--ui-field-h) and
+ * --ui-rich-text-py: 1.
+ */
+
+@layer variables {
+  :root {
+    /* the content's height, borders included; dual-mode: a scale number or a length */
+    --ui-rich-text-min-h: 5lh;
+    /* a length, or none; past it the content scrolls */
+    --ui-rich-text-max-h: none;
+    --ui-rich-text-px: var(--ui-field-px);
+    --ui-rich-text-py: var(--ui-field-py);
+    --ui-rich-text-leading: var(--leading-sm);
+
+    --ui-rich-text-toolbar-gap: var(--space-2xs);
+    --ui-rich-text-toolbar-p: var(--space-2xs);
+    --ui-rich-text-toolbar-border: 1px solid var(--color-border);
+  }
+}
+
+@layer ui.components {
+  :where([data-ui~="rich-text"]) {
+    display: var(--_display-resolved, flex);
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--_text-resolved, var(--ui-field-text));
+    background-color: var(--_bg-resolved, var(--ui-field-bg));
+    border-width: var(--_border-width-resolved, var(--ui-field-border-width));
+    border-style: var(--_border-style-resolved, var(--ui-field-border-style));
+    border-color: var(--_border-color-resolved, var(--ui-field-border-color));
+    --_radius-len: var(--_radius-resolved, var(--ui-field-radius));
+    --_radius-num: var(--_radius-resolved, var(--ui-field-radius));
+    border-radius: calc(
+      var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
+    );
+    corner-shape: var(--_corner-shape-resolved, var(--ui-field-corner-shape));
+
+    /* The ring is published to --_focus-shadow so a --shadow utility keeps
+       it; the transparent outline twin keeps focus visible in forced-colors */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+    --_focus-in: max(0, -1 * sign(var(--_focus-ring-w, 1px)));
+    --_ring-fill: color-mix(in oklch, var(--ui-field-ring-color) var(--ring-opacity), transparent);
+    --_focus-shadow:
+      0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_focus-in))) var(--ring-offset-shadow-color),
+      0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_focus-in)))
+        var(--_ring-fill, var(--ring-shadow-color)),
+      inset 0 0 0 calc(var(--_ring-offset-width) * var(--_focus-in)) var(--ring-offset-shadow-color),
+      inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
+        var(--_ring-fill, var(--ring-shadow-color));
+    box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(
+      var(--outline-offset) - var(--_focus-in) *
+        (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
+    );
+
+    transition: var(--default-transition);
+  }
+
+  @media (hover: hover) {
+    :where([data-ui~="rich-text"]):hover {
+      background-color: var(--_bg-resolved, var(--ui-field-bg--hover));
+      border-color: var(--_border-color-resolved, var(--ui-field-border-color--hover));
+    }
+  }
+
+  /* The text's focus only: a toolbar control draws its own ring. */
+  :where([data-ui~="rich-text"]):has(> [data-rich-text-slot~="content"]:focus) {
+    background-color: var(--_bg-resolved, var(--ui-field-bg--focus-within));
+    border-color: var(--_border-color-resolved, var(--ui-field-border-color--focus-within));
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
+  }
+
+  /* ===========================================================================
+  CONTENT
+  =========================================================================== */
+
+  :where([data-ui~="rich-text"]) > [data-rich-text-slot~="content"] {
+    /* prose is a flex column, which would set the words of an unwrapped line side by side */
+    display: block;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    --_min-h-len: var(--_min-h-resolved, var(--ui-rich-text-min-h));
+    --_min-h-num: var(--_min-h-resolved, var(--ui-rich-text-min-h));
+    min-block-size: calc(
+      max(var(--_min-h-len) + var(--_min-h-num) * var(--spacing), var(--_touch-min)) - 2 *
+        var(--ui-field-border-width)
+    );
+    max-block-size: var(--ui-rich-text-max-h);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    --_px-len: var(--_px-resolved, var(--ui-rich-text-px));
+    --_px-num: var(--_px-resolved, var(--ui-rich-text-px));
+    padding-inline: calc(var(--_px-len) + var(--_px-num) * var(--spacing));
+    --_py-len: var(--_py-resolved, var(--ui-rich-text-py));
+    --_py-num: var(--_py-resolved, var(--ui-rich-text-py));
+    padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
+    /* carries the 16px floor that stops iOS zooming to a focused field (fields.css) */
+    font-size: var(--_font-size-resolved, var(--ui-field-font-size));
+    line-height: var(--_leading-resolved, var(--ui-rich-text-leading));
+    cursor: text;
+    /* the frame shows its focus */
+    outline: none;
+  }
+
+  /* ===========================================================================
+  TOOLBAR
+  =========================================================================== */
+
+  :where([data-ui~="rich-text"]) > [data-rich-text-slot~="toolbar"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-rich-text-toolbar-gap);
+    padding: var(--ui-rich-text-toolbar-p);
+    border-block-end: var(--ui-rich-text-toolbar-border);
+  }
+
+  :where([data-ui~="rich-text"])
+    > [data-rich-text-slot~="content"]
+    ~ [data-rich-text-slot~="toolbar"] {
+    border-block-end: none;
+    border-block-start: var(--ui-rich-text-toolbar-border);
+  }
+
+  /* ===========================================================================
+  STATES
+  =========================================================================== */
+
+  :where([data-ui~="rich-text"]):has(> [data-rich-text-slot~="content"][aria-disabled="true"]) {
+    opacity: 0.5;
+
+    > [data-rich-text-slot~="content"] {
+      cursor: not-allowed;
+    }
+  }
+
+  /* an invalid control remaps the --ui-field-* family on itself */
+  :where([data-ui~="rich-text"]):has(> [data-rich-text-slot~="content"][aria-invalid="true"]) {
+    --ui-field-bg: var(--color-destructive);
+    --ui-field-bg--hover: oklch(from var(--color-destructive) calc(l - 0.025) c h);
+    --ui-field-border-color: var(--color-destructive-foreground);
+    --ui-field-border-color--hover: var(--color-destructive-foreground);
+    --ui-field-border-color--focus-within: var(--color-destructive-foreground);
+    --ui-field-ring-color: var(--color-destructive-foreground);
+  }
+}

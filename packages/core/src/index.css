@@ -63,6 +63,7 @@
 @import "./primitives/mobile-menu/mobile-menu.css";
 @import "./primitives/input/input.css";
 @import "./primitives/textarea/textarea.css";
+@import "./primitives/rich-text/rich-text.css";
 @import "./primitives/select/select.css";
 @import "./primitives/autocomplete/autocomplete.css";
 @import "./primitives/combobox/combobox.css";

@@ -521,6 +521,15 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/reveal/reveal.html"],
     data: "primitives/reveal/reveal.json",
   },
+  "rich-text": {
+    css: ["primitives/rich-text/rich-text.css"],
+    js: [],
+    base: [],
+    primitives: ["fields", "prose", "toolbar"],
+    bare: [],
+    examples: ["primitives/rich-text/rich-text.html", "primitives/rich-text/rich-text-line.html"],
+    data: "primitives/rich-text/rich-text.json",
+  },
   "style-guard": {
     css: [],
     js: ["primitives/style-guard/style-guard.js"],
@@ -889,6 +898,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "mobile-menu",
   "input",
   "textarea",
+  "rich-text",
   "select",
   "autocomplete",
   "combobox",

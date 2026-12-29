@@ -237,6 +237,9 @@
           "name": "radio-group"
         },
         {
+          "name": "rich-text"
+        },
+        {
           "name": "scroll-fade"
         },
         {
@@ -1745,6 +1748,18 @@
       "name": "data-reveal-wait",
       "description": "Preset or config of the reveal primitive.",
       "values": []
+    },
+    {
+      "name": "data-rich-text-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "content"
+        },
+        {
+          "name": "toolbar"
+        }
+      ]
     },
     {
       "name": "data-scroll-fade-axis",

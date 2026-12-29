@@ -11,7 +11,7 @@
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @tokens     --ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)
- * @consumedby input.css, textarea.css, select.css, input-group.css,
+ * @consumedby input.css, textarea.css, rich-text.css, select.css, input-group.css,
  *             password-group.css, otp.css, radio.css, checkbox.css, switch.css,
  *             slider.css, progress.css, meter.css (the --ui-field-track-* family),
  *             autocomplete.css, combobox.css, command.css,

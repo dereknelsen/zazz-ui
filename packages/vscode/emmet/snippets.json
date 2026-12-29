@@ -22,6 +22,7 @@
       "ui-prose": "article[data-ui=prose]",
       "ui-radio": "input[data-ui=radio]",
       "ui-radio-group": "fieldset[data-ui=radio-group]",
+      "ui-rich-text": "div[data-ui=rich-text]",
       "ui-scroll-fade": "div[data-ui=scroll-fade]",
       "ui-select": "select[data-ui=select]",
       "ui-separator": "hr[data-ui=separator]",

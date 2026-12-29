@@ -131802,6 +131802,38 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-rich-text-leading",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-max-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-min-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-py",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-toolbar-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-toolbar-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rich-text-toolbar-p",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-scroll-fade-reveal",
       "description": "Primitive hook: the public override surface."
     },

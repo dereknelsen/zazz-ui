@@ -44,6 +44,7 @@ const MIGRATED = [
   "mobile-menu",
   "input",
   "textarea",
+  "rich-text",
   "select",
   "autocomplete",
   "combobox",
