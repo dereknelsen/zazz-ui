@@ -214,4 +214,20 @@ describe("a required multiselect combobox", () => {
     combobox.required = true;
     expect(root.checkValidity()).toBe(false);
   });
+
+  it.each(["single", "multiselect"] as const)(
+    "%s: the control takes the invalid border after a failed submit",
+    async (variant) => {
+      const parts = form(variant, {});
+      const control = document.querySelector("[data-combobox-slot='control']")!;
+      const rest = style(control, "border-top-color");
+      await userEvent.click(document.querySelector("button[type='submit']")!);
+      await frame();
+      expect(parts).toBeTruthy();
+      await expect.poll(() => style(control, "border-top-color")).not.toBe(rest);
+      expect(style(control, "border-top-color")).toBe(
+        style(document.querySelector("[data-field-slot='error']")!, "color"),
+      );
+    },
+  );
 });

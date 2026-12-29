@@ -54,3 +54,9 @@ export const emulateTouch: BrowserCommand<[enabled: boolean]> = async (context, 
     await cdp.send("Emulation.clearDeviceMetricsOverride");
   }
 };
+
+/** Emulates forced colors (Windows High Contrast). Chromium only: WebKit has no such mode. */
+export const emulateForcedColors: BrowserCommand<[enabled: boolean]> = async (context, enabled) => {
+  const page = (context as unknown as WithPage).page;
+  await page.emulateMedia({ forcedColors: enabled ? "active" : "none" });
+};

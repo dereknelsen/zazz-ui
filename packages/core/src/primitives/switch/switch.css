@@ -15,6 +15,7 @@
  *             if(). Only Chromium and Safari draw corner-shape, and both support if(); where if()
  *             is missing the private is invalid and its round fallback draws. The
  *             --corner-shape utility still sets any shape on the track.
+ * @uses       forced-colors: checked opts out of the adjustment and takes system colors
  * @tokens     --ui-switch-* (@layer variables; consumed in @layer reset; border and
  *             ring default to the --ui-field-* family; --ui-switch-w-coefficient and
  *             --ui-switch-h-coefficient stretch the track and thumb together)
@@ -285,7 +286,7 @@
       inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
         var(--_ring-fill, var(--ring-shadow-color));
     box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -320,6 +321,31 @@
     border-color: var(--_border-color-resolved, var(--ui-field-border-color--focus-within));
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
+  }
+
+  /* Forced colors drop the fill, and the thumb drawn with one, so on would look like off.
+     Checked opts out and takes the system's selected colors; !important covers the hover
+     and pressed fills and a --bg utility, which would show with the adjustment off. */
+  @media (forced-colors: active) {
+    :where(input[role="switch"]:checked) {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      border-color: Highlight !important;
+      box-shadow: none !important;
+      outline-color: CanvasText;
+    }
+
+    :where(label:has(> input[role="switch"]))::after {
+      forced-color-adjust: none;
+      background-color: CanvasText !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    :where(label:has(> input[role="switch"]:checked))::after {
+      background-color: HighlightText !important;
+    }
   }
 }

@@ -26,6 +26,7 @@
  *             rounded corners
  * @uses       --_touch-min (touch screens) — the default and icon sizes grow to the touch
  *             floor, and each inline side gains half of what the height grew
+ * @uses       forced-colors: checked opts out of the adjustment and takes system colors
  * @tokens     --ui-toggle-* (@layer variables;
  *             default to the --ui-button-* family)
  * @consumedby toggle-group.css
@@ -382,7 +383,7 @@
     text-decoration: none;
 
     /* transparent twin of the ring for forced-colors / high-contrast modes */
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -476,6 +477,7 @@
     --_toggle-text--focus-visible: var(--ui-toggle-text--focus-visible);
     --_toggle-border-color--focus-visible: var(--ui-toggle-border-color--focus-visible);
 
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 
@@ -670,5 +672,25 @@
       )
   ) {
     padding-inline-start: calc(var(--ui-field-kbd-px) + var(--_touch-px));
+  }
+
+  /* Forced colors drop the fill, so on would look like off.
+     Checked opts out and takes the system's selected colors; !important covers the hover
+     and pressed fills and a --bg utility, which would show with the adjustment off. */
+  @media (forced-colors: active) {
+    :where([data-ui~="toggle"]):has(> input:checked) {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      border-color: Highlight !important;
+      color: HighlightText !important;
+      box-shadow: none !important;
+      outline-color: CanvasText;
+    }
+
+    :where([data-ui~="toggle"]):has(> input:checked) :where(kbd) {
+      background-color: Highlight !important;
+      border-color: HighlightText !important;
+      color: HighlightText !important;
+    }
   }
 }

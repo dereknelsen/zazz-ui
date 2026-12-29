@@ -492,7 +492,11 @@
      *
      *   --_ring-offset-width: var(--ring-offset-width);
      *   --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+     *   outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
      *   outline-color: transparent;
+     *
+     * The resting rule is `outline: 0 var(--outline-style) transparent`. Forced colors
+     * paint a transparent outline, so any resting width would show all the time.
      *
      * The outset and inset pairs are weighted by --_focus-in, so a negative
      * --focus-ring utility draws the ring inside the box (and the outline twin
@@ -508,8 +512,8 @@
     --ring-offset-width: 0px;
     --ring-offset-shadow-color: var(--color-background);
 
-    /* outline twin — transparent outline matching the ring's geometry.
-     * Shadow-ringed elements keep it because forced-colors / high-contrast
+    /* outline twin — transparent outline matching the ring's geometry, on focus only.
+     * Shadow-ringed elements draw it because forced-colors / high-contrast
      * modes drop box-shadows but force outline-color, so focus stays visible. */
     --outline-width: var(--ring-width);
     --outline-style: solid;

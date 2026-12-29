@@ -16,6 +16,8 @@
  *             if(). Only Chromium and Safari draw corner-shape, and both support if(); where if()
  *             is missing the private is invalid and its round fallback draws. The
  *             --corner-shape utility still sets any shape, and the fill inherits the track's.
+ * @uses       forced-colors — opts out and uses system colors: the mode drops the backgrounds
+ *             that draw the track and the fill
  * @tokens     --ui-progress-* (@layer variables; default to the --ui-field-track-* family)
  */
 
@@ -131,6 +133,18 @@
 
     to {
       background-position: calc(var(--spacing) * 4) 0;
+    }
+  }
+
+  /* The mode drops every background, and with it the track and the fill. The fill has one
+     system color: the pair is the user's own. */
+  @media (forced-colors: active) {
+    :where([data-ui~="progress"]) {
+      --ui-progress-bg: Canvas;
+      --ui-progress-track-border: 1px solid CanvasText;
+      --ui-progress-bar-bg: Highlight;
+
+      forced-color-adjust: none;
     }
   }
 }

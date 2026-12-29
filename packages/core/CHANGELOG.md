@@ -6,6 +6,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - New `--checked-hover` and `--checked-active` tiers on the color and effects utilities, for an element that is hovered or pressed while checked. They have no `--group-*` form.
 - `--space-*` and `--divide-*` skip dialog and popover previews, as they skip the real ones.
+- Forced colors: the clear button of a search input shows.
 
 ### debug
 
@@ -16,15 +17,19 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - New `--ui-button-bg--current`, `--ui-button-text--current`, and `--ui-button-border-color--current` theme a button link to the page being viewed (`aria-current`), menu links included. Unset by default.
 - New `--focus-visible` hooks for the background, text, and border color. Unset by default.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
 
 ### badge
 
 - New `--focus-visible` hooks for the background, text, and border color of a badge that is a link or a button. Unset by default.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
 
 ### toggle
 
 - New `data-toggle-slot="checked"` and `"unchecked"` show their content in that state only, with no script.
 - New `--focus-visible` hooks for the background, text, and border color. They follow the button's, and a checked toggle keeps its checked look.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Forced colors: a checked toggle takes the system's selected colors. It looked the same as an unchecked one.
 
 ### link
 
@@ -33,10 +38,14 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### checkbox
 
 - New `--checked-hover` and `--checked-active` hooks for the background and border color. While they are unset, the checked look holds.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Forced colors: a checked or indeterminate checkbox takes the system's selected colors, with its mark. It looked empty.
 
 ### radio
 
 - New `--checked-hover` and `--checked-active` hooks for the background and border color. While they are unset, the checked look holds.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Forced colors: a checked radio takes the system's selected colors, with its dot. It looked empty.
 
 ### card
 
@@ -51,6 +60,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### dialog
 
 - New look-only preview form for page editors, which can't open a real dialog on a canvas. On a plain element, `data-ui="dialog" data-dialog-state="open"` draws the open dialog and any other state value hides it. `data-ui="dialog-backdrop"` draws the backdrop. A real `<dialog>` ignores the state, and a plain element without `data-dialog-state` renders as before.
+- A long dialog scrolls its body in Chromium, so the header and footer stay in view. The whole dialog used to scroll.
 
 ### popover
 
@@ -63,6 +73,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### command
 
 - For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+- Forced colors: the option the arrow keys are on takes the system's selected colors. Nothing marked it.
 
 ### tooltip
 
@@ -71,10 +82,14 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### autocomplete
 
 - For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+- Forced colors: the option the arrow keys are on takes the system's selected colors. Nothing marked it.
 
 ### select
 
 - For a preview, a multiselect panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Resetting the form updates the label and the checked options of a `<ui-multiselect>`. They kept the old selection.
+- Forced colors: the chevron and the checkmark show.
 
 ### navigation-menu
 
@@ -83,14 +98,17 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### mobile-menu
 
 - The `slide-right` viewport motion follows a preview's open state.
+- A dialog nested in a `slide-right` menu keeps its own motion. It used to slide in from the side like the menu. A `--ui-dialog-*` motion hook set on a `slide-right` menu itself no longer changes the menu's motion.
 
 ### input-group
 
 - Buttons inside a previewed dialog or popover keep the size the group gives them.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
 
 ### password-group
 
 - Buttons inside a previewed dialog or popover keep the size the group gives them.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
 
 ### combobox
 
@@ -98,6 +116,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - New `required` property on `<ui-combobox>`. While a multiselect has a selection its `required` attribute is off, so use the property to change the rule then.
 - Clicking a reset button restores the label along with the selection. It used to come back empty.
 - For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- The control's border turns to the invalid color with the rest of the field.
+- Forced colors: the option the arrow keys are on takes the system's selected colors, and the chevron, checkmark, and tag remove icons show.
+- The multiselect example's text input is no longer `hidden`, so the keyboard and screen readers can reach it. If you copied the example, remove `hidden` and `aria-hidden` from yours.
 
 ### fields
 
@@ -107,10 +129,12 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### meter
 
 - The example shows its reading in the field's `value` slot.
+- Forced colors: the track and the fill show. The meter was invisible.
 
 ### progress
 
 - The example shows its reading in the field's `value` slot.
+- Forced colors: the track and the bar show. The progress bar was invisible.
 
 ### segmented-control
 
@@ -119,10 +143,13 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### tabs
 
 - The track, indicator, and label hooks follow the matching `--ui-segmented-control-*` hooks where `segmented-control.css` is loaded, so one override restyles both. The indicator and label radii still come from the tabs' own track. Nothing changes by default.
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Forced colors: the checked tab takes the system's selected colors. Nothing marked it, except in the `underline` variant.
 
 ### slider
 
 - New `<ui-slider>`: two range inputs, `data-slider-slot="start"` and `"end"`, on one track with the fill between them. The handles can't cross, and a press on the track moves the nearest one. A single range input is unchanged.
+- Forced colors: a single slider shows its track, fill, and handle. It was invisible.
 
 ### carousel
 
@@ -131,6 +158,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - A breakpoint gap on the container (`--gap-x--md`) works without a base gap.
 - New `pause` slot with `playing` and `paused` child slots, for autoplay and auto-scroll. It is hidden when the carousel has neither plugin.
 - The example's previous and next buttons have names and scroll the carousel again.
+- A carousel with another one inside it uses its own buttons, dots, thumbs, and viewport, and the one inside starts too.
 
 ### list
 
@@ -151,6 +179,32 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### rich-text
 
 - New primitive: the field frame, focus ring, and invalid and disabled looks around an editor you supply, with `toolbar` and `content` slots.
+
+### switch
+
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Forced colors: the thumb shows, and a switch that is on takes the system's selected colors. On and off looked the same.
+
+### input
+
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+- Forced colors: the date and time picker icon shows.
+
+### textarea
+
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+
+### accordion
+
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+
+### lightbox
+
+- Forced colors (Windows High Contrast): the focus outline shows on focus only. It showed all the time.
+
+### drawer
+
+- A dialog nested in a drawer keeps its own motion. It used to slide up like the drawer. A `--ui-dialog-*` motion hook set on the drawer itself no longer changes the drawer's motion, so use the `--ui-drawer-transition-*` hooks.
 
 ## 0.17.2 (2026-12-04)
 

@@ -14,8 +14,8 @@
  * @uses       anchor-name, anchor-scope, position-anchor: tether panel to the control
  * @uses       anchor-size(width): match panel width to the control (Baseline 2026)
  * @uses       :has(): chevron rotation, group + empty-state visibility
- * @uses       mask: chevron and tag-remove icons; wiped in forced-colors mode,
- *             matching the rest of the kit (option checkmark, picker icon)
+ * @uses       mask: chevron and tag-remove icons
+ * @uses       forced-colors: the highlighted option and the icons take system colors
  * @uses       data-popover-side / data-popover-align: maps to --ui-popover-position-* in popover.css
  * @uses       data-combobox-variant="multiselect": tag variant; combobox.ts clones a
  *             <template data-combobox-slot="tag-template"> (or its muted-badge
@@ -172,7 +172,7 @@
       inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
         var(--_ring-fill, var(--ring-shadow-color));
     box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -192,7 +192,21 @@
     background-color: var(--ui-field-bg--focus-within);
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
+  }
+
+  /* Committed-invalid: the control remaps the --ui-field-* family on itself, like the
+     other fields */
+  :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="control"]:has(:user-invalid) {
+    --ui-field-bg: var(--color-destructive);
+    --ui-field-bg--focus-within: var(--color-destructive);
+    --ui-field-border-color: var(--color-destructive-foreground);
+    --ui-field-border-color--hover: var(--color-destructive-foreground);
+    --ui-field-border-color--focus-within: var(--color-destructive-foreground);
+    --ui-field-ring-color: var(--color-destructive-foreground);
+
+    border-color: var(--_border-color-resolved, var(--color-destructive-foreground));
   }
 
   :where(ui-combobox, [data-ui~="combobox"])
@@ -389,6 +403,31 @@
   @media (hover: hover) {
     :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="tag-remove"]:hover {
       opacity: var(--ui-combobox-tag-remove-opacity--hover);
+    }
+  }
+
+  /* Forced colors drop backgrounds: the highlighted option, a background alone, takes the
+     system's selected colors,
+     and the icons, masked backgrounds, take the text's; !important covers the hover fill. */
+  @media (forced-colors: active) {
+    :where(ui-combobox, [data-ui~="combobox"])
+      [data-combobox-slot~="item"][data-combobox-state~="highlighted"] {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      color: HighlightText !important;
+    }
+
+    :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="trigger"]::before,
+    :where(ui-combobox, [data-ui~="combobox"]) [data-combobox-slot~="tag-remove"]::before,
+    :where(ui-combobox, [data-ui~="combobox"])
+      [data-combobox-slot~="item"][aria-selected="true"]::after {
+      forced-color-adjust: none;
+      background-color: ButtonText !important;
+    }
+
+    :where(ui-combobox, [data-ui~="combobox"])
+      [data-combobox-slot~="item"][data-combobox-state~="highlighted"][aria-selected="true"]::after {
+      background-color: HighlightText !important;
     }
   }
 }

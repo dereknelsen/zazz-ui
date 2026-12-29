@@ -114,7 +114,7 @@
     box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
 
     /* transparent twin of the ring for forced-colors / high-contrast modes */
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -142,6 +142,7 @@
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
 
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 

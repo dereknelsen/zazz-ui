@@ -1,6 +1,6 @@
 import { playwright } from "vite-plus/test/browser-playwright";
 import { defineConfig } from "vite-plus";
-import { emulateTouch, mouseDown, mouseUp } from "./test/commands.ts";
+import { emulateForcedColors, emulateTouch, mouseDown, mouseUp } from "./test/commands.ts";
 
 // Chromium always; ZAZZ_BROWSERS=webkit,firefox opts the other engines in
 // (after `pnpm exec playwright install webkit firefox`). The root `ready`
@@ -89,7 +89,7 @@ export default defineConfig({
                       ? { browser, provider: playwright({ launchOptions: { firefoxUserPrefs } }) }
                       : { browser },
                   ),
-                  commands: { emulateTouch, mouseDown, mouseUp },
+                  commands: { emulateForcedColors, emulateTouch, mouseDown, mouseUp },
                 },
               },
             },

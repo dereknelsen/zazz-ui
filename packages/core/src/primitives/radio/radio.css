@@ -7,6 +7,7 @@
  * @uses       --_touch-min (touch screens) — the circle keeps its size; an invisible ::after
  *             centred on it is at least the touch floor square
  * @uses       corner-shape — round by default, so circles stay circles; a hook takes any shape
+ * @uses       forced-colors: checked opts out of the adjustment and takes system colors
  * @tokens     --ui-radio-* (@layer variables)
  */
 
@@ -117,7 +118,7 @@
       inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
         var(--_ring-fill, var(--ring-shadow-color));
     box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -137,6 +138,7 @@
   :where([data-ui~="radio"]):focus-visible {
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 
@@ -191,6 +193,20 @@
     @starting-style {
       transform: scale(0);
       opacity: 0;
+    }
+  }
+
+  /* Forced colors drop the fill, and the mark drawn with one, so on would look like off.
+     Checked opts out and takes the system's selected colors; !important covers the hover
+     and pressed fills and a --bg utility, which would show with the adjustment off. */
+  @media (forced-colors: active) {
+    :where([data-ui~="radio"]):checked {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      border-color: Highlight !important;
+      color: HighlightText !important;
+      box-shadow: none !important;
+      outline-color: CanvasText;
     }
   }
 }

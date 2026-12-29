@@ -630,8 +630,13 @@ use case exists in an example fragment or docs page.
   `box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, var(--ui-x-shadow))`.
   The utilities layer's own `box-shadow` emission includes `--_focus-shadow` first too, so a
   `--shadow` utility never removes a ring. Every shadow-ringed element keeps a same-geometry
-  transparent outline (`--outline-width/style/offset`) for forced-colors modes. Never
+  transparent outline (`--outline-width/style/offset`) for forced-colors modes. Its width is
+  `0` at rest and set on focus, because the mode paints a transparent outline in full. Never
   `outline: none` without a replacement.
+- **Forced colors** drop backgrounds and shadows, so a state or a glyph drawn with one alone
+  disappears. Give it a `@media (forced-colors: active)` rule with `forced-color-adjust: none`
+  and system colors: `Highlight` and `HighlightText` for checked and highlighted, `ButtonText`
+  for a masked icon. Cover it in `src/base/forced-colors.browser.test.ts`.
 - **Hover behind the media query**: `@media (hover: hover) { … :hover … }`, so a tapped
   control does not stick in its hover color on touch screens.
 - **State exclusion**: express intent with `:not()` (`:hover:not(:disabled)`) rather than

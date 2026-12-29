@@ -9,6 +9,7 @@
  * @uses       checked/indeterminate fill with --primary and layer a glyph (never color alone)
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
+ * @uses       forced-colors: checked opts out of the adjustment and takes system colors
  * @tokens     --ui-checkbox-* (@layer variables; named after the utilities they back;
  *             surface/border default to the --ui-field-* family)
  * @see        checkbox.ts: derives select-all group state (data-checkbox-controls)
@@ -113,7 +114,7 @@
       inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
         var(--_ring-fill, var(--ring-shadow-color));
     box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -133,6 +134,7 @@
   :where(input[type="checkbox"]:not([role="switch"]):focus-visible) {
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 
@@ -215,6 +217,20 @@
     @starting-style {
       transform: scaleX(0);
       opacity: 0;
+    }
+  }
+
+  /* Forced colors drop the fill, and the mark drawn with one, so on would look like off.
+     Checked opts out and takes the system's selected colors; !important covers the hover
+     and pressed fills and a --bg utility, which would show with the adjustment off. */
+  @media (forced-colors: active) {
+    :where(input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate)) {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      border-color: Highlight !important;
+      color: HighlightText !important;
+      box-shadow: none !important;
+      outline-color: CanvasText;
     }
   }
 }

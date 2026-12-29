@@ -298,7 +298,8 @@
           "anchor-name, anchor-scope, position-anchor — tether panel to the input",
           "anchor-size(width) — match panel width to the input (Baseline 2026)",
           ":has() — group + empty-state visibility without JavaScript",
-          "data-popover-side / data-popover-align — maps to --ui-popover-position-* in popover.css"
+          "data-popover-side / data-popover-align — maps to --ui-popover-position-* in popover.css",
+          "forced-colors: the highlighted option takes system colors"
         ],
         "tokens": [
           "--ui-autocomplete-* (@layer variables); items alias --ui-option-*"
@@ -476,7 +477,8 @@
           "appearance: none — redraws the native control from theme tokens",
           "--_touch-min (touch screens) — the box keeps its size; an invisible ::after centred on it is at least the touch floor square",
           "checked/indeterminate fill with --primary and layer a glyph (never color alone)",
-          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
+          "forced-colors: checked opts out of the adjustment and takes system colors"
         ],
         "tokens": [
           "--ui-checkbox-* (@layer variables; named after the utilities they back; surface/border default to the --ui-field-* family)"
@@ -519,7 +521,8 @@
           "anchor-name, anchor-scope, position-anchor: tether panel to the control",
           "anchor-size(width): match panel width to the control (Baseline 2026)",
           ":has(): chevron rotation, group + empty-state visibility",
-          "mask: chevron and tag-remove icons; wiped in forced-colors mode, matching the rest of the kit (option checkmark, picker icon)",
+          "mask: chevron and tag-remove icons",
+          "forced-colors: the highlighted option and the icons take system colors",
           "data-popover-side / data-popover-align: maps to --ui-popover-position-* in popover.css",
           "data-combobox-variant=\"multiselect\": tag variant; combobox.ts clones a <template data-combobox-slot=\"tag-template\"> (or its muted-badge default) per option carrying aria-selected=\"true\". Tag rules key off the slots, so a custom template keeps this styling.",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
@@ -545,7 +548,8 @@
           "popovertarget + [popover=\"auto\"]: dropdown surface, native light dismiss",
           "<dialog data-ui=\"dialog\"> + command=\"show-modal\": focused surface; its parts carry data-dialog-slot=\"content | header | body | footer\" beside the command slots, so dialog.css owns layout, scrolling, and the phone's full-height model",
           "anchor-name, anchor-scope, position-anchor: tether the popover form",
-          ":has(): group + empty-state visibility without JavaScript"
+          ":has(): group + empty-state visibility without JavaScript",
+          "forced-colors: the highlighted option takes system colors"
         ],
         "tokens": [
           "--ui-command-* (@layer variables); items alias --ui-option-*"
@@ -596,7 +600,7 @@
           "_layers.css, _variables.css, dialog.css (the native <dialog> motion, backdrop, and scroll lock in its reset layer; the surface and slots in the combined form)"
         ],
         "uses": [
-          "Overrides --ui-dialog-* motion tokens: the dialog's open/close transition becomes a rise from the bottom edge, with the backdrop on the same duration and curve",
+          "Writes the dialog's --_dialog-* privates, not its hooks, so a dialog nested in the drawer inherits none of it: the open/close transition becomes a rise from the bottom edge, with the backdrop on the same duration and curve",
           "translate — drawer.js writes the inline translate while a pointer drags the drawer (state `dragging`, transitions off); the dialog's transitions finish the release",
           "Web Animations on ::backdrop — drawer.js scrubs a paused opacity animation so the backdrop fades with the drag without restyling the drawer's content on every move",
           "@property (inherits: false) + `inherit` on ::backdrop — the same link in CSS, for an engine that cannot animate ::backdrop from script; where neither works the backdrop stays opaque until release",
@@ -728,7 +732,8 @@
           "mask — calendar icon (not background-image, for color: currentColor)",
           "@supports (-webkit-touch-callout: none) — iOS-only width fix for temporal inputs (webkit.org/b/301648)",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
-          "--_touch-min (touch screens) — the field grows to the touch floor, and each inline side gains half of what the height grew"
+          "--_touch-min (touch screens) — the field grows to the touch floor, and each inline side gains half of what the height grew",
+          "forced-colors: the picker icon takes a system color"
         ],
         "tokens": [
           "--ui-input-* (@layer variables; surface colors and height read the --ui-field-* family directly)"
@@ -877,7 +882,8 @@
           "appearance: none: element box becomes the track; only the fill needs vendor pseudo-elements (::-webkit-meter-*-value, ::-moz-meter-bar + :-moz-meter-* state classes); never combine the two vendors in one selector list",
           "attr(<attr> type(<number>)): where typed attr() exists (Chromium 133+) the fill is painted on the element from the meter's own attributes, because Blink locks the shadow parts' geometry (backgrounds apply, heights do not); @supports gated",
           "Engines without typed attr() keep the vendor-pseudo fill; recorded degradation in Blink pre-133: themed track + thin centered fill (browser policy exception)",
-          "corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's."
+          "corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's.",
+          "forced-colors — opts out and uses system colors: the mode drops the backgrounds that draw the track and the fill"
         ],
         "tokens": [
           "--ui-meter-* (@layer variables); the track aliases --ui-field-track-*"
@@ -898,7 +904,7 @@
           "Invoker Commands (command=\"show-modal\") — open without JS (markup)",
           "view-transition-name — stable menu across navigations",
           "@starting-style — viewport enter animation",
-          "Overrides --ui-dialog-* motion tokens for slide-right variant",
+          "Writes the dialog's --_dialog-* motion privates for the slide-right variant, which a dialog nested in the menu does not inherit",
           ":dir(rtl): slide-right mirrors to enter from the inline-start (right) edge"
         ],
         "tokens": [
@@ -1018,7 +1024,8 @@
         "uses": [
           "appearance: none — element box becomes the track; only the fill needs vendor pseudo-elements (::-webkit-progress-value, ::-moz-progress-bar) — never combine the two vendors in one selector list (an unknown pseudo invalidates the whole rule)",
           ":indeterminate — animated stripe on the element background",
-          "corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's."
+          "corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's.",
+          "forced-colors — opts out and uses system colors: the mode drops the backgrounds that draw the track and the fill"
         ],
         "tokens": [
           "--ui-progress-* (@layer variables; default to the --ui-field-track-* family)"
@@ -1055,7 +1062,8 @@
         "uses": [
           "appearance: none — custom circle + masked ::before dot when :checked",
           "--_touch-min (touch screens) — the circle keeps its size; an invisible ::after centred on it is at least the touch floor square",
-          "corner-shape — round by default, so circles stay circles; a hook takes any shape"
+          "corner-shape — round by default, so circles stay circles; a hook takes any shape",
+          "forced-colors: checked opts out of the adjustment and takes system colors"
         ],
         "tokens": [
           "--ui-radio-* (@layer variables)"
@@ -1168,7 +1176,8 @@
           "Degrades to native OS dropdown where base-select is unsupported",
           "ui-multiselect (multiselect.ts): JS-projected dropdown for <select multiple> (base-select has no stable multi-select); degrades to the native multi listbox without JS",
           "--_touch-min (touch screens) — the trigger and every option row grow to the touch floor; the trigger's inline sides each gain half of what its height grew",
-          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
+          "forced-colors: the chevron and the checkmark take system colors"
         ],
         "tokens": [
           "--ui-select-* (@layer variables); picker panel reuses --ui-popover-* (owned in popover.css)"
@@ -1239,7 +1248,7 @@
           "the track fill: ::-moz-range-progress in Firefox. Chromium and Safari have no progress part, so a view timeline on the thumb (view-timeline + timeline-scope) animates --_slider-progress on the track, which paints the fill as a gradient. The timeline needs the input to be a scroll container, so there it clips its overflow and pads its inline ends to keep the thumb's ring in view, so a padding utility on the input moves the fill off the thumb there. @supports-gated: an engine without view timelines shows no fill. Nor does a right-to-left slider there: Chromium measures an inline view timeline from the left in RTL and Safari from the right, and CSS can't tell which it got.",
           "@container style(--ui-slider-fill-side: end) — the fill runs from the thumb to the end; Firefox 151+ (style queries), older engines fill from the start. A bare input only: two handles always fill between them.",
           "slider.ts — ui-slider: stops the handles crossing, draws the fill between them, and takes the pointer for both. Without it both handles still drag and submit, on an unfilled track.",
-          "forced-colors — the wrapper opts out and uses system colors: the mode drops the shadows that draw a handle's border and ring"
+          "forced-colors — both opt out and use system colors: the mode drops the shadows that draw a handle's border and ring"
         ],
         "tokens": [
           "--ui-slider-* (@layer variables, on :root so subtree hooks work); the thumb and track sizes floor at --spacing-control-min"
@@ -1260,7 +1269,8 @@
           "--_touch-min (touch screens) — the track keeps its size; an invisible ::after on the input, centred on it, is at least the touch floor square",
           "label:has(> input[role=\"switch\"])::after — thumb drawn on label (no JS)",
           "oklch(from …) — checked/hover track tints",
-          "corner-shape — the track and thumb follow the field shape. A concave shape at a full radius empties a circle, and CSS can't read the number in superellipse(), so each part keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape on the track."
+          "corner-shape — the track and thumb follow the field shape. A concave shape at a full radius empties a circle, and CSS can't read the number in superellipse(), so each part keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape on the track.",
+          "forced-colors: checked opts out of the adjustment and takes system colors"
         ],
         "tokens": [
           "--ui-switch-* (@layer variables; consumed in @layer reset; border and ring default to the --ui-field-* family; --ui-switch-w-coefficient and --ui-switch-h-coefficient stretch the track and thumb together)"
@@ -1300,7 +1310,8 @@
           "text-box, color-mix() — label trim and focus ring",
           "--_touch-min (touch screens) — labels grow to the touch floor, and each inline side gains half of what the height grew",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
-          "data-tabs-variant=\"underline\" — no track; the indicator is a line under the checked label (at its start edge when vertical)"
+          "data-tabs-variant=\"underline\" — no track; the indicator is a line under the checked label (at its start edge when vertical)",
+          "forced-colors: the pill and the checked label take system colors"
         ],
         "tokens": [
           "--ui-tabs-* (@layer variables)"
@@ -1384,7 +1395,8 @@
           "color-mix(), oklch(from …): variant hover/active tints, the same steps as the button's variants",
           "text-box: vertical trim (patchy browser support)",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
-          "--_touch-min (touch screens) — the default and icon sizes grow to the touch floor, and each inline side gains half of what the height grew"
+          "--_touch-min (touch screens) — the default and icon sizes grow to the touch floor, and each inline side gains half of what the height grew",
+          "forced-colors: checked opts out of the adjustment and takes system colors"
         ],
         "tokens": [
           "--ui-toggle-* (@layer variables; default to the --ui-button-* family)"

@@ -375,6 +375,14 @@
     opacity: 0.5;
   }
 
+  /* Forced colors drop backgrounds, and the glyph is a masked one. */
+  @media (forced-colors: active) {
+    ::-webkit-search-cancel-button {
+      forced-color-adjust: none;
+      background-color: ButtonText !important;
+    }
+  }
+
   /* Suppress the browser's built-in password reveal / clear glyphs (Edge/IE) so
      they never double up with the Zazz [data-password-group-slot~="toggle"] button. */
   ::-ms-reveal,

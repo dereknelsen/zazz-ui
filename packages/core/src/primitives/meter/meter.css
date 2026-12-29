@@ -22,6 +22,8 @@
  *             if(). Only Chromium and Safari draw corner-shape, and both support if(); where if()
  *             is missing the private is invalid and its round fallback draws. The
  *             --corner-shape utility still sets any shape, and the fill inherits the track's.
+ * @uses       forced-colors — opts out and uses system colors: the mode drops the backgrounds
+ *             that draw the track and the fill
  * @tokens     --ui-meter-* (@layer variables); the track aliases --ui-field-track-*
  */
 
@@ -210,6 +212,20 @@
 
     :where([data-ui~="meter"])::-moz-meter-bar {
       background: transparent;
+    }
+  }
+
+  /* The mode drops every background, and with it the track and the fill. The fill has one
+     system color: how good the value is needs words beside the meter. */
+  @media (forced-colors: active) {
+    :where([data-ui~="meter"]) {
+      --ui-meter-bg: Canvas;
+      --ui-meter-track-border: 1px solid CanvasText;
+      --ui-meter-bar-bg: Highlight;
+      --ui-meter-bar-bg--suboptimum: Highlight;
+      --ui-meter-bar-bg--even-less-good: Highlight;
+
+      forced-color-adjust: none;
     }
   }
 }

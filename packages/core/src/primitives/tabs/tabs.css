@@ -14,6 +14,7 @@
  *             rounded corners
  * @uses       data-tabs-variant="underline" — no track; the indicator is a line under
  *             the checked label (at its start edge when vertical)
+ * @uses       forced-colors: the pill and the checked label take system colors
  * @tokens     --ui-tabs-* (@layer variables)
  * @see        segmented-control.css — optional: where it is loaded, the track, indicator,
  *             and label hooks follow its hooks; without it they keep their own defaults
@@ -237,7 +238,7 @@
         var(--_ring-fill, var(--ring-shadow-color));
 
     /* transparent twin of the ring for forced-colors / high-contrast modes */
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -272,6 +273,7 @@
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
 
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 
@@ -517,6 +519,47 @@
       > input[type="radio"]:checked
       + [data-tabs-slot~="label"] {
       background-position: right;
+    }
+  }
+
+  /* Forced colors drop the pill's background, so nothing would mark the checked tab. The
+     pill and its label take the system's selected colors; !important covers the hover and
+     active colors, which would show with the adjustment off. The underline is a border,
+     which the mode keeps. */
+  @media (forced-colors: active) {
+    :where(ui-tabs, [data-ui~="tabs"]):where(:not([data-tabs-variant="underline"]))
+      > [data-tabs-slot~="list"]
+      > [data-tabs-slot~="indicator"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    :where(ui-tabs, [data-ui~="tabs"]):where(:not([data-tabs-variant="underline"]))
+      > [data-tabs-slot~="list"]
+      > input[type="radio"]:checked
+      + [data-tabs-slot~="label"] {
+      forced-color-adjust: none;
+      color: HighlightText !important;
+      outline-color: CanvasText;
+    }
+
+    @supports not (anchor-name: --active-tab) {
+      :where(ui-tabs, [data-ui~="tabs"]):where(:not([data-tabs-variant="underline"]))
+        > [data-tabs-slot~="list"]
+        > input[type="radio"]:checked
+        + [data-tabs-slot~="label"] {
+        background-color: Highlight !important;
+      }
+
+      :where(ui-tabs, [data-ui~="tabs"])[data-tabs-variant="underline"]
+        > [data-tabs-slot~="list"]
+        > input[type="radio"]:checked
+        + [data-tabs-slot~="label"] {
+        forced-color-adjust: none;
+        --ui-tabs-underline-color: Highlight;
+        color: CanvasText !important;
+        outline-color: CanvasText;
+      }
     }
   }
 }

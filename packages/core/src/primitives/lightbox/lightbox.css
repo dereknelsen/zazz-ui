@@ -130,7 +130,7 @@
     border: var(--ui-lightbox-img-border);
 
     /* transparent twin of the inset ring for forced-colors / high-contrast modes */
-    outline: var(--outline-width) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(var(--outline-width) * -1);
   }
 
@@ -163,6 +163,7 @@
     [data-lightbox-slot~="content"] {
     --_ring-width: var(--ring-width);
 
+    outline-width: var(--outline-width);
     outline-color: transparent;
   }
 
@@ -269,7 +270,7 @@
     overflow: clip;
 
     /* transparent twin of the inset ring for forced-colors / high-contrast modes */
-    outline: var(--outline-width) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(var(--outline-width) * -1);
   }
 
@@ -319,6 +320,7 @@
     [data-lightbox-slot~="thumb-content"] {
     --_ring-width: var(--ring-width);
 
+    outline-width: var(--outline-width);
     outline-color: transparent;
   }
 

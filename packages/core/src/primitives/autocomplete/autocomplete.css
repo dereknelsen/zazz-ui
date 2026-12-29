@@ -9,6 +9,7 @@
  * @uses       anchor-size(width) — match panel width to the input (Baseline 2026)
  * @uses       :has() — group + empty-state visibility without JavaScript
  * @uses       data-popover-side / data-popover-align — maps to --ui-popover-position-* in popover.css
+ * @uses       forced-colors: the highlighted option takes system colors
  * @tokens     --ui-autocomplete-* (@layer variables); items alias --ui-option-*
  * @see        autocomplete.ts — filtering, ranking, and keyboard behavior
  */
@@ -115,5 +116,16 @@
     [data-autocomplete-slot~="panel"]:not(:has([data-autocomplete-slot~="item"]:not([hidden])))
     [data-autocomplete-slot~="empty"] {
     display: block;
+  }
+
+  /* Forced colors drop backgrounds: the highlighted option, a background alone, takes the
+     system's selected colors; !important covers the hover fill. */
+  @media (forced-colors: active) {
+    :where(ui-autocomplete, [data-ui~="autocomplete"])
+      [data-autocomplete-slot~="item"][data-autocomplete-state~="highlighted"] {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      color: HighlightText !important;
+    }
   }
 }

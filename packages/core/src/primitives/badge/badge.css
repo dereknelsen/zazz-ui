@@ -310,7 +310,7 @@
     text-decoration: none;
 
     /* transparent twin of the ring for forced-colors / high-contrast modes */
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -374,6 +374,7 @@
     --_badge-text--focus-visible: var(--ui-badge-text--focus-visible);
     --_badge-border-color--focus-visible: var(--ui-badge-border-color--focus-visible);
 
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 

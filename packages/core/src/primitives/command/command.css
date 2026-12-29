@@ -10,6 +10,7 @@
  *             dialog.css owns layout, scrolling, and the phone's full-height model
  * @uses       anchor-name, anchor-scope, position-anchor: tether the popover form
  * @uses       :has(): group + empty-state visibility without JavaScript
+ * @uses       forced-colors: the highlighted option takes system colors
  * @tokens     --ui-command-* (@layer variables); items alias --ui-option-*
  * @see        command.ts: ranking, hotkeys, and activation behavior
  */
@@ -181,5 +182,24 @@
     [data-command-slot~="panel"]:not(:has([data-command-slot~="item"]:not([hidden])))
     [data-command-slot~="empty"] {
     display: block;
+  }
+
+  /* Forced colors drop backgrounds: the highlighted option, a background alone, takes the
+     system's selected colors; !important covers the hover fill. */
+  @media (forced-colors: active) {
+    :where(ui-command, [data-ui~="command"])
+      [data-command-slot~="item"][data-command-state~="highlighted"] {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      color: HighlightText !important;
+    }
+
+    :where(ui-command, [data-ui~="command"])
+      [data-command-slot~="item"][data-command-state~="highlighted"]
+      :where(kbd) {
+      background-color: Highlight !important;
+      border-color: HighlightText !important;
+      color: HighlightText !important;
+    }
   }
 }

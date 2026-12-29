@@ -33,7 +33,7 @@
  * @uses       slider.ts — ui-slider: stops the handles crossing, draws the fill between them,
  *             and takes the pointer for both. Without it both handles still drag and submit,
  *             on an unfilled track.
- * @uses       forced-colors — the wrapper opts out and uses system colors: the mode drops
+ * @uses       forced-colors — both opt out and use system colors: the mode drops
  *             the shadows that draw a handle's border and ring
  * @tokens     --ui-slider-* (@layer variables, on :root so subtree hooks work); the thumb
  *             and track sizes floor at --spacing-control-min
@@ -247,10 +247,8 @@
     border-radius: var(--ui-slider-track-radius);
     corner-shape: var(--_slider-track-shape, round);
 
-    /* transparent outline keeps focus visible in forced-colors / high-contrast
-       modes; the visible focus ring lives on the thumb */
-    outline: var(--outline-width) var(--outline-style) transparent;
-    outline-offset: var(--outline-offset);
+    /* the focus ring lives on the thumb, in forced colors too */
+    outline: none;
   }
 
   /* The view timeline needs the input as its scroller: it clips, so the inline padding
@@ -435,6 +433,25 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  /* The mode drops the backgrounds and shadows that draw the track, the fill, and the thumb */
+  @media (forced-colors: active) {
+    :where(input[type="range"]) {
+      --ui-slider-track-bg: Canvas;
+      --ui-slider-track-border-width: 1px;
+      --ui-slider-track-border-color: CanvasText;
+      --ui-slider-fill-bg: Highlight;
+      --ui-slider-thumb-bg: Canvas;
+      --ui-slider-thumb-border-color: CanvasText;
+      --ui-slider-thumb-border-color--hover: Highlight;
+      --ui-slider-thumb-border-color--active: Highlight;
+      --ui-slider-ring-color: CanvasText;
+      --ring-opacity: 100%;
+      --ring-offset-shadow-color: Canvas;
+
+      forced-color-adjust: none;
+    }
+  }
 }
 
 @layer ui.components {
@@ -603,7 +620,9 @@
 
   @media (forced-colors: active) {
     :where(ui-slider, [data-ui~="slider"]) {
-      --ui-slider-track-bg: GrayText;
+      --ui-slider-track-bg: Canvas;
+      --ui-slider-track-border-width: 1px;
+      --ui-slider-track-border-color: CanvasText;
       --ui-slider-fill-bg: Highlight;
       --ui-slider-thumb-bg: Canvas;
       --ui-slider-thumb-border-color: CanvasText;

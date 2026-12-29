@@ -17,6 +17,7 @@
  *             floor; the trigger's inline sides each gain half of what its height grew
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
+ * @uses       forced-colors: the chevron and the checkmark take system colors
  * @tokens     --ui-select-* (@layer variables); picker panel reuses --ui-popover-* (owned in popover.css)
  * @consumedby autocomplete.css, combobox.css, command.css (--ui-option-*, --ui-select-picker-icon-*)
  */
@@ -231,7 +232,7 @@
       inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
         var(--_ring-fill, var(--ring-shadow-color));
     box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
-    outline: abs(var(--_focus-ring-w, var(--outline-width))) var(--outline-style) transparent;
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(
       var(--outline-offset) - var(--_focus-in) *
         (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
@@ -251,6 +252,7 @@
     border-color: var(--_border-color-resolved, var(--ui-field-border-color--focus-within));
     --_ring-offset-width: var(--ring-offset-width);
     --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
     outline-color: transparent;
   }
 
@@ -539,6 +541,22 @@
     block-size: var(--ui-option-checkmark-size);
     background-color: var(--ui-option-checkmark-color);
     mask: var(--ui-option-checkmark-mask) center / contain no-repeat;
+  }
+
+  /* Forced colors drop backgrounds, and these icons are masked ones. */
+  @media (forced-colors: active) {
+    :where(option)::checkmark,
+    :where([data-ui~="select"])::picker-icon {
+      forced-color-adjust: none;
+      background-color: ButtonText !important;
+    }
+
+    :where(ui-multiselect, [data-ui~="multiselect"]) [data-multiselect-slot~="icon"],
+    :where(ui-multiselect, [data-ui~="multiselect"])
+      [data-multiselect-slot~="option"]:has(:checked)::after {
+      forced-color-adjust: none;
+      background-color: ButtonText !important;
+    }
   }
 }
 
