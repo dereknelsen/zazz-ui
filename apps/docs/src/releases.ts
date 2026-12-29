@@ -1,7 +1,7 @@
 /**
  * What each release added and updated, by page. One entry per published
  * `@zazz-ui/core` version, newest first; step 4 of the `zazz-version-bump`
- * skill adds it. It drives three things: the New and Updated badges in the API
+ * skill adds it. It drives three things: the New and Updated icons in the API
  * sidebar, the search dialog's links before anything is typed (both cover
  * every entry in the newest minor), and the page list under a release post
  * whose frontmatter names the version (`release: "0.18.0"`).

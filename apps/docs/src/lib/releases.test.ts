@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { releases, type Release } from "../releases.ts";
 import { PKG_ROOT } from "./kit.ts";
-import { currentRelease, pageStatus, releaseLinks } from "./releases.ts";
+import { currentRelease, pageStatus, releaseLinks, statusLabel } from "./releases.ts";
 
 const button = "/api/primitives/button/";
 const meter = "/api/primitives/meter/";
@@ -38,6 +38,14 @@ describe("pageStatus", () => {
       "updated",
       undefined,
     ]);
+  });
+});
+
+describe("statusLabel", () => {
+  it("says primitive only for one", () => {
+    expect(statusLabel("new", meter)).toBe("New primitive");
+    expect(statusLabel("new", tokens)).toBe("New page");
+    expect(statusLabel("updated", meter)).toBe("Updated");
   });
 });
 

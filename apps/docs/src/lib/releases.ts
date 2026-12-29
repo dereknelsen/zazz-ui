@@ -36,6 +36,12 @@ export function pageStatus(release: Release | undefined, href: string): PageStat
   return undefined;
 }
 
+/** A status in words, for its icon's tooltip and for screen readers. */
+export function statusLabel(status: PageStatus, href: string): string {
+  if (status === "updated") return "Updated";
+  return href.startsWith("/api/primitives/") ? "New primitive" : "New page";
+}
+
 /** A release's pages as links: new before updated, primitives before other pages, then by title. */
 export function releaseLinks(
   release: Release,

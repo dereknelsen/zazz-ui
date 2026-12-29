@@ -3,10 +3,10 @@
  * The section link lists shared by the wide sidebar and the narrow drawer.
  * `showAnchors` adds the current page's headings under its link; `autofocusCurrent`
  * focuses the current link when a modal opens, which scrolls it into view.
- * A primitive the current minor added or updated carries a badge.
+ * A primitive the current minor added or updated has an icon at the end of its row.
  */
 import type { SidebarSection } from "../lib/sidebar.ts";
-import { currentRelease, pageStatus } from "../lib/releases.ts";
+import { currentRelease, pageStatus, statusLabel } from "../lib/releases.ts";
 import { releases } from "../releases.ts";
 import StatusBadge from "./StatusBadge.astro";
 
@@ -45,6 +45,13 @@ const statusOf = (href: string) =>
           const status = statusOf(link.href);
           return (
           <li>
+            <div
+              style="
+                --display: flex;
+                --items: center;
+                --gap: 1;
+              "
+            >
             <a
               href={link.href}
               data-ui="button"
@@ -53,12 +60,21 @@ const statusOf = (href: string) =>
               autofocus={autofocusCurrent && link.current ? true : undefined}
               style="
                 --justify: start;
-                --w: 100%;
+                --flex: 1;
+                --min-w: 0;
               "
             >
               {link.title}
-              {status && <StatusBadge status={status} />}
+              {status && <span style="--sr: only">({statusLabel(status, link.href)})</span>}
             </a>
+            {status && (
+              <StatusBadge
+                status={status}
+                href={link.href}
+                scope={showAnchors ? "sidebar" : "drawer"}
+              />
+            )}
+            </div>
             {showAnchors && link.current && link.anchors.length > 0 && (
               <ul
                 style="

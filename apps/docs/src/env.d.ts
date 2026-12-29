@@ -11,6 +11,9 @@ declare namespace astroHTML.JSX {
   interface ButtonHTMLAttributes {
     interestfor?: string | undefined | null;
   }
+  interface AnchorHTMLAttributes {
+    interestfor?: string | undefined | null;
+  }
 }
 
 /// <reference types="astro/client" />

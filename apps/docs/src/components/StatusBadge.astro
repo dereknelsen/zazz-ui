@@ -1,13 +1,39 @@
 ---
-/** The New or Updated badge beside a page the current release touched. */
-import type { PageStatus } from "../lib/releases.ts";
+/**
+ * The New or Updated icon beside a link to a page the current release touched,
+ * with a tooltip that says which.
+ *
+ * It repeats the link beside it, so a click on the icon still goes to the page.
+ * The copy is out of the tab order and hidden from screen readers: put
+ * `statusLabel()` in the main link as `--sr: only` text instead.
+ */
+import { statusLabel, type PageStatus } from "../lib/releases.ts";
+import Icon from "./Icon.astro";
 
 interface Props {
   status: PageStatus;
+  /** The page the link beside it goes to. */
+  href: string;
+  /** Unique on the page: names the tooltip, and the same link can be listed twice. */
+  scope: string;
 }
-const { status } = Astro.props;
+const { status, href, scope } = Astro.props;
+const tip = `${scope}-status${href.replace(/\W+/g, "-").replace(/-$/, "")}`;
 ---
 
-<span data-ui="badge" data-badge-variant={status === "new" ? "success" : "info"}>
-  {status === "new" ? "New" : "Updated"}
-</span>
+<ui-tooltip style="--display: inline-flex; --shrink: 0" aria-hidden="true" data-pagefind-ignore>
+  <a
+    href={href}
+    tabindex="-1"
+    data-ui="badge"
+    data-badge-size="icon"
+    data-badge-variant={status === "new" ? "success" : "info"}
+    interestfor={tip}
+  >
+    <Icon name={status === "new" ? "burst" : "caret-up"} />
+  </a>
+  <div data-tooltip-slot="content" id={tip} popover="hint">
+    {statusLabel(status, href)}
+    <span data-tooltip-slot="arrow" aria-hidden="true"></span>
+  </div>
+</ui-tooltip>
