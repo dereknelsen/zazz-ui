@@ -21,7 +21,7 @@ import { ZazzError } from "../errors.ts";
 import { type ResolvedKit, kitSpec, resolveKit } from "../kit.ts";
 import { loadFetchOptions } from "../npmrc.ts";
 import { isBinary } from "../merge.ts";
-import { baseFiles, primitiveFiles } from "../plan.ts";
+import { GENERATED, baseFiles, entryCss, hasFont, primitiveFiles } from "../plan.ts";
 import { createUi } from "../ui.ts";
 import { sha256 } from "../vendor.ts";
 import { appendJsImports, renderHead, renderIndexCss, renderIndexJs } from "../wiring.ts";
@@ -159,7 +159,12 @@ async function unitFiles(
     const recorded = record ? Object.keys(record.files) : [];
     const wantExamples =
       entry !== undefined && entry.examples.some((file) => record && file in record.files);
-    const needed = entry ? primitiveFiles(entry, config.language, { examples: wantExamples }) : [];
+    const needed = entry
+      ? primitiveFiles(entry, config.language, {
+          examples: wantExamples,
+          font: hasFont(entry, record?.files),
+        })
+      : [];
     return [...new Set([...recorded, ...needed])].map((file) => ({
       file,
       recordedHash: record?.files[file] ?? null,
@@ -167,11 +172,10 @@ async function unitFiles(
     }));
   }
 
-  const generated = new Set(["index.css", "index.js", "index.ts", "head.html"]);
   const entryScript = config.language === "ts" ? "index.ts" : "index.js";
   const vendorable = [
     ...new Set([
-      ...Object.keys(config.base.files).filter((file) => !generated.has(file)),
+      ...Object.keys(config.base.files).filter((file) => !GENERATED.has(file)),
       ...baseFiles(target.manifest, config.language),
     ]),
   ];
@@ -211,7 +215,9 @@ function generateEntries(target: ResolvedKit, config: ZazzConfig): { css: string
     legacy: config.legacy,
     primitives: ordered.map((name) => ({
       name,
-      css: target.manifest.primitives[name]?.css ?? [],
+      css: entryCss(target.manifest.primitives[name], {
+        font: hasFont(target.manifest.primitives[name], config.primitives[name]?.files),
+      }),
     })),
   });
   const scripts = ordered.flatMap((name) => {
@@ -241,7 +247,8 @@ async function upstreamSource(
   oldKit: ResolvedKit,
   context: { config: ZazzConfig; target: ResolvedKit },
 ): Promise<Buffer | string | null> {
-  if (oldKit.has(spec.file)) return oldKit.readFile(spec.file);
+  // the kit has an index.css and index.ts of its own, which import the whole kit
+  if (!GENERATED.has(spec.file) && oldKit.has(spec.file)) return oldKit.readFile(spec.file);
   const entries = generateEntries(oldKit, context.config);
   if (spec.file === "index.css") return entries.css;
   if (spec.file === "index.js" || spec.file === "index.ts") return entries.js;

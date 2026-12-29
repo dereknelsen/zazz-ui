@@ -124,6 +124,45 @@ describe("zazz-ui add (e2e, packed kit)", () => {
     expect(css).not.toContain("primitives/breadcrumbs/");
   });
 
+  it("vendors an optional font only with --font, also after the primitive", async () => {
+    const font = "fonts/mono/GeistMonoHighlight.woff2";
+    const importLine = '@import "./fonts/mono/geist-mono-highlight.css";';
+    const own = '@import "./primitives/codearea/codearea.css";';
+    const readCss = (dir: string) => readFile(path.join(dir, "zazz/index.css"), "utf8");
+
+    await runAdd(["codearea"], {}, { cwd: project, silent: true });
+    expect(existsSync(path.join(project, "zazz", font))).toBe(false);
+    expect(await readCss(project)).not.toContain("fonts/");
+
+    await runAdd(["codearea"], { font: true }, { cwd: project, silent: true });
+    const bytes = await readFile(path.join(project, "zazz", font));
+    expect(bytes.subarray(0, 4).toString(), "the bytes survive").toBe("wOF2");
+    expect(existsSync(path.join(project, "zazz/fonts/mono/OFL.txt"))).toBe(true);
+    expect((await readConfig(project)).primitives["codearea"]?.files[font]).toBeDefined();
+    expect(await readCss(project)).toContain(`${own}\n${importLine}\n`);
+
+    // again: nothing to do, and no second import
+    await runAdd(["codearea"], { font: true }, { cwd: project, silent: true });
+    expect((await readCss(project)).split(importLine).length).toBe(2);
+  }, 60_000);
+
+  it("writes the same entry with the font in one step, and a repair keeps it", async () => {
+    const font = "fonts/mono/GeistMonoHighlight.woff2";
+    const readCss = (dir: string) => readFile(path.join(dir, "zazz/index.css"), "utf8");
+    const fresh = await tmpDir();
+    await runInit(undefined, BASE_FLAGS, { cwd: fresh, silent: true });
+    await runAdd(["codearea"], { font: true }, { cwd: fresh, silent: true });
+    const css = await readCss(fresh);
+    expect(css).toContain(
+      '@import "./primitives/codearea/codearea.css";\n@import "./fonts/mono/geist-mono-highlight.css";\n',
+    );
+    await rm(path.join(fresh, "zazz/index.css"));
+    await rm(path.join(fresh, "zazz", font));
+    await runInit(undefined, BASE_FLAGS, { cwd: fresh, silent: true });
+    expect(await readCss(fresh)).toBe(css);
+    expect(existsSync(path.join(fresh, "zazz", font))).toBe(true);
+  }, 60_000);
+
   it("rejects unknown primitives with the valid list", async () => {
     await expect(runAdd(["blorbo"], {}, { cwd: project, silent: true })).rejects.toThrow(
       /unknown primitive "blorbo"/,

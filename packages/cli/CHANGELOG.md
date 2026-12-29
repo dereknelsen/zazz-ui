@@ -2,6 +2,11 @@
 
 Notable changes to the `zazz-ui` CLI. The CLI versions independently of `@zazz-ui/core` (ADR-0010); the kit's own changelog is the one `update` and `diff` print.
 
+## 0.3.5 (2026-12-29)
+
+- `add --font` also vendors a primitive's optional font and imports its stylesheet in `index.css`. `codearea` has one, Geist Mono Highlight (0.9 MB). It works on a primitive you already have, and `add` mentions the font when you leave it out. `update` and `diff` then keep the font with its primitive.
+- `init` repairs a deleted `index.css` or `index.ts` with the entry for what you vendored. It used to restore the kit's own entry, which imports every primitive. `diff --upstream` compared against that same file and no longer does.
+
 ## 0.3.4 (2026-11-27)
 
 - New codemod: `codemod small-sizes [paths...]`, for the small control sizes the kit removed (`data-button-size` and `data-toggle-size` `"sm"` and `"icon-sm"`). It asks whether to remove them or keep them, and removing is the default (also under `-y` and without a terminal). Remove rewrites the markup: `"sm"` is dropped and `"icon-sm"` becomes `"icon"`. It lists selectors, sizes set from script, and template values, leaves them as written, and exits with code 2. Keep (`--restore`) leaves the markup and adds the removed rules back: to the vendored `button.css` and `toggle.css` in a vendored project (even when an older kit still ships them, so the next `update` keeps them), or to `zazz-small-sizes.css` without a `zazz.json` or for a primitive that isn't vendored. It takes no `@version`; one passed is ignored with a warning. Fields are not touched. `--dry-run` writes nothing.

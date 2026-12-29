@@ -96,6 +96,7 @@ program
   .description("vendor primitives (and their dependencies) at the project's kit version")
   .argument("<primitive...>", "primitive names (e.g. button combobox)")
   .option("--examples", "also copy the primitives' example html")
+  .option("--font", "also copy the primitives' optional font (codearea: 0.9 MB) and import it")
   .option("--force", "overwrite existing files without asking")
   .option("--dry-run", "print the closure and file plan without writing")
   .action(async (names: string[], options: unknown) => {

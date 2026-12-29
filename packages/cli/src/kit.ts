@@ -38,6 +38,8 @@ export interface PrimitiveEntry {
   examples: string[];
   /** Its generated data file (hooks, attributes, slots); absent in kits that predate them. */
   data?: string;
+  /** An optional font it can use (stylesheet, font files, licenses); only `add --font` vendors it. */
+  font?: string[];
 }
 
 /** A runtime polyfill the entry loads only where `CSS.supports(property, value)` is false. */

@@ -124,7 +124,7 @@ function importLine(jsPath: string, language: Language): string {
 
 /**
  * @description Inserts primitive `@import` lines at their cascade position.
- * Idempotent: already-imported primitives are skipped. Works on user-edited
+ * Idempotent: an already-imported primitive gains only a missing font import. Works on user-edited
  * files — anchors, in order: the last existing primitive import with a lower
  * cascade position, the primitives marker, the first post-base import, end.
  */
@@ -143,7 +143,15 @@ export function insertCssImports(
 
   for (const addition of sorted) {
     if (addition.css.length === 0) continue;
-    if (lines.some((line) => line.includes(`./primitives/${addition.name}/`))) continue;
+    const imported = lines.findLastIndex((line) => line.includes(`./primitives/${addition.name}/`));
+    if (imported !== -1) {
+      // Its font, added after it was: the import goes right below the primitive's own.
+      const missing = addition.css.filter(
+        (file) => !file.startsWith("primitives/") && !lines.some((line) => line.includes(file)),
+      );
+      lines.splice(imported + 1, 0, ...missing.map((file) => `@import "./${file}";`));
+      continue;
+    }
 
     const newPosition = position.get(addition.name) ?? Infinity;
     let insertAt = -1;

@@ -7,7 +7,8 @@
  * latest — moving forward is `update`'s job), vendors what isn't already
  * there (css, scripts per language, required base scripts), inserts entry
  * imports at cascade position, regenerates `head.html`, and records
- * per-primitive provenance. No examples unless `--examples`.
+ * per-primitive provenance. No examples unless `--examples`, and no optional
+ * font unless `--font`, which also works on a primitive that is already there.
  */
 
 import { existsSync } from "node:fs";
@@ -18,7 +19,7 @@ import { type ZazzConfig, loadConfig } from "../config.ts";
 import { ZazzError } from "../errors.ts";
 import { type ResolvedKit, kitSpec, resolveKit } from "../kit.ts";
 import { loadFetchOptions } from "../npmrc.ts";
-import { baseCssSplit, baseScriptFiles, primitiveFiles } from "../plan.ts";
+import { baseCssSplit, baseScriptFiles, entryCss, hasFont, primitiveFiles } from "../plan.ts";
 import { type Transaction, type Write, apply, describe } from "../transaction.ts";
 import { createUi } from "../ui.ts";
 import { sha256, vendorFiles } from "../vendor.ts";
@@ -33,6 +34,7 @@ import type { GlobalFlags } from "./init.ts";
 
 export interface AddFlags {
   examples?: boolean;
+  font?: boolean;
   force?: boolean;
   dryRun?: boolean;
 }
@@ -73,15 +75,33 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
 
   const closure = kit.manifest.resolveClosure(names);
   const fresh = closure.filter((name) => !config.primitives[name]);
-  if (fresh.length === 0) {
+
+  // Fonts asked for that aren't here yet. A primitive already vendored takes the font of the
+  // version it is recorded at, so `update` can find what it came from.
+  const fonts = new Map<string, ResolvedKit>();
+  if (flags.font === true) {
+    for (const name of names) {
+      const record = config.primitives[name];
+      const source =
+        record && record.version !== kit.version
+          ? await resolveKit(kitSpec(record.version), fetch)
+          : kit;
+      const entry = source.manifest.primitives[name];
+      if (entry?.font && !hasFont(entry, record?.files)) fonts.set(name, source);
+      else if (!entry?.font) ui.warn(`${name} at ${source.version} has no optional font.`);
+    }
+  }
+
+  if (fresh.length === 0 && fonts.size === 0) {
     ui.outro(`Nothing to do — ${names.join(", ")} (and dependencies) already vendored.`);
     return;
   }
   const ridingAlong = fresh.filter((name) => !names.includes(name));
-  ui.step(
-    `Closure at ${kit.version}: ${closure.join(", ")}` +
-      (ridingAlong.length > 0 ? `  (new dependencies: ${ridingAlong.join(", ")})` : ""),
-  );
+  if (fresh.length > 0)
+    ui.step(
+      `Closure at ${kit.version}: ${closure.join(", ")}` +
+        (ridingAlong.length > 0 ? `  (new dependencies: ${ridingAlong.join(", ")})` : ""),
+    );
 
   const destRoot = path.join(root, config.dir);
   const vendorWrites: Write[] = [];
@@ -91,12 +111,22 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
     if (!entry) continue;
     const files = primitiveFiles(entry, config.language, {
       examples: flags.examples === true && names.includes(name),
+      font: fonts.has(name),
     });
     const { writes, hashes } = await vendorFiles(kit, files, destRoot);
     vendorWrites.push(...writes);
     config.primitives[name] = { version: kit.version, files: hashes };
     // Entries a skipped update left behind gain this primitive's imports below.
     if (config.base.entries) config.base.entries[name] = kit.version;
+  }
+
+  for (const [name, source] of fonts) {
+    const record = config.primitives[name];
+    if (!record || fresh.includes(name)) continue;
+    const files = source.manifest.primitives[name]?.font ?? [];
+    const { writes, hashes } = await vendorFiles(source, files, destRoot);
+    vendorWrites.push(...writes);
+    Object.assign(record.files, hashes);
   }
 
   // Base scripts the closure needs that init didn't vendor (typeahead, carousel…).
@@ -121,7 +151,7 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
     force: flags.force === true,
   });
 
-  const writes = [...kept, ...(await wiringWrites(kit, config, destRoot, fresh))];
+  const writes = [...kept, ...(await wiringWrites(kit, config, destRoot, fresh, fonts))];
   const tx: Transaction = { root, writes, config };
 
   if (flags.dryRun === true) {
@@ -139,8 +169,17 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
     );
     process.exitCode = 2;
   }
+  for (const name of names) {
+    const entry = kit.manifest.primitives[name];
+    if (entry?.font && !hasFont(entry, config.primitives[name]?.files)) {
+      ui.step(
+        `${name} can use a font that isn't included: \`zazz-ui add ${name} --font\` adds it.`,
+      );
+    }
+  }
+  const added = [...fresh, ...[...fonts.keys()].map((name) => `the ${name} font`)];
   ui.outro(
-    `Vendored ${fresh.join(", ")} into ${config.dir}/ — entry imports inserted in cascade order.`,
+    `Vendored ${added.join(", ")} into ${config.dir}/ — entry imports inserted in cascade order.`,
   );
 }
 
@@ -150,15 +189,16 @@ async function wiringWrites(
   config: ZazzConfig,
   destRoot: string,
   fresh: string[],
+  fonts: Map<string, ResolvedKit>,
 ): Promise<Write[]> {
   const writes: Write[] = [];
   const cascade = kit.manifest.cssCascadeOrder;
 
   // index.css — surgical insertion into whatever is there; regenerate if gone.
   const cssPath = path.join(destRoot, "index.css");
-  const cssAdditions = fresh.map((name) => ({
+  const cssAdditions = [...new Set([...fresh, ...fonts.keys()])].map((name) => ({
     name,
-    css: kit.manifest.primitives[name]?.css ?? [],
+    css: entryCss((fonts.get(name) ?? kit).manifest.primitives[name], { font: fonts.has(name) }),
   }));
   const currentCss = existsSync(cssPath)
     ? await readFile(cssPath, "utf8")

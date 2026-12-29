@@ -17,7 +17,7 @@ Flags: `--dir <path>`, `--ts` (vendor TypeScript sources instead of compiled js,
 
 ## What add does
 
-`add <primitive...>` resolves the primitives you ask for plus everything they depend on (adding `combobox` brings `select`, `fields`, `popover`, `button`, `kbd`, and `badge`), copies the files at your project's recorded kit version (with each primitive's data file, `primitives/<name>/<name>.json`, from kits that ship one), and inserts the entry imports at the right cascade position. Your edits to vendored files are never touched. `--examples` also copies the primitive's example markup.
+`add <primitive...>` resolves the primitives you ask for plus everything they depend on (adding `combobox` brings `select`, `fields`, `popover`, `button`, `kbd`, and `badge`), copies the files at your project's recorded kit version (with each primitive's data file, `primitives/<name>/<name>.json`, from kits that ship one), and inserts the entry imports at the right cascade position. Your edits to vendored files are never touched. `--examples` also copies the primitive's example markup. `--font` also copies a primitive's optional font and imports it (`codearea` has one, 0.9 MB); run it later on a primitive you already have to add the font then.
 
 ## What update does
 
@@ -60,7 +60,7 @@ There is no runtime dependency on `@zazz-ui/core`. The files in `zazz/` are your
 
 ## Requirements
 
-Node 22.22+ (or 24.15+). Works with `@zazz-ui/core` 0.1 through 0.16 (manifest v1–v2); given a newer kit, the CLI tells you to upgrade it. Works offline once a kit version is cached; respects your `.npmrc` (registries, proxies, auth). `--registry`, `--offline`, and `--prefer-offline` are available on every command.
+Node 22.22+ (or 24.15+). Works with `@zazz-ui/core` 0.1 through 0.17 (manifest v1–v2); given a newer kit, the CLI tells you to upgrade it. Works offline once a kit version is cached; respects your `.npmrc` (registries, proxies, auth). `--registry`, `--offline`, and `--prefer-offline` are available on every command.
 
 ## License
 

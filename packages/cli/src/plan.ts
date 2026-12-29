@@ -41,6 +41,14 @@ export function coreFallbacks(manifest: KitManifest): RuntimeFallback[] {
   return manifest.coreFallbacks ?? [];
 }
 
+/** The entry files the CLI writes itself; the kit's files of the same names are its own entries. */
+export const GENERATED: ReadonlySet<string> = new Set([
+  "index.css",
+  "index.js",
+  "index.ts",
+  "head.html",
+]);
+
 export type Language = "js" | "ts";
 
 /** Base stylesheets split around the primitives: pre loads first, post is the override layer. */
@@ -85,17 +93,33 @@ export function baseFiles(manifest: KitManifest, language: Language): string[] {
   ];
 }
 
+/** Whether a project vendored a primitive's optional font, from its recorded files. */
+export function hasFont(
+  entry: PrimitiveEntry | undefined,
+  recorded: Record<string, string> | undefined,
+): boolean {
+  return entry?.font?.some((file) => recorded !== undefined && file in recorded) ?? false;
+}
+
+/** The stylesheets the entry imports for a primitive: its own, then its font's when vendored. */
+export function entryCss(entry: PrimitiveEntry | undefined, options: { font: boolean }): string[] {
+  if (!entry) return [];
+  const font = options.font ? (entry.font ?? []) : [];
+  return [...entry.css, ...font.filter((file) => file.endsWith(".css"))];
+}
+
 /** Everything `add` vendors for one primitive (dependencies resolved by the caller). */
 export function primitiveFiles(
   entry: PrimitiveEntry,
   language: Language,
-  options: { examples: boolean },
+  options: { examples: boolean; font?: boolean },
 ): string[] {
   return [
     ...entry.css,
     ...entry.js.flatMap((jsPath) => scriptVariants(jsPath, language)),
     ...(entry.data ? [entry.data] : []),
     ...(options.examples ? entry.examples : []),
+    ...(options.font === true ? (entry.font ?? []) : []),
   ];
 }
 

@@ -34,7 +34,14 @@ import { ZazzError } from "../errors.ts";
 import { type ResolvedKit, kitSpec, resolveKit } from "../kit.ts";
 import { loadFetchOptions } from "../npmrc.ts";
 import { classify } from "../merge.ts";
-import { baseFiles, baseScriptFiles, primitiveFiles } from "../plan.ts";
+import {
+  GENERATED,
+  baseFiles,
+  baseScriptFiles,
+  entryCss,
+  hasFont,
+  primitiveFiles,
+} from "../plan.ts";
 import { type Transaction, type Write, apply, describe } from "../transaction.ts";
 import { type Ui, createUi } from "../ui.ts";
 import { sha256 } from "../vendor.ts";
@@ -439,7 +446,10 @@ async function planPrimitiveUnit(name: string, context: UpdateContext): Promise<
   }
 
   const wantExamples = newEntry.examples.some((file) => file in record.files);
-  const needed = primitiveFiles(newEntry, config.language, { examples: wantExamples });
+  const needed = primitiveFiles(newEntry, config.language, {
+    examples: wantExamples,
+    font: hasFont(newEntry, record.files),
+  });
   const files = [...new Set([...Object.keys(record.files), ...needed])];
 
   for (const file of files) {
@@ -498,7 +508,6 @@ async function planBaseUnit(
   };
 
   const entryScript = config.language === "ts" ? "index.ts" : "index.js";
-  const generated = new Set(["index.css", "index.js", "index.ts", "head.html"]);
 
   // Vendored primitive set before/after, for entry regeneration.
   const removed = new Set(options.removedPrimitives.map((plan) => plan.unit));
@@ -544,7 +553,7 @@ async function planBaseUnit(
   const vendorable = options.wholeKit
     ? [
         ...new Set([
-          ...Object.keys(config.base.files).filter((file) => !generated.has(file)),
+          ...Object.keys(config.base.files).filter((file) => !GENERATED.has(file)),
           ...baseFiles(target.manifest, config.language),
           ...neededScripts,
         ]),
@@ -554,7 +563,7 @@ async function planBaseUnit(
   // Untouched base files keep their records in narrowed mode.
   if (!options.wholeKit) {
     for (const [file, hash] of Object.entries(config.base.files)) {
-      if (!generated.has(file) && !options.claimed.has(file)) unit.hashes[file] = hash;
+      if (!GENERATED.has(file) && !options.claimed.has(file)) unit.hashes[file] = hash;
     }
     Object.assign(sources, config.base.sources);
   }
@@ -648,7 +657,8 @@ async function entrySources(
     const kit = await context.kitAt(version);
     const entry = kit.manifest.primitives[name];
     if (!entry) continue;
-    primitives.push({ name, css: entry.css });
+    const font = hasFont(entry, context.config.primitives[name]?.files);
+    primitives.push({ name, css: entryCss(entry, { font }) });
     scripts.push(...entry.base, ...entry.js);
   }
 

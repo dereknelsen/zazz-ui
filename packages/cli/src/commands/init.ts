@@ -17,7 +17,7 @@ import { type ZazzConfig, loadConfig } from "../config.ts";
 import { ZazzError } from "../errors.ts";
 import { type ResolvedKit, kitSpec, resolveKit } from "../kit.ts";
 import { type FetchOptions, loadFetchOptions } from "../npmrc.ts";
-import { baseFiles } from "../plan.ts";
+import { GENERATED, baseFiles, entryCss, hasFont } from "../plan.ts";
 import { type Transaction, type Write, apply, describe } from "../transaction.ts";
 import { type Ui, createUi } from "../ui.ts";
 import { sha256, vendorFiles } from "../vendor.ts";
@@ -203,7 +203,8 @@ async function pristineContent(
   config: ZazzConfig,
   file: string,
 ): Promise<Buffer | string | null> {
-  if (kit.has(file)) return kit.readFile(file);
+  // the kit has an index.css and index.ts of its own, which import the whole kit
+  if (!GENERATED.has(file) && kit.has(file)) return kit.readFile(file);
 
   // Regenerated entries must reflect everything vendored, in cascade order.
   const cascade = new Map(kit.manifest.cssCascadeOrder.map((name, index) => [name, index]));
@@ -218,7 +219,9 @@ async function pristineContent(
         legacy: config.legacy,
         primitives: vendored.map((name) => ({
           name,
-          css: kit.manifest.primitives[name]?.css ?? [],
+          css: entryCss(kit.manifest.primitives[name], {
+            font: hasFont(kit.manifest.primitives[name], config.primitives[name]?.files),
+          }),
         })),
       });
     case "index.js":
