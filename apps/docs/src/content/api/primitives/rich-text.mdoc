@@ -19,7 +19,7 @@ primitive: rich-text
 
 This primitive is styles only. It draws the frame, focus ring, and invalid and disabled looks around a `contenteditable` element, so the editor matches the fields beside it. Tiptap, Lexical, ProseMirror, or your own code does the editing. That includes the toolbar's commands and pressed states, any placeholder, and the value the form submits.
 
-It has two slots, both direct children. `content` is the editable element and `toolbar` holds the controls, before or after the content. Add `data-ui="prose"` to the content to space its paragraphs and lists.
+It has two slots, both direct children. `content` is the editable element and `toolbar` holds the controls, before or after the content. Build it from the [toolbar's](/api/primitives/toolbar/) parts, and their corners follow the frame's. Add `data-ui="prose"` to the content to space its paragraphs and lists.
 
 ## Name and states
 

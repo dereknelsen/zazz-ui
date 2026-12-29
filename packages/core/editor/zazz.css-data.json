@@ -141216,6 +141216,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-rich-text-toolbar-control-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-rich-text-toolbar-gap",
       "description": "Primitive hook: the public override surface."
     },

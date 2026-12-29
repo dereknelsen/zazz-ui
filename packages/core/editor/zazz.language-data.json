@@ -3754,6 +3754,10 @@
       "value": "1px solid var(--color-border)",
       "file": "primitives/rich-text/rich-text.css"
     },
+    "--ui-rich-text-toolbar-control-radius": {
+      "value": "max( 0px, var(--ui-field-radius) - var(--ui-field-border-width) - var(--ui-rich-text-toolbar-p) )",
+      "file": "primitives/rich-text/rich-text.css"
+    },
     "--ui-rich-text-toolbar-gap": {
       "value": "var(--space-2xs)",
       "file": "primitives/rich-text/rich-text.css"

@@ -16,6 +16,7 @@ import {
   useCss,
   useKit,
 } from "../../../test/browser.ts";
+import example from "./rich-text.html?raw";
 import line from "./rich-text-line.html?raw";
 
 const field = (attrs = "", rootStyle = "", content = "<p>Text</p>") =>
@@ -127,6 +128,24 @@ describe("rich text", () => {
     await userEvent.keyboard("a".repeat(80));
     expect(content.textContent).toContain("aaa");
     expect(root.scrollWidth).toBeLessThanOrEqual(200);
+  });
+
+  it("rounds the toolbar's controls concentrically with the frame", () => {
+    const root = mount(example);
+    const frame = root.querySelector("[data-ui~='rich-text']")!;
+    const radius = (el: Element) => Number.parseFloat(style(el, "border-start-start-radius"));
+    const toolbar = root.querySelector("[data-rich-text-slot='toolbar']")!;
+    const inset =
+      Number.parseFloat(style(frame, "border-top-width")) +
+      Number.parseFloat(style(toolbar, "padding-top"));
+    for (const first of [
+      "select",
+      "ui-button-group",
+      "ui-button-group > button",
+      "ui-toggle-group",
+      "ui-toggle-group > label",
+    ])
+      expect(radius(toolbar.querySelector(first)!), first).toBeCloseTo(radius(frame) - inset, 1);
   });
 
   it("puts the divider between a toolbar and the content on either side", () => {

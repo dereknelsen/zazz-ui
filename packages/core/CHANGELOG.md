@@ -180,7 +180,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 ### rich-text
 
-- New primitive: the field frame, focus ring, and invalid and disabled looks around an editor you supply, with `toolbar` and `content` slots.
+- New primitive: the field frame, focus ring, and invalid and disabled looks around an editor you supply, with `toolbar` and `content` slots. Buttons, toggles, and selects in the toolbar round to match the frame (`--ui-rich-text-toolbar-control-radius`).
 
 ### switch
 
