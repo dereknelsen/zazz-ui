@@ -7,23 +7,9 @@
   "
 >
   <div data-ui="field">
-    <label
-      style="
-        --display: flex;
-        --items: center;
-        --justify: space-between;
-      "
-      data-field-slot="label"
-      for="f-storage"
-    >
+    <label data-field-slot="label" for="f-storage">
       <span>Storage used</span>
-      <span
-        style="
-          --font-size: var(--font-size-xs);
-          --text: var(--color-muted-foreground);
-        "
-        >52/100 GB</span
-      >
+      <span data-field-slot="value">52/100 GB</span>
     </label>
     <meter
       data-ui="meter"
@@ -39,23 +25,9 @@
     </meter>
   </div>
   <div data-ui="field">
-    <label
-      style="
-        --display: flex;
-        --items: center;
-        --justify: space-between;
-      "
-      data-field-slot="label"
-      for="f-storage-high"
-    >
+    <label data-field-slot="label" for="f-storage-high">
       <span>Nearly full</span>
-      <span
-        style="
-          --font-size: var(--font-size-xs);
-          --text: var(--color-muted-foreground);
-        "
-        >93/100 GB</span
-      >
+      <span data-field-slot="value">93/100 GB</span>
     </label>
     <meter
       data-ui="meter"

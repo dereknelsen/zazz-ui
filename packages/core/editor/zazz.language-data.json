@@ -568,6 +568,7 @@
         "uses": [
           ":user-invalid: validation after commit (not while typing)",
           ":has(:user-invalid): label/hint/error crossfade",
+          ":has(> value): the label row splits in two only when it holds a value",
           "@starting-style + visibility allow-discrete: hint <-> error swap",
           "@supports (-webkit-touch-callout: none): iOS-only 16px field text, so a focused control does not zoom the page",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
@@ -2300,6 +2301,22 @@
     },
     "--ui-field-track-radius": {
       "value": "var(--radius-full)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-value-font-size": {
+      "value": "var(--font-size-xs)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-value-font-weight": {
+      "value": "var(--font-weight-strong)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-value-gap": {
+      "value": "var(--space-xs)",
+      "file": "primitives/fields/fields.css"
+    },
+    "--ui-field-value-text": {
+      "value": "var(--color-muted-foreground)",
       "file": "primitives/fields/fields.css"
     },
     "--ui-field-w": {

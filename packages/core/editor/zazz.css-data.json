@@ -130734,6 +130734,22 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-field-value-font-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-value-font-weight",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-value-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-field-value-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-field-w",
       "description": "Primitive hook: the public override surface."
     },

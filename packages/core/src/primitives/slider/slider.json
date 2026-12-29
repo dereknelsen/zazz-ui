@@ -47,7 +47,8 @@
     "js": [],
     "base": [],
     "examples": [
-      "primitives/slider/slider.html"
+      "primitives/slider/slider.html",
+      "primitives/slider/slider-field.html"
     ]
   }
 }

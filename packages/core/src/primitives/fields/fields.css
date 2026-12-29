@@ -5,6 +5,7 @@
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved)
  * @uses       :user-invalid: validation after commit (not while typing)
  * @uses       :has(:user-invalid): label/hint/error crossfade
+ * @uses       :has(> value): the label row splits in two only when it holds a value
  * @uses       @starting-style + visibility allow-discrete: hint <-> error swap
  * @uses       @supports (-webkit-touch-callout: none): iOS-only 16px field text,
  *             so a focused control does not zoom the page
@@ -22,7 +23,9 @@
  *
  * Identities: data-ui="field" (label + control + description wrapper),
  * data-ui="field-group" (fieldset; data-ui="radio-group" shares its rules).
- * Slots: data-field-slot="label | description | hint | error".
+ * Slots: data-field-slot="label | value | description | hint | error". A value (52/100 GB)
+ * sits at the end of the label's row, either inside the label or, for an <output>, as its own
+ * child of the field.
  * Each control owns its own disabled and :user-invalid rules and remaps the
  * --ui-field-* family on itself when invalid.
  */
@@ -46,6 +49,11 @@
     --ui-field-border-color--focus-within: var(--color-primary);
 
     --ui-field-label-text: inherit;
+    /* data-field-slot="value": the reading at the end of the label's row */
+    --ui-field-value-text: var(--color-muted-foreground);
+    --ui-field-value-font-size: var(--font-size-xs);
+    --ui-field-value-font-weight: var(--font-weight-strong);
+    --ui-field-value-gap: var(--space-xs);
     --ui-field-ring-color: var(--color-ring);
     --ui-field-radius: var(--radius-md);
     --ui-field-corner-shape: var(--radius-corner-shape);
@@ -156,7 +164,12 @@
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
   }
 
-  :where([data-ui~="field"]) > :not([data-field-slot~="label"], [data-field-slot~="description"]) {
+  :where([data-ui~="field"])
+    > :not(
+      [data-field-slot~="label"],
+      [data-field-slot~="value"],
+      [data-field-slot~="description"]
+    ) {
     grid-row: 2;
     grid-column: 1;
   }
@@ -170,6 +183,55 @@
     font-weight: var(--font-weight-strong);
     text-align: start;
     min-inline-size: max-content;
+  }
+
+  /* ---------------------------------------------------------------------------
+  FIELD VALUE: data-field-slot="value" (a reading at the end of the label's row)
+  - Every rule here waits for a value, so a field without one lays out as before.
+  - The label gives up its max-content minimum and wraps beside the value; the value
+    keeps to one line.
+  --------------------------------------------------------------------------- */
+
+  :where([data-ui~="field"]) [data-field-slot~="value"] {
+    color: var(--_text-resolved, var(--ui-field-value-text));
+    font-size: var(--_font-size-resolved, var(--ui-field-value-font-size));
+    font-weight: var(--_font-weight-resolved, var(--ui-field-value-font-weight));
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* Inside the label: the label is the row */
+  :where([data-ui~="field"]) [data-field-slot~="label"]:where(:has(> [data-field-slot~="value"])) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-field-value-gap);
+    min-inline-size: 0;
+  }
+
+  /* Its own child: the field gains a second column, and everything else spans both.
+     The --template-cols utility still wins; the --ui-field-template-cols hook, one
+     column by default, has nowhere to put the value. */
+  :where([data-ui~="field"]:has(> [data-field-slot~="value"])) {
+    grid-template-columns: var(--_template-cols-resolved, minmax(0, 1fr) auto);
+    column-gap: var(--ui-field-value-gap);
+  }
+
+  :where([data-ui~="field"]:has(> [data-field-slot~="value"])) > :not([data-field-slot~="value"]) {
+    grid-column: 1 / -1;
+  }
+
+  :where([data-ui~="field"]:has(> [data-field-slot~="value"])) > [data-field-slot~="label"] {
+    grid-column: 1;
+    align-self: baseline;
+    min-inline-size: 0;
+  }
+
+  :where([data-ui~="field"]) > [data-field-slot~="value"] {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    align-self: baseline;
   }
 
   /* ---------------------------------------------------------------------------
@@ -303,7 +365,12 @@
     --_gap-num: var(--_gap-resolved, var(--ui-field-horizontal-gap));
   }
 
-  :where([data-ui~="field"][data-field-orientation="horizontal"]) [data-field-slot~="label"] {
+  :where([data-ui~="field"][data-field-orientation="horizontal"])
+    :is([data-field-slot~="label"], [data-field-slot~="value"]) {
     align-self: center;
+  }
+
+  :where([data-ui~="field"][data-field-orientation="horizontal"]) > [data-field-slot~="value"] {
+    margin-inline-start: auto;
   }
 }

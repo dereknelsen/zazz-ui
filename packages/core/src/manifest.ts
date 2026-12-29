@@ -536,7 +536,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     base: [],
     primitives: ["fields"],
     bare: [],
-    examples: ["primitives/slider/slider.html"],
+    examples: ["primitives/slider/slider.html", "primitives/slider/slider-field.html"],
     data: "primitives/slider/slider.json",
   },
   switch: {
