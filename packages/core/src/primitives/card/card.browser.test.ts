@@ -6,7 +6,20 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { lengthPx, mount, scale, style, useKit } from "../../../test/browser.ts";
+import { commands, userEvent } from "vite-plus/test/browser/context";
+import {
+  lengthPx,
+  mount,
+  scale,
+  settled,
+  style,
+  tabTo,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
+
+/** Vitest's `userEvent` can't hold a button down, and `:active` needs one (test/commands.ts). */
+const held = commands as unknown as { mouseDown(): Promise<void>; mouseUp(): Promise<void> };
 
 const background = (el: Element) => style(el, "background-color");
 
@@ -284,5 +297,146 @@ describe("card (claim 26)", () => {
     expect(style(root.querySelector("[data-vertical]")!, "grid-template-columns")).toBe(
       style(root.querySelector("[data-plain]")!, "grid-template-columns"),
     );
+  });
+});
+
+describe("card states", () => {
+  useKit();
+  useCss(`
+    .still [data-ui~="card"] { transition: none; }
+    .theme {
+      --ui-card-bg--hover: rgb(1, 1, 1);
+      --ui-card-border-color--hover: rgb(1, 1, 2);
+      --ui-card-shadow--hover: 0 0 1px rgb(1, 1, 3);
+      --ui-card-bg--active: rgb(2, 1, 1);
+      --ui-card-border-color--active: rgb(2, 1, 2);
+      --ui-card-shadow--active: 0 0 1px rgb(2, 1, 3);
+      --ui-card-bg--focus-visible: rgb(3, 1, 1);
+      --ui-card-border-color--focus-visible: rgb(3, 1, 2);
+      --ui-card-shadow--focus-visible: 0 0 1px rgb(3, 1, 3);
+    }
+  `);
+  const VARIANTS = ["default", "outline", "muted", "floating"];
+  const variantOf = (variant: string) =>
+    variant === "default" ? "" : `data-card-variant="${variant}"`;
+  const look = (el: Element) => ({
+    bg: style(el, "background-color"),
+    border: style(el, "border-block-start-color"),
+    shadow: style(el, "box-shadow"),
+  });
+  const set = (n: number) => ({
+    bg: `rgb(${n}, 1, 1)`,
+    border: `rgb(${n}, 1, 2)`,
+    shadow: expect.stringContaining(`rgb(${n}, 1, 3) 0px 0px 1px`) as unknown as string,
+  });
+  const ring = () =>
+    `0px 0px 0px ${lengthPx("calc(var(--ring-offset-width) + var(--ring-width))")}px`;
+
+  it.each(VARIANTS)("%s: unset, a link card keeps its look at every state", async (variant) => {
+    const root = mount(`<div class="still">
+      <div data-ui="card" ${variantOf(variant)} data-static>a</div>
+      <a href="#x" data-ui="card" ${variantOf(variant)} data-link>a</a>
+    </div>`);
+    const still = look(root.querySelector("[data-static]")!);
+    const link = root.querySelector<HTMLElement>("[data-link]")!;
+    root.addEventListener("click", (event) => event.preventDefault());
+    expect(look(link)).toEqual(still);
+    await userEvent.hover(link);
+    expect(look(link)).toEqual(still);
+    await held.mouseDown();
+    expect(look(link)).toEqual(still);
+    await held.mouseUp();
+  });
+
+  it.each(VARIANTS)(
+    "%s: set hooks reach a link and a button card, not a plain one",
+    async (variant) => {
+      const root = mount(`<div class="still theme">
+      <a href="#x" data-ui="card" ${variantOf(variant)} data-link>a</a>
+      <button type="button" data-ui="card" ${variantOf(variant)} data-button>a</button>
+      <article tabindex="0" data-ui="card" ${variantOf(variant)} data-static>a</article>
+      <a data-ui="card" ${variantOf(variant)} data-no-href>a</a>
+      <a href="#x" aria-disabled="true" data-ui="card" ${variantOf(variant)} data-disabled>a</a>
+    </div>`);
+      const at = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+      root.addEventListener("click", (event) => event.preventDefault());
+      const rest = look(at("[data-static]"));
+      for (const selector of ["[data-link]", "[data-button]"]) {
+        expect(look(at(selector))).toEqual(rest);
+        await userEvent.hover(at(selector));
+        expect(look(at(selector))).toEqual(set(1));
+        await held.mouseDown();
+        expect(look(at(selector))).toEqual(set(2));
+        await held.mouseUp();
+        await userEvent.unhover(at(selector));
+      }
+      for (const selector of ["[data-static]", "[data-no-href]", "[data-disabled]"]) {
+        await userEvent.hover(at(selector));
+        expect(look(at(selector)), selector).toEqual(rest);
+      }
+    },
+  );
+
+  it.each(VARIANTS)(
+    "%s: set focus-visible hooks yield to hover, and the ring stays",
+    async (variant) => {
+      const root = mount(
+        `<div class="still theme"><a href="#x" data-ui="card" ${variantOf(variant)}>a</a></div>`,
+      );
+      const link = root.querySelector("a")!;
+      await tabTo(link);
+      expect(look(link)).toEqual(set(3));
+      expect(style(link, "box-shadow")).toContain(ring());
+      await userEvent.hover(link);
+      expect(look(link)).toEqual(set(1));
+      expect(style(link, "box-shadow")).toContain(ring());
+      await userEvent.unhover(link);
+    },
+  );
+
+  it.each(VARIANTS)("%s: draws one focus ring, over its shadow", async (variant) => {
+    const card = mount(`<a href="#x" data-ui="card" ${variantOf(variant)}>a</a>`);
+    const rest = style(card, "box-shadow");
+    await tabTo(card);
+    const shadow = style(card, "box-shadow");
+    expect(shadow).toContain(ring());
+    if (rest !== "none") expect(shadow).toContain(rest);
+    expect(style(card, "outline-style")).toBe("solid");
+    expect(style(card, "outline-color")).toMatch(/\/ 0\)$|^rgba\(0, 0, 0, 0\)$/);
+    card.blur();
+    await settled(card);
+    expect(style(card, "box-shadow")).toBe(rest);
+  });
+
+  it("the ring survives a --shadow utility, and an inset one is the outline, over the media", async () => {
+    const root = mount(`<div>
+      <a href="#x" data-ui="card" data-shadow style="--shadow: 0 4px 8px rgba(0, 0, 0, 0.2)">a</a>
+      <a href="#x" data-ui="card" data-inset style="--focus-ring: -2">a</a>
+    </div>`);
+    const at = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    await tabTo(at("[data-shadow]"));
+    expect(style(at("[data-shadow]"), "box-shadow")).toContain(ring());
+    expect(style(at("[data-shadow]"), "box-shadow")).toContain("0px 4px 8px");
+    at("[data-inset]").focus();
+    await settled(at("[data-inset]"));
+    expect(style(at("[data-inset]"), "outline-width")).toBe("2px");
+    expect(style(at("[data-inset]"), "outline-offset")).toBe("-2px");
+    expect(style(at("[data-inset]"), "outline-color")).not.toMatch(/\/ 0\)$|^rgba\(0, 0, 0, 0\)$/);
+  });
+
+  it("focus still shows on a card whose shadow is none", async () => {
+    const root = mount(`<div style="color: rgb(9, 9, 9)">
+      <a href="#x" data-ui="card" data-card-variant="floating" style="--shadow: none; --text: rgb(7, 8, 9)">a</a>
+      <a href="#x" data-ui="card" style="--ui-card-shadow: none; --text: rgb(7, 8, 9)">a</a>
+    </div>`);
+    const [first, second] = [...root.children] as HTMLElement[];
+    await tabTo(first!);
+    for (const card of [first!, second!]) {
+      card.focus();
+      await settled(card);
+      expect(style(card, "outline-style")).toBe("solid");
+      expect(style(card, "outline-width")).toBe("3px");
+      expect(style(card, "outline-color")).toBe("rgb(7, 8, 9)");
+    }
   });
 });

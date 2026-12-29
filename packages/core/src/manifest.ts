@@ -191,6 +191,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
       "primitives/card/card-product.html",
       "primitives/card/card-login.html",
       "primitives/card/card-article.html",
+      "primitives/card/card-link.html",
       "primitives/card/card-subgrid.html",
     ],
     data: "primitives/card/card.json",

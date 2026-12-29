@@ -384,7 +384,7 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, _properties.css (--_*-resolved)"
+          "_layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow)"
         ],
         "uses": [
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners",
@@ -1649,8 +1649,32 @@
       "value": "transparent",
       "file": "primitives/card/card.css"
     },
+    "--ui-card-bg--active": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-bg--focus-visible": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-bg--hover": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
     "--ui-card-border-color": {
       "value": "transparent",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-border-color--active": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-border-color--focus-visible": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-border-color--hover": {
+      "value": "initial",
       "file": "primitives/card/card.css"
     },
     "--ui-card-border-style": {
@@ -1690,7 +1714,19 @@
       "file": "primitives/card/card.css"
     },
     "--ui-card-shadow": {
-      "value": "none",
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-shadow--active": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-shadow--focus-visible": {
+      "value": "initial",
+      "file": "primitives/card/card.css"
+    },
+    "--ui-card-shadow--hover": {
+      "value": "initial",
       "file": "primitives/card/card.css"
     },
     "--ui-card-text": {

@@ -139308,7 +139308,31 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-card-bg--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-bg--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-bg--hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-card-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-border-color--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-border-color--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-border-color--hover",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -139349,6 +139373,18 @@
     },
     {
       "name": "--ui-card-shadow",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-shadow--active",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-shadow--focus-visible",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-card-shadow--hover",
       "description": "Primitive hook: the public override surface."
     },
     {

@@ -19,17 +19,26 @@
     },
     "Color & Backgrounds": {
       "--ui-card-bg": "transparent",
+      "--ui-card-bg--active": "initial",
+      "--ui-card-bg--focus-visible": "initial",
+      "--ui-card-bg--hover": "initial",
       "--ui-card-text": "var(--color-card-foreground)"
     },
     "Borders & Outlines": {
       "--ui-card-border-color": "transparent",
+      "--ui-card-border-color--active": "initial",
+      "--ui-card-border-color--focus-visible": "initial",
+      "--ui-card-border-color--hover": "initial",
       "--ui-card-border-style": "solid",
       "--ui-card-border-width": "1px",
       "--ui-card-corner-shape": "var(--radius-corner-shape)",
       "--ui-card-radius": "var(--radius-lg)"
     },
     "Visual Effects": {
-      "--ui-card-shadow": "none"
+      "--ui-card-shadow": "initial",
+      "--ui-card-shadow--active": "initial",
+      "--ui-card-shadow--focus-visible": "initial",
+      "--ui-card-shadow--hover": "initial"
     }
   },
   "attributes": {
@@ -67,6 +76,7 @@
       "primitives/card/card-product.html",
       "primitives/card/card-login.html",
       "primitives/card/card-article.html",
+      "primitives/card/card-link.html",
       "primitives/card/card-subgrid.html"
     ]
   }

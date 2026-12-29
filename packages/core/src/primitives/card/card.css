@@ -2,7 +2,7 @@
  * card.css: Card (ui-card | [data-ui~="card"])
  *
  * @layer      variables, components
- * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved)
+ * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow)
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @uses       :has() — a header that holds only media bleeds to the card's edge;
@@ -36,6 +36,11 @@
  *
  * Every utility-backed declaration reads one chain, highest first:
  *   var(--_<utility>-resolved, var(--_card-<utility>, var(--ui-card-<utility>)))
+ *
+ * States apply only when the card itself is a link or a button (a[href], button).
+ * Their hooks (--hover, --active, --focus-visible on bg, border-color, and shadow)
+ * ship unset, so a link card looks like any other until a theme sets one. A set one
+ * applies in every variant; active beats hover, and hover beats focus-visible.
  */
 
 @layer variables {
@@ -44,14 +49,25 @@
     --ui-card-display: grid;
     --ui-card-place-content: start stretch;
     --ui-card-bg: transparent;
+    --ui-card-bg--hover: initial;
+    --ui-card-bg--active: initial;
+    --ui-card-bg--focus-visible: initial;
     --ui-card-text: var(--color-card-foreground);
     --ui-card-radius: var(--radius-lg);
     --ui-card-corner-shape: var(--radius-corner-shape);
-    --ui-card-shadow: none;
+    /* unset draws no shadow. Remove one with `0 0 transparent`, not `none`: a link
+       card's focus ring layers into this box-shadow list */
+    --ui-card-shadow: initial;
+    --ui-card-shadow--hover: initial;
+    --ui-card-shadow--active: initial;
+    --ui-card-shadow--focus-visible: initial;
 
     --ui-card-border-width: 1px;
     --ui-card-border-style: solid;
     --ui-card-border-color: transparent;
+    --ui-card-border-color--hover: initial;
+    --ui-card-border-color--active: initial;
+    --ui-card-border-color--focus-visible: initial;
 
     /* dual-mode: a scale number or a length */
     --ui-card-gap: var(--space-sm);
@@ -98,6 +114,60 @@
   inherits: false;
 }
 
+/* Written by the state rules of a link or button card. */
+@property --_card-bg--hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-bg--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-bg--focus-visible {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-shadow--hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-shadow--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-shadow--focus-visible {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-border-color--hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-border-color--active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_card-border-color--focus-visible {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Holds `none` when the card's shadow is `none`; any real shadow is outside the syntax
+   and leaves it transparent. */
+@property --_card-no-shadow {
+  syntax: "none | <color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 /* The resolved padding, inherited so a media header can bleed over it. Every card
    sets its own, so it never carries into a nested card. */
 @property --_card-inset {
@@ -118,7 +188,13 @@
     --_card-inset: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
     padding: var(--_card-inset);
     color: var(--_text-resolved, var(--_card-text, var(--ui-card-text)));
-    background-color: var(--_bg-resolved, var(--_card-bg, var(--ui-card-bg)));
+    background-color: var(
+      --_bg-resolved,
+      var(
+        --_card-bg--active,
+        var(--_card-bg--hover, var(--_card-bg--focus-visible, var(--_card-bg, var(--ui-card-bg))))
+      )
+    );
     border-width: var(
       --_border-width-resolved,
       var(--_card-border-width, var(--ui-card-border-width))
@@ -126,7 +202,16 @@
     border-style: var(--_border-style-resolved, var(--ui-card-border-style));
     border-color: var(
       --_border-color-resolved,
-      var(--_card-border-color, var(--ui-card-border-color))
+      var(
+        --_card-border-color--active,
+        var(
+          --_card-border-color--hover,
+          var(
+            --_card-border-color--focus-visible,
+            var(--_card-border-color, var(--ui-card-border-color))
+          )
+        )
+      )
     );
     --_radius-len: var(--_radius-resolved, var(--_card-radius, var(--ui-card-radius)));
     --_radius-num: var(--_radius-resolved, var(--_card-radius, var(--ui-card-radius)));
@@ -134,10 +219,90 @@
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
     corner-shape: var(--_corner-shape-resolved, var(--ui-card-corner-shape));
-    box-shadow: var(--_shadow-resolved, var(--_card-shadow, var(--ui-card-shadow)));
+    box-shadow: var(
+      --_shadow-resolved,
+      var(
+        --_card-shadow--active,
+        var(
+          --_card-shadow--hover,
+          var(--_card-shadow--focus-visible, var(--_card-shadow, var(--ui-card-shadow, none)))
+        )
+      )
+    );
     background-clip: var(--_bg-clip-resolved, border-box);
     overflow: clip;
     transition: var(--default-transition);
+  }
+
+  /* ===========================================================================
+  CARD STATES — a card that is itself a link or a button (a[href], button)
+  =========================================================================== */
+
+  @media (hover: hover) {
+    :where([data-ui~="card"]:is(a[href], button):hover:not(:disabled, [aria-disabled="true"])) {
+      --_card-bg--hover: var(--ui-card-bg--hover);
+      --_card-border-color--hover: var(--ui-card-border-color--hover);
+      --_card-shadow--hover: var(--ui-card-shadow--hover);
+    }
+  }
+
+  :where([data-ui~="card"]:is(a[href], button):active:not(:disabled, [aria-disabled="true"])) {
+    --_card-bg--active: var(--ui-card-bg--active);
+    --_card-border-color--active: var(--ui-card-border-color--active);
+    --_card-shadow--active: var(--ui-card-shadow--active);
+  }
+
+  :where(
+    [data-ui~="card"]:is(a[href], button):focus-visible:not(:disabled, [aria-disabled="true"])
+  ) {
+    --_card-bg--focus-visible: var(--ui-card-bg--focus-visible);
+    --_card-border-color--focus-visible: var(--ui-card-border-color--focus-visible);
+    --_card-shadow--focus-visible: var(--ui-card-shadow--focus-visible);
+
+    /* the kit ring in place of the reset's outline, published to --_focus-shadow so a
+       --shadow or --ring utility keeps it. An inset one (a negative --focus-ring) stays
+       the outline: a media header would cover an inset shadow */
+    --_focus-shadow:
+      0 0 0 calc(var(--ring-offset-width) * (1 - var(--_focus-in))) var(--ring-offset-shadow-color),
+      0 0 0
+        calc(
+          (var(--ring-offset-width) + abs(var(--_focus-ring-w, var(--ring-width)))) *
+            (1 - var(--_focus-in))
+        )
+        var(--ring-shadow-color);
+    box-shadow:
+      var(--_focus-shadow),
+      var(
+        --_shadow-resolved,
+        var(
+          --_card-shadow--active,
+          var(
+            --_card-shadow--hover,
+            var(
+              --_card-shadow--focus-visible,
+              var(--_card-shadow, var(--ui-card-shadow, 0 0 #0000))
+            )
+          )
+        )
+      );
+    /* transparent, it still shows in forced colors. A shadow of `none` breaks the list
+       above and takes the ring with it; it breaks this color too, which then falls to
+       currentcolor, so focus always shows */
+    --_card-no-shadow: var(
+      --_shadow-resolved,
+      var(
+        --_card-shadow--active,
+        var(
+          --_card-shadow--hover,
+          var(--_card-shadow--focus-visible, var(--_card-shadow, var(--ui-card-shadow)))
+        )
+      )
+    );
+    outline-color: color-mix(
+      in oklch,
+      var(--ring-shadow-color) calc(var(--_focus-in) * 100%),
+      var(--_card-no-shadow)
+    );
   }
 
   /* ===========================================================================
