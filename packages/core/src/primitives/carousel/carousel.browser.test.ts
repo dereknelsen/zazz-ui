@@ -52,6 +52,32 @@ describe("carousel", () => {
     ).toBeCloseTo(scale(4), 1);
   });
 
+  it.each(["div", "ui-carousel"])("a carousel in a %s keeps out of a nested one's parts", (tag) => {
+    const track = TRACK('style="inline-size: 200%"');
+    const buttons = `<button data-carousel-slot="next">n</button>
+      <div data-carousel-slot="dots"><button data-carousel-slot="dot"></button></div>`;
+    // the nested one comes first, so a search of the whole subtree finds its parts first
+    const root = mount(`<div style="width: 300px"><${tag} data-ui="carousel" data-outer>
+      <div data-ui="carousel" data-inner>${track}${buttons}</div>${track}${buttons}
+    </${tag}></div>`);
+    Carousel.init(root);
+    const [outer, inner] = ["outer", "inner"].map((name) => root.querySelector(`[data-${name}]`)!);
+    expect(inner!._carousel, "the nested one starts").toBeTruthy();
+    const next = (el: Element) =>
+      el.querySelector<HTMLElement>(":scope > [data-carousel-slot='next']")!;
+    let steps = 0;
+    outer!.addEventListener("zazz:carousel-select", (event) => {
+      if (event.target === outer) steps++;
+    });
+    next(inner!).click();
+    expect(steps, "its button leaves the outer one alone").toBe(0);
+    next(outer!).click();
+    expect(steps).toBe(1);
+    for (const el of [outer!, inner!]) {
+      expect(el.querySelectorAll(":scope > [data-carousel-slot='dots'] > *").length).toBe(2);
+    }
+  });
+
   describe("slides in view", () => {
     const track = (n: number, container = "", slide = "") =>
       `<div data-carousel-slot="viewport"><div data-carousel-slot="container" ${container}>${Array.from(

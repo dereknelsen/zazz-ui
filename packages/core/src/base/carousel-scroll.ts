@@ -282,6 +282,23 @@ function readAutoOptions(root: Element): AutoOptions | null {
 
 // --- Engine ---
 
+/** Carousel roots, in tag and attribute form. */
+const ROOT = 'ui-carousel, [data-ui~="carousel"]';
+
+/**
+ * @description A carousel's own parts, leaving out those of a carousel nested in it. A
+ * thumb strip can be a root itself; it belongs to the carousel around it.
+ *
+ * @param root - The carousel root.
+ * @param selector - The parts to find.
+ * @returns The matches that belong to `root`, in DOM order.
+ */
+function ownParts(root: Element, selector: string): HTMLElement[] {
+  const owner = (node: Element) =>
+    (node.matches('[data-carousel-slot~="thumbs"]') ? node.parentElement : node)?.closest(ROOT);
+  return [...root.querySelectorAll<HTMLElement>(selector)].filter((node) => owner(node) === root);
+}
+
 /**
  * @description Starts the engine on a carousel root.
  *
@@ -466,7 +483,7 @@ function createCarousel(
   // --- Output ---
 
   let dots: HTMLElement[] = [];
-  const dotsNode = controls ? root.querySelector('[data-carousel-slot~="dots"]') : null;
+  const dotsNode = controls ? ownParts(root, '[data-carousel-slot~="dots"]')[0] : null;
   const templateDot = dotsNode?.querySelector('[data-carousel-slot~="dot"]')?.cloneNode(true);
 
   const buildDots = () => {
@@ -706,11 +723,7 @@ function createCarousel(
 
   const auto = controls ? readAutoOptions(root) : null;
   /** The pause slots of this root, not of a carousel nested in it; their state token shows them. */
-  const pauseButtons = auto
-    ? [...root.querySelectorAll('[data-carousel-slot~="pause"]')].filter(
-        (button) => button.closest('ui-carousel, [data-ui~="carousel"]') === root,
-      )
-    : [];
+  const pauseButtons = auto ? ownParts(root, '[data-carousel-slot~="pause"]') : [];
   /** Should play: play-on-init or play(), until stop() or a stopping interaction. */
   let wanted = false;
   /** What holds it with stop-on-interaction false; it resumes once this empties. */
@@ -1127,7 +1140,7 @@ function createCarousel(
       ["prev", -1],
       ["next", 1],
     ] as const) {
-      root.querySelector(`[data-carousel-slot~="${slot}"]`)?.addEventListener(
+      ownParts(root, `[data-carousel-slot~="${slot}"]`)[0]?.addEventListener(
         "click",
         () => {
           api.interact();
@@ -1286,6 +1299,7 @@ function linkThumbs(
 }
 
 export {
+  ownParts,
   createCarousel,
   linkThumbs,
   loopLead,

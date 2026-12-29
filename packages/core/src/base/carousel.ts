@@ -94,7 +94,7 @@
  * </div>
  */
 
-import { createCarousel, linkThumbs } from "./carousel-scroll.ts";
+import { createCarousel, linkThumbs, ownParts } from "./carousel-scroll.ts";
 import { registerRefresh } from "./zazz-element.ts";
 
 /** Carousel roots, in tag and attribute form. */
@@ -119,11 +119,9 @@ function initCarouselRoot(root: Element): void {
   if (root.closest("dialog:not([open])")) return;
   if (root.matches('[data-carousel-slot~="thumbs"]')) return;
 
-  const thumbsNode = root.querySelector('[data-carousel-slot~="thumbs"]');
-  const viewport = root.querySelector<HTMLElement>(
-    thumbsNode
-      ? '[data-carousel-slot~="viewport"]:not([data-carousel-slot~="thumbs"] *)'
-      : '[data-carousel-slot~="viewport"]',
+  const thumbsNode = ownParts(root, '[data-carousel-slot~="thumbs"]')[0];
+  const viewport = ownParts(root, '[data-carousel-slot~="viewport"]').find(
+    (node) => !thumbsNode?.contains(node),
   );
   if (!viewport) return;
 
@@ -148,7 +146,7 @@ function initCarouselRoot(root: Element): void {
  */
 function initCarousels(scope?: Document | Element): void {
   for (const root of (scope ?? document).querySelectorAll(ROOT)) {
-    if (root.closest("ui-carousel")) continue;
+    if (root.matches("ui-carousel")) continue;
     initCarouselRoot(root);
   }
 }

@@ -81,11 +81,15 @@ class UiMultiselect extends ZazzElement {
       );
     });
 
-    // External writes and form resets → re-read (reset applies after the event)
+    // External writes and form resets → re-read. The reset applies after the event, and
+    // after its microtasks when the user clicked the button.
     select.addEventListener("change", () => selection.set(selectedLabels()), { signal });
     select.form?.addEventListener(
       "reset",
-      () => queueMicrotask(() => selection.set(selectedLabels())),
+      () =>
+        setTimeout(() => {
+          if (!signal.aborted) selection.set(selectedLabels());
+        }),
       { signal },
     );
 
