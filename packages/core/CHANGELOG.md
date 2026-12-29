@@ -1,5 +1,157 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
+## 0.17.3 (unreleased)
+
+### base
+
+- New `--checked-hover` and `--checked-active` tiers on the color and effects utilities, for an element that is hovered or pressed while checked. They have no `--group-*` form.
+- `--space-*` and `--divide-*` skip dialog and popover previews, as they skip the real ones.
+
+### debug
+
+- The audit and the lint rules report `--group-<utility>--checked-hover` and `--checked-active` as having no group form.
+- Editor hover and completion say "unset" for a hook that ships unset.
+
+### button
+
+- New `--ui-button-bg--current`, `--ui-button-text--current`, and `--ui-button-border-color--current` theme a button link to the page being viewed (`aria-current`), menu links included. Unset by default.
+- New `--focus-visible` hooks for the background, text, and border color. Unset by default.
+
+### badge
+
+- New `--focus-visible` hooks for the background, text, and border color of a badge that is a link or a button. Unset by default.
+
+### toggle
+
+- New `data-toggle-slot="checked"` and `"unchecked"` show their content in that state only, with no script.
+- New `--focus-visible` hooks for the background, text, and border color. They follow the button's, and a checked toggle keeps its checked look.
+
+### link
+
+- New `--ui-link-text--current` colors a link to the page being viewed. Unset by default.
+
+### checkbox
+
+- New `--checked-hover` and `--checked-active` hooks for the background and border color. While they are unset, the checked look holds.
+
+### radio
+
+- New `--checked-hover` and `--checked-active` hooks for the background and border color. While they are unset, the checked look holds.
+
+### card
+
+- A card that is a link or a button takes `--hover`, `--active`, and `--focus-visible` hooks for the background, border color, and shadow. Unset by default.
+- A link or button card draws the kit's focus ring, and a `--shadow` or `--ring` utility no longer replaces it.
+- `--ui-card-shadow` ships unset instead of `none`. The card looks the same. To remove a shadow, set `0 0 transparent`, because `none` would break the list that also holds the focus ring.
+
+### sheet
+
+- New primitive: a dialog that slides in from one side, `data-ui="dialog sheet"`. `data-sheet-side` is `top`, `right` (default), `bottom`, or `left`, and left and right mirror in RTL. `data-sheet-size` is `sm`, `md`, `lg`, or `full`: the width of a side sheet, the height of a top or bottom one. It keeps its side on a phone and leaves some of the page in view unless it is `full`.
+
+### dialog
+
+- New look-only preview form for page editors, which can't open a real dialog on a canvas. On a plain element, `data-ui="dialog" data-dialog-state="open"` draws the open dialog and any other state value hides it. `data-ui="dialog-backdrop"` draws the backdrop. A real `<dialog>` ignores the state, and a plain element without `data-dialog-state` renders as before.
+
+### popover
+
+- New `data-ui="popover"` identity for the same kind of preview, shown with `data-popover-state="open"` and hidden otherwise. A real popover is still any `[popover]` element.
+
+### menu
+
+- For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### command
+
+- For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### tooltip
+
+- For a preview, a content slot with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### autocomplete
+
+- For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### select
+
+- For a preview, a multiselect panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### navigation-menu
+
+- For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### mobile-menu
+
+- The `slide-right` viewport motion follows a preview's open state.
+
+### input-group
+
+- Buttons inside a previewed dialog or popover keep the size the group gives them.
+
+### password-group
+
+- Buttons inside a previewed dialog or popover keep the size the group gives them.
+
+### combobox
+
+- `required` on the visible input now follows the selection, in both variants. Typed text that was never picked no longer submits, and a multiselect passes once something is selected (it never could before). The message is the browser's own.
+- New `required` property on `<ui-combobox>`. While a multiselect has a selection its `required` attribute is off, so use the property to change the rule then.
+- Clicking a reset button restores the label along with the selection. It used to come back empty.
+- For a preview, a panel with `data-ui="popover" data-popover-state="open"` in place of its `popover` attribute draws open.
+
+### fields
+
+- New `data-field-slot="value"`: a small, muted reading at the end of the label's row, inside the label or as its own child of the field. Hooks: `--ui-field-value-text`, `-font-size`, `-font-weight`, and `-gap`.
+- A field's error text also shows for a `rich-text` whose content has `aria-invalid="true"`.
+
+### meter
+
+- The example shows its reading in the field's `value` slot.
+
+### progress
+
+- The example shows its reading in the field's `value` slot.
+
+### segmented-control
+
+- New primitive: `<ui-segmented-control>`, one choice from a few on a single track, with an indicator that slides to the checked option. It is real radios and has no script. Slots: `indicator` and `label`.
+
+### tabs
+
+- The track, indicator, and label hooks follow the matching `--ui-segmented-control-*` hooks where `segmented-control.css` is loaded, so one override restyles both. The indicator and label radii still come from the tabs' own track. Nothing changes by default.
+
+### slider
+
+- New `<ui-slider>`: two range inputs, `data-slider-slot="start"` and `"end"`, on one track with the fill between them. The handles can't cross, and a press on the track moves the nearest one. A single range input is unchanged.
+
+### carousel
+
+- New `--ui-carousel-slides` sets how many slides show at once, with `--sm` to `--2xl` tiers. The gap is subtracted for you, and `1.2` shows part of the next slide.
+- `--ui-carousel-slide-basis` is unset by default, and slides are the same size as before. If your own CSS reads the variable, give it a fallback.
+- A breakpoint gap on the container (`--gap-x--md`) works without a base gap.
+- New `pause` slot with `playing` and `paused` child slots, for autoplay and auto-scroll. It is hidden when the carousel has neither plugin.
+- The example's previous and next buttons have names and scroll the carousel again.
+
+### list
+
+- New primitive: `data-ui="list"` on a `ul`, `ol`, or `menu` brings back the markers the reset removes. `data-list-marker` is `disc`, `dash`, `check`, `decimal`, `letters`, `roman`, or `none`.
+
+### breadcrumbs
+
+- The example names its `nav`, links every crumb, hides the separators from screen readers, and marks the last link with `aria-current="page"`.
+
+### code-block
+
+- New primitive: `<ui-code-block>` frames a `pre`, with optional `header` and `filename` slots and a `copy` button that shows its `copied` slot for two seconds and announces the copy. It has no syntax highlighter.
+
+### embed
+
+- New primitive: `<ui-embed>` holds an iframe at a set ratio (`--ui-embed-aspect`, 16 / 9). With a `cover` link and `data-embed-src` on the iframe, nothing loads from the other site until the visitor presses the cover.
+
+### rich-text
+
+- New primitive: the field frame, focus ring, and invalid and disabled looks around an editor you supply, with `toolbar` and `content` slots.
+
 ## 0.17.2 (2026-12-04)
 
 ### tooltip
