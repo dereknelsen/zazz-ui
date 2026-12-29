@@ -1,0 +1,460 @@
+/**
+ * rating.css: Rating ([data-ui~="rating"] on a <fieldset> of radios to collect a score, or on a
+ * <meter> to show one)
+ *
+ * Each radio is a star, or half of one: the outline is its ::before and the fill its ::after.
+ * They stay in reading order, share a `name`, and submit, reset, validate, and move with the
+ * arrow keys as any radio group does, so there is no script. The meter draws the same icons for
+ * any fraction, such as an average of 4.2.
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _properties.css (--_size-*, --_gap-*, --_focus-shadow),
+ *             fields.css (--ui-field-label-text)
+ * @uses       :has(~ input:checked): fills every star before the checked or hovered one
+ * @uses       :nth-child(odd of S): pairs half stars around captions and a clear radio
+ * @uses       appearance: none: the radio becomes the hit area; the icons are masked pseudos
+ * @uses       mask-composite: outlined and solid stars on the one element a meter has
+ * @uses       attr(<attr> type(<number>)): the meter's value and star count, @supports gated.
+ *             Safari before 27.3 lacks it (browser policy exception): unfilled stars there are
+ *             solid in the outline color, the engine's own bar draws the fill, and only a max of
+ *             1 to 10 sets the star count. Drop it when 27.3 is two versions back.
+ * @uses       :dir(rtl): half stars and the meter's fill mirror (mask-position is physical)
+ * @uses       --_touch-min (touch screens): whole stars grow to the touch floor. Half stars are at
+ *             least 24px each on every pointer (WCAG 2.5.8): 44px a half would not fit a phone
+ * @uses       forced-colors: opts out and uses system colors, because the mode drops the
+ *             backgrounds the icons are painted with
+ * @uses       print-color-adjust: exact, because printing drops them too
+ * @tokens     --ui-rating-* (@layer variables)
+ */
+
+@layer variables {
+  :root {
+    /* scale numbers or lengths; data-rating-step="0.5" sets larger ones */
+    --ui-rating-size: 6;
+    /* part of each star's hit area, so the preview never drops out between two stars */
+    --ui-rating-gap: 1;
+    --ui-rating-fill-color: var(--color-primary);
+    --ui-rating-outline-color: var(--color-muted-foreground);
+    /* Set the pair together: the same silhouette, solid and outlined, as SVGs with a viewBox and
+       no width or height. The non-scaling stroke keeps the line 1px at every size; both have it,
+       so their edges match. */
+    --ui-rating-fill-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 24'%3E%3Cpath d='M12.5 1 16 8l7.8 1.4-5.6 5.4 1.2 8-7-3.7-7.1 3.7 1.2-8L1 9.4l7.8-1.5z' fill='currentColor' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --ui-rating-outline-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 24'%3E%3Cpath d='M12.5 1 16 8l7.8 1.4-5.6 5.4 1.2 8-7-3.7-7.1 3.7 1.2-8L1 9.4l7.8-1.5z' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --ui-rating-clear-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200 56 56 200M200 200 56 56' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E");
+  }
+}
+
+@layer ui.components {
+  /* ===========================================================================
+  INPUT: the fieldset
+  =========================================================================== */
+
+  :where(fieldset[data-ui~="rating"]) {
+    /* radios to a star */
+    --_parts: 1;
+
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  :where(fieldset[data-ui~="rating"][data-rating-step="0.5"]) {
+    --_parts: 2;
+    --ui-rating-size: 10;
+    --ui-rating-gap: 2;
+  }
+
+  :where(fieldset[data-ui~="rating"]) > legend {
+    padding: 0;
+    margin-block-end: calc(var(--spacing) * 1.5);
+    color: var(--ui-field-label-text, inherit);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* As a field's label it keeps the field's own gap */
+  :where(fieldset[data-ui~="rating"]) > legend:where([data-field-slot~="label"]) {
+    margin-block-end: var(--spacing);
+  }
+
+  /* ===========================================================================
+  STAR: a radio, whose box is its hit area
+  =========================================================================== */
+
+  :where(fieldset[data-ui~="rating"] > input[type="radio"]) {
+    position: relative;
+    appearance: none;
+    flex: 0 1 auto;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    print-color-adjust: exact;
+
+    --_size-len: var(--ui-rating-size);
+    --_size-num: var(--ui-rating-size);
+    --_gap-len: var(--ui-rating-gap);
+    --_gap-num: var(--ui-rating-gap);
+    inline-size: calc(
+      max(
+          var(--_size-len) + var(--_gap-len) + (var(--_size-num) + var(--_gap-num)) * var(--spacing),
+          var(--_touch-min),
+          24px * var(--_parts)
+        ) /
+        var(--_parts)
+    );
+    block-size: max(var(--_size-len) + var(--_size-num) * var(--spacing), var(--_touch-min), 24px);
+    /* a long row shrinks to this and no further */
+    min-inline-size: 24px;
+
+    /* the transparent outline keeps focus visible in forced-colors */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+    --_focus-in: max(0, -1 * sign(var(--_focus-ring-w, 1px)));
+    --_focus-shadow:
+      0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_focus-in))) var(--ring-offset-shadow-color),
+      0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_focus-in)))
+        var(--_ring-fill, var(--ring-shadow-color)),
+      inset 0 0 0 calc(var(--_ring-offset-width) * var(--_focus-in)) var(--ring-offset-shadow-color),
+      inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
+        var(--_ring-fill, var(--ring-shadow-color));
+    box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_shadow-resolved, 0 0 #0000);
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(
+      var(--outline-offset) - var(--_focus-in) *
+        (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
+    );
+    transition-property: box-shadow;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+
+  :where(fieldset[data-ui~="rating"] > input[type="radio"]):focus-visible {
+    /* the ring draws over the next star */
+    z-index: 1;
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
+    outline-color: transparent;
+  }
+
+  /* The outline, and the fill over it. The mask is as wide as the whole star, so half a star
+     shows its half; the pseudos carry the size pair because it does not inherit. */
+  :where(fieldset[data-ui~="rating"] > input[type="radio"])::before,
+  :where(fieldset[data-ui~="rating"] > input[type="radio"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --_size-len: var(--ui-rating-size);
+    --_size-num: var(--ui-rating-size);
+    background-color: var(--ui-rating-outline-color);
+    mask: var(--ui-rating-outline-mask) var(--_pos, 50%) 50% / calc(100% * var(--_parts))
+      calc(var(--_size-len) + var(--_size-num) * var(--spacing)) no-repeat;
+  }
+
+  :where(fieldset[data-ui~="rating"] > input[type="radio"])::after {
+    background-color: var(--ui-rating-fill-color);
+    mask-image: var(--ui-rating-fill-mask);
+    opacity: 0;
+    transition: opacity var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+
+  /* ===========================================================================
+  HALF STARS: two radios side by side, each on its half of the icon
+  =========================================================================== */
+
+  :where(
+    fieldset[data-ui~="rating"][data-rating-step="0.5"]
+      > :nth-child(odd of input:not([data-rating-slot~="clear"]))
+  ) {
+    --_pos: 0%;
+  }
+
+  :where(
+    fieldset[data-ui~="rating"][data-rating-step="0.5"]
+      > :nth-child(even of input:not([data-rating-slot~="clear"]))
+  ) {
+    --_pos: 100%;
+  }
+
+  /* mask-position has no logical values */
+  :where(
+    fieldset[data-ui~="rating"][data-rating-step="0.5"]
+      > :nth-child(odd of input:not([data-rating-slot~="clear"])):dir(rtl)
+  ) {
+    --_pos: 100%;
+  }
+
+  :where(
+    fieldset[data-ui~="rating"][data-rating-step="0.5"]
+      > :nth-child(even of input:not([data-rating-slot~="clear"])):dir(rtl)
+  ) {
+    --_pos: 0%;
+  }
+
+  /* ===========================================================================
+  CLEAR: data-rating-slot="clear" (a "No rating" radio with an empty value)
+  =========================================================================== */
+
+  :where(fieldset[data-ui~="rating"] > input[data-rating-slot~="clear"]) {
+    inline-size: max(24px, var(--_touch-min));
+    flex-shrink: 0;
+  }
+
+  :where(fieldset[data-ui~="rating"] > input[data-rating-slot~="clear"])::before {
+    mask: var(--ui-rating-clear-mask) center / calc(var(--spacing) * 4) no-repeat;
+  }
+
+  :where(fieldset[data-ui~="rating"] > input[data-rating-slot~="clear"])::after {
+    content: none;
+  }
+
+  /* ===========================================================================
+  CAPTION: data-rating-slot="caption" (follows its radio; one shows at a time)
+  =========================================================================== */
+
+  :where(fieldset[data-ui~="rating"]) [data-rating-slot~="caption"] {
+    display: none;
+    /* after the last star */
+    order: 1;
+    margin-inline-start: calc(var(--spacing) * 2);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+
+  /* ===========================================================================
+  FILL: the checked star and every one before it. Under a mouse, the hovered star takes
+  over, so a lower one previews a lower score. All of it has the same specificity, and
+  the order decides.
+  =========================================================================== */
+
+  :where(
+    fieldset[data-ui~="rating"]
+      > input[type="radio"]:is(:checked, :has(~ input:not([data-rating-slot~="clear"]):checked))
+  )::after {
+    opacity: 1;
+  }
+
+  :where(fieldset[data-ui~="rating"] > input:checked) + [data-rating-slot~="caption"] {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    :where(fieldset[data-ui~="rating"]:has(> input:enabled:hover) > input[type="radio"])::after {
+      opacity: 0;
+    }
+
+    :where(
+      fieldset[data-ui~="rating"]
+        > input[type="radio"]:is(
+          :enabled:hover,
+          :has(~ input:not([data-rating-slot~="clear"]):enabled:hover)
+        )
+    )::after {
+      opacity: 1;
+    }
+
+    :where(fieldset[data-ui~="rating"]:has(> input:enabled:hover)) > [data-rating-slot~="caption"] {
+      display: none;
+    }
+
+    :where(fieldset[data-ui~="rating"] > input:enabled:hover) + [data-rating-slot~="caption"] {
+      display: block;
+    }
+  }
+
+  /* ===========================================================================
+  STATES
+  =========================================================================== */
+
+  /* Required and left empty: every radio in the group matches */
+  :where(fieldset[data-ui~="rating"]:has(> input:user-invalid)) {
+    --ui-rating-outline-color: var(--color-destructive-foreground);
+  }
+
+  :where(fieldset[data-ui~="rating"] > input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ===========================================================================
+  METER: a score to read
+  - The base is what an engine without typed attr() draws: one solid mask, with the native
+    bar as the fill.
+  =========================================================================== */
+
+  :where(meter[data-ui~="rating"]) {
+    --_max: 5;
+    --_dir: to right;
+    --_edge: left;
+
+    appearance: none;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    border: none;
+    print-color-adjust: exact;
+
+    --_size-len: var(--ui-rating-size);
+    --_size-num: var(--ui-rating-size);
+    --_gap-len: var(--ui-rating-gap);
+    --_gap-num: var(--ui-rating-gap);
+    --_icon: calc(var(--_size-len) + var(--_size-num) * var(--spacing));
+    --_space: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+    --_tile: calc(var(--_icon) + var(--_space));
+    inline-size: calc(var(--_max) * var(--_tile));
+    block-size: var(--_icon);
+
+    background: var(--ui-rating-outline-color);
+    mask: var(--ui-rating-fill-mask) var(--_edge) center / var(--_tile) 100% repeat-x;
+  }
+
+  :where(meter[data-ui~="rating"]:dir(rtl)) {
+    --_dir: to left;
+    --_edge: right;
+  }
+
+  :where(meter[data-ui~="rating"][max="1"]) {
+    --_max: 1;
+  }
+
+  :where(meter[data-ui~="rating"][max="2"]) {
+    --_max: 2;
+  }
+
+  :where(meter[data-ui~="rating"][max="3"]) {
+    --_max: 3;
+  }
+
+  :where(meter[data-ui~="rating"][max="4"]) {
+    --_max: 4;
+  }
+
+  :where(meter[data-ui~="rating"][max="6"]) {
+    --_max: 6;
+  }
+
+  :where(meter[data-ui~="rating"][max="7"]) {
+    --_max: 7;
+  }
+
+  :where(meter[data-ui~="rating"][max="8"]) {
+    --_max: 8;
+  }
+
+  :where(meter[data-ui~="rating"][max="9"]) {
+    --_max: 9;
+  }
+
+  :where(meter[data-ui~="rating"][max="10"]) {
+    --_max: 10;
+  }
+
+  :where(meter[data-ui~="rating"])::-webkit-meter-bar {
+    block-size: 100%;
+    background: transparent;
+    border: none;
+  }
+
+  :where(meter[data-ui~="rating"])::-webkit-meter-optimum-value {
+    block-size: 100%;
+    background: var(--ui-rating-fill-color);
+  }
+
+  :where(meter[data-ui~="rating"])::-webkit-meter-suboptimum-value {
+    block-size: 100%;
+    background: var(--ui-rating-fill-color);
+  }
+
+  :where(meter[data-ui~="rating"])::-webkit-meter-even-less-good-value {
+    block-size: 100%;
+    background: var(--ui-rating-fill-color);
+  }
+
+  :where(meter[data-ui~="rating"])::-moz-meter-bar {
+    background: var(--ui-rating-fill-color);
+  }
+
+  @supports (inline-size: calc(attr(value type(<number>), 0) * 1px)) {
+    /* Keep attr() out of any property that holds an icon: the engine drops a url() that an
+       attr() value touches. */
+    :where(meter[data-ui~="rating"]) {
+      --_max: attr(max type(<number>), 1);
+      --_val: clamp(0, attr(value type(<number>), 0), var(--_max));
+      --_whole: round(down, var(--_val), 1);
+      /* a fraction is of the icon, not of the space around it */
+      --_stop: calc(
+        var(--_whole) * var(--_tile) + (var(--_val) - var(--_whole)) * var(--_icon) +
+          var(--_space) / 2
+      );
+
+      background: linear-gradient(
+        var(--_dir),
+        var(--ui-rating-fill-color) var(--_stop),
+        var(--ui-rating-outline-color) 0
+      );
+      /* outlined stars, plus solid ones up to the value */
+      mask-image:
+        var(--ui-rating-outline-mask), linear-gradient(var(--_dir), #000 var(--_stop), #0000 0),
+        var(--ui-rating-fill-mask);
+      mask-composite: add, intersect;
+      mask-position:
+        var(--_edge) center,
+        0 0,
+        var(--_edge) center;
+      mask-size:
+        var(--_tile) 100%,
+        100% 100%,
+        var(--_tile) 100%;
+      mask-repeat: repeat-x, no-repeat, repeat-x;
+    }
+
+    /* the native bars would paint over the gradient */
+    :where(meter[data-ui~="rating"])::-webkit-meter-optimum-value {
+      background: transparent;
+    }
+
+    :where(meter[data-ui~="rating"])::-webkit-meter-suboptimum-value {
+      background: transparent;
+    }
+
+    :where(meter[data-ui~="rating"])::-webkit-meter-even-less-good-value {
+      background: transparent;
+    }
+
+    :where(meter[data-ui~="rating"])::-moz-meter-bar {
+      background: transparent;
+    }
+  }
+
+  /* Chromium's PDFs lose the layered mask, and Preview fills every star from the gradient. One
+     mask plus a filter, which makes the browser draw the meter as a group, prints the right score
+     in both Preview and PDFium; the clip trims a hairline at the box's edge. Unfilled stars print
+     solid in the outline color. Known limit: Preview draws no mask past about a quarter of the
+     page's width, so the end of a longer meter (ten stars) prints as a solid bar. */
+  @media print {
+    :where(meter[data-ui~="rating"]) {
+      mask: var(--ui-rating-fill-mask) var(--_edge) center / var(--_tile) 100% repeat-x;
+      filter: opacity(0.999);
+      clip-path: inset(0.5px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where([data-ui~="rating"]) {
+      --ui-rating-fill-color: Highlight;
+      --ui-rating-outline-color: CanvasText;
+    }
+
+    :where(fieldset[data-ui~="rating"] > input[type="radio"], meter[data-ui~="rating"]) {
+      forced-color-adjust: none;
+    }
+
+    /* with the adjustment off, the outline would stay transparent */
+    :where(fieldset[data-ui~="rating"] > input[type="radio"]):focus-visible {
+      box-shadow: none;
+      outline-color: CanvasText;
+    }
+  }
+}

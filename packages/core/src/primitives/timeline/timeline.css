@@ -1,0 +1,556 @@
+/**
+ * timeline.css: Timeline ([data-ui~="timeline"] on an <ol>)
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _reset.css (removes list styles),
+ *             _properties.css (--_*-resolved), prose.css (loads first: a timeline inside prose
+ *             keeps its own spacing), avatar.css (--ui-avatar-size, set for an avatar marker)
+ * @uses       subgrid: every item shares the list's columns, so markers and times line up
+ * @uses       :has() and [aria-current]: items before and after the current one take their
+ *             status from it
+ * @uses       :nth-last-child(1 of :not([hidden])): no connector after the last item shown
+ * @uses       round(): a dot is an even number of pixels wide, so its border closes in the middle
+ * @uses       @container (width >= 40rem): split, alternate, and horizontal apply once the
+ *             nearest container reaches sm; below that every timeline is the plain vertical one
+ * @tokens     --ui-timeline-* (@layer variables)
+ * @presets    data-timeline-align="start | split | alternate" (start when absent)
+ * @presets    data-timeline-orientation="vertical | horizontal" (vertical when absent)
+ * @presets    data-timeline-status="complete | upcoming" on an <li>
+ * @presets    data-timeline-variant="info | success | warning | destructive" on the marker slot
+ *
+ * A dated list with a line down its side. Each <li> holds a marker slot, an optional time slot
+ * (<time datetime>), and a content slot. An empty marker is a dot; otherwise it holds one icon,
+ * number, or avatar, and takes aria-hidden="true". Whitespace inside a marker stops it being
+ * empty. The <ol> needs role="list": Safari stops reporting a list as one when it has no markers.
+ *
+ * aria-current="step" on an <li> marks the current item. The items before it look complete and
+ * those after it upcoming, the other way around with `reversed` (newest first).
+ * data-timeline-status says it for an item where the order can't, such as a finished list.
+ * None of it is announced, so say the status in the item's text too.
+ *
+ * Each marker's ::after is the connector to the next marker. It is as long as its own item plus
+ * the gap, which is exact when both markers sit the same distance down their items: keep one
+ * font size for the titles in a list. The marker must stay unpositioned and untransformed, or it
+ * becomes the connector's containing block. The connector and the dot are borders, so
+ * forced colors and print keep them.
+ */
+
+@layer variables {
+  :root {
+    /* between items; dual-mode, like the other metrics: a scale number or a length */
+    --ui-timeline-gap: var(--space-md);
+
+    /* marker; its background is opaque, because the connector runs behind it */
+    --ui-timeline-marker-size: 6;
+    --ui-timeline-marker-dot-size: 2.5;
+    /* between the marker and the content */
+    --ui-timeline-marker-gap: var(--space-sm);
+    --ui-timeline-marker-bg: var(--color-background);
+    --ui-timeline-marker-bg--current: var(--color-background);
+    --ui-timeline-marker-text: var(--color-muted-foreground);
+    --ui-timeline-marker-text--current: var(--color-primary);
+    --ui-timeline-marker-border-color: var(--color-border);
+    --ui-timeline-marker-border-color--current: var(--color-primary);
+    --ui-timeline-marker-complete-bg: var(--color-primary);
+    --ui-timeline-marker-complete-text: var(--color-primary-foreground);
+
+    /* connector */
+    --ui-timeline-connector-border: 2px solid var(--color-border);
+    --ui-timeline-connector-complete-border: 2px solid var(--color-primary);
+
+    /* horizontal: the narrowest an item gets before the row overflows */
+    --ui-timeline-item-min-w: 40;
+  }
+}
+
+/* Written on the marker by a status or a variant. */
+@property --_timeline-marker-bg {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_timeline-marker-text {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_timeline-marker-border-color {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Written on the marker too, and inherited by the pseudo-elements that read them. A marker holds no
+   timeline, so they go no further. */
+@property --_timeline-dot-color {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_timeline-dot-border-width {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_timeline-connector-border {
+  syntax: "*";
+  inherits: true;
+}
+
+/* Each metric's two readings: a length or a scale number. */
+@property --_timeline-gap-len {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_timeline-gap-num {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_timeline-marker-size-len {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_timeline-marker-size-num {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_timeline-marker-gap-len {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_timeline-marker-gap-num {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_timeline-dot-size-len {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_timeline-dot-size-num {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_timeline-item-min-w-len {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_timeline-item-min-w-num {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The metrics as lengths, set on the list for its items and connectors. */
+@property --_timeline-gap {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_timeline-marker-size {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_timeline-marker-gap {
+  syntax: "*";
+  inherits: true;
+}
+
+@layer ui.components {
+  /* The element names add the specificity that beats prose's scoped ol and li rules, as in
+     list.css. */
+  ol:where([data-ui~="timeline"]) {
+    --_timeline-gap-len: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
+    --_timeline-gap-num: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
+    --_timeline-gap: calc(var(--_timeline-gap-len) + var(--_timeline-gap-num) * var(--spacing));
+    --_timeline-marker-size-len: var(--ui-timeline-marker-size);
+    --_timeline-marker-size-num: var(--ui-timeline-marker-size);
+    --_timeline-marker-size: calc(
+      var(--_timeline-marker-size-len) + var(--_timeline-marker-size-num) * var(--spacing)
+    );
+    --_timeline-marker-gap-len: var(--ui-timeline-marker-gap);
+    --_timeline-marker-gap-num: var(--ui-timeline-marker-gap);
+    --_timeline-marker-gap: calc(
+      var(--_timeline-marker-gap-len) + var(--_timeline-marker-gap-num) * var(--spacing)
+    );
+
+    /* the connectors sit below the items' content, and no lower than the list */
+    isolation: isolate;
+    display: var(--_display-resolved, grid);
+    grid-template-columns: var(--_timeline-marker-size) minmax(0, 1fr);
+    row-gap: var(--_timeline-gap);
+    /* --gap is the space between items; it must not reach the other axis */
+    column-gap: var(--_timeline-marker-gap) !important;
+    padding: 0;
+    list-style: none;
+  }
+
+  ol:where([data-ui~="timeline"]) > li {
+    /* the connector's containing block */
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto 1fr;
+    align-items: first baseline;
+    margin-block-start: 0;
+    break-inside: avoid;
+  }
+
+  :where(ol[data-ui~="timeline"] > li) > :where([data-timeline-slot~="time"]) {
+    grid-column: 2;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-sm);
+    letter-spacing: var(--tracking-sm);
+    color: var(--color-muted-foreground);
+  }
+
+  :where(ol[data-ui~="timeline"] > li) > :where([data-timeline-slot~="content"]) {
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  /* ===========================================================================
+  MARKER
+  =========================================================================== */
+
+  :where(ol[data-ui~="timeline"] > li) > :where([data-timeline-slot~="marker"]) {
+    grid-area: 1 / 1 / span 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--_timeline-marker-size);
+    block-size: var(--_timeline-marker-size);
+    border: 1px solid var(--_timeline-marker-border-color, var(--ui-timeline-marker-border-color));
+    border-radius: calc(infinity * 1px);
+    background-color: var(--_timeline-marker-bg, var(--ui-timeline-marker-bg));
+    color: var(--_timeline-marker-text, var(--ui-timeline-marker-text));
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
+    /* a light glyph needs its dark circle on paper */
+    print-color-adjust: exact;
+    /* an avatar fills the marker */
+    --ui-avatar-size: 100%;
+  }
+
+  :where(ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"]) > :where(svg) {
+    flex: none;
+    inline-size: 60%;
+    block-size: 60%;
+  }
+
+  /* A line of text with no height or width. It gives every marker, an empty one included, a
+     baseline at its middle, which the item aligns with the first line of the time or content. */
+  :where(ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"])::before {
+    content: "\200b";
+    content: "\200b" / "";
+    font-size: var(--font-size-md);
+    line-height: 0;
+  }
+
+  :where(
+    ol[data-ui~="timeline"]
+      > li
+      > [data-timeline-slot~="marker"]:is(:empty, :has(> [data-ui~="avatar"]))
+  ) {
+    /* not a transparent border: forced colors would paint it */
+    border-width: 0;
+    background-color: transparent;
+  }
+
+  :where(ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"]:empty)::before {
+    --_timeline-dot-size-len: var(--ui-timeline-marker-dot-size);
+    --_timeline-dot-size-num: var(--ui-timeline-marker-dot-size);
+    --_dot: round(
+      var(--_timeline-dot-size-len) + var(--_timeline-dot-size-num) * var(--spacing),
+      2px
+    );
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    inline-size: var(--_dot);
+    block-size: var(--_dot);
+    border: var(--_timeline-dot-border-width, calc(var(--_dot) / 2)) solid
+      var(--_timeline-dot-color, currentcolor);
+    border-radius: calc(infinity * 1px);
+    background-color: var(--ui-timeline-marker-bg);
+  }
+
+  /* ===========================================================================
+  CONNECTOR: from this marker's middle to the next one's, behind both
+  - It has no inset, so it starts from its static position in the marker, and its
+    percentage size is the item's.
+  =========================================================================== */
+
+  :where(ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"])::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    align-self: start;
+    margin-block-start: calc(var(--_timeline-marker-size) / 2);
+    block-size: calc(100% + var(--_timeline-gap));
+    border-inline-start: var(--_timeline-connector-border, var(--ui-timeline-connector-border));
+  }
+
+  :where(
+    ol[data-ui~="timeline"]
+      > li:nth-last-child(1 of :not([hidden]))
+      > [data-timeline-slot~="marker"]
+  )::after {
+    content: none;
+  }
+
+  /* ===========================================================================
+  STATUS: complete, upcoming, then current, which wins over both
+  =========================================================================== */
+
+  :where(
+    ol[data-ui~="timeline"]:not([reversed])
+      > li:not([data-timeline-status]):has(~ [aria-current]:not([aria-current="false"]))
+      > [data-timeline-slot~="marker"],
+    ol[data-ui~="timeline"][reversed]
+      > [aria-current]:not([aria-current="false"])
+      ~ li:not([data-timeline-status])
+      > [data-timeline-slot~="marker"],
+    ol[data-ui~="timeline"] > li[data-timeline-status="complete"] > [data-timeline-slot~="marker"]
+  ) {
+    --_timeline-marker-bg: var(--ui-timeline-marker-complete-bg);
+    --_timeline-marker-text: var(--ui-timeline-marker-complete-text);
+    --_timeline-marker-border-color: var(--ui-timeline-marker-complete-bg);
+    --_timeline-dot-color: var(--ui-timeline-marker-complete-bg);
+    --_timeline-connector-border: var(--ui-timeline-connector-complete-border);
+  }
+
+  :where(
+    ol[data-ui~="timeline"]:not([reversed])
+      > [aria-current]:not([aria-current="false"])
+      ~ li:not([data-timeline-status])
+      > [data-timeline-slot~="marker"],
+    ol[data-ui~="timeline"][reversed]
+      > li:not([data-timeline-status]):has(~ [aria-current]:not([aria-current="false"]))
+      > [data-timeline-slot~="marker"],
+    ol[data-ui~="timeline"] > li[data-timeline-status="upcoming"] > [data-timeline-slot~="marker"]
+  ) {
+    --_timeline-dot-border-width: 1px;
+  }
+
+  :where(
+    ol[data-ui~="timeline"]
+      > li[aria-current]:not([aria-current="false"])
+      > [data-timeline-slot~="marker"]
+  ) {
+    --_timeline-marker-bg: var(--ui-timeline-marker-bg--current);
+    --_timeline-marker-text: var(--ui-timeline-marker-text--current);
+    --_timeline-marker-border-color: var(--ui-timeline-marker-border-color--current);
+    --_timeline-dot-color: var(--ui-timeline-marker-text--current);
+    --_timeline-dot-border-width: 3px;
+    --_timeline-connector-border: var(--ui-timeline-connector-border);
+  }
+
+  /* newest first: the line below the current item leads to a complete one */
+  :where(
+    ol[data-ui~="timeline"][reversed]
+      > li[aria-current]:not([aria-current="false"])
+      > [data-timeline-slot~="marker"]
+  ) {
+    --_timeline-connector-border: var(--ui-timeline-connector-complete-border);
+  }
+
+  /* ===========================================================================
+  VARIANTS: the role's surface and -foreground, as badges and callouts use them;
+  they win over a status, whose connector stays
+  =========================================================================== */
+
+  :where(
+    ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"][data-timeline-variant="info"]
+  ) {
+    --_timeline-marker-bg: var(--color-info);
+    --_timeline-marker-text: var(--color-info-foreground);
+    --_timeline-marker-border-color: transparent;
+    --_timeline-dot-color: var(--color-info-foreground);
+  }
+
+  :where(
+    ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"][data-timeline-variant="success"]
+  ) {
+    --_timeline-marker-bg: var(--color-success);
+    --_timeline-marker-text: var(--color-success-foreground);
+    --_timeline-marker-border-color: transparent;
+    --_timeline-dot-color: var(--color-success-foreground);
+  }
+
+  :where(
+    ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"][data-timeline-variant="warning"]
+  ) {
+    --_timeline-marker-bg: var(--color-warning);
+    --_timeline-marker-text: var(--color-warning-foreground);
+    --_timeline-marker-border-color: transparent;
+    --_timeline-dot-color: var(--color-warning-foreground);
+  }
+
+  :where(
+    ol[data-ui~="timeline"]
+      > li
+      > [data-timeline-slot~="marker"][data-timeline-variant="destructive"]
+  ) {
+    --_timeline-marker-bg: var(--color-destructive);
+    --_timeline-marker-text: var(--color-destructive-foreground);
+    --_timeline-marker-border-color: transparent;
+    --_timeline-dot-color: var(--color-destructive-foreground);
+  }
+
+  /* The mode flattens colors, so a current "2" would look like an upcoming "3". */
+  @media (forced-colors: active) {
+    :where(
+      ol[data-ui~="timeline"]
+        > li[aria-current]:not([aria-current="false"])
+        > [data-timeline-slot~="marker"]
+    ) {
+      forced-color-adjust: none;
+      --_timeline-marker-bg: Canvas;
+      --_timeline-marker-text: HighlightText;
+      --_timeline-marker-border-color: Highlight;
+      --_timeline-dot-color: Highlight;
+      --_timeline-connector-border: 2px solid CanvasText;
+    }
+
+    /* Highlight can be translucent, and the connector runs behind the marker */
+    :where(
+      ol[data-ui~="timeline"]
+        > li[aria-current]:not([aria-current="false"])
+        > [data-timeline-slot~="marker"]:not(:empty)
+    ) {
+      background-image: linear-gradient(Highlight 0 0);
+    }
+  }
+
+  /* ===========================================================================
+  LAYOUTS: from sm up
+  =========================================================================== */
+
+  @container (width >= 40rem) {
+    ol:where(
+      [data-ui~="timeline"][data-timeline-align="split"]:not(
+          [data-timeline-orientation="horizontal"]
+        )
+    ) {
+      grid-template-columns: max-content var(--_timeline-marker-size) minmax(0, 1fr);
+    }
+
+    ol:where(
+      [data-ui~="timeline"][data-timeline-align="alternate"]:not(
+          [data-timeline-orientation="horizontal"]
+        )
+    ) {
+      grid-template-columns: minmax(0, 1fr) var(--_timeline-marker-size) minmax(0, 1fr);
+    }
+
+    :where(
+      ol[data-ui~="timeline"]:is(
+          [data-timeline-align="split"],
+          [data-timeline-align="alternate"]
+        ):not([data-timeline-orientation="horizontal"])
+        > li
+    ) {
+      & > :where([data-timeline-slot~="time"]) {
+        grid-area: 1 / 1;
+        text-align: end;
+      }
+
+      & > :where([data-timeline-slot~="marker"]) {
+        grid-column: 2;
+      }
+
+      & > :where([data-timeline-slot~="content"]) {
+        grid-area: 1 / 3;
+      }
+    }
+
+    :where(
+      ol[data-ui~="timeline"][data-timeline-align="alternate"]:not(
+          [data-timeline-orientation="horizontal"]
+        )
+        > li:nth-child(even of :not([hidden]))
+    ) {
+      & > :where([data-timeline-slot~="time"]) {
+        grid-column: 3;
+        text-align: start;
+      }
+
+      & > :where([data-timeline-slot~="content"]) {
+        grid-column: 1;
+        text-align: end;
+      }
+    }
+
+    /* A row of columns; each item subgrids the rows for the marker, the time, and the content */
+    ol:where([data-ui~="timeline"][data-timeline-orientation="horizontal"]) {
+      --_timeline-gap-len: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
+      --_timeline-gap-num: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
+      --_timeline-item-min-w-len: var(--ui-timeline-item-min-w);
+      --_timeline-item-min-w-num: var(--ui-timeline-item-min-w);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(
+        calc(var(--_timeline-item-min-w-len) + var(--_timeline-item-min-w-num) * var(--spacing)),
+        1fr
+      );
+      grid-template-columns: none;
+      grid-template-rows: auto auto 1fr;
+      row-gap: 0 !important;
+      column-gap: var(--_timeline-gap) !important;
+    }
+
+    ol:where([data-ui~="timeline"][data-timeline-orientation="horizontal"]) > li {
+      grid-area: 1 / auto / -1;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      align-items: start;
+
+      & > :where([data-timeline-slot~="marker"]) {
+        grid-area: 1 / 1;
+        margin-block-end: var(--_timeline-marker-gap);
+      }
+
+      & > :where([data-timeline-slot~="time"]) {
+        grid-area: 2 / 1;
+      }
+
+      & > :where([data-timeline-slot~="content"]) {
+        grid-area: 3 / 1;
+      }
+    }
+
+    :where(
+      ol[data-ui~="timeline"][data-timeline-orientation="horizontal"]
+        > li
+        > [data-timeline-slot~="marker"]
+    )::after {
+      inset-block-start: calc(var(--_timeline-marker-size) / 2);
+      inset-inline-start: calc(var(--_timeline-marker-size) / 2);
+      margin-block-start: 0;
+      block-size: 0;
+      inline-size: calc(100% + var(--_timeline-gap));
+      border-inline-start: none;
+      border-block-start: var(--_timeline-connector-border, var(--ui-timeline-connector-border));
+      translate: 0 -50%;
+    }
+  }
+}

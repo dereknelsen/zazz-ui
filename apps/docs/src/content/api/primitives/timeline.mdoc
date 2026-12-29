@@ -1,0 +1,86 @@
+---
+title: "Timeline"
+description: "Dated items on a line: an activity feed, an order's progress, or a roadmap."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: timeline
+---
+
+{% callout type="warning" title="Unreleased" %}
+The timeline ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="timeline" /%}
+
+## Examples
+
+{% examples primitive="timeline" /%}
+
+## Items
+
+A timeline is an `<ol>`, and each `<li>` holds a marker, a time, and the content. The time is optional. The line between the markers is drawn for you and stops at the last item.
+
+```html
+<ol role="list" aria-label="Activity" data-ui="timeline">
+  <li>
+    <span data-timeline-slot="marker" aria-hidden="true"></span>
+    <time data-timeline-slot="time" datetime="2026-11-10T14:20">Today, 2:20 PM</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md">Checks passed</h3>
+    </div>
+  </li>
+</ol>
+```
+
+Keep `role="list"`: Safari stops announcing a list as a list when it has no markers of its own. For newest first, add `reversed`.
+
+## Markers
+
+An empty marker is a dot. Otherwise it holds one icon, number, or [avatar](/api/primitives/avatar/). Don't leave a space or a line break in an empty one, because then it isn't empty. Add `aria-hidden="true"` so a number or initials aren't read out before the item.
+
+`data-timeline-variant` on the marker colors it `info`, `success`, `warning`, or `destructive`. Color says nothing to a screen reader, so the text has to say what happened.
+
+`--ui-timeline-marker-size` sizes the marker and its column. An avatar fills the marker.
+
+## Status
+
+Put `aria-current="step"` on the current item. The items before it look complete and the ones after it upcoming, or the other way around in a `reversed` list.
+
+Where the order can't say it, use `data-timeline-status="complete"` or `"upcoming"` on the item. In a finished order, for example, every item is complete and none is current.
+
+The look isn't announced. Say the status in the title, visually hidden if the marker already shows it:
+
+```html
+<h3 data-font="md"><span style="--sr: only">Completed:</span> Order placed</h3>
+```
+
+## Layouts
+
+`data-timeline-align="split"` puts the time across the line from the content. `"alternate"` moves the content from side to side. `data-timeline-orientation="horizontal"` makes a row.
+
+All three need a container at least `sm` (40rem) wide. In a narrower one the timeline is the plain vertical list.
+
+A long row scrolls. Put it in a [scroll fade](/api/primitives/scroll-fade/) with a name and `tabindex="0"`, so the keyboard can scroll it too. A row that fits needs no wrapper.
+
+`alternate` aligns the text on the start side toward the line. Set `--text-align: start` on content that is a card. Avoid `alternate` where new items arrive at the top, because each one moves all the others to the other side.
+
+## Spacing
+
+`--gap` sets the space between items in either orientation, and `--ui-timeline-gap` does it for a whole region. `--ui-timeline-marker-gap` is the space between the line and the content.
+
+Use one font size for the titles in a list. The line is measured from marker to marker, and a much larger title moves its own marker down by a few pixels.
+
+## Loading more
+
+Put a button after the list and append `<li>` elements. The line extends itself. Announce what arrived in an element of your own with `role="status"`.
+
+## Attributes
+
+{% attributes primitive="timeline" /%}
+
+## Hooks
+
+{% hooks primitive="timeline" /%}

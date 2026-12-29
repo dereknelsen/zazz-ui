@@ -316,6 +316,7 @@ breadcrumbs are a utility composition (copy the fragment). A card can be a link 
 `data-ui="prose"`; the frame for an editor that writes it is `data-ui="rich-text"`, styles only.
 A list with markers outside prose is `data-ui="list"`, code to copy or edit is `<ui-codearea>`,
 and a video or map in an iframe is `<ui-embed>`.
+Dated items on a line (activity, order status, a roadmap) are `<ol role="list" data-ui="timeline">`.
 
 ## Modern APIs and JS behaviors
 

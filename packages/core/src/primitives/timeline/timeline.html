@@ -1,0 +1,66 @@
+<ol role="list" aria-label="Order status" data-ui="timeline">
+  <li>
+    <span data-timeline-slot="marker" aria-hidden="true"
+      ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+        <rect width="256" height="256" fill="none" />
+        <polyline
+          points="40 144 96 200 224 72"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="24"
+        /></svg
+    ></span>
+    <time data-timeline-slot="time" datetime="2026-11-01">Nov 1</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">
+        <span style="--sr: only">Completed:</span> Order placed
+      </h3>
+      <p data-font="sm" style="--text: var(--color-muted-foreground)">We received your order.</p>
+    </div>
+  </li>
+  <li>
+    <span data-timeline-slot="marker" aria-hidden="true"
+      ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+        <rect width="256" height="256" fill="none" />
+        <polyline
+          points="40 144 96 200 224 72"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="24"
+        /></svg
+    ></span>
+    <time data-timeline-slot="time" datetime="2026-11-02">Nov 2</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">
+        <span style="--sr: only">Completed:</span> Packed
+      </h3>
+      <p data-font="sm" style="--text: var(--color-muted-foreground)">Your items left the shelf.</p>
+    </div>
+  </li>
+  <li aria-current="step">
+    <span data-timeline-slot="marker" aria-hidden="true">3</span>
+    <time data-timeline-slot="time" datetime="2026-11-03">Nov 3</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">
+        <span style="--sr: only">In progress:</span> Shipped
+      </h3>
+      <p data-font="sm" style="--text: var(--color-muted-foreground)">
+        On its way with the carrier.
+      </p>
+    </div>
+  </li>
+  <li>
+    <span data-timeline-slot="marker" aria-hidden="true">4</span>
+    <time data-timeline-slot="time" datetime="2026-11-05">Nov 5</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">
+        <span style="--sr: only">Upcoming:</span> Delivered
+      </h3>
+      <p data-font="sm" style="--text: var(--color-muted-foreground)">Expected by Thursday.</p>
+    </div>
+  </li>
+</ol>

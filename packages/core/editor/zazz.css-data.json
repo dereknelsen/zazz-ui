@@ -141144,6 +141144,34 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-rating-clear-mask",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rating-fill-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rating-fill-mask",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rating-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rating-outline-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rating-outline-mask",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-rating-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-reveal-effective-distance",
       "description": "Primitive hook: the public override surface."
     },
@@ -142009,6 +142037,66 @@
     },
     {
       "name": "--ui-textarea-w",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-connector-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-connector-complete-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-item-min-w",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-bg--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-border-color--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-complete-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-complete-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-dot-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-timeline-marker-text--current",
       "description": "Primitive hook: the public override surface."
     },
     {

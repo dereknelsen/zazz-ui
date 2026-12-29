@@ -160,6 +160,10 @@
       "primitive": "radio",
       "file": "primitives/radio/radio.css"
     },
+    "rating": {
+      "primitive": "rating",
+      "file": "primitives/rating/rating.css"
+    },
     "rich-text": {
       "primitive": "rich-text",
       "file": "primitives/rich-text/rich-text.css"
@@ -199,6 +203,10 @@
     "textarea": {
       "primitive": "textarea",
       "file": "primitives/textarea/textarea.css"
+    },
+    "timeline": {
+      "primitive": "timeline",
+      "file": "primitives/timeline/timeline.css"
     },
     "toaster": {
       "primitive": "toaster",
@@ -666,7 +674,7 @@
           "--ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)"
         ],
         "consumedby": [
-          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap)"
+          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap), rating.css (label text)"
         ]
       }
     },
@@ -1076,6 +1084,31 @@
         ]
       }
     },
+    "primitives/rating/rating.css": {
+      "summary": "rating.css: Rating ([data-ui~=\"rating\"] on a <fieldset> of radios to collect a score, or on a <meter> to show one) Each radio is a star, or half of one: the outline is its ::before and the fill its ::after. They stay in reading order, share a `name`, and submit, reset, validate, and move with the arrow keys as any radio group does, so there is no script. The meter draws the same icons for any fraction, such as an average of 4.2.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _properties.css (--_size-*, --_gap-*, --_focus-shadow), fields.css (--ui-field-label-text)"
+        ],
+        "uses": [
+          ":has(~ input:checked): fills every star before the checked or hovered one",
+          ":nth-child(odd of S): pairs half stars around captions and a clear radio",
+          "appearance: none: the radio becomes the hit area; the icons are masked pseudos",
+          "mask-composite: outlined and solid stars on the one element a meter has",
+          "attr(<attr> type(<number>)): the meter's value and star count, @supports gated. Safari before 27.3 lacks it (browser policy exception): unfilled stars there are solid in the outline color, the engine's own bar draws the fill, and only a max of 1 to 10 sets the star count. Drop it when 27.3 is two versions back.",
+          ":dir(rtl): half stars and the meter's fill mirror (mask-position is physical)",
+          "--_touch-min (touch screens): whole stars grow to the touch floor. Half stars are at least 24px each on every pointer (WCAG 2.5.8): 44px a half would not fit a phone",
+          "forced-colors: opts out and uses system colors, because the mode drops the backgrounds the icons are painted with",
+          "print-color-adjust: exact, because printing drops them too"
+        ],
+        "tokens": [
+          "--ui-rating-* (@layer variables)"
+        ]
+      }
+    },
     "primitives/reveal/reveal.css": {
       "summary": "reveal.css — Scroll reveals ([data-reveal] / [data-reveal-each]; the script marks revealed targets data-reveal-state=\"in-view\")",
       "tags": {
@@ -1342,6 +1375,33 @@
         ],
         "tokens": [
           "--ui-textarea-* (@layer variables; --ui-textarea-min-h / -max-h default to lh units and take a scale number or a length, not a keyword; surface colors read the --ui-field-* family directly)"
+        ]
+      }
+    },
+    "primitives/timeline/timeline.css": {
+      "summary": "timeline.css: Timeline ([data-ui~=\"timeline\"] on an <ol>)",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css (removes list styles), _properties.css (--_*-resolved), prose.css (loads first: a timeline inside prose keeps its own spacing), avatar.css (--ui-avatar-size, set for an avatar marker)"
+        ],
+        "uses": [
+          "subgrid: every item shares the list's columns, so markers and times line up",
+          ":has() and [aria-current]: items before and after the current one take their status from it",
+          ":nth-last-child(1 of :not([hidden])): no connector after the last item shown",
+          "round(): a dot is an even number of pixels wide, so its border closes in the middle",
+          "@container (width >= 40rem): split, alternate, and horizontal apply once the nearest container reaches sm; below that every timeline is the plain vertical one"
+        ],
+        "tokens": [
+          "--ui-timeline-* (@layer variables)"
+        ],
+        "presets": [
+          "data-timeline-align=\"start | split | alternate\" (start when absent)",
+          "data-timeline-orientation=\"vertical | horizontal\" (vertical when absent)",
+          "data-timeline-status=\"complete | upcoming\" on an <li>",
+          "data-timeline-variant=\"info | success | warning | destructive\" on the marker slot"
         ]
       }
     },
@@ -3682,6 +3742,34 @@
       "value": "calc(var(--spacing) * 4.5)",
       "file": "primitives/radio/radio.css"
     },
+    "--ui-rating-clear-mask": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200 56 56 200M200 200 56 56' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E\")",
+      "file": "primitives/rating/rating.css"
+    },
+    "--ui-rating-fill-color": {
+      "value": "var(--color-primary)",
+      "file": "primitives/rating/rating.css"
+    },
+    "--ui-rating-fill-mask": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 24'%3E%3Cpath d='M12.5 1 16 8l7.8 1.4-5.6 5.4 1.2 8-7-3.7-7.1 3.7 1.2-8L1 9.4l7.8-1.5z' fill='currentColor' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")",
+      "file": "primitives/rating/rating.css"
+    },
+    "--ui-rating-gap": {
+      "value": "1",
+      "file": "primitives/rating/rating.css"
+    },
+    "--ui-rating-outline-color": {
+      "value": "var(--color-muted-foreground)",
+      "file": "primitives/rating/rating.css"
+    },
+    "--ui-rating-outline-mask": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 24'%3E%3Cpath d='M12.5 1 16 8l7.8 1.4-5.6 5.4 1.2 8-7-3.7-7.1 3.7 1.2-8L1 9.4l7.8-1.5z' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")",
+      "file": "primitives/rating/rating.css"
+    },
+    "--ui-rating-size": {
+      "value": "6",
+      "file": "primitives/rating/rating.css"
+    },
     "--ui-reveal-effective-distance": {
       "value": "var(--ui-reveal-distance, var(--ui-reveal-global-distance))",
       "file": "primitives/reveal/reveal.css"
@@ -4549,6 +4637,66 @@
     "--ui-textarea-w": {
       "value": "100%",
       "file": "primitives/textarea/textarea.css"
+    },
+    "--ui-timeline-connector-border": {
+      "value": "2px solid var(--color-border)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-connector-complete-border": {
+      "value": "2px solid var(--color-primary)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-gap": {
+      "value": "var(--space-md)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-item-min-w": {
+      "value": "40",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-bg": {
+      "value": "var(--color-background)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-bg--current": {
+      "value": "var(--color-background)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-border-color": {
+      "value": "var(--color-border)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-border-color--current": {
+      "value": "var(--color-primary)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-complete-bg": {
+      "value": "var(--color-primary)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-complete-text": {
+      "value": "var(--color-primary-foreground)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-dot-size": {
+      "value": "2.5",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-gap": {
+      "value": "var(--space-sm)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-size": {
+      "value": "6",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-text": {
+      "value": "var(--color-muted-foreground)",
+      "file": "primitives/timeline/timeline.css"
+    },
+    "--ui-timeline-marker-text--current": {
+      "value": "var(--color-primary)",
+      "file": "primitives/timeline/timeline.css"
     },
     "--ui-toaster-accent": {
       "value": "var(--color-popover-foreground)",

@@ -1,0 +1,88 @@
+---
+title: "Rating"
+description: "A score picked from a row of stars, or an average shown with them."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: rating
+---
+
+{% callout type="warning" title="Unreleased" %}
+Rating ships in the next release. Version 0.17.3, the one on npm, does not have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="rating" /%}
+
+## Examples
+
+{% examples primitive="rating" /%}
+
+## Anatomy
+
+To collect a score, use a `<fieldset>` of radios that share a `name`. Each radio is a star, so the number of radios is the highest score. The rating submits, resets, and moves with the arrow keys the way any radio group does, and there is no script.
+
+Name the group with a `<legend>` and each radio with an `aria-label`.
+
+```html
+<fieldset data-ui="rating">
+  <legend>Rate your stay</legend>
+  <input type="radio" name="stay" value="1" aria-label="1 star" />
+  <input type="radio" name="stay" value="2" aria-label="2 stars" />
+  <input type="radio" name="stay" value="3" aria-label="3 stars" />
+</fieldset>
+```
+
+Under a mouse, the stars preview the score you point at. Setting the score from a script takes one line, `form.elements.stay.value = "4"`, and fires no event.
+
+## Half stars
+
+Add `data-rating-step="0.5"` and write two radios per star, starting at `value="0.5"`. The stars are larger by default, because each half has to stay at least 24px wide to be easy to hit. Ten stars in halves don't fit a phone.
+
+## Required
+
+Put `required` on every radio. Inside a [field](/api/primitives/fields/), give the legend `data-field-slot="label"`, so it takes the field's label style and turns red with the error.
+
+## Clearing a score
+
+A radio can't be unchecked. To let people take a score back, add a radio with an empty value and `data-rating-slot="clear"`, named something like "No rating". Checked, it submits an empty string.
+
+Don't combine it with `required`. An empty value still counts as a choice, so the form would submit.
+
+## Captions
+
+A `<span data-rating-slot="caption">` right after a radio shows while that star is hovered or checked. Give it `aria-hidden="true"`, and put the same word in the radio's `aria-label`.
+
+## Showing a score
+
+Use `<meter data-ui="rating">` with `min="0"`, a `max`, and any `value`, such as 4.2. Print the score beside it and hide the meter from screen readers:
+
+```html
+<meter data-ui="rating" min="0" max="5" value="4.2" aria-hidden="true"></meter>
+<span>4.2 out of 5</span>
+```
+
+Without visible text, give the meter an `aria-label` and an `aria-valuetext` such as "4.2 out of 5". Otherwise a screen reader may read the score as a percentage.
+
+In Safari before 27.3, unfilled stars are solid gray instead of outlined, and only a `max` from 1 to 10 sets the number of stars.
+
+On paper, unfilled stars are solid gray too. In a PDF made by Chrome and opened in Preview on a Mac, a rating wider than about a quarter of the page, such as ten stars, ends in a solid bar. Five stars at the default size print correctly.
+
+## Icons, color, and size
+
+Swap the star with `--ui-rating-fill-mask` and `--ui-rating-outline-mask`. Set both, to the same shape solid and outlined, as SVGs with a `viewBox` and no `width` or `height`. Use data URIs or absolute URLs.
+
+The default star's line is 1px at every size, because its path has `vector-effect="non-scaling-stroke"`. For another width, copy both masks and change `stroke-width` in each.
+
+`--ui-rating-size` takes a scale number or a length. For gold stars, set `--ui-rating-fill-color`, and check it against the page: a light gold on white falls short of the 3:1 contrast an icon needs.
+
+The default icons are `data:` images, so a Content Security Policy has to allow `data:` in `img-src`.
+
+## Attributes
+
+{% attributes primitive="rating" /%}
+
+## Hooks
+
+{% hooks primitive="rating" /%}

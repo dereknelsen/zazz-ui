@@ -1,0 +1,25 @@
+<form
+  style="
+    --display: flex-col;
+    --items: start;
+    --gap: 4;
+    --w: 100%;
+    --max-w: 96;
+  "
+>
+  <div data-ui="field">
+    <fieldset data-ui="rating" aria-describedby="rating-field-hint">
+      <legend data-field-slot="label">Overall</legend>
+      <input type="radio" name="rating-field-example" value="1" aria-label="1 star" required />
+      <input type="radio" name="rating-field-example" value="2" aria-label="2 stars" required />
+      <input type="radio" name="rating-field-example" value="3" aria-label="3 stars" required />
+      <input type="radio" name="rating-field-example" value="4" aria-label="4 stars" required />
+      <input type="radio" name="rating-field-example" value="5" aria-label="5 stars" required />
+    </fieldset>
+    <div data-field-slot="description">
+      <span data-field-slot="hint" id="rating-field-hint">Your score is public.</span>
+      <span data-field-slot="error" role="alert">Choose a score.</span>
+    </div>
+  </div>
+  <button data-ui="button" data-button-variant="primary" type="submit">Send review</button>
+</form>

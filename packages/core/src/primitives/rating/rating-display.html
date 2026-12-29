@@ -1,0 +1,29 @@
+<div
+  style="
+    --display: flex-col;
+    --items: start;
+    --gap: 4;
+  "
+>
+  <div
+    style="
+      --display: flex;
+      --items: center;
+      --gap: 2;
+    "
+  >
+    <meter data-ui="rating" min="0" max="5" value="4.2" aria-hidden="true"></meter>
+    <span style="--font-size: var(--font-size-sm)">4.2 out of 5</span>
+  </div>
+  <meter
+    data-ui="rating"
+    min="0"
+    max="5"
+    value="3.5"
+    aria-label="Average rating"
+    aria-valuetext="3.5 out of 5"
+    style="--ui-rating-size: 4"
+  >
+    3.5 out of 5
+  </meter>
+</div>

@@ -1,0 +1,63 @@
+<ol reversed role="list" aria-label="Activity" data-ui="timeline">
+  <li>
+    <span data-timeline-slot="marker" data-timeline-variant="destructive" aria-hidden="true"></span>
+    <time data-timeline-slot="time" datetime="2026-11-10T14:32">Today, 2:32 PM</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">Deploy failed</h3>
+      <p data-font="sm" style="--text: var(--color-muted-foreground)">
+        The health check timed out in one region.
+      </p>
+    </div>
+  </li>
+  <li>
+    <span data-timeline-slot="marker" data-timeline-variant="success" aria-hidden="true"></span>
+    <time data-timeline-slot="time" datetime="2026-11-10T14:20">Today, 2:20 PM</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">Checks passed</h3>
+    </div>
+  </li>
+  <li>
+    <span data-timeline-slot="marker" aria-hidden="true"></span>
+    <time data-timeline-slot="time" datetime="2026-11-10T13:58">Today, 1:58 PM</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">Version 2.4 merged</h3>
+      <ui-accordion style="--ui-accordion-summary-justify: start"
+        ><details>
+          <summary data-font="sm" style="--gap: 1">
+            What changed
+            <svg
+              data-accordion-slot="marker"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 256 256"
+              aria-hidden="true"
+            >
+              <rect width="256" height="256" fill="none" />
+              <polyline
+                points="208 96 128 176 48 96"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+            </svg>
+          </summary>
+          <ul data-ui="list" data-font="sm">
+            <li>Search matches file contents, not only names.</li>
+            <li>Uploads resume after the connection drops.</li>
+          </ul>
+        </details></ui-accordion
+      >
+    </div>
+  </li>
+  <li>
+    <span data-timeline-slot="marker" aria-hidden="true"></span>
+    <time data-timeline-slot="time" datetime="2026-11-09T17:05">Yesterday, 5:05 PM</time>
+    <div data-timeline-slot="content">
+      <h3 data-font="md" style="--font-weight: strong">Review requested</h3>
+      <p data-font="sm" style="--text: var(--color-muted-foreground)">
+        Grace and Linus were asked to review.
+      </p>
+    </div>
+  </li>
+</ol>

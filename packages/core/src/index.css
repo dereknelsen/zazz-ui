@@ -44,6 +44,7 @@
 @import "./primitives/avatar/avatar.css";
 @import "./primitives/card/card.css";
 @import "./primitives/callout/callout.css";
+@import "./primitives/timeline/timeline.css";
 @import "./primitives/kbd/kbd.css";
 @import "./primitives/button/button.css";
 @import "./primitives/button-group/button-group.css";
@@ -76,6 +77,7 @@
 @import "./primitives/password-group/password-group.css";
 @import "./primitives/otp/otp.css";
 @import "./primitives/radio/radio.css";
+@import "./primitives/rating/rating.css";
 /* tabs.css follows its track, indicator, and label hooks when it is loaded */
 @import "./primitives/segmented-control/segmented-control.css";
 @import "./primitives/tabs/tabs.css";

@@ -21,7 +21,7 @@
  *             or leading, so the iOS 16px rule below reaches text controls only),
  *             toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through
  *             it), badge.css (border/ring),
- *             menu.css (option gap)
+ *             menu.css (option gap), rating.css (label text)
  *
  * Identities: data-ui="field" (label + control + description wrapper),
  * data-ui="field-group" (fieldset; data-ui="radio-group" shares its rules).

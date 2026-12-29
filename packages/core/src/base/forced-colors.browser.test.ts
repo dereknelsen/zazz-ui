@@ -22,6 +22,12 @@ const CONTROLS: [name: string, html: string, drawn: string, focused: string][] =
   ["checkbox", `<input type="checkbox" data-ui="checkbox" />`, "input", "input"],
   ["switch", `<input type="checkbox" role="switch" data-ui="switch" />`, "input", "input"],
   ["radio", `<input type="radio" data-ui="radio" />`, "input", "input"],
+  [
+    "rating",
+    `<fieldset data-ui="rating"><input type="radio" name="r" value="1" /></fieldset>`,
+    "input",
+    "input",
+  ],
   ["toggle", `<label data-ui="toggle"><input type="checkbox" />a</label>`, "label", "input"],
   [
     "input-group",
@@ -137,6 +143,54 @@ describe.runIf(server.browser === "chromium")("forced colors", () => {
     expect(style(on, "forced-color-adjust")).toBe("none");
     expect(style(on, "background-color")).toBe(system("Highlight"));
     expect(style(off, "forced-color-adjust")).toBe("auto");
+  });
+
+  it("a rating keeps its stars: a system outline, and a fill only up to the score", async () => {
+    const root = mount(
+      `<div><fieldset data-ui="rating">` +
+        `<input type="radio" name="r" value="1" checked /><input type="radio" name="r" value="2" />` +
+        `</fieldset><meter data-ui="rating" max="5" value="2.5"></meter></div>`,
+    );
+    const [on, off] = [...root.querySelectorAll("input")];
+    for (const star of [on, off]) {
+      expect(style(star, "forced-color-adjust")).toBe("none");
+      expect(style(star, "background-color", "::before")).toBe(system("CanvasText"));
+      expect(style(star, "background-color", "::after")).toBe(system("Highlight"));
+    }
+    // the solid star over the outlined one: shape as well as color
+    expect(style(on, "opacity", "::after")).toBe("1");
+    expect(style(off, "opacity", "::after")).toBe("0");
+    expect(style(on, "mask-image", "::after")).not.toBe(style(on, "mask-image", "::before"));
+
+    const meter = root.querySelector("meter")!;
+    expect(style(meter, "forced-color-adjust")).toBe("none");
+    expect(style(meter, "background-image")).toContain(system("Highlight"));
+    expect(style(meter, "background-image")).toContain(system("CanvasText"));
+
+    await tabTo(on);
+    expect(style(on, "outline-color")).toBe(system("CanvasText"));
+  });
+
+  it("a timeline keeps its dots and connectors, and marks the current item", () => {
+    const item = (li: string, marker: string) =>
+      `<li ${li}><span data-timeline-slot="marker">${marker}</span><div data-timeline-slot="content">a</div></li>`;
+    const markers = mount(
+      `<ol data-ui="timeline">${item("", "")}${item(`aria-current="step"`, "2")}${item("", "3")}</ol>`,
+    ).querySelectorAll("[data-timeline-slot=marker]");
+    const [dot, current, upcoming] = [...markers];
+    const canvas = system("Canvas");
+    // an empty marker has no box of its own: the mode would paint a transparent border
+    expect(style(dot!, "border-top-width")).toBe("0px");
+    expect(Number.parseFloat(style(dot!, "border-top-width", "::before"))).toBeGreaterThan(0);
+    expect(style(dot!, "border-top-color", "::before")).not.toBe(canvas);
+    for (const marker of [dot!, current!]) {
+      expect(style(marker, "border-inline-start-width", "::after")).toBe("2px");
+      expect(style(marker, "border-inline-start-color", "::after")).not.toBe(canvas);
+    }
+    expect(style(current!, "background-image")).toContain(system("Highlight"));
+    expect(style(current!, "background-color")).toBe(canvas);
+    expect(style(current!, "color")).toBe(system("HighlightText"));
+    expect(style(upcoming!, "forced-color-adjust")).toBe("auto");
   });
 
   it("the checked tab is marked, in the pill and its label", async () => {

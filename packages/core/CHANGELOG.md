@@ -1,5 +1,19 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
+## 0.17.4 (unreleased)
+
+### rating
+
+- New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
+- `<meter data-ui="rating" max="5" value="4.2">` shows a score, at any fraction. Safari before 27.3 draws unfilled stars solid instead of outlined.
+- `--ui-rating-fill-mask` and `--ui-rating-outline-mask` swap the star for another icon in both; `--ui-rating-size`, `--ui-rating-gap`, `--ui-rating-fill-color`, `--ui-rating-outline-color`, and `--ui-rating-clear-mask` set the rest.
+
+### timeline
+
+- New primitive. `<ol data-ui="timeline">` draws dated items on a line, with no script. Each `<li>` has a `marker`, an optional `time`, and a `content` slot. An empty marker is a dot; it also takes an icon, a number, or an avatar.
+- `aria-current="step"` marks the current item, and the items around it look complete or upcoming. `reversed` flips them, and `data-timeline-status` overrides one item.
+- `data-timeline-align="split"` and `"alternate"`, and `data-timeline-orientation="horizontal"`, apply from `sm` up. `data-timeline-variant` on a marker takes the four status colors.
+
 ## 0.17.3 (2026-12-29)
 
 ### base

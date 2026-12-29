@@ -1,0 +1,83 @@
+{
+  "name": "timeline",
+  "summary": "timeline.css: Timeline ([data-ui~=\"timeline\"] on an <ol>)",
+  "identities": [
+    "timeline"
+  ],
+  "tags": [],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-timeline-gap": "var(--space-md)",
+      "--ui-timeline-marker-gap": "var(--space-sm)"
+    },
+    "Box Model & Sizing": {
+      "--ui-timeline-item-min-w": "40",
+      "--ui-timeline-marker-dot-size": "2.5",
+      "--ui-timeline-marker-size": "6"
+    },
+    "Color & Backgrounds": {
+      "--ui-timeline-marker-bg": "var(--color-background)",
+      "--ui-timeline-marker-bg--current": "var(--color-background)",
+      "--ui-timeline-marker-complete-bg": "var(--color-primary)",
+      "--ui-timeline-marker-complete-text": "var(--color-primary-foreground)",
+      "--ui-timeline-marker-text": "var(--color-muted-foreground)",
+      "--ui-timeline-marker-text--current": "var(--color-primary)"
+    },
+    "Borders & Outlines": {
+      "--ui-timeline-connector-border": "2px solid var(--color-border)",
+      "--ui-timeline-connector-complete-border": "2px solid var(--color-primary)",
+      "--ui-timeline-marker-border-color": "var(--color-border)",
+      "--ui-timeline-marker-border-color--current": "var(--color-primary)"
+    }
+  },
+  "attributes": {
+    "data-timeline-align": [
+      "alternate",
+      "split"
+    ],
+    "data-timeline-orientation": [
+      "horizontal"
+    ],
+    "data-timeline-status": [
+      "complete",
+      "upcoming"
+    ],
+    "data-timeline-variant": [
+      "destructive",
+      "info",
+      "success",
+      "warning"
+    ]
+  },
+  "slots": {
+    "data-timeline-slot": [
+      "content",
+      "marker",
+      "time"
+    ]
+  },
+  "states": {},
+  "requires": [
+    "accordion",
+    "avatar",
+    "card",
+    "font",
+    "list",
+    "scroll-fade"
+  ],
+  "files": {
+    "css": [
+      "primitives/timeline/timeline.css"
+    ],
+    "js": [],
+    "base": [],
+    "examples": [
+      "primitives/timeline/timeline.html",
+      "primitives/timeline/timeline-activity.html",
+      "primitives/timeline/timeline-split.html",
+      "primitives/timeline/timeline-alternate.html",
+      "primitives/timeline/timeline-horizontal.html",
+      "primitives/timeline/timeline-avatars.html"
+    ]
+  }
+}

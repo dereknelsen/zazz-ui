@@ -43,7 +43,9 @@ State tokens (`data-<identity>-state="active open"`) are written by the kit's sc
 - **`data-ui="rich-text"`:** `aria-labelledby` on the content slot, since a `<label>` can't point at a `contenteditable`. Invalid is `aria-invalid="true"` there, which also shows the field's error text. It is styles only, so bring an editor.
 - **`<ui-codearea>`:** code to read (a `pre` and a `copy` button) or, with `data-codearea-variant="textarea"`, a `<textarea data-ui="textarea" spellcheck="false">` to write it in. The `idle` slot names the copy button, which works only in the tag form and over HTTPS. `data-codearea-theme` colors code only where the optional highlight font is loaded; use `off` around Shiki or Prism markup.
 - **`data-ui="list"`** with `data-list-marker="none"`: add `role="list"`, or Safari stops announcing a list.
+- **`data-ui="timeline"`:** `role="list"` on the `<ol>`, and `aria-hidden="true"` on every marker. Put `aria-current="step"` on the current `<li>` and leave the others alone; they take their look from it. The look isn't announced, so say the status in the text. An empty marker holds no whitespace. Use one font size for the titles.
 - **`<ui-combobox>`:** `required` goes on the visible input and follows the selection.
+- **`data-ui="rating"`:** a `<fieldset>` of radios to collect a score, a `<meter>` to show one. Every radio needs an `aria-label` ("3 stars"), and `required` goes on all of them. Don't combine `required` with a `data-rating-slot="clear"` radio: its empty value counts as a choice. Half stars are two radios each, starting at `0.5`, with `data-rating-step="0.5"`. On the meter, always write `max`, and print the score as text beside it with `aria-hidden="true"` on the meter, or give it an `aria-label` and an `aria-valuetext`.
 
 ### Previews in a page editor
 
