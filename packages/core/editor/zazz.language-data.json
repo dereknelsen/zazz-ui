@@ -156,6 +156,10 @@
       "primitive": "separator",
       "file": "primitives/separator/separator.css"
     },
+    "slider": {
+      "primitive": "slider",
+      "file": "primitives/slider/slider.css"
+    },
     "table": {
       "primitive": "table",
       "file": "primitives/table/table.css"
@@ -203,6 +207,7 @@
     "ui-password": "password-group",
     "ui-segmented-control": "segmented-control",
     "ui-multiselect": "select",
+    "ui-slider": "slider",
     "ui-tabs": "tabs",
     "ui-toaster": "toaster",
     "ui-toggle-group": "toggle-group",
@@ -1079,10 +1084,10 @@
       }
     },
     "primitives/slider/slider.css": {
-      "summary": "slider.css — Range input (input[type=\"range\"])",
+      "summary": "slider.css — Range input (input[type=\"range\"]), and two of them on one track (ui-slider | [data-ui~=\"slider\"])",
       "tags": {
         "layer": [
-          "variables, reset"
+          "variables, reset (the bare input), components (the two-handle wrapper)"
         ],
         "requires": [
           "_layers.css, _variables.css, fields.css (--ui-field-track-*)"
@@ -1093,7 +1098,9 @@
           "sign(): switches the ring inset once the thumb has a hit border",
           "corner-shape — the track and thumb follow the field shape. A concave shape at a full radius empties a circle, and CSS can't read the number in superellipse(), so each part keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility on the input still sets any shape on the track.",
           "the track fill: ::-moz-range-progress in Firefox. Chromium and Safari have no progress part, so a view timeline on the thumb (view-timeline + timeline-scope) animates --_slider-progress on the track, which paints the fill as a gradient. The timeline needs the input to be a scroll container, so there it clips its overflow and pads its inline ends to keep the thumb's ring in view, so a padding utility on the input moves the fill off the thumb there. @supports-gated: an engine without view timelines shows no fill. Nor does a right-to-left slider there: Chromium measures an inline view timeline from the left in RTL and Safari from the right, and CSS can't tell which it got.",
-          "@container style(--ui-slider-fill-side: end) — the fill runs from the thumb to the end; Firefox 151+ (style queries), older engines fill from the start."
+          "@container style(--ui-slider-fill-side: end) — the fill runs from the thumb to the end; Firefox 151+ (style queries), older engines fill from the start. A bare input only: two handles always fill between them.",
+          "slider.ts — ui-slider: stops the handles crossing, draws the fill between them, and takes the pointer for both. Without it both handles still drag and submit, on an unfilled track.",
+          "forced-colors — the wrapper opts out and uses system colors: the mode drops the shadows that draw a handle's border and ring"
         ],
         "tokens": [
           "--ui-slider-* (@layer variables, on :root so subtree hooks work); the thumb and track sizes floor at --spacing-control-min"

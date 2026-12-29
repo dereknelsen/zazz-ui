@@ -1,7 +1,8 @@
 /**
- * slider.css — Range input (input[type="range"])
+ * slider.css — Range input (input[type="range"]), and two of them on one track
+ *              (ui-slider | [data-ui~="slider"])
  *
- * @layer      variables, reset
+ * @layer      variables, reset (the bare input), components (the two-handle wrapper)
  * @requires   _layers.css, _variables.css, fields.css (--ui-field-track-*)
  * @uses       appearance: none — redraws track + thumb from theme tokens
  * @uses       --_touch-min (touch screens): the transparent input grows to the touch floor
@@ -28,12 +29,20 @@
  *             the left in RTL and Safari from the right, and CSS can't tell which it got.
  * @uses       @container style(--ui-slider-fill-side: end) — the fill runs from the thumb
  *             to the end; Firefox 151+ (style queries), older engines fill from the start.
+ *             A bare input only: two handles always fill between them.
+ * @uses       slider.ts — ui-slider: stops the handles crossing, draws the fill between them,
+ *             and takes the pointer for both. Without it both handles still drag and submit,
+ *             on an unfilled track.
+ * @uses       forced-colors — the wrapper opts out and uses system colors: the mode drops
+ *             the shadows that draw a handle's border and ring
  * @tokens     --ui-slider-* (@layer variables, on :root so subtree hooks work); the thumb
  *             and track sizes floor at --spacing-control-min
  *
  * Note: The thumb is centered on the track with a calc'd negative margin so retuning
  * either size keeps it aligned. The gradient fill runs left to right; a vertical writing
  * mode isn't handled.
+ *
+ * Slots: data-slider-slot="start | end", on the two inputs inside ui-slider.
  */
 
 @layer variables {
@@ -140,6 +149,19 @@
 
 /* 0 with the thumb at the start, 1 at the end; registered so the timeline can animate it */
 @property --_slider-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Where the two handles sit on a shared track, 0 to 1; slider.ts sets them on ui-slider */
+@property --_slider-start {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --_slider-end {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -412,5 +434,186 @@
   :where(input[type="range"]:disabled) {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+@layer ui.components {
+  /* ===========================================================================
+  TWO HANDLES: ui-slider around two range inputs
+  - The inputs lie on top of each other, each with its own track blanked; the wrapper
+    draws the one track, and the fill between the handles, on ::before.
+  =========================================================================== */
+
+  :where(ui-slider, [data-ui~="slider"]) {
+    /* the thumb's box, as on the input: the track pads its ends by half of it, so 0 and
+       100% of its content box are the two ends of a handle's travel */
+    --_slider-thumb-hit: max(0px, (var(--_touch-min) - var(--ui-slider-thumb-size)) / 2);
+    --_slider-thumb-box: calc(var(--ui-slider-thumb-size) + 2 * var(--_slider-thumb-hit));
+    /* the track's shape, floored as on the input (see the header) */
+    --_slider-track-shape-raw: var(--ui-slider-track-corner-shape);
+    --_slider-track-shape: var(
+      --_corner-shape-resolved,
+      if(
+        style(--_slider-track-shape-raw: round) or style(--_slider-track-shape-raw: squircle) or
+          style(--_slider-track-shape-raw: square) or
+          style(--_slider-track-shape-raw: superellipse(1)) or
+          style(--_slider-track-shape-raw: superellipse(1.3)) or
+          style(--_slider-track-shape-raw: superellipse(2)) or
+          style(--_slider-track-shape-raw: superellipse(infinity)): var(--_slider-track-shape-raw);
+          else: round
+      )
+    );
+
+    /* keeps the raised handle's z-index inside the slider */
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    inline-size: 100%;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])::before {
+    content: "";
+    grid-area: 1 / 1;
+    box-sizing: content-box;
+    block-size: var(--ui-slider-track-h);
+    padding-inline: calc(var(--_slider-thumb-box) / 2);
+    background:
+      linear-gradient(
+          to right,
+          transparent calc(var(--_slider-start) * 100%),
+          var(--ui-slider-fill-bg) 0 calc(var(--_slider-end) * 100%),
+          transparent 0
+        )
+        content-box no-repeat,
+      var(--ui-slider-track-bg);
+    border: var(--ui-slider-track-border-width) solid var(--ui-slider-track-border-color);
+    border-radius: var(--ui-slider-track-radius);
+    corner-shape: var(--_slider-track-shape, round);
+  }
+
+  :where(ui-slider, [data-ui~="slider"]):dir(rtl)::before {
+    background:
+      linear-gradient(
+          to left,
+          transparent calc(var(--_slider-start) * 100%),
+          var(--ui-slider-fill-bg) 0 calc(var(--_slider-end) * 100%),
+          transparent 0
+        )
+        content-box no-repeat,
+      var(--ui-slider-track-bg);
+  }
+
+  /* No view timeline here, so none of the clipping and padding it needs */
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"]) {
+    grid-area: 1 / 1;
+    overflow: visible;
+    padding-inline: 0;
+    margin: 0;
+    timeline-scope: none;
+    /* only the handles: the upper input would cover the lower one's */
+    pointer-events: none;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-webkit-slider-runnable-track {
+    animation: none;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-moz-range-track {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-moz-range-progress {
+    background: transparent;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-moz-range-thumb {
+    pointer-events: auto;
+  }
+
+  /* With the script, the wrapper takes every press and picks the handle, so the handles
+     give theirs up. Vertical touches still scroll the page. */
+  :where(ui-slider, [data-ui~="slider"])[data-slider-state~="ready"] {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])[data-slider-state~="ready"]
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-webkit-slider-thumb {
+    pointer-events: none;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])[data-slider-state~="ready"]
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"])::-moz-range-thumb {
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    :where(ui-slider, [data-ui~="slider"]):hover
+      :is([data-slider-slot~="start"], [data-slider-slot~="end"]):enabled {
+      --_slider-thumb-border-color: var(--ui-slider-thumb-border-color--hover);
+    }
+  }
+
+  /* The handle in use paints over the other */
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"]):is(
+      :focus-visible,
+      [data-slider-state~="active"]
+    ) {
+    z-index: 1;
+  }
+
+  :where(ui-slider, [data-ui~="slider"])
+    :is([data-slider-slot~="start"], [data-slider-slot~="end"]):enabled:is(
+      :active,
+      [data-slider-state~="active"]
+    ) {
+    --_slider-thumb-border-color: var(--ui-slider-thumb-border-color--active);
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: var(--ring-width);
+  }
+
+  :where(ui-slider, [data-ui~="slider"]):has([data-slider-state~="active"]) {
+    cursor: grabbing;
+  }
+
+  /* Nothing left to move: the track dims with its handles */
+  :where(ui-slider, [data-ui~="slider"]):has(:disabled):not(:has(:enabled)) {
+    cursor: not-allowed;
+
+    &::before {
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(ui-slider, [data-ui~="slider"]) {
+      --ui-slider-track-bg: GrayText;
+      --ui-slider-fill-bg: Highlight;
+      --ui-slider-thumb-bg: Canvas;
+      --ui-slider-thumb-border-color: CanvasText;
+      --ui-slider-thumb-border-color--hover: Highlight;
+      --ui-slider-thumb-border-color--active: Highlight;
+      --ui-slider-ring-color: CanvasText;
+      --ring-opacity: 100%;
+      --ring-offset-shadow-color: Canvas;
+
+      forced-color-adjust: none;
+    }
   }
 }

@@ -545,12 +545,17 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     data: "primitives/separator/separator.json",
   },
   slider: {
+    tags: ["ui-slider"],
     css: ["primitives/slider/slider.css"],
-    js: [],
+    js: ["primitives/slider/slider.js"],
     base: [],
     primitives: ["fields"],
     bare: [],
-    examples: ["primitives/slider/slider.html", "primitives/slider/slider-field.html"],
+    examples: [
+      "primitives/slider/slider.html",
+      "primitives/slider/slider-field.html",
+      "primitives/slider/slider-range.html",
+    ],
     data: "primitives/slider/slider.json",
   },
   switch: {
@@ -943,6 +948,7 @@ export type ExampleScript =
   | "multiselect"
   | "otp"
   | "password"
+  | "slider"
   | "tabs"
   | "toaster";
 
@@ -993,6 +999,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   multiselect: ["primitives/select/multiselect.js"],
   otp: ["primitives/otp/otp.js"],
   password: ["primitives/password-group/password-group.js"],
+  slider: ["primitives/slider/slider.js"],
   tabs: ["behaviors/list-navigation.js", "primitives/tabs/tabs.js"],
   toaster: ["behaviors/gesture.js", "primitives/toaster/toaster.js"],
 };

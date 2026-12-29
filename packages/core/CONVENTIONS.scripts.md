@@ -31,6 +31,7 @@ Component scripts are co-located with their CSS and example HTML in `src/primiti
 - `lightbox/lightbox.ts`
 - `menu/menu.ts`
 - `password-group/password-group.ts`
+- `slider/slider.ts`
 - `tabs/tabs.ts`
 - `toaster/toaster.ts`
 
@@ -109,6 +110,7 @@ Attach a named export object or class to `window` for the documented public API,
 | `ui/checkbox/checkbox.ts`             | _(none)_            | `initCheckboxes`, `deriveTriState` (module exports only); signal-derived select-all groups                                                                                                                      |
 | `ui/lightbox/lightbox.ts`             | _(none)_            | `<ui-lightbox>` element class (module export only)                                                                                                                                                              |
 | `ui/password-group/password-group.ts` | _(none)_            | `<ui-password>` element class (module export only)                                                                                                                                                              |
+| `ui/slider/slider.ts`                 | _(none)_            | `<ui-slider>` element class + `pickHandle` (module exports only)                                                                                                                                                |
 | `ui/tabs/tabs.ts`                     | _(none)_            | `<ui-tabs>` element class (module export only)                                                                                                                                                                  |
 | `ui/toaster/toaster.ts`               | `window.Toaster`    | Imperative toast API + `<ui-toaster>` element class                                                                                                                                                             |
 | `base/navigation.ts`                  | _(none)_            | Side effect: opt-in body swap (`data-navigation="swap"`); exports `swapBody` for tests                                                                                                                          |
@@ -200,6 +202,7 @@ Scripts declare dependencies with ES imports so the module graph resolves order:
 | `behaviors/command-score.ts`          | none                                                                                                    | Fuzzy ranking                                                                                                       |
 | `behaviors/hotkeys.ts`                | none                                                                                                    | Hotkey parsing and binding                                                                                          |
 | `behaviors/typeahead.ts`              | `behaviors/command-score.ts`, `behaviors/list-navigation.ts`, `base/zazz-element.ts`, `base/signals.ts` | Base class for autocomplete, combobox, and command                                                                  |
+| `ui/slider/slider.ts`                 | `base/zazz-element.ts`                                                                                  | `<ui-slider>`; pointer, clamp, and fill for two range inputs                                                        |
 | `ui/tabs/tabs.ts`                     | `base/zazz-element.ts`, `behaviors/list-navigation.ts`                                                  | `<ui-tabs>`                                                                                                         |
 | `ui/menu/menu.ts`                     | `base/zazz-element.ts`, `behaviors/list-navigation.ts`                                                  | `<ui-menu>`                                                                                                         |
 | `ui/toaster/toaster.ts`               | `base/signals.ts`, `base/zazz-element.ts`, `behaviors/gesture.ts`                                       | `<ui-toaster>` + `window.Toaster` toast API; swipe-to-dismiss                                                       |

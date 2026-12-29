@@ -10377,11 +10377,13 @@
   "Zazz: segmented-control-icons": {
     "prefix": "zazz-segmented-control-icons",
     "body": [
-      "<div style=\"",
+      "<div",
+      "  style=\"",
       "    --display: flex-col;",
       "    --items: start;",
       "    --gap: 4;",
-      "  \">",
+      "  \"",
+      ">",
       "  <ui-segmented-control role=\"radiogroup\" aria-label=\"Layout\">",
       "    <span data-segmented-control-slot=\"indicator\" aria-hidden=\"true\"></span>",
       "    <label data-segmented-control-slot=\"label\">",
@@ -10909,7 +10911,7 @@
       "  style=\"--max-w: 96\"",
       "/>"
     ],
-    "description": "slider.css — Range input (input[type=\"range\"])"
+    "description": "slider.css — Range input (input[type=\"range\"]), and two of them on one track (ui-slider | [data-ui~=\"slider\"])"
   },
   "Zazz: slider-field": {
     "prefix": "zazz-slider-field",
@@ -10919,7 +10921,7 @@
       "  <output data-field-slot=\"value\" id=\"${1:slider-field-example-value}\" for=\"$2\"",
       "    >50%</output",
       "  >",
-      "  <input type=\"range\" id=\"${2:slider-field-example}\" name=\"volume\" min=\"0\" max=\"100\" value=\"50\" />",
+      "  <input type=\"range\" id=\"${2:slider-field-example}\" name=\"output-volume\" min=\"0\" max=\"100\" value=\"50\" />",
       "</div>",
       "",
       "<script type=\"module\">",
@@ -10931,7 +10933,52 @@
       "  \\});",
       "</script>"
     ],
-    "description": "slider.css — Range input (input[type=\"range\"])"
+    "description": "slider.css — Range input (input[type=\"range\"]), and two of them on one track (ui-slider | [data-ui~=\"slider\"])"
+  },
+  "Zazz: slider-range": {
+    "prefix": "zazz-slider-range",
+    "body": [
+      "<div data-ui=\"field\" style=\"--max-w: 96\">",
+      "  <span data-field-slot=\"label\" id=\"${1:slider-price-label}\">Price</span>",
+      "  <output data-field-slot=\"value\" id=\"${2:slider-price-value}\" for=\"$4 $5\"",
+      "    >\\$150 – \\$600</output",
+      "  >",
+      "  <ui-slider id=\"${3:slider-price}\" role=\"group\" aria-labelledby=\"$1\">",
+      "    <input",
+      "      type=\"range\"",
+      "      data-slider-slot=\"start\"",
+      "      id=\"${4:slider-price-min}\"",
+      "      name=\"price-min\"",
+      "      min=\"0\"",
+      "      max=\"1000\"",
+      "      step=\"10\"",
+      "      value=\"150\"",
+      "      aria-label=\"Lowest price\"",
+      "    />",
+      "    <input",
+      "      type=\"range\"",
+      "      data-slider-slot=\"end\"",
+      "      id=\"${5:slider-price-max}\"",
+      "      name=\"price-max\"",
+      "      min=\"0\"",
+      "      max=\"1000\"",
+      "      step=\"10\"",
+      "      value=\"600\"",
+      "      aria-label=\"Highest price\"",
+      "    />",
+      "  </ui-slider>",
+      "</div>",
+      "",
+      "<script type=\"module\">",
+      "  const slider = document.getElementById(\"slider-price\");",
+      "  const output = document.getElementById(\"slider-price-value\");",
+      "  const [min, max] = slider.querySelectorAll(\"input\");",
+      "  slider.addEventListener(\"input\", () => {",
+      "    output.value = `\\$\\${min.value\\} – \\$\\${max.value\\}`;",
+      "  \\});",
+      "</script>"
+    ],
+    "description": "slider.css — Range input (input[type=\"range\"]), and two of them on one track (ui-slider | [data-ui~=\"slider\"])"
   },
   "Zazz: switch": {
     "prefix": "zazz-switch",
