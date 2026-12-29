@@ -10,7 +10,13 @@
   "hooks": {
     "Layout & Positioning": {
       "--ui-carousel-gap": "0px",
-      "--ui-carousel-slide-basis": "calc(100% - var(--ui-carousel-gap))"
+      "--ui-carousel-slide-basis": "initial",
+      "--ui-carousel-slides": "initial",
+      "--ui-carousel-slides--2xl": "initial",
+      "--ui-carousel-slides--lg": "initial",
+      "--ui-carousel-slides--md": "initial",
+      "--ui-carousel-slides--sm": "initial",
+      "--ui-carousel-slides--xl": "initial"
     },
     "Box Model & Sizing": {
       "--ui-carousel-slide-min-w": "0"

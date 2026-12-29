@@ -5,16 +5,58 @@
  * @requires   _layers.css, _variables.css
  * @uses       data-carousel attributes — the viewport is a native scroll-snap container; base/carousel.js adds mouse drag, loop, controls, and state
  * @uses       data-carousel-state on the viewport — free | gliding | settling | jumping | dragging, written by base/carousel-scroll.js
- * @uses       container-type on viewport — basis-* / @sm:basis-* utils query [data-carousel-slot~="viewport"] width
+ * @uses       @container (width >= 40rem …) on the slide — the --ui-carousel-slides--sm … --2xl
+ *             tiers. No part of the carousel is a container, so they follow the nearest one
+ *             around it (the page, a layout band), like the slide's own --basis--md
+ * @uses       round() — a fractional --ui-carousel-slides counts every gap in view
  * @tokens     --ui-carousel-* (@layer variables)
  * @consumedby lightbox.css
+ *
+ * Slides in view: --ui-carousel-slides on the root is how many slides fit at once, with the
+ * gap taken out, and --sm, --md, --lg, --xl, and --2xl change it from that width up. A tier
+ * left out keeps the next lower one, and a fraction (1.2) shows part of the next slide.
+ * It is unset by default, and it follows a gap set by --gap on the container or by
+ * --ui-carousel-gap. --ui-carousel-slide-basis wins over it, and a slide's own --basis over
+ * both. A thumb strip's slides keep their own size.
  */
+
+/* The gap between slides, resolved on the container and inherited by its slides. Every
+   container sets its own, so it never carries into a nested carousel. */
+@property --_carousel-gap {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --_carousel-slides {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_carousel-slides-basis {
+  syntax: "*";
+  inherits: false;
+}
+
+/* The basis of a slide with nothing set, inherited from :root */
+@property --_carousel-rest-basis {
+  syntax: "*";
+  inherits: true;
+}
 
 @layer variables {
   :root {
     /* the gap between slides; a --gap utility on the container wins (dual-mode) */
     --ui-carousel-gap: 0px;
-    --ui-carousel-slide-basis: calc(100% - var(--ui-carousel-gap));
+    /* how many slides are in view, gap included; unset, a slide fills the viewport */
+    --ui-carousel-slides: initial;
+    --ui-carousel-slides--sm: initial;
+    --ui-carousel-slides--md: initial;
+    --ui-carousel-slides--lg: initial;
+    --ui-carousel-slides--xl: initial;
+    --ui-carousel-slides--2xl: initial;
+    /* an explicit basis, which wins over the count; unset, 100% less the :root gap */
+    --ui-carousel-slide-basis: initial;
     --ui-carousel-slide-min-w: 0;
     --ui-carousel-cursor--grabbing: grabbing;
     /* where slides rest (data-carousel-align sets it), and the rubber band's
@@ -26,6 +68,11 @@
 }
 
 @layer ui.components {
+  /* On :root, not the slide: a gap hook set on one carousel must not shrink its slides */
+  :where(:root) {
+    --_carousel-rest-basis: calc(100% - var(--ui-carousel-gap));
+  }
+
   /* custom elements are inline by default */
   ui-carousel {
     display: block;
@@ -108,6 +155,11 @@
     --_gap-len: var(--_gap-resolved, var(--ui-carousel-gap));
     --_gap-num: var(--_gap-resolved, var(--ui-carousel-gap));
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+    /* the gap on the scroll axis, for the slides' basis */
+    --_gap-x-len: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
+    --_gap-x-num: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
+    --_carousel-gap: calc(var(--_gap-x-len) + var(--_gap-x-num) * var(--spacing));
+    column-gap: var(--_carousel-gap);
     /* the rubber band past an end, springing back on release */
     transition: translate var(--ui-carousel-settle-duration) var(--ui-carousel-settle-ease);
   }
@@ -126,12 +178,76 @@
     ) {
     flex-direction: column;
     block-size: 100%;
+    --_gap-y-len: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
+    --_gap-y-num: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
+    --_carousel-gap: calc(var(--_gap-y-len) + var(--_gap-y-num) * var(--spacing));
+    row-gap: var(--_carousel-gap);
   }
 
   :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="slide"] {
-    flex: 0 0 var(--ui-carousel-slide-basis);
+    --_carousel-slides: var(--ui-carousel-slides);
+    /* n slides and the gaps between them fill the viewport; a slide in part has its gap too.
+       Invalid while the count is unset, so the basis below falls through */
+    --_carousel-slides-basis: calc(
+      (100% - (round(up, var(--_carousel-slides), 1) - 1) * var(--_carousel-gap)) /
+        var(--_carousel-slides)
+    );
+    flex: 0 0
+      var(--ui-carousel-slide-basis, var(--_carousel-slides-basis, var(--_carousel-rest-basis)));
     min-inline-size: var(--ui-carousel-slide-min-w);
     scroll-snap-align: var(--ui-carousel-snap-align);
+  }
+
+  /* the count's tiers, at the utilities' thresholds; a tier left out keeps the next lower one */
+  @container (width >= 40rem) {
+    :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="slide"] {
+      --_carousel-slides: var(--ui-carousel-slides--sm, var(--ui-carousel-slides));
+    }
+  }
+
+  @container (width >= 48rem) {
+    :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="slide"] {
+      --_carousel-slides: var(
+        --ui-carousel-slides--md,
+        var(--ui-carousel-slides--sm, var(--ui-carousel-slides))
+      );
+    }
+  }
+
+  @container (width >= 64rem) {
+    :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="slide"] {
+      --_carousel-slides: var(
+        --ui-carousel-slides--lg,
+        var(--ui-carousel-slides--md, var(--ui-carousel-slides--sm, var(--ui-carousel-slides)))
+      );
+    }
+  }
+
+  @container (width >= 80rem) {
+    :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="slide"] {
+      --_carousel-slides: var(
+        --ui-carousel-slides--xl,
+        var(
+          --ui-carousel-slides--lg,
+          var(--ui-carousel-slides--md, var(--ui-carousel-slides--sm, var(--ui-carousel-slides)))
+        )
+      );
+    }
+  }
+
+  @container (width >= 96rem) {
+    :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="slide"] {
+      --_carousel-slides: var(
+        --ui-carousel-slides--2xl,
+        var(
+          --ui-carousel-slides--xl,
+          var(
+            --ui-carousel-slides--lg,
+            var(--ui-carousel-slides--md, var(--ui-carousel-slides--sm, var(--ui-carousel-slides)))
+          )
+        )
+      );
+    }
   }
 
   :where(ui-carousel, [data-ui~="carousel"])

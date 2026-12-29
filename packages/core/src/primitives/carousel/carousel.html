@@ -1,4 +1,11 @@
-<ui-carousel>
+<ui-carousel
+  style="
+    --ui-carousel-slides: 1;
+    --ui-carousel-slides--sm: 2;
+    --ui-carousel-slides--md: 3;
+    --ui-carousel-slides--lg: 4;
+  "
+>
   <div
     style="
       --display: flex;
@@ -22,7 +29,7 @@
     <div
       style="
         --display: flex;
-        --display--md: none;
+        --display--lg: none;
         --gap: 2;
       "
     >
@@ -32,6 +39,7 @@
         data-button-size="icon"
         data-button-variant="muted"
         data-carousel-slot="prev"
+        aria-label="Previous slide"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -56,6 +64,7 @@
         data-button-size="icon"
         data-button-variant="muted"
         data-carousel-slot="next"
+        aria-label="Next slide"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -77,572 +86,524 @@
     </div>
   </div>
 
-  <div data-carousel-slot="viewport" style="--overflow: visible">
-    <div data-carousel-slot="container" style="--ml: -6">
-      <a
-        data-carousel-slot="slide"
-        href="#"
-        style="
-          --basis: 100%;
-          --basis--sm: 50%;
-          --basis--md: 33.333%;
-          --basis--lg: 25%;
-          --cursor: pointer;
-        "
-      >
-        <div style="--pl: 6">
-          <div
+  <div data-carousel-slot="viewport">
+    <div data-carousel-slot="container" style="--gap: 6">
+      <a data-carousel-slot="slide" href="#">
+        <div
+          style="
+            --display: grid;
+            --gap: 4;
+            --text: var(--color-card-foreground);
+            --bg: var(--color-card);
+            --border: 1;
+            --radius: 2.5;
+            --overflow: clip;
+          "
+        >
+          <figure
             style="
-              --display: grid;
-              --gap: 4;
-              --text: var(--color-card-foreground);
-              --bg: var(--color-card);
-              --border: 1;
-              --radius: 2.5;
+              --aspect: 3 / 2;
+              --radius-t: 2.5;
               --overflow: clip;
             "
           >
-            <figure
+            <img
+              width="300"
+              height="200"
+              loading="lazy"
+              src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&h=200&q=60"
+              alt="Zebras grazing at dawn on the savanna"
               style="
-                --aspect: 3 / 2;
-                --radius-t: 2.5;
-                --overflow: clip;
+                --size: 100%;
+                --opacity: 1;
+                --opacity--hover: 0.75;
+                --scale: 1;
+                --scale--hover: 1.02;
+                --transition: var(--default-transition);
+                --object-fit: cover;
               "
-            >
-              <img
-                width="300"
-                height="200"
-                loading="lazy"
-                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&h=200&q=60"
-                alt="Zebras grazing at dawn on the savanna"
-                style="
-                  --size: 100%;
-                  --opacity: 1;
-                  --opacity--hover: 0.75;
-                  --scale: 1;
-                  --scale--hover: 1.02;
-                  --transition: var(--default-transition);
-                  --object-fit: cover;
-                "
-              />
-            </figure>
-            <div
+            />
+          </figure>
+          <div
+            style="
+              --display: grid;
+              --px: 4;
+              --pb: 4;
+              --gap: 4;
+            "
+          >
+            <header
               style="
                 --display: grid;
-                --px: 4;
-                --pb: 4;
-                --gap: 4;
+                --gap: 2;
               "
             >
-              <header
+              <div
+                style="
+                  --display: flex;
+                  --items: center;
+                  --gap: 2;
+                "
+              >
+                <span data-ui="badge" data-badge-variant="muted">Field notes</span>
+              </div>
+              <hgroup
                 style="
                   --display: grid;
                   --gap: 2;
                 "
               >
-                <div
+                <h3
                   style="
-                    --display: flex;
-                    --items: center;
-                    --gap: 2;
+                    --font-size: var(--font-size-lg);
+                    --font-family: var(--font-family-heading);
+                    --leading: var(--leading-lg);
+                    --tracking: var(--tracking-lg);
+                    --line-clamp: 1;
                   "
                 >
-                  <span data-ui="badge" data-badge-variant="muted">Field notes</span>
-                </div>
-                <hgroup
+                  How quickly zebras jump
+                </h3>
+                <p
                   style="
-                    --display: grid;
-                    --gap: 2;
+                    --font-size: var(--font-size-sm);
+                    --leading: var(--leading-sm);
+                    --tracking: var(--tracking-sm);
+                    --line-clamp: 2;
+                    --text: var(--color-muted-foreground);
                   "
                 >
-                  <h3
-                    style="
-                      --font-size: var(--font-size-lg);
-                      --font-family: var(--font-family-heading);
-                      --leading: var(--leading-lg);
-                      --tracking: var(--tracking-lg);
-                      --line-clamp: 1;
-                    "
-                  >
-                    How quickly zebras jump
-                  </h3>
-                  <p
-                    style="
-                      --font-size: var(--font-size-sm);
-                      --leading: var(--leading-sm);
-                      --tracking: var(--tracking-sm);
-                      --line-clamp: 2;
-                      --text: var(--color-muted-foreground);
-                    "
-                  >
-                    Striped coats and sudden bursts of speed help herds evade predators when the
-                    grasslands go quiet at dusk.
-                  </p>
-                </hgroup>
-              </header>
-              <footer
-                style="
-                  --display: grid;
-                  --justify: end;
-                  --pt: 4;
-                  --pb: 2;
-                  --gap: 4;
-                  --border-t: 1;
-                "
-              >
-                <div data-ui="button" data-button-variant="link">
-                  Read article
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-                    <rect width="256" height="256" fill="none" />
-                    <line
-                      x1="40"
-                      y1="128"
-                      x2="216"
-                      y2="128"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                    <polyline
-                      points="144 56 216 128 144 200"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                  </svg>
-                </div>
-              </footer>
-            </div>
+                  Striped coats and sudden bursts of speed help herds evade predators when the
+                  grasslands go quiet at dusk.
+                </p>
+              </hgroup>
+            </header>
+            <footer
+              style="
+                --display: grid;
+                --justify: end;
+                --pt: 4;
+                --pb: 2;
+                --gap: 4;
+                --border-t: 1;
+              "
+            >
+              <div data-ui="button" data-button-variant="link">
+                Read article
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                  <rect width="256" height="256" fill="none" />
+                  <line
+                    x1="40"
+                    y1="128"
+                    x2="216"
+                    y2="128"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="144 56 216 128 144 200"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                </svg>
+              </div>
+            </footer>
           </div>
         </div>
       </a>
 
-      <a
-        data-carousel-slot="slide"
-        href="#"
-        style="
-          --basis: 100%;
-          --basis--sm: 50%;
-          --basis--md: 33.333%;
-          --basis--lg: 25%;
-          --cursor: pointer;
-        "
-      >
-        <div style="--pl: 6">
-          <div
+      <a data-carousel-slot="slide" href="#">
+        <div
+          style="
+            --display: grid;
+            --gap: 4;
+            --text: var(--color-card-foreground);
+            --bg: var(--color-card);
+            --border: 1;
+            --radius: 2.5;
+            --overflow: clip;
+          "
+        >
+          <figure
             style="
-              --display: grid;
-              --gap: 4;
-              --text: var(--color-card-foreground);
-              --bg: var(--color-card);
-              --border: 1;
-              --radius: 2.5;
+              --aspect: 3 / 2;
+              --radius-t: 2.5;
               --overflow: clip;
             "
           >
-            <figure
+            <img
+              width="300"
+              height="200"
+              loading="lazy"
+              src="https://images.unsplash.com/photo-1564760055775-d63b17a55c44?auto=format&fit=crop&w=300&h=200&q=60"
+              alt="A lion resting in tall golden grass"
               style="
-                --aspect: 3 / 2;
-                --radius-t: 2.5;
-                --overflow: clip;
+                --size: 100%;
+                --opacity: 1;
+                --opacity--hover: 0.75;
+                --scale: 1;
+                --scale--hover: 1.02;
+                --transition: var(--default-transition);
+                --object-fit: cover;
               "
-            >
-              <img
-                width="300"
-                height="200"
-                loading="lazy"
-                src="https://images.unsplash.com/photo-1564760055775-d63b17a55c44?auto=format&fit=crop&w=300&h=200&q=60"
-                alt="A lion resting in tall golden grass"
-                style="
-                  --size: 100%;
-                  --opacity: 1;
-                  --opacity--hover: 0.75;
-                  --scale: 1;
-                  --scale--hover: 1.02;
-                  --transition: var(--default-transition);
-                  --object-fit: cover;
-                "
-              />
-            </figure>
-            <div
+            />
+          </figure>
+          <div
+            style="
+              --display: grid;
+              --px: 4;
+              --pb: 4;
+              --gap: 4;
+            "
+          >
+            <header
               style="
                 --display: grid;
-                --px: 4;
-                --pb: 4;
-                --gap: 4;
+                --gap: 2;
               "
             >
-              <header
+              <div
+                style="
+                  --display: flex;
+                  --items: center;
+                  --gap: 2;
+                "
+              >
+                <span data-ui="badge" data-badge-variant="muted">Wildlife</span>
+              </div>
+              <hgroup
                 style="
                   --display: grid;
                   --gap: 2;
                 "
               >
-                <div
+                <h3
                   style="
-                    --display: flex;
-                    --items: center;
-                    --gap: 2;
+                    --font-size: var(--font-size-lg);
+                    --font-family: var(--font-family-heading);
+                    --leading: var(--leading-lg);
+                    --tracking: var(--tracking-lg);
+                    --line-clamp: 1;
                   "
                 >
-                  <span data-ui="badge" data-badge-variant="muted">Wildlife</span>
-                </div>
-                <hgroup
+                  Lions at golden hour
+                </h3>
+                <p
                   style="
-                    --display: grid;
-                    --gap: 2;
+                    --font-size: var(--font-size-sm);
+                    --leading: var(--leading-sm);
+                    --tracking: var(--tracking-sm);
+                    --line-clamp: 2;
+                    --text: var(--color-muted-foreground);
                   "
                 >
-                  <h3
-                    style="
-                      --font-size: var(--font-size-lg);
-                      --font-family: var(--font-family-heading);
-                      --leading: var(--leading-lg);
-                      --tracking: var(--tracking-lg);
-                      --line-clamp: 1;
-                    "
-                  >
-                    Lions at golden hour
-                  </h3>
-                  <p
-                    style="
-                      --font-size: var(--font-size-sm);
-                      --leading: var(--leading-sm);
-                      --tracking: var(--tracking-sm);
-                      --line-clamp: 2;
-                      --text: var(--color-muted-foreground);
-                    "
-                  >
-                    Warm light and long shadows make dawn patrols the best time to photograph big
-                    cats on the open plain.
-                  </p>
-                </hgroup>
-              </header>
-              <footer
-                style="
-                  --display: grid;
-                  --justify: end;
-                  --pt: 4;
-                  --pb: 2;
-                  --gap: 4;
-                  --border-t: 1;
-                "
-              >
-                <div data-ui="button" data-button-variant="link">
-                  View gallery
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-                    <rect width="256" height="256" fill="none" />
-                    <line
-                      x1="40"
-                      y1="128"
-                      x2="216"
-                      y2="128"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                    <polyline
-                      points="144 56 216 128 144 200"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                  </svg>
-                </div>
-              </footer>
-            </div>
+                  Warm light and long shadows make dawn patrols the best time to photograph big cats
+                  on the open plain.
+                </p>
+              </hgroup>
+            </header>
+            <footer
+              style="
+                --display: grid;
+                --justify: end;
+                --pt: 4;
+                --pb: 2;
+                --gap: 4;
+                --border-t: 1;
+              "
+            >
+              <div data-ui="button" data-button-variant="link">
+                View gallery
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                  <rect width="256" height="256" fill="none" />
+                  <line
+                    x1="40"
+                    y1="128"
+                    x2="216"
+                    y2="128"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="144 56 216 128 144 200"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                </svg>
+              </div>
+            </footer>
           </div>
         </div>
       </a>
 
-      <a
-        data-carousel-slot="slide"
-        href="#"
-        style="
-          --basis: 100%;
-          --basis--sm: 50%;
-          --basis--md: 33.333%;
-          --basis--lg: 25%;
-          --cursor: pointer;
-        "
-      >
-        <div style="--pl: 6">
-          <div
+      <a data-carousel-slot="slide" href="#">
+        <div
+          style="
+            --display: grid;
+            --gap: 4;
+            --text: var(--color-card-foreground);
+            --bg: var(--color-card);
+            --border: 1;
+            --radius: 2.5;
+            --overflow: clip;
+          "
+        >
+          <figure
             style="
-              --display: grid;
-              --gap: 4;
-              --text: var(--color-card-foreground);
-              --bg: var(--color-card);
-              --border: 1;
-              --radius: 2.5;
+              --aspect: 3 / 2;
+              --radius-t: 2.5;
               --overflow: clip;
             "
           >
-            <figure
+            <img
+              width="300"
+              height="200"
+              loading="lazy"
+              src="https://images.unsplash.com/photo-1511735111819-9a3f7709049c?auto=format&fit=crop&w=300&h=200&q=60"
+              alt="Elephants crossing a dusty riverbed"
               style="
-                --aspect: 3 / 2;
-                --radius-t: 2.5;
-                --overflow: clip;
+                --size: 100%;
+                --opacity: 1;
+                --opacity--hover: 0.75;
+                --scale: 1;
+                --scale--hover: 1.02;
+                --transition: var(--default-transition);
+                --object-fit: cover;
               "
-            >
-              <img
-                width="300"
-                height="200"
-                loading="lazy"
-                src="https://images.unsplash.com/photo-1511735111819-9a3f7709049c?auto=format&fit=crop&w=300&h=200&q=60"
-                alt="Elephants crossing a dusty riverbed"
-                style="
-                  --size: 100%;
-                  --opacity: 1;
-                  --opacity--hover: 0.75;
-                  --scale: 1;
-                  --scale--hover: 1.02;
-                  --transition: var(--default-transition);
-                  --object-fit: cover;
-                "
-              />
-            </figure>
-            <div
+            />
+          </figure>
+          <div
+            style="
+              --display: grid;
+              --px: 4;
+              --pb: 4;
+              --gap: 4;
+            "
+          >
+            <header
               style="
                 --display: grid;
-                --px: 4;
-                --pb: 4;
-                --gap: 4;
+                --gap: 2;
               "
             >
-              <header
+              <div
+                style="
+                  --display: flex;
+                  --items: center;
+                  --gap: 2;
+                "
+              >
+                <span data-ui="badge" data-badge-variant="muted">Research</span>
+              </div>
+              <hgroup
                 style="
                   --display: grid;
                   --gap: 2;
                 "
               >
-                <div
+                <h3
                   style="
-                    --display: flex;
-                    --items: center;
-                    --gap: 2;
+                    --font-size: var(--font-size-lg);
+                    --font-family: var(--font-family-heading);
+                    --leading: var(--leading-lg);
+                    --tracking: var(--tracking-lg);
+                    --line-clamp: 1;
                   "
                 >
-                  <span data-ui="badge" data-badge-variant="muted">Research</span>
-                </div>
-                <hgroup
+                  Migration patterns decoded
+                </h3>
+                <p
                   style="
-                    --display: grid;
-                    --gap: 2;
+                    --font-size: var(--font-size-sm);
+                    --leading: var(--leading-sm);
+                    --tracking: var(--tracking-sm);
+                    --line-clamp: 2;
+                    --text: var(--color-muted-foreground);
                   "
                 >
-                  <h3
-                    style="
-                      --font-size: var(--font-size-lg);
-                      --font-family: var(--font-family-heading);
-                      --leading: var(--leading-lg);
-                      --tracking: var(--tracking-lg);
-                      --line-clamp: 1;
-                    "
-                  >
-                    Migration patterns decoded
-                  </h3>
-                  <p
-                    style="
-                      --font-size: var(--font-size-sm);
-                      --leading: var(--leading-sm);
-                      --tracking: var(--tracking-sm);
-                      --line-clamp: 2;
-                      --text: var(--color-muted-foreground);
-                    "
-                  >
-                    Satellite collars reveal ancient routes herds still follow each dry season
-                    across the floodplain.
-                  </p>
-                </hgroup>
-              </header>
-              <footer
-                style="
-                  --display: grid;
-                  --justify: end;
-                  --pt: 4;
-                  --pb: 2;
-                  --gap: 4;
-                  --border-t: 1;
-                "
-              >
-                <div data-ui="button" data-button-variant="link">
-                  See the data
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-                    <rect width="256" height="256" fill="none" />
-                    <line
-                      x1="40"
-                      y1="128"
-                      x2="216"
-                      y2="128"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                    <polyline
-                      points="144 56 216 128 144 200"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                  </svg>
-                </div>
-              </footer>
-            </div>
+                  Satellite collars reveal ancient routes herds still follow each dry season across
+                  the floodplain.
+                </p>
+              </hgroup>
+            </header>
+            <footer
+              style="
+                --display: grid;
+                --justify: end;
+                --pt: 4;
+                --pb: 2;
+                --gap: 4;
+                --border-t: 1;
+              "
+            >
+              <div data-ui="button" data-button-variant="link">
+                See the data
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                  <rect width="256" height="256" fill="none" />
+                  <line
+                    x1="40"
+                    y1="128"
+                    x2="216"
+                    y2="128"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="144 56 216 128 144 200"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                </svg>
+              </div>
+            </footer>
           </div>
         </div>
       </a>
 
-      <a
-        data-carousel-slot="slide"
-        href="#"
-        style="
-          --basis: 100%;
-          --basis--sm: 50%;
-          --basis--md: 33.333%;
-          --basis--lg: 25%;
-          --cursor: pointer;
-        "
-      >
-        <div style="--pl: 6">
-          <div
+      <a data-carousel-slot="slide" href="#">
+        <div
+          style="
+            --display: grid;
+            --gap: 4;
+            --text: var(--color-card-foreground);
+            --bg: var(--color-card);
+            --border: 1;
+            --radius: 2.5;
+            --overflow: clip;
+          "
+        >
+          <figure
             style="
-              --display: grid;
-              --gap: 4;
-              --text: var(--color-card-foreground);
-              --bg: var(--color-card);
-              --border: 1;
-              --radius: 2.5;
+              --aspect: 3 / 2;
+              --radius-t: 2.5;
               --overflow: clip;
             "
           >
-            <figure
+            <img
+              width="300"
+              height="200"
+              loading="lazy"
+              src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=300&h=200&q=60"
+              alt="Misty highland valley at sunrise"
               style="
-                --aspect: 3 / 2;
-                --radius-t: 2.5;
-                --overflow: clip;
+                --size: 100%;
+                --opacity: 1;
+                --opacity--hover: 0.75;
+                --scale: 1;
+                --scale--hover: 1.02;
+                --transition: var(--default-transition);
+                --object-fit: cover;
               "
-            >
-              <img
-                width="300"
-                height="200"
-                loading="lazy"
-                src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=300&h=200&q=60"
-                alt="Misty highland valley at sunrise"
-                style="
-                  --size: 100%;
-                  --opacity: 1;
-                  --opacity--hover: 0.75;
-                  --scale: 1;
-                  --scale--hover: 1.02;
-                  --transition: var(--default-transition);
-                  --object-fit: cover;
-                "
-              />
-            </figure>
-            <div
+            />
+          </figure>
+          <div
+            style="
+              --display: grid;
+              --px: 4;
+              --pb: 4;
+              --gap: 4;
+            "
+          >
+            <header
               style="
                 --display: grid;
-                --px: 4;
-                --pb: 4;
-                --gap: 4;
+                --gap: 2;
               "
             >
-              <header
+              <div
+                style="
+                  --display: flex;
+                  --items: center;
+                  --gap: 2;
+                "
+              >
+                <span data-ui="badge" data-badge-variant="muted">Conservation</span>
+              </div>
+              <hgroup
                 style="
                   --display: grid;
                   --gap: 2;
                 "
               >
-                <div
+                <h3
                   style="
-                    --display: flex;
-                    --items: center;
-                    --gap: 2;
+                    --font-size: var(--font-size-lg);
+                    --font-family: var(--font-family-heading);
+                    --leading: var(--leading-lg);
+                    --tracking: var(--tracking-lg);
+                    --line-clamp: 1;
                   "
                 >
-                  <span data-ui="badge" data-badge-variant="muted">Conservation</span>
-                </div>
-                <hgroup
+                  Rewilding the highlands
+                </h3>
+                <p
                   style="
-                    --display: grid;
-                    --gap: 2;
+                    --font-size: var(--font-size-sm);
+                    --leading: var(--leading-sm);
+                    --tracking: var(--tracking-sm);
+                    --line-clamp: 2;
+                    --text: var(--color-muted-foreground);
                   "
                 >
-                  <h3
-                    style="
-                      --font-size: var(--font-size-lg);
-                      --font-family: var(--font-family-heading);
-                      --leading: var(--leading-lg);
-                      --tracking: var(--tracking-lg);
-                      --line-clamp: 1;
-                    "
-                  >
-                    Rewilding the highlands
-                  </h3>
-                  <p
-                    style="
-                      --font-size: var(--font-size-sm);
-                      --leading: var(--leading-sm);
-                      --tracking: var(--tracking-sm);
-                      --line-clamp: 2;
-                      --text: var(--color-muted-foreground);
-                    "
-                  >
-                    Community nurseries are planting native grasses and bringing endemic songbirds
-                    back to the ridgeline.
-                  </p>
-                </hgroup>
-              </header>
-              <footer
-                style="
-                  --display: grid;
-                  --justify: end;
-                  --pt: 4;
-                  --pb: 2;
-                  --gap: 4;
-                  --border-t: 1;
-                "
-              >
-                <div data-ui="button" data-button-variant="link">
-                  Get started
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-                    <rect width="256" height="256" fill="none" />
-                    <line
-                      x1="40"
-                      y1="128"
-                      x2="216"
-                      y2="128"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                    <polyline
-                      points="144 56 216 128 144 200"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="16"
-                    />
-                  </svg>
-                </div>
-              </footer>
-            </div>
+                  Community nurseries are planting native grasses and bringing endemic songbirds
+                  back to the ridgeline.
+                </p>
+              </hgroup>
+            </header>
+            <footer
+              style="
+                --display: grid;
+                --justify: end;
+                --pt: 4;
+                --pb: 2;
+                --gap: 4;
+                --border-t: 1;
+              "
+            >
+              <div data-ui="button" data-button-variant="link">
+                Get started
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                  <rect width="256" height="256" fill="none" />
+                  <line
+                    x1="40"
+                    y1="128"
+                    x2="216"
+                    y2="128"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="144 56 216 128 144 200"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                </svg>
+              </div>
+            </footer>
           </div>
         </div>
       </a>

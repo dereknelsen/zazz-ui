@@ -69,6 +69,7 @@ const ENDING_PROPERTIES: Record<string, string> = {
   origin: "transform-origin",
   "scale-step": "scale",
   "snap-align": "scroll-snap-align",
+  slides: "flex-basis",
   "stagger-step": "transition-delay",
   thickness: "block-size",
   "timing-function": "transition-timing-function",
@@ -131,7 +132,7 @@ const UTILITY_PROPERTIES = new Map(
 
 /**
  * The CSS property category of a hook (`--ui-card-header-w--hover` → sizing):
- * the longest ending of its name, after the primitive and before the state,
+ * the longest ending of its name, after the primitive and before the state or breakpoint,
  * that is a utility, one of the kit's own words, or a CSS property.
  */
 export function hookCategory(hook: string): string {
@@ -139,7 +140,7 @@ export function hookCategory(hook: string): string {
   if (pinned) return pinned;
   const parts = hook
     .replace(/^--ui-/, "")
-    .replace(/--[a-z-]+$/, "")
+    .replace(/--[a-z0-9-]+$/, "")
     // a coefficient scales the utility it names (`--ui-switch-w-coefficient` → `w`)
     .replace(/-coefficient$/, "")
     .split("-");

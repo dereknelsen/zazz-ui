@@ -412,7 +412,8 @@
         "uses": [
           "data-carousel attributes — the viewport is a native scroll-snap container; base/carousel.js adds mouse drag, loop, controls, and state",
           "data-carousel-state on the viewport — free | gliding | settling | jumping | dragging, written by base/carousel-scroll.js",
-          "container-type on viewport — basis-* / @sm:basis-* utils query [data-carousel-slot~=\"viewport\"] width"
+          "@container (width >= 40rem …) on the slide — the --ui-carousel-slides--sm … --2xl tiers. No part of the carousel is a container, so they follow the nearest one around it (the page, a layout band), like the slide's own --basis--md",
+          "round() — a fractional --ui-carousel-slides counts every gap in view"
         ],
         "tokens": [
           "--ui-carousel-* (@layer variables)"
@@ -1675,11 +1676,35 @@
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-slide-basis": {
-      "value": "calc(100% - var(--ui-carousel-gap))",
+      "value": "initial",
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-slide-min-w": {
       "value": "0",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--2xl": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--lg": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--md": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--sm": {
+      "value": "initial",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-slides--xl": {
+      "value": "initial",
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-snap-align": {

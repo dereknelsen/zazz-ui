@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { Carousel } from "../../base/carousel.ts";
 // registers <ui-carousel>
 import "./carousel.ts";
-import { frame, mount, scale, style, useKit } from "../../../test/browser.ts";
+import { at, atWidth, below, frame, mount, scale, style, useKit } from "../../../test/browser.ts";
 import { drag } from "../../../test/pointer.ts";
 
 const TRACK = (attrs = "") => `<div data-carousel-slot="viewport">
@@ -50,6 +50,115 @@ describe("carousel", () => {
         style(root.querySelector("[data-utility] [data-carousel-slot='container']")!, "column-gap"),
       ),
     ).toBeCloseTo(scale(4), 1);
+  });
+
+  describe("slides in view", () => {
+    const track = (n: number, container = "", slide = "") =>
+      `<div data-carousel-slot="viewport"><div data-carousel-slot="container" ${container}>${Array.from(
+        { length: n },
+        () => `<div data-carousel-slot="slide" ${slide}>x</div>`,
+      ).join("")}</div></div>`;
+    const width = (el: Element) => el.getBoundingClientRect().width;
+    const slideOf = (el: Element) => el.querySelector("[data-carousel-slot='slide']")!;
+
+    it("keeps the resting basis: the viewport less the :root gap", () => {
+      const root = mount(`<div style="width: 600px">
+        <ui-carousel>${track(3)}</ui-carousel>
+        <ui-carousel style="--ui-carousel-gap: 20px">${track(3)}</ui-carousel>
+      </div>`);
+      const [plain, gap] = root.querySelectorAll("ui-carousel");
+      expect(width(slideOf(plain!))).toBeCloseTo(600, 1);
+      expect(width(slideOf(gap!))).toBeCloseTo(600, 1);
+      document.documentElement.style.setProperty("--ui-carousel-gap", "20px");
+      try {
+        expect(width(slideOf(plain!))).toBeCloseTo(580, 1);
+      } finally {
+        document.documentElement.style.removeProperty("--ui-carousel-gap");
+      }
+    });
+
+    it("takes the gap out, from the hook, --gap, or --gap-x", () => {
+      const root = mount(`<div style="width: 600px">
+        <ui-carousel style="--ui-carousel-slides: 3; --ui-carousel-gap: 30px">${track(4)}</ui-carousel>
+        <ui-carousel style="--ui-carousel-slides: 3">${track(4, 'style="--gap: 30px"')}</ui-carousel>
+        <ui-carousel style="--ui-carousel-slides: 3">${track(4, 'style="--gap: 4; --gap-x: 30px"')}</ui-carousel>
+        <ui-carousel style="--ui-carousel-slides: 3">${track(4, 'style="--gap: 5%"')}</ui-carousel>
+      </div>`);
+      for (const carousel of root.querySelectorAll("ui-carousel")) {
+        expect(width(slideOf(carousel))).toBeCloseTo(180, 1);
+        const slides = [...carousel.querySelectorAll("[data-carousel-slot='slide']")];
+        expect(
+          slides[2]!.getBoundingClientRect().right - slides[0]!.getBoundingClientRect().left,
+        ).toBeCloseTo(600, 0);
+      }
+    });
+
+    it("shows part of the next slide for a fraction", () => {
+      const root = mount(
+        `<div style="width: 600px"><ui-carousel style="--ui-carousel-slides: 1.2; --ui-carousel-gap: 24px">${track(3)}</ui-carousel></div>`,
+      );
+      const slide = width(slideOf(root));
+      expect(slide).toBeCloseTo(480, 1);
+      // what is left after one slide and one gap is a fifth of the next
+      expect(600 - slide - 24).toBeCloseTo(slide * 0.2, 1);
+    });
+
+    it("follows its tiers, and an unset tier keeps the next lower one", async () => {
+      const root = mount(
+        `<ui-carousel style="--ui-carousel-slides: 1; --ui-carousel-slides--sm: 2; --ui-carousel-slides--lg: 4">${track(5)}</ui-carousel>`,
+      );
+      const perView = () =>
+        Math.round(
+          width(root.querySelector("[data-carousel-slot='viewport']")!) / width(slideOf(root)),
+        );
+      for (const [size, expected] of [
+        [below("sm"), 1],
+        [at("sm"), 2],
+        [at("md"), 2],
+        [at("lg"), 4],
+        [at("2xl"), 4],
+      ] as const) {
+        await atWidth(size);
+        expect(perView(), `${size}px`).toBe(expected);
+      }
+      await atWidth(1280);
+    });
+
+    it("yields to --ui-carousel-slide-basis and to a slide's own --basis", () => {
+      const root = mount(`<div style="width: 600px">
+        <ui-carousel style="--ui-carousel-slides: 3; --ui-carousel-slide-basis: 50%">${track(4)}</ui-carousel>
+        <ui-carousel style="--ui-carousel-slides: 3">${track(4, "", 'style="--basis: 25%"')}</ui-carousel>
+      </div>`);
+      const [hook, own] = root.querySelectorAll("ui-carousel");
+      expect(width(slideOf(hook!))).toBeCloseTo(300, 1);
+      expect(width(slideOf(own!))).toBeCloseTo(150, 1);
+    });
+
+    it("leaves thumbs alone, and a nested carousel reads its own gap", () => {
+      const root = mount(`<div style="width: 600px"><ui-carousel style="--ui-carousel-slides: 2">
+        <div data-carousel-slot="viewport"><div data-carousel-slot="container" style="--gap: 40px">
+          <div data-carousel-slot="slide"><ui-carousel>${track(3)}</ui-carousel></div>
+          <div data-carousel-slot="slide">2</div>
+        </div></div>
+        <div data-carousel-slot="thumbs">${track(3, "", 'style="width: 50px"')}</div>
+      </ui-carousel></div>`);
+      const thumb = root.querySelector(
+        "[data-carousel-slot='thumbs'] [data-carousel-slot='slide']",
+      )!;
+      expect(width(thumb)).toBeCloseTo(50, 1);
+      const nested = root.querySelector("ui-carousel ui-carousel")!;
+      expect(width(nested)).toBeCloseTo(280, 1);
+      expect(width(slideOf(nested))).toBeCloseTo(140, 1);
+    });
+
+    it("counts along a vertical track with its row gap", () => {
+      const root =
+        mount(`<div data-ui="carousel" data-carousel-axis="y" style="--ui-carousel-slides: 2">
+        <div data-carousel-slot="viewport" style="height: 420px"><div data-carousel-slot="container"
+          style="--gap: 20px"><div data-carousel-slot="slide">1</div><div data-carousel-slot="slide">2</div>
+          <div data-carousel-slot="slide">3</div></div></div></div>`);
+      expect(slideOf(root).getBoundingClientRect().height).toBeCloseTo(200, 1);
+    });
   });
 
   it("initializes identified roots only, and <ui-carousel> exposes the API", () => {

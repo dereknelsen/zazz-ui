@@ -316,6 +316,14 @@ this?" decides between the first two kinds; a role word never appears outside `-
 - `--ui-{component}-{utility}--{state}`: a **double dash** before one of the seven states
   (`disabled`, `active`, `focus-visible`, `focus-within`, `hover`, `checked`, `open`):
   `--ui-button-bg--hover`, `--ui-field-bg--focus-within`, `--ui-button-bg--active`.
+- `--ui-{component}-{utility}--{breakpoint}`: a hook can take the utilities' breakpoint tiers
+  (`--sm`, `--md`, `--lg`, `--xl`, `--2xl`) when a component default has to change with width:
+  `--ui-carousel-slides--md`. Declare every tier `initial` on `:root`, so an unset one falls
+  through. Write the tiers as `@container (width >= …rem)` rules at the `BREAKPOINT_REM`
+  thresholds in [`utilities.ts`](./src/base/utilities.ts), on the element that reads the hook, so
+  they query the same container as a utility there. Each rule reads its own tier, then every
+  lower one, then the base hook. Add tiers only where a utility on that one element can't do the
+  job, because each hook costs five rules.
 - Theme colors are read through the `--color-*` aliases (`var(--color-primary)`), never a
   bare Shadcn role: `--ring` and friends are utility names and registered non-inheriting.
 - **A hook with no utility behind it uses the full _logical_ property name, never an
