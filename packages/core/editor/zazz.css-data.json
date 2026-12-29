@@ -130198,6 +130198,78 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-code-block-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-border-style",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-border-width",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-filename-font-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-filename-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-font-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-header-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-header-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-header-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-header-py",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-leading",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-max-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-px",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-py",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-code-block-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-combobox-border-color",
       "description": "Primitive hook: the public override surface."
     },

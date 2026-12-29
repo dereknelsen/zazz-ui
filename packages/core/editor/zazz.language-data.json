@@ -40,6 +40,10 @@
       "primitive": "carousel",
       "file": "primitives/carousel/carousel.css"
     },
+    "code-block": {
+      "primitive": "code-block",
+      "file": "primitives/code-block/code-block.css"
+    },
     "combobox": {
       "primitive": "combobox",
       "file": "primitives/combobox/combobox.css"
@@ -191,6 +195,7 @@
     "ui-button-group": "button-group",
     "ui-card": "card",
     "ui-carousel": "carousel",
+    "ui-code-block": "code-block",
     "ui-combobox": "combobox",
     "ui-command": "command",
     "ui-drawer-indent": "drawer",
@@ -447,6 +452,24 @@
         ],
         "see": [
           "checkbox.ts: derives select-all group state (data-checkbox-controls) into the JS-only indeterminate property; styling keys off :indeterminate"
+        ]
+      }
+    },
+    "primitives/code-block/code-block.css": {
+      "summary": "code-block.css: Code block (ui-code-block | [data-ui~=\"code-block\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _reset.css (the inline code chip it undoes), _properties.css (--_*-resolved)"
+        ],
+        "uses": [
+          "code-block.js — the copy button, and a tab stop on a pre that scrolls",
+          "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
+        ],
+        "tokens": [
+          "--ui-code-block-* (@layer variables)"
         ]
       }
     },
@@ -1791,6 +1814,78 @@
     "--ui-checkbox-size": {
       "value": "calc(var(--spacing) * 4.5)",
       "file": "primitives/checkbox/checkbox.css"
+    },
+    "--ui-code-block-bg": {
+      "value": "var(--color-card)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-border-color": {
+      "value": "var(--color-border)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-border-style": {
+      "value": "solid",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-border-width": {
+      "value": "1px",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-filename-font-size": {
+      "value": "var(--font-size-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-filename-text": {
+      "value": "var(--color-muted-foreground)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-font-size": {
+      "value": "var(--font-size-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-border": {
+      "value": "1px solid var(--color-border)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-gap": {
+      "value": "var(--space-xs)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-px": {
+      "value": "var(--space-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-header-py": {
+      "value": "var(--space-xs)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-leading": {
+      "value": "1.7",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-max-h": {
+      "value": "none",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-px": {
+      "value": "var(--space-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-py": {
+      "value": "var(--space-sm)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-radius": {
+      "value": "var(--radius-lg)",
+      "file": "primitives/code-block/code-block.css"
+    },
+    "--ui-code-block-text": {
+      "value": "var(--color-card-foreground)",
+      "file": "primitives/code-block/code-block.css"
     },
     "--ui-combobox-border-color": {
       "value": "var(--ui-select-border-color)",

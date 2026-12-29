@@ -214,6 +214,16 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/checkbox/checkbox.html", "primitives/checkbox/checkbox-tasklist.html"],
     data: "primitives/checkbox/checkbox.json",
   },
+  "code-block": {
+    tags: ["ui-code-block"],
+    css: ["primitives/code-block/code-block.css"],
+    js: ["primitives/code-block/code-block.js"],
+    base: [],
+    primitives: ["button"],
+    bare: [],
+    examples: ["primitives/code-block/code-block.html"],
+    data: "primitives/code-block/code-block.json",
+  },
   combobox: {
     tags: ["ui-combobox"],
     css: ["primitives/combobox/combobox.css"],
@@ -883,6 +893,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "tabs",
   "carousel",
   "lightbox",
+  "code-block",
   "toaster",
   "reveal",
   "link",
@@ -930,6 +941,7 @@ export function resolveClosure(names: string[]): string[] {
 
 export type ExampleScript =
   | "autocomplete"
+  | "code-block"
   | "combobox"
   | "command"
   | "command-actions"
@@ -962,6 +974,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "behaviors/typeahead.js",
     "primitives/autocomplete/autocomplete.js",
   ],
+  "code-block": ["primitives/code-block/code-block.js"],
   combobox: [
     "behaviors/list-navigation.js",
     "behaviors/command-score.js",
