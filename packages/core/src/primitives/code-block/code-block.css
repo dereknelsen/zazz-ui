@@ -139,12 +139,14 @@
     line-height: var(--ui-code-block-leading);
     /* the block clips, so the ring is drawn inside the pre */
     box-shadow: inset 0 0 0 var(--_ring-width) var(--color-ring);
-    outline: var(--outline-width) var(--outline-style) transparent;
+    /* no width at rest: forced colors paints a transparent outline */
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(var(--outline-width) * -1);
   }
 
   :where(ui-code-block, [data-ui~="code-block"]) pre:focus-visible {
     --_ring-width: var(--ring-width);
+    outline-width: var(--outline-width);
   }
 
   /* undo the inline code chip */

@@ -74,7 +74,8 @@
     border-radius: inherit;
     corner-shape: inherit;
     /* the frame clips, so the ring is drawn inside, on ::after to sit above a cover image */
-    outline: var(--outline-width) var(--outline-style) transparent;
+    /* no width at rest: forced colors paints a transparent outline */
+    outline: 0 var(--outline-style) transparent;
     outline-offset: calc(var(--outline-width) * -1);
   }
 
@@ -102,6 +103,7 @@
 
   :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="cover"]:focus-visible {
     --_ring-width: var(--ring-width);
+    outline-width: var(--outline-width);
   }
 
   :where(ui-embed, [data-ui~="embed"])[data-embed-state~="loaded"] > [data-embed-slot~="cover"] {

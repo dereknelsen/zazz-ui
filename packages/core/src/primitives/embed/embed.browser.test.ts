@@ -107,7 +107,9 @@ describe("embed", () => {
 
   it("shows keyboard focus on the cover, inside the frame", async () => {
     const { cover } = parts(mount(embed()));
+    expect(style(cover, "outline-width"), "forced colors would paint it").toBe("0px");
     await tabTo(cover);
+    expect(style(cover, "outline-width")).not.toBe("0px");
     expect(style(cover, "box-shadow", "::after")).toContain("inset");
     expect(style(cover, "--_ring-width")).not.toBe("0px");
   });

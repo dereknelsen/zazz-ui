@@ -6,7 +6,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import { frame, mount, style, useKit } from "../../../test/browser.ts";
+import { frame, mount, style, tabTo, useKit } from "../../../test/browser.ts";
 // registers <ui-code-block>
 import { copyText } from "./code-block.ts";
 
@@ -143,6 +143,18 @@ describe("code block", () => {
     const own = mount(block("short").replace("<pre>", '<pre tabindex="-1">'));
     await frame();
     expect(own.querySelector("pre")!.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("shows keyboard focus on a pre that scrolls, and no outline at rest", async () => {
+    const root = mount(block("long ".repeat(60)));
+    root.querySelector("button")?.remove();
+    const pre = root.querySelector("pre")!;
+    await frame();
+    await frame();
+    expect(style(pre, "outline-width"), "forced colors would paint it").toBe("0px");
+    await tabTo(pre);
+    expect(style(pre, "outline-width")).not.toBe("0px");
+    expect(style(pre, "--_ring-width")).not.toBe("0px");
   });
 
   it("keeps a highlighter's colors, undoes the inline code chip, and stays left to right", () => {
