@@ -73,16 +73,31 @@ const SWIPE_RESIST_LIMIT = 24;
 
 const VARIANTS: ReadonlyArray<string> = ["success", "info", "warning", "destructive"];
 
+/** A Lucide icon as the kit draws them: 1px at every size. `scripts/icons.test.ts` checks the shapes. */
+const icon = (shapes: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`;
+
 const ICONS: Record<string, string> = {
-  success:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>',
-  info: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/></svg>',
-  warning:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd"/></svg>',
-  destructive:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>',
-  close:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  // circle-check
+  success: icon(
+    '<circle vector-effect="non-scaling-stroke" cx="12" cy="12" r="10" /><path vector-effect="non-scaling-stroke" d="m16 9-5.5 5.5L8 12" />',
+  ),
+  // info
+  info: icon(
+    '<circle vector-effect="non-scaling-stroke" cx="12" cy="12" r="10" /><path vector-effect="non-scaling-stroke" d="M12 16v-4" /><path vector-effect="non-scaling-stroke" d="M12 8h.01" />',
+  ),
+  // triangle-exclamation-point
+  warning: icon(
+    '<path vector-effect="non-scaling-stroke" d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path vector-effect="non-scaling-stroke" d="M12 9v4" /><path vector-effect="non-scaling-stroke" d="M12 17h.01" />',
+  ),
+  // circle-exclamation-point
+  destructive: icon(
+    '<circle vector-effect="non-scaling-stroke" cx="12" cy="12" r="10" /><line vector-effect="non-scaling-stroke" x1="12" x2="12" y1="8" y2="12" /><line vector-effect="non-scaling-stroke" x1="12" x2="12.01" y1="16" y2="16" />',
+  ),
+  // x
+  close: icon(
+    '<path vector-effect="non-scaling-stroke" d="M18 6 6 18" /><path vector-effect="non-scaling-stroke" d="m6 6 12 12" />',
+  ),
 };
 
 interface ToastAction {

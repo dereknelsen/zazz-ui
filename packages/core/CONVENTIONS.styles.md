@@ -740,7 +740,9 @@ These deviate from the canonical shape on purpose: document the reason in-file:
    example fragments: the primary example is `<component>.html`, secondary
    examples are `<component>-<variant>.html`) and register it in load order
    (after anything it `@requires`); add the `@import` to
-   [`index.css`](./src/index.css).
+   [`index.css`](./src/index.css). An icon in a fragment is a placeholder,
+   `<svg data-lucide="check"></svg>`, that `vp run icons` replaces with the drawing
+   (see [Icons in fragments](#icons-in-fragments)).
 2. **Decide the root form** (ADR-0001): root is a semantic native element
    (`<button>`, `<dialog>`, `<select>`, …) → **class-form only** (`.ui-<component>`);
    root would otherwise be a generic `<div>`/`<span>` → **dual-form**
@@ -793,3 +795,21 @@ These deviate from the canonical shape on purpose: document the reason in-file:
    elements.
 8. If you read another component's tokens, add this file to that file's `@consumedby`.
 9. If you redraw native UI, put those rules in `@layer reset` and say why.
+
+### Icons in fragments
+
+Fragments ship as plain HTML, so their icons are raw SVG, drawn by a script from
+[Lucide](https://lucide.dev/icons/). Never paste or edit a drawing by hand.
+
+- **Add:** write `<svg data-lucide="check"></svg>` with whatever else the icon needs (`style`, a
+  slot, `role="img"` and an `aria-label`, `fill="currentColor"` for a solid one), then run
+  `vp run icons`. It fills every `.html`, `.md`, and `.mdoc` file in the repo, formats them, and
+  runs `vp run generate`.
+- **Swap:** add `data-lucide="other-name"` to the icon and run it again.
+- **Upgrade:** update `lucide-static` and `@lucide/astro` together, then run it. Icons whose drawing
+  changed are redrawn; one that Lucide dropped is reported with its file and line.
+- `scripts/icons.json` is the record of the icons in use, which the script writes. It is how an
+  icon is recognized, since what ships has no name in it.
+- `scripts/icons.test.ts` fails on an SVG that isn't a current Lucide icon with this markup. A
+  drawing that belongs in a fragment anyway goes in `EXCEPTIONS` in `scripts/icons.ts`.
+- `.astro` files import the icon from `@lucide/astro`: `<Check stroke-width={1} nonScalingStroke />`.

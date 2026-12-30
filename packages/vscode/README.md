@@ -20,6 +20,9 @@ the kit's own code (`@zazz-ui/core`) in a language server
 | Languages        | HTML, plus any templating language in `zazz.languages` (`astro`, `razor`, `erb`, `phoenix-heex`, `handlebars`, …): the server masks the language's expressions before parsing, so only the markup is audited, completed, and formatted. |
 | Templates        | **Zazz: New Page…** (also in **New File…**): blank page, page from a primitive, swap-navigation page, primitive fragment.                                                                                                               |
 
+The snippets' icons are [Lucide](https://lucide.dev)'s, under the
+[ISC License](https://lucide.dev/license).
+
 ## Develop
 
 From the repo root:

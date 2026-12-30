@@ -69,6 +69,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && vp pack && node scripts/generate-sri.mjs",
     "generate": "node scripts/generate-utilities.ts && node scripts/generate-editor-data.ts",
+    "icons": "node scripts/icons.ts",
     "sri": "node scripts/generate-sri.mjs",
     "dev": "tsc -p tsconfig.json --watch",
     "test": "tsc -p tsconfig.test.json && vp test run",
@@ -83,6 +84,7 @@
     "@vitest/browser-playwright": "catalog:",
     "bumpp": "catalog:",
     "happy-dom": "catalog:",
+    "lucide-static": "catalog:",
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

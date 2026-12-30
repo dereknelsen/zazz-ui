@@ -36,7 +36,7 @@ const next = ["Island hopper", "Full life list"];
         earned.map(({ label, icon: Icon, variant }) => (
           <li>
             <span data-ui="badge" data-badge-variant={variant}>
-              <Icon aria-hidden="true" />
+              <Icon stroke-width={1} nonScalingStroke aria-hidden="true" />
               {label}
             </span>
           </li>
@@ -58,7 +58,7 @@ const next = ["Island hopper", "Full life list"];
         next.map((label) => (
           <li>
             <span data-ui="badge" data-badge-variant="outline">
-              <Lock aria-hidden="true" />
+              <Lock stroke-width={1} nonScalingStroke aria-hidden="true" />
               {label}
             </span>
           </li>
@@ -67,6 +67,6 @@ const next = ["Island hopper", "Full life list"];
     </ul>
   </div>
   <button data-ui="button" data-button-variant="tertiary" type="button">
-    <Share2 aria-hidden="true" /> Share badges
+    <Share2 stroke-width={1} nonScalingStroke aria-hidden="true" /> Share badges
   </button>
 </Card>

@@ -506,6 +506,9 @@ importers:
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
+      lucide-static:
+        specifier: 'catalog:'
+        version: 1.76.0
       playwright:
         specifier: 'catalog:'
         version: 1.64.1

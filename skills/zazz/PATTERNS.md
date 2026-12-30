@@ -246,6 +246,11 @@ will read across rows.
 - Caption with `<figure>` and `<figcaption>`; the reset makes `figure > img` fill the figure.
 - Inline icons are `<svg aria-hidden="true">` next to text. An icon that carries meaning on its
   own gets `role="img"` and an `aria-label`.
+- Draw icons with [Lucide](https://lucide.dev/icons/), as the fragments do: `viewBox="0 0 24 24"`,
+  `fill="none"`, `stroke="currentColor"`, `stroke-width="1"`, round caps and joins, and
+  `vector-effect="non-scaling-stroke"` on every shape, so the line is 1px at every size. Icons
+  made of dots (`ellipsis`, `grip`) take `fill="currentColor"` and no stroke. If the project
+  already has an icon set, use that one.
 
 ### Dialogs and disclosures
 

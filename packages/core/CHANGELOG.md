@@ -82,6 +82,11 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - `data-resizable-persist` saves the sizes in local storage or a cookie. `buildHead({ resizable: true })` adds an inline script that restores them before first paint, and `resizable-layout.js` has `parseLayout()` and `layoutStyle()` for a server.
 - Each panel's size is in `--ui-resizable-size`, and in `--ui-resizable-<panel id>-size` on the group. `zazz:resizable-resize` and `zazz:resizable-change` report it to a script.
 
+### primitives
+
+- The icons in the example fragments are [Lucide](https://lucide.dev)'s, replacing three other sets. Each is plain SVG with a 1px stroke at every size (`stroke-width="1"`, and `vector-effect="non-scaling-stroke"` on each shape), and is hidden from assistive technology unless it has a name. Your own icons look as they did.
+- `src/LICENSE-lucide.txt` is Lucide's license.
+
 ### rating
 
 - New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
@@ -109,6 +114,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - New primitive. `<ol data-ui="timeline">` draws dated items on a line, with no script. Each `<li>` has a `marker`, an optional `time`, and a `content` slot. An empty marker is a dot; it also takes an icon, a number, or an avatar.
 - `aria-current="step"` marks the current item, and the items around it look complete or upcoming. `reversed` flips them, and `data-timeline-status` overrides one item.
 - `data-timeline-align="split"` and `"alternate"`, and `data-timeline-orientation="horizontal"`, apply from `sm` up. `data-timeline-variant` on a marker takes the four status colors.
+
+### toaster
+
+- The status icons are Lucide outlines with a 1px stroke, like the callout's. They were solid.
 
 ### tree
 

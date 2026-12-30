@@ -78,7 +78,12 @@ const TOASTER = "fieldnotes-toaster";
 
 const GENERATE_BUTTON_LABEL = "Generate a new theme";
 /** The Generate button's icon (Lucide), as the mask its rainbow shows through (site-look.css). */
-const generateIcon = `url("data:image/svg+xml,${encodeURIComponent(sparklesSvg.replace(/<!--[\s\S]*?-->/g, "").trim())}")`;
+const generateIconSvg = sparklesSvg
+  .replace(/<!--[\s\S]*?-->/g, "")
+  .replace('stroke-width="2"', 'stroke-width="1"')
+  .replace(/<(path|circle|line)/g, '<$1 vector-effect="non-scaling-stroke"')
+  .trim();
+const generateIcon = `url("data:image/svg+xml,${encodeURIComponent(generateIconSvg)}")`;
 
 /**
  * The controls' starting values, copied from the kit's tokens in
@@ -423,7 +428,7 @@ const packScript = await inlineScript(
           type="button"
           data-theme-reset-proxy
         >
-          <RotateCcw size={16} aria-hidden="true" />
+          <RotateCcw size={16} stroke-width={1} nonScalingStroke aria-hidden="true" />
           <span style="--sr: only">Reset the theme</span>
         </button>
       </div>
@@ -451,7 +456,7 @@ const packScript = await inlineScript(
               --gap: 2;
             "
           >
-            <Copy size={16} aria-hidden="true" /> Copy
+            <Copy size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Copy
           </span>
           <span
             data-copy-done
@@ -462,7 +467,7 @@ const packScript = await inlineScript(
               --gap: 2;
             "
           >
-            <Check size={16} aria-hidden="true" /> Copied
+            <Check size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Copied
           </span>
         </button>
         <button
@@ -472,7 +477,7 @@ const packScript = await inlineScript(
           command="show-modal"
           commandfor="tb-css"
         >
-          <Code size={16} aria-hidden="true" /> Code
+          <Code size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Code
         </button>
         <button
           data-ui="button"
@@ -488,7 +493,7 @@ const packScript = await inlineScript(
               --gap: 2;
             "
           >
-            <Share size={16} aria-hidden="true" /> Share
+            <Share size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Share
           </span>
           <span
             data-share-done
@@ -499,7 +504,7 @@ const packScript = await inlineScript(
               --gap: 2;
             "
           >
-            <Check size={16} aria-hidden="true" /> Copied
+            <Check size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Copied
           </span>
         </button>
       </div>
@@ -530,7 +535,7 @@ const packScript = await inlineScript(
               --bg: var(--color-faded);
             "
           >
-            <SectionIcon size={16} aria-hidden="true" />
+            <SectionIcon size={16} stroke-width={1} nonScalingStroke aria-hidden="true" />
             <span data-font="xs">{label}</span>
           </button>
         ))}
@@ -618,7 +623,7 @@ const packScript = await inlineScript(
             type="button"
             data-theme-copy-proxy
           >
-            <Copy size={16} aria-hidden="true" /> Copy
+            <Copy size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Copy
           </button>
         </footer>
       </div>
@@ -634,7 +639,7 @@ const packScript = await inlineScript(
           aria-label="Close"
           interestfor="tb-css-close-tip"
         >
-          <X size={16} aria-hidden="true" />
+          <X size={16} stroke-width={1} nonScalingStroke aria-hidden="true" />
         </button>
         <div data-tooltip-slot="content" id="tb-css-close-tip" popover="hint">
           Close

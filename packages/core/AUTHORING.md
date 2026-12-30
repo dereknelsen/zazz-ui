@@ -200,6 +200,30 @@ If the page also runs htmx or a client router, put `data-navigation="off"` on th
 
 `<ui-debug>` lists the persisted elements on each page and warns about a missing or duplicate id, nested persisted elements, and `data-navigation-persist` on a page without the opt-in. It checks scroll mode the same way, and flags one that sits inside a persisted element, which already keeps its scroll.
 
+## Icons
+
+Icons are [Lucide](https://lucide.dev/icons/)'s, pasted as plain SVG with a 1px stroke at every size:
+
+```html
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path vector-effect="non-scaling-stroke" d="M20 6 9 17l-5-5" />
+</svg>
+```
+
+- `vector-effect` goes on every shape, because it doesn't inherit from the `<svg>`.
+- An icon next to text, or in a control with an `aria-label`, is `aria-hidden="true"`. One that carries meaning on its own takes `role="img"` and an `aria-label` instead.
+- `fill="currentColor"` makes an icon solid (a play button, a saved bookmark). Icons made of dots (`ellipsis`, `grip`) always take it, with no `stroke`, or the dots come out as rings.
+- Buttons, toggles, badges, addons, and tree rows size the icon in them. Elsewhere use `--size`.
+- One icon per meaning across a site: the same chevron, the same close, the same plus.
+
 ## Theme
 
 `data-theme="dark"` or `data-theme="light"` on any element (usually `<html>`) forces that scheme for the subtree, and scopes nest; without one, the system setting applies. Color utilities and tokens follow automatically when they use `var(--color-<role>)`.
