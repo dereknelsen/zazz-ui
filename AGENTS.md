@@ -10,6 +10,15 @@ Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.de
 
 `vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
 
+## Imports
+
+Import `defineConfig` from `vite-plus` in `vite.config.ts`. Import test APIs (`describe`, `it`/`test`, `expect`, `vi`, hooks) from `vite-plus/test`, not from `vitest` or `@jest/globals`. A single `vite-plus` install provides them; `vp test` resolves its bundled Vitest 5 even if `vitest` is not in `package.json`, so run `tsc` and `vp lint` to catch leftover `vitest` imports that npm hoisting masks.
+
+- Keep test configuration in the `test` block of `vite.config.ts` and remove `vitest.config.*` — Vitest loads `vitest.config.*` before `vite.config.ts` and ignores `test` settings in `vite.config.ts` while it exists.
+- Custom matchers (`expect.extend`): declare methods directly on `interface Matchers<R extends void | Promise<void> = void | Promise<void>, T = unknown>` inside `declare module 'vite-plus/test'` with `import 'vite-plus/test'`. Keeping `declare module 'vitest'` requires a direct `vitest` dependency pinned to Vite+'s exact bundled version. Return `R` for synchronous matchers and `Promise<void>` for asynchronous matchers. Avoid legacy `Assertion<T>` declarations that return the received type, `unknown` or `any`. Keep generic defaults identical or `tsc` reports `TS2428`.
+- Register jest-dom matchers with `import '@testing-library/jest-dom/vitest'` in a file listed in `test.setupFiles` or in each test file that uses them. The root entry targets Jest. For type checking, include the TypeScript setup file in `tsconfig.json` or add `@testing-library/jest-dom/vitest` to `compilerOptions.types`. The `types` entry loads declarations only. With jest-dom `<8` or `TS2428`/`TS2320` in `node_modules` `.d.ts` files, set `skipLibCheck: true` and verify matcher types in `.ts` files with `@ts-expect-error` probes. For global test types without a direct `vitest` dependency, use `"vite-plus/test/globals"` in `tsconfig.json` `types` instead of `"vitest/globals"`.
+- Migrating from Jest? Follow `node_modules/vite-plus/docs/guide/migrate-jest.md`: `vp migrate` does not convert Jest tests or config. Move `jest.config.*` into `test` in `vite.config.ts` (merge `setupFiles` + `setupFilesAfterEnv` into `test.setupFiles`), convert `jest.*` to `vi` from `vite-plus/test`, rewrite `moduleNameMapper` aliases/extension regexes (anchor with `^.*` and absolute paths), remove `'jest'` from `tsconfig` `types`, and uninstall `jest`, `ts-jest`/`babel-jest`, `@types/jest`, and `jest-environment-*`.
+
 ## Running Scripts
 
 Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
@@ -32,12 +41,13 @@ release. Add a tool name to select part of the graph. For example, run
 
 # Browser support policy
 
-Target: latest Chrome, Firefox, and Safari, two versions back. For features below that floor: feature-detect and conditionally load a polyfill if one exists; otherwise design a graceful fallback (e.g. customizable `<select>` degrades to the native picker); if neither is practical, the feature is not viable yet. Exceptions are allowed but must be recorded (in an ADR or the component's CSS header). As of 2026-08, `sibling-index()`/`sibling-count()` is _not_ yet an exception (no stable Safari support; requires an `@supports` fallback).
+Target: latest Chrome, Firefox, and Safari, two versions back. For features below that floor: feature-detect and conditionally load a polyfill if one exists; otherwise design a graceful fallback (e.g. customizable `<select>` degrades to the native picker); if neither is practical, the feature is not viable yet. Exceptions are allowed but must be recorded (in an ADR or the component's CSS header).
 
 # Generated files and engines
 
 - After changing a primitive's CSS header, a script's `@fileoverview`, or example HTML, run `vp run generate` (the kit's editor data and each primitive's `src/primitives/<name>/<name>.json`, then the VS Code grammar, Emmet, and snippets). A new or changed `--ui-*` hook or `data-*` attribute needs it too. The generated files' tests compare bytes, so stale output fails `vp run ready`.
 - `vp test` runs browser tests in Chromium only. `vp run ready` adds WebKit; run a touched primitive there before calling it done: `ZAZZ_BROWSERS=webkit vp test run <path>` in `packages/core`.
+- ESLint lints the HTML (`eslint.config.ts`, `vp run lint:html`), because Oxlint cannot parse it. `vp migrate` replaces that with `vp lint` and an `.oxlintrc.json`, and then no HTML is linted. After running it, restore `eslint.config.ts`, the `eslint` dev dependency, and the `lint:html` and `fmt:html` scripts, and delete `.oxlintrc.json`.
 
 # Repository layout
 

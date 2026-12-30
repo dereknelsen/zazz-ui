@@ -59,8 +59,11 @@ describe("command", () => {
     dialog.showModal();
     expect(style(dialog, "display")).toBe("grid");
     expect(style(dialog.querySelector("[data-command-slot~='list']")!, "overflow-y")).toBe("auto");
-    expect(style(dialog.querySelector("[data-command-slot~='footer']")!, "justify-content")).toBe(
-      "flex-start",
+    expect(
+      style(dialog.querySelector("[data-command-slot~='footer']")!, "justify-content"),
+    ).toMatch(
+      // Chrome 161 reports flex-start under its new name
+      /^(flex|flow)-start$/,
     );
     dialog.close();
   });
