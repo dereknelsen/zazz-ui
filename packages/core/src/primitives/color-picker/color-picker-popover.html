@@ -1,0 +1,89 @@
+<div data-ui="field" style="--max-w: 72">
+  <label data-field-slot="label" for="surface" id="surface-label">Background</label>
+  <ui-color-picker role="group" aria-labelledby="surface-label" data-color-picker-format="hex">
+    <div
+      style="
+        --display: flex;
+        --gap: 2;
+      "
+    >
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        popovertarget="surface-panel"
+        aria-label="Open the color picker"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+      <input
+        data-ui="input"
+        data-color-picker-slot="input"
+        id="surface"
+        name="surface"
+        type="text"
+        value="#22c55e"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+    </div>
+    <div
+      id="surface-panel"
+      popover="auto"
+      data-popover-side="bottom"
+      data-popover-align="start"
+      role="group"
+      aria-label="Color"
+      style="--min-w: 0"
+    >
+      <div
+        style="
+          --display: grid;
+          --p: 3;
+          --gap: 3;
+          --w: 72;
+        "
+      >
+        <div data-color-picker-slot="area">
+          <canvas data-color-picker-slot="canvas" aria-hidden="true"></canvas>
+          <input
+            type="range"
+            id="surface-chroma"
+            data-color-picker-slot="area-x"
+            aria-label="Chroma"
+          />
+          <input
+            type="range"
+            id="surface-lightness"
+            data-color-picker-slot="area-y"
+            aria-label="Lightness"
+            aria-orientation="vertical"
+          />
+          <span data-color-picker-slot="thumb" aria-hidden="true"></span>
+        </div>
+        <input
+          type="range"
+          id="surface-hue"
+          data-color-picker-slot="slider"
+          data-color-picker-channel="hue"
+          min="0"
+          max="360"
+          value="150"
+          aria-label="Hue"
+        />
+        <input
+          type="range"
+          id="surface-alpha"
+          data-color-picker-slot="slider"
+          data-color-picker-channel="alpha"
+          min="0"
+          max="1"
+          step="0.01"
+          value="1"
+          aria-label="Opacity"
+        />
+      </div>
+    </div>
+  </ui-color-picker>
+</div>

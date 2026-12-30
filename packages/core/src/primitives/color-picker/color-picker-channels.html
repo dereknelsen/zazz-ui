@@ -1,0 +1,179 @@
+<div data-ui="field" style="--max-w: 72">
+  <label data-field-slot="label" for="tag-color" id="tag-color-label">Tag color</label>
+  <ui-color-picker
+    role="group"
+    aria-labelledby="tag-color-label"
+    data-color-picker-space="srgb"
+    data-color-picker-format="hex"
+  >
+    <div
+      style="
+        --display: flex;
+        --flex-wrap: wrap;
+        --gap: 2;
+      "
+    >
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="preset"
+        value="#ef4444"
+        aria-label="Red"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="preset"
+        value="#f59e0b"
+        aria-label="Amber"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="preset"
+        value="#22c55e"
+        aria-label="Green"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="preset"
+        value="#0ea5e9"
+        aria-label="Sky"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="preset"
+        value="#8b5cf6"
+        aria-label="Violet"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="preset"
+        value="#ec4899"
+        aria-label="Pink"
+      >
+        <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div
+      style="
+        --display: grid;
+        --grid-cols: 3;
+        --gap: 2;
+      "
+    >
+      <div data-ui="field">
+        <label data-field-slot="label" for="tag-red">Red</label>
+        <input
+          data-ui="input"
+          type="number"
+          id="tag-red"
+          data-color-picker-slot="channel-input"
+          data-color-picker-channel="red"
+          min="0"
+          max="255"
+          value="14"
+          style="--min-w: 0"
+        />
+      </div>
+      <div data-ui="field">
+        <label data-field-slot="label" for="tag-green">Green</label>
+        <input
+          data-ui="input"
+          type="number"
+          id="tag-green"
+          data-color-picker-slot="channel-input"
+          data-color-picker-channel="green"
+          min="0"
+          max="255"
+          value="165"
+          style="--min-w: 0"
+        />
+      </div>
+      <div data-ui="field">
+        <label data-field-slot="label" for="tag-blue">Blue</label>
+        <input
+          data-ui="input"
+          type="number"
+          id="tag-blue"
+          data-color-picker-slot="channel-input"
+          data-color-picker-channel="blue"
+          min="0"
+          max="255"
+          value="233"
+          style="--min-w: 0"
+        />
+      </div>
+    </div>
+    <div
+      style="
+        --display: flex;
+        --gap: 2;
+      "
+    >
+      <input
+        data-ui="input"
+        data-color-picker-slot="input"
+        id="tag-color"
+        name="tag-color"
+        type="text"
+        value="#0ea5e9"
+        required
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <button
+        data-ui="button"
+        data-button-size="icon"
+        type="button"
+        data-color-picker-slot="eye-dropper"
+        aria-label="Pick from the screen"
+        hidden
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            vector-effect="non-scaling-stroke"
+            d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"
+          />
+          <path
+            vector-effect="non-scaling-stroke"
+            d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"
+          />
+          <path vector-effect="non-scaling-stroke" d="m2 22 .414-.414" />
+        </svg>
+      </button>
+    </div>
+  </ui-color-picker>
+  <div data-field-slot="description">
+    <span data-field-slot="hint">Pick one, or type a CSS color.</span>
+    <span data-field-slot="error" role="alert">Enter a CSS color, such as #0ea5e9.</span>
+  </div>
+</div>

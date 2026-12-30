@@ -225,6 +225,7 @@ class UiCombobox extends TypeaheadElement {
         if (!remove) return;
         // A template that forgets type="button" would otherwise submit the form
         event.preventDefault();
+        if (this.locked) return;
         const value = remove
           .closest('[data-combobox-slot~="tag"]')
           ?.getAttribute("data-combobox-value");
@@ -252,7 +253,7 @@ class UiCombobox extends TypeaheadElement {
       input.addEventListener(
         "keydown",
         (event) => {
-          if (event.key !== "Backspace" || input.value !== "") return;
+          if (event.key !== "Backspace" || input.value !== "" || this.locked) return;
           const last = this.#selectedItems().at(-1);
           if (!last) return;
           event.preventDefault();
@@ -391,7 +392,7 @@ class UiCombobox extends TypeaheadElement {
    */
   #openPanel(): void {
     const input = this.searchInput;
-    if (!input || this.open.get()) return;
+    if (!input || this.open.get() || this.locked) return;
     if (this.#multiselect()) {
       input.value = "";
       this.activeIndex.set(-1);

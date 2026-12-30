@@ -1,0 +1,99 @@
+{
+  "name": "color-picker",
+  "summary": "color-picker.css: Color picker (ui-color-picker | [data-ui~=\"color-picker\"])",
+  "identities": [
+    "color-picker"
+  ],
+  "tags": [
+    "ui-color-picker"
+  ],
+  "hooks": {
+    "Box Model & Sizing": {
+      "--ui-color-picker-area-aspect": "8 / 5",
+      "--ui-color-picker-thumb-size": "var(--ui-slider-thumb-size)",
+      "--ui-color-picker-track-h": "calc(var(--spacing) * 3)"
+    },
+    "Color & Backgrounds": {
+      "--ui-color-picker-checker-color": "light-dark(var(--color-neutral-200), var(--color-neutral-700))"
+    },
+    "Borders & Outlines": {
+      "--ui-color-picker-area-border-color": "var(--ui-field-border-color)",
+      "--ui-color-picker-area-radius": "var(--ui-field-radius)",
+      "--ui-color-picker-swatch-radius": "var(--ui-field-radius)",
+      "--ui-color-picker-thumb-border-color": "var(--color-white)",
+      "--ui-color-picker-thumb-radius": "var(--ui-slider-thumb-radius)",
+      "--ui-color-picker-track-radius": "var(--ui-slider-track-radius)"
+    }
+  },
+  "attributes": {
+    "data-color-picker-channel": [
+      "alpha",
+      "blue",
+      "green",
+      "hue",
+      "red"
+    ],
+    "data-color-picker-format": [],
+    "data-color-picker-gamut": [],
+    "data-color-picker-label-invalid": [],
+    "data-color-picker-space": [
+      "hsl",
+      "hsv",
+      "oklch",
+      "srgb"
+    ],
+    "data-color-picker-swatch-value": [],
+    "data-color-picker-value": []
+  },
+  "slots": {
+    "data-color-picker-slot": [
+      "area",
+      "area-x",
+      "area-y",
+      "canvas",
+      "channel-input",
+      "eye-dropper",
+      "input",
+      "preset",
+      "slider",
+      "swatch",
+      "thumb"
+    ]
+  },
+  "states": {
+    "data-color-picker-state": [
+      "dragging",
+      "empty",
+      "ready"
+    ]
+  },
+  "requires": [
+    "fields",
+    "input",
+    "button",
+    "font",
+    "popover",
+    "autocomplete",
+    "slider"
+  ],
+  "files": {
+    "css": [
+      "primitives/color-picker/color-picker.css"
+    ],
+    "js": [
+      "primitives/color-picker/color.js",
+      "primitives/color-picker/color-picker.js"
+    ],
+    "base": [
+      "behaviors/list-navigation.js",
+      "behaviors/command-score.js",
+      "behaviors/hotkeys.js",
+      "behaviors/typeahead.js"
+    ],
+    "examples": [
+      "primitives/color-picker/color-picker.html",
+      "primitives/color-picker/color-picker-popover.html",
+      "primitives/color-picker/color-picker-channels.html"
+    ]
+  }
+}

@@ -245,6 +245,20 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
       "fonts/mono/LICENSE-gpu-lexer.txt",
     ],
   },
+  "color-picker": {
+    tags: ["ui-color-picker"],
+    css: ["primitives/color-picker/color-picker.css"],
+    js: ["primitives/color-picker/color.js", "primitives/color-picker/color-picker.js"],
+    base: TYPEAHEAD_BASE,
+    primitives: ["fields", "input", "button", "font", "popover", "autocomplete", "slider"],
+    bare: SIGNALS_BARE,
+    examples: [
+      "primitives/color-picker/color-picker.html",
+      "primitives/color-picker/color-picker-popover.html",
+      "primitives/color-picker/color-picker-channels.html",
+    ],
+    data: "primitives/color-picker/color-picker.json",
+  },
   combobox: {
     tags: ["ui-combobox"],
     css: ["primitives/combobox/combobox.css"],
@@ -1094,6 +1108,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "checkbox",
   "stepper",
   "slider",
+  "color-picker",
   "switch",
   "input-group",
   "number-input",
@@ -1155,6 +1170,7 @@ export function resolveClosure(names: string[]): string[] {
 export type ExampleScript =
   | "autocomplete"
   | "codearea"
+  | "color-picker"
   | "combobox"
   | "command"
   | "command-actions"
@@ -1195,6 +1211,15 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "primitives/autocomplete/autocomplete.js",
   ],
   codearea: ["primitives/codearea/codearea.js"],
+  "color-picker": [
+    "behaviors/list-navigation.js",
+    "behaviors/command-score.js",
+    "behaviors/hotkeys.js",
+    "behaviors/typeahead.js",
+    "primitives/autocomplete/autocomplete.js",
+    "primitives/color-picker/color.js",
+    "primitives/color-picker/color-picker.js",
+  ],
   combobox: [
     "behaviors/list-navigation.js",
     "behaviors/command-score.js",

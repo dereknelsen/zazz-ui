@@ -1,0 +1,443 @@
+<div data-ui="field" style="--max-w: 80">
+  <label data-field-slot="label" for="accent" id="accent-label">Accent</label>
+  <ui-color-picker
+    role="group"
+    aria-labelledby="accent-label"
+    data-color-picker-space="oklch"
+    data-color-picker-gamut="p3"
+  >
+    <div data-color-picker-slot="area">
+      <canvas data-color-picker-slot="canvas" aria-hidden="true"></canvas>
+      <input type="range" id="accent-chroma" data-color-picker-slot="area-x" aria-label="Chroma" />
+      <input
+        type="range"
+        id="accent-lightness"
+        data-color-picker-slot="area-y"
+        aria-label="Lightness"
+        aria-orientation="vertical"
+      />
+      <span data-color-picker-slot="thumb" aria-hidden="true"></span>
+    </div>
+    <input
+      type="range"
+      id="accent-hue"
+      data-color-picker-slot="slider"
+      data-color-picker-channel="hue"
+      min="0"
+      max="360"
+      value="259"
+      aria-label="Hue"
+    />
+    <input
+      type="range"
+      id="accent-alpha"
+      data-color-picker-slot="slider"
+      data-color-picker-channel="alpha"
+      min="0"
+      max="1"
+      step="0.01"
+      value="1"
+      aria-label="Opacity"
+    />
+    <div
+      style="
+        --display: flex;
+        --gap: 2;
+      "
+    >
+      <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+      <ui-autocomplete data-autocomplete-filter="typing" data-autocomplete-sort="score">
+        <input
+          data-ui="input"
+          data-color-picker-slot="input"
+          id="accent"
+          name="accent"
+          type="text"
+          value="oklch(0.62 0.19 259)"
+          role="combobox"
+          aria-expanded="false"
+          aria-autocomplete="list"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-describedby="accent-hint"
+        />
+        <div
+          data-autocomplete-slot="panel"
+          data-popover-side="bottom"
+          data-popover-align="start"
+          popover="manual"
+        >
+          <ul role="listbox" data-autocomplete-slot="list" aria-label="Swatches">
+            <li role="group" data-autocomplete-slot="group" aria-labelledby="accent-swatches">
+              <span
+                data-autocomplete-slot="group-label"
+                id="accent-swatches"
+                data-font="eyebrow"
+                style="
+                  --p: 2;
+                  --text: var(--color-muted-foreground);
+                "
+                >Swatches</span
+              >
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                background
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                border
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                border-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                card
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                card-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                popover
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                popover-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                input
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                input-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                muted
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                muted-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-primary
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-primary-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-accent
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-accent-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-border
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                sidebar-ring
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                primary
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                primary-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                secondary
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                secondary-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                tertiary
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                tertiary-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                ring
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                info
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                info-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                success
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                success-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                warning
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                warning-foreground
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                destructive
+              </div>
+              <div
+                role="option"
+                data-autocomplete-slot="item"
+                data-ui="button"
+                data-button-variant="ghost"
+                style="--justify: start"
+              >
+                <span data-color-picker-slot="swatch" aria-hidden="true"></span>
+                destructive-foreground
+              </div>
+            </li>
+          </ul>
+        </div>
+      </ui-autocomplete>
+    </div>
+  </ui-color-picker>
+  <div data-field-slot="description">
+    <span data-field-slot="hint" id="accent-hint">Any CSS color, or the name of a swatch.</span>
+    <span data-field-slot="error" role="alert">Enter a CSS color, such as #0ea5e9.</span>
+  </div>
+</div>

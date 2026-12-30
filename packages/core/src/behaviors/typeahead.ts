@@ -20,13 +20,17 @@
  * (falling back to text content) and `data-<prefix>-keywords` adds extra match
  * targets. `data-<prefix>-sort="score"` on the root re-ranks visually via `order`;
  * `data-<prefix>-filter="none"` leaves filtering to another source (a search
- * index) and only navigates, highlights, and announces. Items added to or
- * removed from the list after the query are ranked like typed input.
+ * index) and only navigates, highlights, and announces. `"typing"` is for a
+ * field that holds a value and not a search: the panel opens with every item on
+ * focus, a click, or an arrow key, and only typing filters them. Items added to
+ * or removed from the list after the query are ranked like typed input.
+ *
+ * A `readonly` input keeps its panel closed and takes no pick.
  */
 
 import { commandScore } from "./command-score.ts";
 import { ZazzElement } from "../base/zazz-element.ts";
-import { effect, state } from "../base/signals.ts";
+import { computed, effect, state } from "../base/signals.ts";
 import { listStep, stepIndex } from "./list-navigation.ts";
 
 // --- Pure ranking and navigation ---
@@ -55,13 +59,15 @@ interface RankedItem {
  *
  * @param query - What the user typed.
  * @param items - Facts for each item, in DOM order.
+ * @param minScore - Hides items that score less. Letters found in a row score 0.15 or more,
+ * and letters scattered through the text 0.03 or less.
  * @returns One verdict per item, same order as the input.
  */
-function rankItems(query: string, items: readonly ItemFacts[]): RankedItem[] {
+function rankItems(query: string, items: readonly ItemFacts[], minScore = 0): RankedItem[] {
   const trimmed = query.trim();
   return items.map((item, index) => {
     const score = trimmed === "" ? 1 : commandScore(item.value, trimmed, item.keywords);
-    return { index, score, hidden: score <= 0 };
+    return { index, score, hidden: score <= 0 || score < minScore };
   });
 }
 
@@ -85,6 +91,9 @@ function nextActiveIndex(current: number, key: string, count: number): number {
 // --- Element base ---
 
 let typeaheadIdCounter = 0;
+
+/** The `typing` filter's lowest score: no `primary` for "red" because its letters are in there. */
+const TYPING_MIN_SCORE = 0.1;
 
 /**
  * @description Base class for the typeahead family. Subclasses set the slot
@@ -128,6 +137,21 @@ abstract class TypeaheadElement extends ZazzElement {
     return this.config("filter") !== "none";
   }
 
+  /**
+   * @description Whether the field holds a value and not a search
+   * (`data-<prefix>-filter="typing"`). The panel opens with every item, only the
+   * user's own typing filters them, scattered matches stay hidden, a panel with
+   * nothing to show closes, and Escape never empties the field.
+   */
+  protected get filtersTyping(): boolean {
+    return this.config("filter") === "typing";
+  }
+
+  /** @description Whether the field is `readonly`: the panel stays closed and nothing is picked. */
+  protected get locked(): boolean {
+    return this.searchInput?.readOnly ?? false;
+  }
+
   /** @description Whether visible items are re-ordered by score (never for an unfiltered list). */
   protected get ordersByScore(): boolean {
     return this.sortByScore && this.filtersItems;
@@ -149,6 +173,10 @@ abstract class TypeaheadElement extends ZazzElement {
   protected readonly activeIndex = state(-1);
   /** Bumped when items are added or removed, so the ranking effect re-runs. */
   protected readonly itemsVersion = state(0);
+  /** Whether the panel shows: `open`, less a `typing` panel with nothing in it. */
+  readonly #shown = computed(
+    () => this.open.get() && !(this.filtersTyping && this.#nothingToShow(this.query.get())),
+  );
 
   protected setup(signal: AbortSignal): void {
     const prefix = this.slotPrefix;
@@ -187,7 +215,9 @@ abstract class TypeaheadElement extends ZazzElement {
     // Input adapters: DOM events only write signals
     input.addEventListener(
       "input",
-      () => {
+      (event) => {
+        // a script that writes the value and says so is not someone typing
+        if (this.filtersTyping && !event.isTrusted) return;
         this.query.set(input.value);
         this.activeIndex.set(this.autoHighlight ? 0 : -1);
         if (this.managesPanel && !this.#inlinePanel()) {
@@ -209,7 +239,19 @@ abstract class TypeaheadElement extends ZazzElement {
         input.addEventListener(
           "focus",
           () => {
-            if (input.value.length >= this.#minLength()) this.open.set(true);
+            if (this.locked) return;
+            if (this.filtersTyping) this.query.set("");
+            if (this.filtersTyping || input.value.length >= this.#minLength()) this.open.set(true);
+          },
+          { signal },
+        );
+        // after a pick or Escape the field still has focus, so a click asks for the list again
+        input.addEventListener(
+          "click",
+          () => {
+            if (!this.filtersTyping || this.locked || this.open.get()) return;
+            this.query.set("");
+            this.open.set(true);
           },
           { signal },
         );
@@ -294,7 +336,7 @@ abstract class TypeaheadElement extends ZazzElement {
       (event) => {
         if (!(event.target instanceof Element)) return;
         const item = event.target.closest<HTMLElement>(this.partSelector("item"));
-        if (item && !item.hidden) this.commit(item, "pointer");
+        if (item && !item.hidden && !this.locked) this.commit(item, "pointer");
       },
       { signal },
     );
@@ -306,7 +348,7 @@ abstract class TypeaheadElement extends ZazzElement {
     } else if (this.managesPanel) {
       effect(
         () => {
-          const opened = this.open.get();
+          const opened = this.#shown.get();
           input.setAttribute("aria-expanded", String(opened));
           if (opened && !this.#panelOpen()) panel.showPopover();
           else if (!opened && this.#panelOpen()) panel.hidePopover();
@@ -328,7 +370,7 @@ abstract class TypeaheadElement extends ZazzElement {
     // `open` both gates and subscribes.
     effect(
       () => {
-        const open = this.open.get();
+        const open = this.#shown.get();
         const query = this.query.get();
         const active = this.activeIndex.get();
 
@@ -430,8 +472,21 @@ abstract class TypeaheadElement extends ZazzElement {
           .split(/\s+/)
           .filter(Boolean),
       })),
+      this.filtersTyping ? TYPING_MIN_SCORE : 0,
     );
     return { items, ranked, visible: this.visibleItems(items, ranked) };
+  }
+
+  /**
+   * @description Whether a query leaves the panel empty: no item, and no `empty` slot to say so.
+   *
+   * @param query - What the user typed.
+   * @returns True when there is nothing to open the panel for.
+   * @private
+   */
+  #nothingToShow(query: string): boolean {
+    if (this.panel?.querySelector(this.partSelector("empty"))) return false;
+    return this.#rank(query).visible.length === 0;
   }
 
   /**
@@ -498,7 +553,8 @@ abstract class TypeaheadElement extends ZazzElement {
   /**
    * @description Keyboard contract on the search input: arrows/Home/End move
    * the highlight, Enter commits it, Escape closes then clears (only when the
-   * element manages its own panel: native surfaces own Escape themselves).
+   * element manages its own panel: native surfaces own Escape themselves). A
+   * `typing` field holds a value, so a second Escape is left to the page.
    *
    * @param event - The keydown event.
    * @private
@@ -509,22 +565,27 @@ abstract class TypeaheadElement extends ZazzElement {
 
     if (event.key === "Escape" && this.managesPanel) {
       // The inline variant has no panel to close: Escape only clears
-      if (this.open.get() && !this.#inlinePanel()) {
+      if (this.#shown.get() && !this.#inlinePanel()) {
         event.preventDefault();
         this.open.set(false);
-      } else if (input.value) {
+      } else if (input.value && !this.filtersTyping && !this.locked) {
         event.preventDefault();
         this.clearQuery();
       }
       return;
     }
 
+    if (this.locked) return;
+
     const step = listStep(event.key);
     if (step) {
       // Home/End belong to the text caret unless an item is already active
       if ((step === "first" || step === "last") && this.activeIndex.get() < 0) return;
       event.preventDefault();
-      if (this.managesPanel && !this.open.get()) this.open.set(true);
+      if (this.managesPanel && !this.#shown.get()) {
+        if (this.filtersTyping) this.query.set("");
+        this.open.set(true);
+      }
       const count = this.#rank(this.query.get()).visible.length;
       this.activeIndex.set(nextActiveIndex(this.activeIndex.get(), event.key, count));
       return;
@@ -536,6 +597,9 @@ abstract class TypeaheadElement extends ZazzElement {
       if (item) {
         event.preventDefault();
         this.commit(item, "keyboard");
+      } else if (this.filtersTyping && !this.#inlinePanel()) {
+        // the typed text is the answer
+        this.open.set(false);
       }
     }
   }

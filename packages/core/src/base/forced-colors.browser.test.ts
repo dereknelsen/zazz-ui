@@ -42,6 +42,12 @@ const CONTROLS: [name: string, html: string, drawn: string, focused: string][] =
     "input",
   ],
   [
+    "color-picker",
+    `<ui-color-picker data-ui="color-picker"><div data-color-picker-slot="area"><input type="range" data-color-picker-slot="area-x" aria-label="a" /><span data-color-picker-slot="thumb"></span></div></ui-color-picker>`,
+    "[data-color-picker-slot=thumb]",
+    "input",
+  ],
+  [
     "password-group",
     `<div data-ui="password-group"><input data-password-group-slot="input" /></div>`,
     "[data-ui]",

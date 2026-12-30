@@ -11,6 +11,8 @@
  * Attributes on the root:
  * - `data-autocomplete-sort="score"`: re-rank visually by match score (default: DOM order).
  * - `data-autocomplete-filter="none"`: show every item; another source filters.
+ *   `"typing"`: for a field that holds a value and not a search, such as a color. The panel opens
+ *   with every item, and only typing filters them. Escape closes it and never empties the field.
  * - `data-autocomplete-min-length="<n>"`: query length before the panel opens (default 0).
  *
  * Parts: `autocomplete-panel` (popover="manual"), `autocomplete-list`

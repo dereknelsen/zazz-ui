@@ -268,7 +268,7 @@
     "identities": {
       "patterns": [
         {
-          "match": "(?<=[\"'\\s])(segmented-control|dialog-backdrop|navigation-menu|password-group|sidebar-layout|drawer-indent|alert-dialog|autocomplete|button-group|number-input|toggle-group|field-group|input-group|mobile-menu|multiselect|radio-group|scroll-fade|accordion|kbd-group|resizable|rich-text|separator|carousel|codearea|combobox|lightbox|progress|textarea|timeline|callout|command|popover|sidebar|stepper|toaster|tooltip|avatar|button|dialog|drawer|layout|rating|select|slider|toggle|badge|embed|field|group|input|meter|prose|radio|sheet|table|card|link|list|menu|tabs|tree|otp)(?=[\"'\\s])",
+          "match": "(?<=[\"'\\s])(segmented-control|dialog-backdrop|navigation-menu|password-group|sidebar-layout|drawer-indent|alert-dialog|autocomplete|button-group|color-picker|number-input|toggle-group|field-group|input-group|mobile-menu|multiselect|radio-group|scroll-fade|accordion|kbd-group|resizable|rich-text|separator|carousel|codearea|combobox|lightbox|progress|textarea|timeline|callout|command|popover|sidebar|stepper|toaster|tooltip|avatar|button|dialog|drawer|layout|rating|select|slider|toggle|badge|embed|field|group|input|meter|prose|radio|sheet|table|card|link|list|menu|tabs|tree|otp)(?=[\"'\\s])",
           "captures": {
             "1": {
               "name": "support.class.zazz.identity"

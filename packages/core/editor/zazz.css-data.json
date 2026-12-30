@@ -148740,6 +148740,46 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-color-picker-area-aspect",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-area-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-area-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-checker-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-swatch-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-thumb-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-thumb-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-thumb-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-track-h",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-color-picker-track-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-combobox-border-color",
       "description": "Primitive hook: the public override surface."
     },

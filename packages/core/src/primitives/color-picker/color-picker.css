@@ -1,0 +1,431 @@
+/**
+ * color-picker.css: Color picker (ui-color-picker | [data-ui~="color-picker"])
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, fields.css (--ui-field-*), slider.css (the bare range
+ *             input and its hooks), button.css, autocomplete.css (the Swatches list)
+ * @uses       linear-gradient(in oklch longer hue): the hue track, with no script
+ * @uses       repeating-conic-gradient(): the checkerboard behind transparent colors
+ * @uses       @property <color> + a 1ms transition on --_color-picker-probe: the browser turns any
+ *             CSS color into one the script can read, and `transitionend` tells it when a theme
+ *             changes a variable. So the root ignores a --transition utility.
+ * @uses       @media (scripting: none): every part but the field hides
+ * @uses       :dir(rtl): gradients and the canvas mirror, as native sliders do
+ * @uses       corner-shape: superellipse corners; unsupported browsers keep plain rounded ones
+ * @uses       color-picker.ts: paints the area, moves its thumb, and writes the field
+ * @uses       forced-colors: the area, tracks, thumbs, and swatches opt out, because the color is
+ *             the content
+ * @tokens     --ui-color-picker-* (@layer variables). The script also writes
+ *             --ui-color-picker-color on the root, for reading only: the current color, or the
+ *             var() itself.
+ *
+ * Slots: data-color-picker-slot="input | area | canvas | area-x | area-y | thumb | slider | swatch |
+ * channel-input | preset | eye-dropper".
+ */
+
+@layer variables {
+  :root {
+    /* area */
+    --ui-color-picker-area-aspect: 8 / 5;
+    --ui-color-picker-area-radius: var(--ui-field-radius);
+    --ui-color-picker-area-border-color: var(--ui-field-border-color);
+
+    /* sliders */
+    --ui-color-picker-track-h: calc(var(--spacing) * 3);
+    --ui-color-picker-track-radius: var(--ui-slider-track-radius);
+
+    /* the sliders' thumbs and the area's */
+    --ui-color-picker-thumb-size: var(--ui-slider-thumb-size);
+    --ui-color-picker-thumb-radius: var(--ui-slider-thumb-radius);
+    --ui-color-picker-thumb-border-color: var(--color-white);
+
+    /* a swatch on its own; one inside a button takes what is left of this at its inset */
+    --ui-color-picker-swatch-radius: var(--ui-field-radius);
+
+    /* the darker squares, in light mode, behind transparent colors */
+    --ui-color-picker-checker-color: light-dark(var(--color-neutral-200), var(--color-neutral-700));
+  }
+}
+
+/* The script writes any CSS color here and reads it back as oklch(). The initial value stands for
+   "not a color": nobody would type it. */
+@property --_color-picker-probe {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: rgb(1 2 3 / 0.004);
+}
+
+/* One pattern for the area, the tracks, and the swatches */
+@property --_color-picker-checker {
+  syntax: "*";
+  inherits: true;
+}
+
+/* The width of a thumb's border, shared so the two kinds of thumb match */
+@property --_color-picker-thumb-border {
+  syntax: "*";
+  inherits: true;
+}
+
+/* right, or left in RTL */
+@property --_color-picker-to {
+  syntax: "*";
+  inherits: true;
+}
+
+/* Half a slider thumb's box: where the ends of its travel are */
+@property --_color-picker-inset {
+  syntax: "*";
+  inherits: false;
+}
+
+/* A track's gradient, from its color space on: the script's, for a channel CSS can't draw */
+@property --_color-picker-stops {
+  syntax: "*";
+  inherits: false;
+}
+
+/* A swatch's own color: its item's, or its preset's */
+@property --_color-picker-swatch {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Where the area's thumb is, 0 to 1 */
+@property --_color-picker-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_color-picker-y {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer ui.components {
+  :where(ui-color-picker, [data-ui~="color-picker"]) {
+    --_color-picker-checker: repeating-conic-gradient(
+        var(--ui-color-picker-checker-color) 0 25%,
+        light-dark(var(--color-white), var(--color-neutral-900)) 0 50%
+      )
+      0 0 / 8px 8px;
+    /* what is left of a slider's thumb inside its border is exactly the track */
+    --_color-picker-thumb-border: max(
+      2px,
+      calc((var(--ui-color-picker-thumb-size) - var(--ui-color-picker-track-h)) / 2)
+    );
+    --_color-picker-to: right;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    --_gap-len: var(--_gap-resolved, calc(var(--spacing) * 3));
+    --_gap-num: var(--_gap-resolved, 0);
+    gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+    --_w-len: var(--_w-resolved, 100%);
+    --_w-num: var(--_w-resolved, 0);
+    inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
+    transition: --_color-picker-probe 1ms step-end;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"]):dir(rtl) {
+    --_color-picker-to: left;
+  }
+
+  /* ===========================================================================
+  AREA: two channels at once
+  - The canvas is clear where the gamut ends, and the checkerboard shows through.
+  - The two range inputs cover it, unseen, for the keyboard and screen readers. The pointer is the
+    script's.
+  - The thumb hangs over the edge at the ends of a channel, so its center is on the color.
+  =========================================================================== */
+
+  :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="area"] {
+    position: relative;
+    aspect-ratio: var(--ui-color-picker-area-aspect);
+    background: var(--_color-picker-checker);
+    background-clip: padding-box;
+    border: 1px solid var(--ui-color-picker-area-border-color);
+    border-radius: var(--ui-color-picker-area-radius);
+    corner-shape: var(--ui-field-corner-shape);
+    forced-color-adjust: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="canvas"] {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: max(0px, var(--ui-color-picker-area-radius) - 1px);
+    corner-shape: var(--ui-field-corner-shape);
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"]):dir(rtl) [data-color-picker-slot~="canvas"] {
+    scale: -1 1;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    :is([data-color-picker-slot~="area-x"], [data-color-picker-slot~="area-y"]) {
+    position: absolute;
+    inset: 0;
+    min-block-size: 0;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="thumb"] {
+    /* on the slider's own geometry: the white ring is inside the size */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+
+    position: absolute;
+    inset-inline-start: calc(var(--_color-picker-x) * 100%);
+    inset-block-end: calc(var(--_color-picker-y) * 100%);
+    margin-inline-start: calc(var(--ui-color-picker-thumb-size) / -2);
+    margin-block-end: calc(var(--ui-color-picker-thumb-size) / -2);
+    inline-size: var(--ui-color-picker-thumb-size);
+    block-size: var(--ui-color-picker-thumb-size);
+    background-color: oklch(from var(--ui-color-picker-color, transparent) l c h);
+    border: var(--_color-picker-thumb-border) solid var(--ui-color-picker-thumb-border-color);
+    background-clip: padding-box;
+    border-radius: var(--ui-color-picker-thumb-radius);
+    corner-shape: var(--ui-slider-thumb-corner-shape);
+    box-shadow:
+      0 0 0 var(--_ring-offset-width) var(--ring-offset-shadow-color),
+      0 0 0 calc(var(--_ring-offset-width) + var(--_ring-width))
+        color-mix(in oklch, var(--ui-slider-ring-color) var(--ring-opacity), transparent),
+      0 0 0 1px var(--color-shade-500);
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: var(--outline-offset);
+    pointer-events: none;
+  }
+
+  /* no color yet: a hollow ring */
+  :where(ui-color-picker, [data-ui~="color-picker"])[data-color-picker-state~="empty"]
+    [data-color-picker-slot~="thumb"] {
+    background-color: transparent;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"]):not([data-color-picker-state~="ready"])
+    [data-color-picker-slot~="thumb"] {
+    visibility: hidden;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    :is([data-color-picker-slot~="area-x"], [data-color-picker-slot~="area-y"]):focus-visible
+    ~ [data-color-picker-slot~="thumb"],
+  :where(ui-color-picker, [data-ui~="color-picker"])[data-color-picker-state~="dragging"]
+    [data-color-picker-slot~="thumb"] {
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: var(--ring-width);
+    outline-width: var(--outline-width);
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    [data-color-picker-slot~="area"]:has(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ===========================================================================
+  SLIDERS: the kit's range input, with a gradient for its track
+  - The thumb is a ring, so the track shows through it: the color in it is the color it sits on.
+  - A gradient starts and ends half a thumb in, where the thumb's center stops.
+  =========================================================================== */
+
+  :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="slider"] {
+    --_color-picker-inset: calc(max(var(--ui-color-picker-thumb-size), var(--_touch-min)) / 2);
+
+    --ui-slider-track-h: var(--ui-color-picker-track-h);
+    --ui-slider-track-radius: var(--ui-color-picker-track-radius);
+    --ui-slider-track-border-width: 0px;
+    --ui-slider-track-bg: linear-gradient(
+      to var(--_color-picker-to) var(--_color-picker-stops, in oklch, transparent, transparent)
+    );
+    --ui-slider-fill-bg: transparent;
+    --ui-slider-thumb-size: var(--ui-color-picker-thumb-size);
+    --ui-slider-thumb-radius: var(--ui-color-picker-thumb-radius);
+    --ui-slider-thumb-bg: transparent;
+    --ui-slider-thumb-border-width: var(--_color-picker-thumb-border);
+    --ui-slider-thumb-border-color: var(--ui-color-picker-thumb-border-color);
+    --ui-slider-thumb-border-color--hover: var(--ui-color-picker-thumb-border-color);
+    --ui-slider-thumb-border-color--active: var(--ui-color-picker-thumb-border-color);
+    --ui-slider-thumb-shadow: 0 0 0 1px var(--color-shade-500);
+
+    /* no fill, so none of the padding and clipping slider.css needs to draw one: the track is as
+       wide as the area */
+    overflow: visible;
+    min-block-size: max(var(--ui-color-picker-thumb-size), var(--_touch-min));
+    padding-inline: 0;
+    margin: 0;
+    timeline-scope: none;
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    [data-color-picker-slot~="slider"]::-webkit-slider-runnable-track {
+    animation: none;
+  }
+
+  /* An outer shadow would sit at the edge of the grown thumb box on touch screens, so the hairline
+     goes inside the white ring there */
+  @media (not (hover: hover)) {
+    :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="slider"] {
+      --_slider-thumb-drop: inset 0 0 0 calc(var(--_color-picker-thumb-border) + 1px)
+        var(--color-shade-500);
+    }
+  }
+
+  /* As much chroma as every hue has room for in sRGB: past it a browser clips, and bands show */
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    [data-color-picker-slot~="slider"]:is(
+      :not([data-color-picker-channel]),
+      [data-color-picker-channel="hue"]
+    ) {
+    --ui-slider-track-bg: linear-gradient(
+      to var(--_color-picker-to)
+        var(
+          --_color-picker-stops,
+          in oklch longer hue,
+          oklch(0.74 0.125 0) var(--_color-picker-inset),
+          oklch(0.74 0.125 360) calc(100% - var(--_color-picker-inset))
+        )
+    );
+  }
+
+  :where(
+      ui-color-picker:is([data-color-picker-space="hsl"], [data-color-picker-space="hsv"]),
+      [data-ui~="color-picker"]:is([data-color-picker-space="hsl"], [data-color-picker-space="hsv"])
+    )
+    [data-color-picker-slot~="slider"]:is(
+      :not([data-color-picker-channel]),
+      [data-color-picker-channel="hue"]
+    ) {
+    --ui-slider-track-bg: linear-gradient(
+      to var(--_color-picker-to) in hsl longer hue,
+      hsl(0 100% 50%) var(--_color-picker-inset),
+      hsl(360 100% 50%) calc(100% - var(--_color-picker-inset))
+    );
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    [data-color-picker-slot~="slider"][data-color-picker-channel="alpha"] {
+    --ui-slider-track-bg:
+      linear-gradient(
+        to var(--_color-picker-to),
+        oklch(from var(--ui-color-picker-color, black) l c h / 0) var(--_color-picker-inset),
+        oklch(from var(--ui-color-picker-color, black) l c h / 1)
+          calc(100% - var(--_color-picker-inset))
+      ),
+      var(--_color-picker-checker);
+  }
+
+  /* ===========================================================================
+  SWATCHES
+  =========================================================================== */
+
+  :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="swatch"] {
+    display: block;
+    flex: none;
+    inline-size: max(var(--ui-field-h), var(--_touch-min));
+    block-size: max(var(--ui-field-h), var(--_touch-min));
+    background:
+      linear-gradient(
+        var(--_color-picker-swatch, var(--ui-color-picker-color, transparent)) 0 100%
+      ),
+      var(--_color-picker-checker);
+    border: 1px solid var(--ui-field-border-color);
+    border-radius: var(--ui-color-picker-swatch-radius);
+    corner-shape: var(--ui-field-corner-shape);
+    forced-color-adjust: none;
+  }
+
+  /* The size of an icon, in a list item or beside a button's text */
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    :where([data-ui~="button"], [data-autocomplete-slot~="item"])
+    [data-color-picker-slot~="swatch"] {
+    inline-size: var(--ui-button-icon-size);
+    block-size: var(--ui-button-icon-size);
+    border-radius: max(
+      0px,
+      var(--ui-color-picker-swatch-radius) - var(--ui-field-border-width) - var(--ui-field-inset-p)
+    );
+  }
+
+  /* Alone in an icon button it fills it, and the two corners share a center */
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    :where([data-ui~="button"][data-button-size="icon"])
+    > [data-color-picker-slot~="swatch"] {
+    flex: 1;
+    align-self: stretch;
+    inline-size: auto;
+    block-size: auto;
+    margin: var(--ui-field-inset-p);
+  }
+
+  :where(ui-color-picker, [data-ui~="color-picker"])
+    [data-color-picker-slot~="preset"][aria-pressed="true"] {
+    --ui-button-border-color: var(--color-foreground);
+    --ui-button-border-color--hover: var(--color-foreground);
+    --ui-button-border-color--active: var(--color-foreground);
+  }
+
+  /* A read-only field: nothing to drag */
+  :where(ui-color-picker, [data-ui~="color-picker"]):has(
+      [data-color-picker-slot~="input"][readonly]
+    )
+    [data-color-picker-slot~="slider"] {
+    pointer-events: none;
+  }
+
+  /* ===========================================================================
+  FORCED COLORS
+  =========================================================================== */
+
+  @media (forced-colors: active) {
+    :where(ui-color-picker, [data-ui~="color-picker"]) {
+      --ui-color-picker-area-border-color: CanvasText;
+    }
+
+    :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="swatch"] {
+      border-color: CanvasText;
+    }
+
+    :where(ui-color-picker, [data-ui~="color-picker"]) [data-color-picker-slot~="thumb"] {
+      box-shadow: 0 0 0 1px CanvasText;
+      outline-color: CanvasText;
+    }
+
+    :where(ui-color-picker, [data-ui~="color-picker"])
+      [data-color-picker-slot~="preset"][aria-pressed="true"] {
+      border-color: Highlight;
+    }
+  }
+
+  /* ===========================================================================
+  WITHOUT THE SCRIPT: the field takes a typed color, and nothing else would work
+  =========================================================================== */
+
+  @media (scripting: none) {
+    :where(ui-color-picker, [data-ui~="color-picker"])
+      :is(
+        [data-color-picker-slot~="area"],
+        [data-color-picker-slot~="slider"],
+        [data-color-picker-slot~="swatch"],
+        [data-color-picker-slot~="channel-input"],
+        [data-color-picker-slot~="preset"],
+        [data-color-picker-slot~="eye-dropper"]
+      ),
+    :where(ui-color-picker, [data-ui~="color-picker"])
+      [popovertarget]:has([data-color-picker-slot~="swatch"]) {
+      display: none;
+    }
+  }
+}

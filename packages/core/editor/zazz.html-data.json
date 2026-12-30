@@ -32,6 +32,11 @@
       "attributes": []
     },
     {
+      "name": "ui-color-picker",
+      "description": "Zazz color-picker (tag form; the attribute form is data-ui=\"color-picker\").",
+      "attributes": []
+    },
+    {
       "name": "ui-combobox",
       "description": "Zazz combobox (tag form; the attribute form is data-ui=\"combobox\").",
       "attributes": []
@@ -179,6 +184,9 @@
         },
         {
           "name": "codearea"
+        },
+        {
+          "name": "color-picker"
         },
         {
           "name": "combobox"
@@ -906,6 +914,124 @@
           "name": "textarea"
         }
       ]
+    },
+    {
+      "name": "data-color-picker-channel",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": [
+        {
+          "name": "alpha"
+        },
+        {
+          "name": "blue"
+        },
+        {
+          "name": "green"
+        },
+        {
+          "name": "hue"
+        },
+        {
+          "name": "red"
+        }
+      ]
+    },
+    {
+      "name": "data-color-picker-format",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": []
+    },
+    {
+      "name": "data-color-picker-gamut",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": []
+    },
+    {
+      "name": "data-color-picker-label-invalid",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": []
+    },
+    {
+      "name": "data-color-picker-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "area"
+        },
+        {
+          "name": "area-x"
+        },
+        {
+          "name": "area-y"
+        },
+        {
+          "name": "canvas"
+        },
+        {
+          "name": "channel-input"
+        },
+        {
+          "name": "eye-dropper"
+        },
+        {
+          "name": "input"
+        },
+        {
+          "name": "preset"
+        },
+        {
+          "name": "slider"
+        },
+        {
+          "name": "swatch"
+        },
+        {
+          "name": "thumb"
+        }
+      ]
+    },
+    {
+      "name": "data-color-picker-space",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": [
+        {
+          "name": "hsl"
+        },
+        {
+          "name": "hsv"
+        },
+        {
+          "name": "oklch"
+        },
+        {
+          "name": "srgb"
+        }
+      ]
+    },
+    {
+      "name": "data-color-picker-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "dragging"
+        },
+        {
+          "name": "empty"
+        },
+        {
+          "name": "ready"
+        }
+      ]
+    },
+    {
+      "name": "data-color-picker-swatch-value",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": []
+    },
+    {
+      "name": "data-color-picker-value",
+      "description": "Preset or config of the color-picker primitive.",
+      "values": []
     },
     {
       "name": "data-combobox-filter",

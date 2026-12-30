@@ -19,6 +19,20 @@ primitive: autocomplete
 
 {% behavior primitive="autocomplete" /%}
 
+## Filtering
+
+`data-autocomplete-filter` sets what filters the list.
+
+| Value | What it does |
+| --- | --- |
+| _(not set)_ | The field is a search. Whatever it holds filters the list, and a second Escape empties it |
+| `typing` | The field holds a value. The list opens with every item, and only what someone types filters it. A second Escape leaves the value alone |
+| `none` | Something else filters the list, such as a server. Every item stays |
+
+With `typing` and no `empty` slot, the list closes when nothing matches, so the field can take a value that isn't in the list. The [color picker](/api/primitives/color-picker/) works this way.
+
+A `readonly` field keeps its list closed.
+
 ## Previews
 
 To draw the open panel on a page editor's canvas, use the [popover preview form](/api/primitives/popover/#previews-in-a-page-editor).

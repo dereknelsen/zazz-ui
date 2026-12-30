@@ -44,6 +44,10 @@
       "primitive": "codearea",
       "file": "primitives/codearea/codearea.css"
     },
+    "color-picker": {
+      "primitive": "color-picker",
+      "file": "primitives/color-picker/color-picker.css"
+    },
     "combobox": {
       "primitive": "combobox",
       "file": "primitives/combobox/combobox.css"
@@ -256,6 +260,7 @@
     "ui-card": "card",
     "ui-carousel": "carousel",
     "ui-codearea": "codearea",
+    "ui-color-picker": "color-picker",
     "ui-combobox": "combobox",
     "ui-command": "command",
     "ui-drawer-indent": "drawer",
@@ -554,6 +559,30 @@
         ]
       }
     },
+    "primitives/color-picker/color-picker.css": {
+      "summary": "color-picker.css: Color picker (ui-color-picker | [data-ui~=\"color-picker\"])",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, fields.css (--ui-field-*), slider.css (the bare range input and its hooks), button.css, autocomplete.css (the Swatches list)"
+        ],
+        "uses": [
+          "linear-gradient(in oklch longer hue): the hue track, with no script",
+          "repeating-conic-gradient(): the checkerboard behind transparent colors",
+          "@property <color> + a 1ms transition on --_color-picker-probe: the browser turns any CSS color into one the script can read, and `transitionend` tells it when a theme changes a variable. So the root ignores a --transition utility.",
+          "@media (scripting: none): every part but the field hides",
+          ":dir(rtl): gradients and the canvas mirror, as native sliders do",
+          "corner-shape: superellipse corners; unsupported browsers keep plain rounded ones",
+          "color-picker.ts: paints the area, moves its thumb, and writes the field",
+          "forced-colors: the area, tracks, thumbs, and swatches opt out, because the color is the content"
+        ],
+        "tokens": [
+          "--ui-color-picker-* (@layer variables). The script also writes --ui-color-picker-color on the root, for reading only: the current color, or the var() itself."
+        ]
+      }
+    },
     "primitives/combobox/combobox.css": {
       "summary": "combobox.css: Combobox (ui-combobox | [data-ui~=\"combobox\"], [data-combobox-slot~=\"control\"])",
       "tags": {
@@ -710,7 +739,7 @@
           "--ui-field-*, --ui-field-group-* (Tier 3 owner; @layer variables)"
         ],
         "consumedby": [
-          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), autocomplete.css, combobox.css, command.css, tree.css (icon size and option gap), button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap), rating.css (label text)"
+          "input.css, textarea.css, rich-text.css, select.css, input-group.css, password-group.css, otp.css, radio.css, checkbox.css, switch.css, slider.css, progress.css, meter.css (the --ui-field-track-* family), color-picker.css, autocomplete.css, combobox.css, command.css, tree.css (icon size and option gap), button.css (metrics: h/radius/px/icon/ring/border width+style; not font-size or leading, so the iOS 16px rule below reaches text controls only), toggle.css (via button.css), segmented-control.css (same metrics; tabs.css through it), badge.css (border/ring), menu.css (option gap), rating.css (label text)"
         ]
       }
     },
@@ -1084,7 +1113,7 @@
           "data-popover-side=\"top | bottom | left | right\", data-popover-align=\"start | center | end\" on the popover element"
         ],
         "consumedby": [
-          "select.css (picker placement), menu.css, navigation-menu.css, tooltip.css, toaster.css, autocomplete.css, combobox.css, command.css"
+          "select.css (picker placement), menu.css, navigation-menu.css, tooltip.css, toaster.css, autocomplete.css, combobox.css, command.css, color-picker.css"
         ]
       }
     },
@@ -2449,6 +2478,46 @@
     "--ui-codearea-w": {
       "value": "100%",
       "file": "primitives/codearea/codearea.css"
+    },
+    "--ui-color-picker-area-aspect": {
+      "value": "8 / 5",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-area-border-color": {
+      "value": "var(--ui-field-border-color)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-area-radius": {
+      "value": "var(--ui-field-radius)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-checker-color": {
+      "value": "light-dark(var(--color-neutral-200), var(--color-neutral-700))",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-swatch-radius": {
+      "value": "var(--ui-field-radius)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-thumb-border-color": {
+      "value": "var(--color-white)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-thumb-radius": {
+      "value": "var(--ui-slider-thumb-radius)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-thumb-size": {
+      "value": "var(--ui-slider-thumb-size)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-track-h": {
+      "value": "calc(var(--spacing) * 3)",
+      "file": "primitives/color-picker/color-picker.css"
+    },
+    "--ui-color-picker-track-radius": {
+      "value": "var(--ui-slider-track-radius)",
+      "file": "primitives/color-picker/color-picker.css"
     },
     "--ui-combobox-border-color": {
       "value": "var(--ui-select-border-color)",

@@ -1,0 +1,161 @@
+---
+title: "Color picker"
+description: "An area, sliders, and a list of your theme's colors around one text field."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: color-picker
+---
+
+{% callout type="warning" title="Unreleased" %}
+The color picker ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="color-picker" /%}
+
+## Examples
+
+{% examples primitive="color-picker" /%}
+
+## Anatomy
+
+A text input holds the value, and it is the form control: `name`, `value`, `required`, `readonly`, and `disabled` are the native ones, and it submits, validates, and resets as usual. Every other part edits it, and you can leave any of them out.
+
+| Slot | Element | What it does |
+| --- | --- | --- |
+| `input` | `<input type="text">` | Holds the value. The only part you need |
+| `area` | `<div>` | Two channels at once. The next four go in it, in this order |
+| `canvas` | `<canvas aria-hidden="true">` | The colors |
+| `area-x`, `area-y` | `<input type="range">` | One channel each, for the keyboard and screen readers. They don't show |
+| `thumb` | `<span aria-hidden="true">` | Marks the color |
+| `slider` | `<input type="range">` | One channel |
+| `channel-input` | `<input type="number">` | One channel as a number |
+| `swatch` | `<span aria-hidden="true">` | Shows the color. In a list item or a preset, it shows that one's |
+| `preset` | `<button type="button">` | Sets the color in its `value` |
+| `eye-dropper` | `<button type="button" hidden>` | Picks a color from the screen. It shows only in browsers that can, over HTTPS |
+
+- Give the range and number inputs an `id` and no `name`, so they don't submit.
+- Write `min`, `max`, and `value` on a slider, and its thumb is in place before the script runs. After that, the script sets all three. It keeps a `step` you write.
+- Put `aria-hidden="true"` on a swatch, and an `aria-label` on a preset. A color alone says nothing to a screen reader.
+- For a hidden value, use `<input type="hidden" data-color-picker-slot="input">`.
+
+In a popover, keep the field outside, where it can show an error. The popover goes inside the picker. The picker can't be the popover itself.
+
+## Values
+
+The field takes any CSS color, or a variable. Your own edits are written in `data-color-picker-format`: `oklch`, `hsl`, `srgb`, or `hex`.
+
+| Someone | The field then holds |
+| --- | --- |
+| Picks `primary`, or types it and presses Enter | `var(--color-primary)` |
+| Types `rebeccapurple` | `oklch(0.4403 0.1603 303.37)` |
+| Types `color-mix(in oklch, var(--color-primary) 80%, white)` | That text: anything with a variable in it stays |
+| Drags while it holds a variable | A plain color, starting from the variable's |
+
+The value you write in the markup stays as it is until someone changes it.
+
+A variable follows your theme. When dark mode turns on, the sliders move, and no event fires, because the value is the same. To save a color outside your site, in a database or an email, set `data-color-picker-swatch-value="color"`, and a swatch gives the color it has at that moment.
+
+Text that isn't a color stays in the field and turns it invalid, as in every other field. Set the browser's message with `data-color-picker-label-invalid`.
+
+Check the value on your server too. Accept `var()` only if you want it.
+
+## The Swatches list
+
+The list is an [autocomplete](/api/primitives/autocomplete/) with `data-autocomplete-filter="typing"`, so it opens with every swatch and not only those that match the color in the field.
+
+- An item needs only a name: `primary` is `var(--color-primary)`. For any other color, write it in `data-color-picker-value`.
+- The script paints the swatch in each item, so you never write a color twice.
+- Leave out the `empty` slot. "No results" is wrong for `#0ea5e9`, and without the slot the list closes.
+- The 148 CSS color names all work in the field. To list some, add a group of items with `data-color-picker-value`.
+
+```html
+<div role="option" data-autocomplete-slot="item" data-ui="button" data-button-variant="ghost"
+  data-color-picker-value="#0ea5e9" style="--justify: start">
+  <span data-color-picker-slot="swatch" aria-hidden="true"></span> Brand sky
+</div>
+```
+
+## Spaces and channels
+
+`data-color-picker-space` sets what the area and sliders edit. `data-color-picker-channel` puts one channel on a part.
+
+| Space | Area: across, up | Slider | Channels |
+| --- | --- | --- | --- |
+| `oklch` | chroma, lightness | hue | `lightness` 0 to 1, `chroma` 0 to 0.4, `hue` 0 to 360 |
+| `hsl` | saturation, lightness | hue | `hue` 0 to 360, `saturation` and `lightness` 0 to 100 |
+| `hsv` | saturation, brightness | hue | `hue` 0 to 360, `saturation` and `brightness` 0 to 100 |
+| `srgb` | red, green | blue | `red`, `green`, `blue` 0 to 255 |
+| All | | | `alpha` 0 to 1 |
+
+`data-color-picker-gamut="p3"` lets an OKLCH value reach the wider colors that newer screens show. The value is always inside the gamut. Drag past the edge, and the value is the closest color inside: the same lightness and hue, with less chroma.
+
+HSL, HSV, and sRGB end at sRGB, and so do the `hsl`, `srgb`, and `hex` formats.
+
+## A format menu
+
+Change the attribute, and the field is rewritten.
+
+```html
+<select data-ui="select" id="accent-format" aria-label="Format">
+  <option value="oklch">OKLCH</option>
+  <option value="hex">Hex</option>
+</select>
+<script type="module">
+  const picker = document.querySelector("ui-color-picker");
+  const menu = document.getElementById("accent-format");
+  menu.addEventListener("change", () => (picker.dataset.colorPickerFormat = menu.value));
+</script>
+```
+
+## Behavior
+
+| Where | Key | What it does |
+| --- | --- | --- |
+| Area | Left, Right | One step across |
+| Area | Up, Down | One step up or down |
+| Area | Page Up, Page Down | A tenth of the way up or down |
+| Area | Home, End | To the ends across |
+| Slider | Arrows, Page Up, Page Down, Home, End | The browser's own steps |
+| Area, slider, number input | Shift with an arrow | Ten steps |
+| Field | Down, Up, Enter | Opens the list, moves in it, and picks |
+| Field | Escape | Closes the list. Again, puts back the last value. With nothing to put back, closes the popover around it |
+
+The area is one tab stop. In a right-to-left page, left and right trade places.
+
+Hue stays put when a color turns gray or black. Chroma does too: go around the hue slider and back, and you have the same color.
+
+Without JavaScript only the field and its label show, and a typed color submits.
+
+## Events and methods
+
+`input` and `change` fire on the text input, as for a typed value. A drag fires `input` for each move and `change` once at the end. A key, a preset, a swatch, or the eye dropper fires both. The sliders' own events stop at the picker, so a listener on the form never gets a hue.
+
+With text that isn't a color, `change` still fires. Check `event.target.validity.valid` before you save.
+
+```js
+const picker = document.querySelector("ui-color-picker");
+
+picker.addEventListener("input", () => {
+  document.body.style.setProperty("--color-primary", picker.value);
+});
+
+picker.value; // the last valid value, or ""
+picker.value = "rebeccapurple"; // a color or a swatch's name; fires no event
+```
+
+Setting `input.value` from a script redraws nothing. Set `value` on the element instead.
+
+`--ui-color-picker-color` on the picker is the current color, for your CSS to read. Don't set it.
+
+## Attributes
+
+{% attributes primitive="color-picker" /%}
+
+## Hooks
+
+{% hooks primitive="color-picker" /%}
+
+For square corners, set the three radius hooks to `0px`.

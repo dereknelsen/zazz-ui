@@ -7,6 +7,11 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Opening animates in Safari too, for any `<details>` whose content after the `<summary>` is one element, inside an accordion or not. It jumped open there. Closing still jumps.
 - `will-change` is gone from `::details-content`, so open content is no longer its own stacking context or the containing block of `position: fixed` children.
 
+### autocomplete
+
+- New `data-autocomplete-filter="typing"`, for a field that holds a value and isn't a search. The list opens with every item on focus, a click, or an arrow key, and only what the user types filters it. The list closes when nothing matches and there is no `empty` slot, and Escape never empties the field.
+- Fix: a `readonly` field opened its list and took a pick.
+
 ### base
 
 - **BREAKING**: hooks no longer take scale numbers; only style utilities do. A number on a hook that holds a length (`--ui-button-px: 2`, `--ui-card-radius: 2.5`) is now dropped. Some hooks already dropped it: `--ui-table-cell-py: 4` removed the padding. Migration: run `npx zazz-ui codemod hook-lengths`, or write `var(--space-xs)` or `calc(var(--spacing) * 3)` by hand. Hooks that are plain numbers, such as `--ui-carousel-slides`, are unchanged.
@@ -28,6 +33,22 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Fix: a mouse drag past the last slide could leave the carousel resting between slides, where the next drags did nothing. The pull past the end now shows, and springs back.
 - Fix: a looped carousel could jump to another slide after a drag, and quick drags in a row ran out of slides. A looped track now has no end to drag into.
 - Fix: a drag that caught the track on its way to a slide counted from the slide it had left, so quick drags could get lost. Each flick now moves on from the slide the track was going to.
+
+### color-picker
+
+- New primitive. `<ui-color-picker>` puts a two-way area, sliders, and a list of your theme's colors around one text input, which holds the value and submits, resets, and validates natively. It takes any CSS color, `rebeccapurple` included, and without JavaScript it is a plain text field.
+- The Swatches list is an autocomplete. An item named `primary` paints and stores `var(--color-primary)`, or its current color with `data-color-picker-swatch-value="color"`. A stored variable follows dark mode.
+- `data-color-picker-space` is `oklch`, `hsl`, `hsv`, or `srgb`, `data-color-picker-format` is `oklch`, `hsl`, `srgb`, or `hex`, and `data-color-picker-gamut="p3"` allows wider colors. `data-color-picker-channel` puts any channel on any part.
+- Hue stays when a color turns gray or black, and chroma comes back after a trip around the hue slider.
+- Optional parts: number inputs for channels, `preset` buttons, and an `eye-dropper` button that shows where the browser has one. `value` is on the element, and `--ui-color-picker-color` is the current color for your CSS.
+
+### combobox
+
+- Fix: a `readonly` field opened its list, took a pick, and let go of its tags.
+
+### command
+
+- Fix: a `readonly` input took a pick.
 
 ### debug
 

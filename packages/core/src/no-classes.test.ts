@@ -57,6 +57,7 @@ const MIGRATED = [
   "checkbox",
   "stepper",
   "slider",
+  "color-picker",
   "switch",
   "input-group",
   "number-input",

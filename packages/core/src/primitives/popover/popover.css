@@ -25,7 +25,7 @@
  * @presets    data-popover-side="top | bottom | left | right", data-popover-align="start | center | end"
  *             on the popover element
  * @consumedby select.css (picker placement), menu.css, navigation-menu.css, tooltip.css, toaster.css,
- *             autocomplete.css, combobox.css, command.css
+ *             autocomplete.css, combobox.css, command.css, color-picker.css
  */
 
 @layer variables {
