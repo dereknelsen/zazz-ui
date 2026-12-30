@@ -52,7 +52,7 @@ Versioning and changelog rules live in their sources of truth — restate neithe
    - For a minor release, set `release: "X.Y.0"` in the post's frontmatter. Never add it to a post from 0.17 or earlier.
 
    Don't hand-write any of the output; the site renders all of it from that entry:
-   - **API sidebar:** a burst icon badge ("New primitive" in its tooltip) at the end of each added primitive's row and an arrows-rotate one ("Recently updated") at the end of each updated one's.
+   - **API sidebar and the `/api/primitives/` list:** a burst icon badge ("New primitive" in its tooltip) at the end of each added primitive's row or card and an arrows-rotate one ("Recently updated") at the end of each updated one's.
    - **Search dialog:** the added and updated pages as the default links, before anything is typed.
    - **Release post:** that version's primitives and other pages, listed below the post content.
 

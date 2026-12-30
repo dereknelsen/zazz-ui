@@ -233,6 +233,18 @@ export function toMarkdown(body: string): string {
   return out.trim() + "\n";
 }
 
+/** `{% primitives /%}` as links. It lists other pages, so `allPages()` expands it, not `expandTag`. */
+export function expandPrimitives(
+  body: string,
+  primitives: readonly { title: string; description?: string; url: string }[],
+): string {
+  return body.replace(/\{%\s*primitives\s*\/%\}/g, () =>
+    primitives
+      .map((p) => `- [${p.title}](${p.url})${p.description ? `: ${p.description}` : ""}`)
+      .join("\n"),
+  );
+}
+
 export interface PageForLlm {
   title: string;
   description?: string;

@@ -1,7 +1,7 @@
 /** Every content page as the LLM endpoints see it. */
 import { getCollection } from "astro:content";
 import { hrefFor } from "./sidebar.ts";
-import type { PageForLlm } from "./llms.ts";
+import { expandPrimitives, type PageForLlm } from "./llms.ts";
 
 export async function allPages(): Promise<PageForLlm[]> {
   const docs = await getCollection("docs");
@@ -14,6 +14,14 @@ export async function allPages(): Promise<PageForLlm[]> {
     (a.data.sectionOrder ?? 99) - (b.data.sectionOrder ?? 99) ||
     a.data.order - b.data.order ||
     a.data.title.localeCompare(b.data.title);
+  api.sort(order);
+  const primitives = api
+    .filter((e) => e.data.primitive !== undefined)
+    .map((e) => ({
+      title: e.data.title,
+      description: e.data.description,
+      url: hrefFor("/api", e.id),
+    }));
   return [
     ...docs.sort(order).map((e) => ({
       title: e.data.title,
@@ -22,12 +30,12 @@ export async function allPages(): Promise<PageForLlm[]> {
       url: hrefFor("/docs", e.id),
       body: e.body ?? "",
     })),
-    ...api.sort(order).map((e) => ({
+    ...api.map((e) => ({
       title: e.data.title,
       description: e.data.description,
       section: `API: ${e.data.section}`,
       url: hrefFor("/api", e.id),
-      body: e.body ?? "",
+      body: expandPrimitives(e.body ?? "", primitives),
     })),
     ...blog.map((e) => ({
       title: e.data.title,

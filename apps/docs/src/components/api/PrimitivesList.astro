@@ -1,0 +1,73 @@
+---
+/**
+ * `{% primitives /%}`: a card for every primitive page, read from the content
+ * collection, with the New or Updated icon the sidebar shows for it. The cards
+ * are a prose `end` slot, so prose doesn't style the list or its links.
+ */
+import { getCollection } from "astro:content";
+import { currentRelease, pageStatus, statusLabel } from "../../lib/releases.ts";
+import { hrefFor } from "../../lib/sidebar.ts";
+import { releases } from "../../releases.ts";
+import StatusBadge from "../StatusBadge.astro";
+
+const release = currentRelease(releases);
+const primitives = (await getCollection("api", ({ data }) => data.primitive !== undefined))
+  .map(({ id, data }) => {
+    const href = hrefFor("/api", id);
+    return {
+      title: data.title,
+      href,
+      status: pageStatus(release, href),
+      // descriptions are plain text with `code` spans: the odd parts are the code
+      description: (data.description ?? "").split("`"),
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title));
+---
+
+<div data-prose-slot="end" data-pagefind-ignore style="--mt: 6">
+  <ul
+    role="list"
+    aria-label="Primitives"
+    style="
+      --display: grid;
+      --grid-cols: 1;
+      --grid-cols--sm: 2;
+      --gap: 4;
+      --ui-card-bg--hover: var(--color-muted);
+    "
+  >
+    {
+      primitives.map(({ title, href, status, description }) => (
+        <li style="--display: grid; --items: stretch">
+          <a href={href} data-ui="card" data-card-variant="outline" style="--gap: 1">
+            <span
+              style="
+                --display: flex;
+                --items: center;
+                --justify: space-between;
+                --gap: 2;
+                --min-h: 6;
+              "
+            >
+              <span data-font="md" style="--font-weight: strong">
+                {title}
+                {status && <span style="--sr: only">({statusLabel(status, href)})</span>}
+              </span>
+              {status && <StatusBadge status={status} href={href} />}
+            </span>
+            <span
+              data-font="sm"
+              style="
+                --line-clamp: 2;
+                --text: var(--color-muted-foreground);
+              "
+            >
+              {description.map((part, i) => (i % 2 ? <code>{part}</code> : part))}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

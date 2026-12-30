@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
-import { expandTag, llmsIndex, pageMarkdown, parseAttrs, table, toMarkdown } from "./llms.ts";
+import {
+  expandPrimitives,
+  expandTag,
+  llmsIndex,
+  pageMarkdown,
+  parseAttrs,
+  table,
+  toMarkdown,
+} from "./llms.ts";
 
 describe("parseAttrs", () => {
   it("reads strings, booleans, and numbers", () => {
@@ -62,6 +70,18 @@ describe("toMarkdown", () => {
   it("marks an unknown tag instead of leaving Markdoc syntax behind", () => {
     expect(expandTag("nope", {})).toBe("<!-- nope -->");
     expect(toMarkdown("{% nope /%}")).not.toContain("{%");
+  });
+});
+
+describe("expandPrimitives", () => {
+  it("turns the tag into a list of links", () => {
+    const pages = [
+      { title: "Button", description: "Costs $& less.", url: "/api/primitives/button/" },
+      { title: "Card", url: "/api/primitives/card/" },
+    ];
+    expect(expandPrimitives("Intro.\n\n{% primitives /%}", pages)).toBe(
+      "Intro.\n\n- [Button](/api/primitives/button/): Costs $& less.\n- [Card](/api/primitives/card/)",
+    );
   });
 });
 
