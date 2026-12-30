@@ -132,6 +132,10 @@
       "primitive": "navigation-menu",
       "file": "primitives/navigation-menu/navigation-menu.css"
     },
+    "number-input": {
+      "primitive": "number-input",
+      "file": "primitives/number-input/number-input.css"
+    },
     "otp": {
       "primitive": "otp",
       "file": "primitives/otp/otp.css"
@@ -261,6 +265,7 @@
     "ui-layout": "layout",
     "ui-lightbox": "lightbox",
     "ui-menu": "menu",
+    "ui-number-input": "number-input",
     "ui-otp": "otp",
     "ui-password": "password-group",
     "ui-resizable": "resizable",
@@ -978,6 +983,32 @@
         ],
         "presets": [
           "on the popover slot: data-navigation-menu-variant=\"submenu\", data-navigation-menu-size=\"container | root | screen\", data-navigation-menu-animation=\"slide-down\""
+        ]
+      }
+    },
+    "primitives/number-input/number-input.css": {
+      "summary": "number-input.css: Number input (<ui-number-input data-ui=\"input-group\">; slots control, decrement, increment, and display and status, which the script adds) A native number field with step buttons and a formatted display. data-ui=\"input-group\" on the same element draws the field; this file adds only what a number needs. At rest a formatted copy of the value lies exactly over the input, and focus shows the input itself.",
+      "tags": {
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css, _properties.css (--_*-resolved), fields.css, input.css, button.css, input-group.css (the shell, the addons, and --_input-group-pl and -pr, the input's own padding, which the copy repeats)"
+        ],
+        "uses": [
+          ":has(): centers the text between two buttons, and keeps the browser's own arrows where there are no buttons",
+          "@media (scripting: none): without JavaScript the buttons go and the browser's own arrows show",
+          "::-webkit-inner-spin-button and appearance: textfield: hide the browser's arrows",
+          "@media (hover: hover): stacked buttons are half a field tall, too small for a finger, so a touch screen puts them side by side"
+        ],
+        "tokens": [
+          "--ui-number-input-* (@layer variables)"
+        ],
+        "presets": [
+          "data-number-input-variant=\"stacked\""
+        ],
+        "see": [
+          "number-input.ts: steps, formats, and every data-number-input-* attribute"
         ]
       }
     },
@@ -3479,6 +3510,10 @@
     "--ui-navigation-menu-popover-w": {
       "value": "min(var(--article-sm), 100% - var(--space-md))",
       "file": "primitives/navigation-menu/navigation-menu.css"
+    },
+    "--ui-number-input-text-align": {
+      "value": "center",
+      "file": "primitives/number-input/number-input.css"
     },
     "--ui-option-bg": {
       "value": "transparent",

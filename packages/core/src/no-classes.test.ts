@@ -58,6 +58,7 @@ const MIGRATED = [
   "slider",
   "switch",
   "input-group",
+  "number-input",
   "password-group",
   "otp",
   "radio",

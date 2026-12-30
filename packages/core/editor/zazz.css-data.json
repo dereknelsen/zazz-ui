@@ -149804,6 +149804,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-number-input-text-align",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-option-bg",
       "description": "Primitive hook: the public override surface."
     },

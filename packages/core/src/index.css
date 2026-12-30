@@ -78,6 +78,7 @@
 @import "./primitives/slider/slider.css";
 @import "./primitives/switch/switch.css";
 @import "./primitives/input-group/input-group.css";
+@import "./primitives/number-input/number-input.css";
 @import "./primitives/password-group/password-group.css";
 @import "./primitives/otp/otp.css";
 @import "./primitives/radio/radio.css";

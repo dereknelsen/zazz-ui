@@ -36,6 +36,12 @@ const CONTROLS: [name: string, html: string, drawn: string, focused: string][] =
     "input",
   ],
   [
+    "number-input",
+    `<ui-number-input data-ui="input-group"><span data-number-input-slot="control"><input data-ui="input" type="number" /></span></ui-number-input>`,
+    "ui-number-input",
+    "input",
+  ],
+  [
     "password-group",
     `<div data-ui="password-group"><input data-password-group-slot="input" /></div>`,
     "[data-ui]",

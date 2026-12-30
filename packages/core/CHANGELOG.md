@@ -20,9 +20,22 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - A drag that starts with a small sideways wobble, up to 6px, is no longer dropped. The carousel's mouse drag has the same fix.
 
+### input-group
+
+- Fix: in the examples, a screen reader read the buttons and addon text as part of the field's name ("Search Submit search"). The input now takes its name from the field's label with `aria-labelledby`. Do the same in your own markup where a `<label data-ui="input-group">` sits under a field label.
+- The shell publishes which edges the input pads itself, so the number input's display can line up with it. Nothing looks different.
+
 ### layout
 
 - The example spaces its children with `--gap-y`. Its `--gap` also opened gaps between the band columns, so it overflowed.
+
+### number-input
+
+- New primitive. `<ui-number-input data-ui="input-group">` adds decrement and increment buttons to a native `<input type="number">`: one on each side, both at the end, or stacked with `data-number-input-variant="stacked"`. Hold one to repeat.
+- `data-number-input-format` shows the number as a currency, a percent, a unit, or a grouped decimal at rest, and the plain number while editing. Attributes named after the other `Intl.NumberFormat` options set the rest. The form always sends the plain number.
+- Shift with an arrow and Page Up or Down take a large step, Home and End go to `min` and `max`, and Alt takes a small step with `step="any"`.
+- Typing and pasting follow the locale: with `lang="de"`, `12,75` is 12.75 and `1.234,50 €` pastes as 1234.50.
+- `value`, `increment()`, `decrement()`, and `refresh()` are on the element, and `command="--number-input-increment"` and `"--number-input-decrement"` work from any button. Without JavaScript it is a plain number field.
 
 ### rating
 

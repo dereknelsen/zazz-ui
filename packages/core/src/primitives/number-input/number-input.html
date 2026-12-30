@@ -1,0 +1,69 @@
+<div data-ui="field">
+  <label data-field-slot="label" for="f-quantity">Quantity</label>
+  <ui-number-input data-ui="input-group">
+    <span data-number-input-slot="control">
+      <input
+        data-ui="input"
+        id="f-quantity"
+        name="quantity"
+        type="number"
+        inputmode="numeric"
+        value="1"
+        min="1"
+        max="99"
+        required
+        aria-describedby="f-quantity-hint"
+      />
+    </span>
+    <span data-input-group-slot="addon">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="decrement"
+        type="button"
+        tabindex="-1"
+        aria-label="Decrease quantity"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14" />
+        </svg>
+      </button>
+    </span>
+    <span data-input-group-slot="addon" data-input-group-align="inline-end">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="increment"
+        type="button"
+        tabindex="-1"
+        aria-label="Increase quantity"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14M12 5v14" />
+        </svg>
+      </button>
+    </span>
+  </ui-number-input>
+  <div data-field-slot="description">
+    <span data-field-slot="hint" id="f-quantity-hint">Up to 99 per order.</span
+    ><span data-field-slot="error" role="alert">Enter a number from 1 to 99.</span>
+  </div>
+</div>

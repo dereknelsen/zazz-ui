@@ -865,7 +865,7 @@ const packScript = await inlineScript(
             >
               {palettes.map((p) => (
                 <div data-ui="field">
-                  <label data-field-slot="label" for={`tb-${p.name}-hex`}>
+                  <label data-field-slot="label" id={`tb-${p.name}-label`} for={`tb-${p.name}-hex`}>
                     {p.label}
                   </label>
                   <div
@@ -886,6 +886,7 @@ const packScript = await inlineScript(
                         <input
                           data-ui="input"
                           id={`tb-${p.name}-hex`}
+                          aria-labelledby={`tb-${p.name}-label`}
                           name={`${p.name}-hex`}
                           value={defaults[p.name]}
                           spellcheck="false"
@@ -1281,7 +1282,7 @@ const packScript = await inlineScript(
               "
             >
               <div data-ui="field">
-                <label data-field-slot="label" for="tb-spacing">
+                <label data-field-slot="label" id="tb-spacing-label" for="tb-spacing">
                   Spacing
                 </label>
                 <div
@@ -1296,6 +1297,7 @@ const packScript = await inlineScript(
                     <input
                       data-ui="input"
                       id="tb-spacing"
+                      aria-labelledby="tb-spacing-label"
                       name="spacing"
                       type="number"
                       min="0"
@@ -1445,7 +1447,7 @@ const packScript = await inlineScript(
               "
             >
               <div data-ui="field">
-                <label data-field-slot="label" for="tb-shadow-color">
+                <label data-field-slot="label" id="tb-shadow-color-label" for="tb-shadow-color">
                   Shadow color
                 </label>
                 <div
@@ -1460,6 +1462,7 @@ const packScript = await inlineScript(
                     <input
                       data-ui="input"
                       id="tb-shadow-color"
+                      aria-labelledby="tb-shadow-color-label"
                       name="shadow-color"
                       value={defaults.shadowColor}
                       data-default={defaults.shadowColor}

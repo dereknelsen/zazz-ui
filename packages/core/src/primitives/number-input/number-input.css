@@ -1,0 +1,262 @@
+/**
+ * number-input.css: Number input (<ui-number-input data-ui="input-group">; slots control,
+ * decrement, increment, and display and status, which the script adds)
+ *
+ * A native number field with step buttons and a formatted display. data-ui="input-group" on the
+ * same element draws the field; this file adds only what a number needs. At rest a formatted copy
+ * of the value lies exactly over the input, and focus shows the input itself.
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved), fields.css, input.css,
+ *             button.css, input-group.css (the shell, the addons, and --_input-group-pl and -pr,
+ *             the input's own padding, which the copy repeats)
+ * @uses       :has(): centers the text between two buttons, and keeps the browser's own arrows
+ *             where there are no buttons
+ * @uses       @media (scripting: none): without JavaScript the buttons go and the browser's own
+ *             arrows show
+ * @uses       ::-webkit-inner-spin-button and appearance: textfield: hide the browser's arrows
+ * @uses       @media (hover: hover): stacked buttons are half a field tall, too small for a
+ *             finger, so a touch screen puts them side by side
+ * @tokens     --ui-number-input-* (@layer variables)
+ * @presets    data-number-input-variant="stacked"
+ * @see        number-input.ts: steps, formats, and every data-number-input-* attribute
+ */
+
+@layer variables {
+  :root {
+    /* the text between a button on each side; anywhere else it starts at the start */
+    --ui-number-input-text-align: center;
+  }
+}
+
+@property --_number-input-text-align {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer ui.components {
+  :where(ui-number-input, [data-ui~="number-input"]) {
+    display: var(--_display-resolved, flex);
+    text-align: var(
+      --_text-align-resolved,
+      var(--_number-input-text-align, var(--ui-number-input-text-align))
+    );
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"]):where(
+    [data-number-input-variant="stacked"],
+    :not(
+      :has(
+        [data-input-group-slot~="addon"]:not([data-input-group-align="inline-end"])
+          [data-number-input-slot~="decrement"]
+      )
+    )
+  ) {
+    --_number-input-text-align: start;
+  }
+
+  /* ===========================================================================
+  CONTROL: the input, and the formatted copy in the same grid cell
+  =========================================================================== */
+
+  :where(ui-number-input, [data-ui~="number-input"]) :where([data-number-input-slot~="control"]) {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"]) [data-number-input-slot~="control"] > input {
+    grid-area: 1 / 1;
+    text-align: inherit;
+    font-variant-numeric: inherit;
+    /* a fade here would show the copy and the number through each other */
+    transition: none;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"]) :where([data-number-input-slot~="display"]) {
+    grid-area: 1 / 1;
+    align-content: center;
+    overflow: clip;
+    padding-inline: calc(
+        var(--_input-group-pl) * (var(--ui-field-px) + var(--_group-touch-px, 0px))
+      )
+      calc(var(--_input-group-pr) * (var(--ui-field-px) + var(--_group-touch-px, 0px)));
+    font-size: var(--ui-input-font-size);
+    /* what a browser gives an input's own text, however tight --ui-input-leading is */
+    line-height: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* The input stays in place, focusable and read out; it is only see-through */
+  :where(ui-number-input, [data-ui~="number-input"])[data-number-input-state~="formatted"]
+    [data-number-input-slot~="control"]
+    > input:not(:focus) {
+    opacity: 0;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"])
+    input:focus
+    ~ [data-number-input-slot~="display"] {
+    opacity: 0;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"]) :where([data-number-input-slot~="status"]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ===========================================================================
+  STEP BUTTONS
+  =========================================================================== */
+
+  @media not (scripting: none) {
+    :where(ui-number-input, [data-ui~="number-input"]):where(
+        :has([data-number-input-slot~="increment"])
+      )
+      input[type="number"] {
+      appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+    }
+  }
+
+  @media (scripting: none) {
+    :where(ui-number-input, [data-ui~="number-input"])
+      [data-number-input-slot]:is(
+        [data-number-input-slot~="increment"],
+        [data-number-input-slot~="decrement"]
+      ),
+    :where(ui-number-input, [data-ui~="number-input"])
+      [data-input-group-slot~="addon"]:has(
+        > :is([data-number-input-slot~="increment"], [data-number-input-slot~="decrement"])
+      ):not(
+        :has(> :not([data-number-input-slot~="increment"], [data-number-input-slot~="decrement"]))
+      ) {
+      display: none;
+    }
+
+    :where(ui-number-input, [data-ui~="number-input"]) {
+      --_number-input-text-align: start;
+    }
+
+    /* with its buttons gone, an edge is the input's again */
+    :where(ui-number-input, [data-ui~="number-input"]):not(
+      :has(
+        [data-input-group-slot~="addon"]:not([data-input-group-align="inline-end"])
+          > :not([data-number-input-slot~="increment"], [data-number-input-slot~="decrement"])
+      )
+    ) {
+      --_input-group-pl: 1;
+    }
+
+    :where(ui-number-input, [data-ui~="number-input"]):not(
+      :has(
+        [data-input-group-slot~="addon"][data-input-group-align="inline-end"]
+          > :not([data-number-input-slot~="increment"], [data-number-input-slot~="decrement"])
+      )
+    ) {
+      --_input-group-pr: 1;
+    }
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"])
+    :where([data-number-input-slot~="increment"], [data-number-input-slot~="decrement"]) {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+
+  /* Two buttons side by side: on a touch screen each keeps a 44px target of its own */
+  @media not (hover: hover) {
+    :where(ui-number-input, [data-ui~="number-input"])
+      [data-input-group-slot~="addon"]:has(
+        > [data-number-input-slot~="decrement"] + [data-number-input-slot~="increment"]
+      ) {
+      gap: calc(2 * var(--ui-field-inset-p));
+    }
+  }
+
+  /* Stacked: together they are as tall as one button, with the same outer corners */
+  @media (hover: hover) {
+    :where(
+        ui-number-input[data-number-input-variant="stacked"],
+        [data-ui~="number-input"][data-number-input-variant="stacked"]
+      )
+      [data-input-group-slot~="addon"]:has(> [data-number-input-slot~="increment"]) {
+      flex-direction: column-reverse;
+      gap: 0;
+      padding-block: var(--ui-field-inset-p);
+    }
+
+    :where(
+        ui-number-input[data-number-input-variant="stacked"],
+        [data-ui~="number-input"][data-number-input-variant="stacked"]
+      )
+      [data-input-group-slot~="addon"]
+      > [data-number-input-slot] {
+      --ui-button-icon-size: calc(var(--spacing) * 2.5);
+
+      flex: 1;
+      inline-size: calc(var(--ui-field-h) - 2 * var(--ui-field-inset-p));
+      min-block-size: 0;
+      aspect-ratio: auto;
+
+      /* the two share the field's height, so neither can reach past its half */
+      &::after {
+        content: none;
+      }
+    }
+
+    :where(
+        ui-number-input[data-number-input-variant="stacked"],
+        [data-ui~="number-input"][data-number-input-variant="stacked"]
+      )
+      [data-input-group-slot~="addon"]
+      > [data-number-input-slot~="increment"] {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    :where(
+        ui-number-input[data-number-input-variant="stacked"],
+        [data-ui~="number-input"][data-number-input-variant="stacked"]
+      )
+      [data-input-group-slot~="addon"]
+      > [data-number-input-slot~="decrement"] {
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+    }
+  }
+
+  /* ===========================================================================
+  DISABLED: the shell fades for the whole field, so its parts don't fade again. One step
+  button the author disabled fades alone.
+  =========================================================================== */
+
+  :where(ui-number-input, [data-ui~="number-input"])
+    [data-number-input-slot~="control"]
+    > :disabled {
+    opacity: 1;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"]):has(input:disabled) [data-number-input-slot] {
+    opacity: 1;
+  }
+
+  :where(ui-number-input, [data-ui~="number-input"]):has(input:enabled) {
+    opacity: 1;
+    cursor: var(--_cursor-resolved, var(--ui-input-group-cursor));
+  }
+}

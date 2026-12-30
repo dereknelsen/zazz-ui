@@ -1,0 +1,219 @@
+<div data-ui="field">
+  <label data-field-slot="label" for="f-price">Price</label>
+  <ui-number-input
+    data-ui="input-group"
+    data-number-input-format="currency"
+    data-number-input-currency="USD"
+    data-number-input-large-step="10"
+  >
+    <span data-number-input-slot="control">
+      <input
+        data-ui="input"
+        id="f-price"
+        name="price"
+        type="number"
+        inputmode="decimal"
+        value="1234.5"
+        min="0"
+        step="0.01"
+        aria-describedby="f-price-hint"
+      />
+    </span>
+    <span data-input-group-slot="addon">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="decrement"
+        type="button"
+        tabindex="-1"
+        aria-label="Decrease price"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14" />
+        </svg>
+      </button>
+    </span>
+    <span data-input-group-slot="addon" data-input-group-align="inline-end">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="increment"
+        type="button"
+        tabindex="-1"
+        aria-label="Increase price"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14M12 5v14" />
+        </svg>
+      </button>
+    </span>
+  </ui-number-input>
+  <div data-field-slot="description">
+    <span data-field-slot="hint" id="f-price-hint">Before tax.</span>
+    <span data-field-slot="error" role="alert">Enter a price of $0 or more.</span>
+  </div>
+</div>
+
+<div data-ui="field">
+  <label data-field-slot="label" for="f-discount">Discount</label>
+  <ui-number-input
+    data-ui="input-group"
+    data-number-input-format="unit"
+    data-number-input-unit="percent"
+  >
+    <span data-number-input-slot="control">
+      <input
+        data-ui="input"
+        id="f-discount"
+        name="discount"
+        type="number"
+        inputmode="numeric"
+        value="25"
+        min="0"
+        max="100"
+        aria-describedby="f-discount-hint"
+      />
+    </span>
+    <span data-input-group-slot="addon">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="decrement"
+        type="button"
+        tabindex="-1"
+        aria-label="Decrease discount"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14" />
+        </svg>
+      </button>
+    </span>
+    <span data-input-group-slot="addon" data-input-group-align="inline-end">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="increment"
+        type="button"
+        tabindex="-1"
+        aria-label="Increase discount"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14M12 5v14" />
+        </svg>
+      </button>
+    </span>
+  </ui-number-input>
+  <div data-field-slot="description">
+    <span data-field-slot="hint" id="f-discount-hint">Up to 100%.</span>
+    <span data-field-slot="error" role="alert">Enter a number from 0 to 100.</span>
+  </div>
+</div>
+
+<div data-ui="field">
+  <label data-field-slot="label" for="f-weight">Weight</label>
+  <ui-number-input
+    data-ui="input-group"
+    data-number-input-format="unit"
+    data-number-input-unit="kilogram"
+  >
+    <span data-number-input-slot="control">
+      <input
+        data-ui="input"
+        id="f-weight"
+        name="weight"
+        type="number"
+        inputmode="decimal"
+        value="2.5"
+        min="0"
+        step="0.1"
+        aria-describedby="f-weight-hint"
+      />
+    </span>
+    <span data-input-group-slot="addon">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="decrement"
+        type="button"
+        tabindex="-1"
+        aria-label="Decrease weight"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14" />
+        </svg>
+      </button>
+    </span>
+    <span data-input-group-slot="addon" data-input-group-align="inline-end">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="increment"
+        type="button"
+        tabindex="-1"
+        aria-label="Increase weight"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M5 12h14M12 5v14" />
+        </svg>
+      </button>
+    </span>
+  </ui-number-input>
+  <div data-field-slot="description">
+    <span data-field-slot="hint" id="f-weight-hint">In steps of 0.1 kg.</span>
+    <span data-field-slot="error" role="alert">Enter a weight in steps of 0.1 kg.</span>
+  </div>
+</div>

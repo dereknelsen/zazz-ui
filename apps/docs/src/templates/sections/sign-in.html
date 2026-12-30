@@ -65,12 +65,15 @@
         />
       </div>
       <div data-ui="field">
-        <label data-field-slot="label" for="sign-in-password">Password</label>
+        <label data-field-slot="label" id="sign-in-password-label" for="sign-in-password"
+          >Password</label
+        >
         <ui-password>
           <label data-ui="password-group">
             <input
               data-ui="input"
               id="sign-in-password"
+              aria-labelledby="sign-in-password-label"
               name="password"
               type="password"
               autocomplete="current-password"

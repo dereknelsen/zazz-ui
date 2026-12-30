@@ -87,6 +87,11 @@
       "attributes": []
     },
     {
+      "name": "ui-number-input",
+      "description": "Zazz number-input (tag form; the attribute form is data-ui=\"number-input\").",
+      "attributes": []
+    },
+    {
       "name": "ui-otp",
       "description": "Zazz otp (tag form; the attribute form is data-ui=\"otp\").",
       "attributes": []
@@ -240,6 +245,9 @@
         },
         {
           "name": "navigation-menu"
+        },
+        {
+          "name": "number-input"
         },
         {
           "name": "otp"
@@ -1570,6 +1578,110 @@
       "values": [
         {
           "name": "submenu"
+        }
+      ]
+    },
+    {
+      "name": "data-number-input-currency",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-currency-display",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-format",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-large-step",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-locale",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-maximum-fraction-digits",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-minimum-fraction-digits",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-notation",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-sign-display",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "control"
+        },
+        {
+          "name": "decrement"
+        },
+        {
+          "name": "display"
+        },
+        {
+          "name": "increment"
+        },
+        {
+          "name": "status"
+        }
+      ]
+    },
+    {
+      "name": "data-number-input-small-step",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "formatted"
+        }
+      ]
+    },
+    {
+      "name": "data-number-input-unit",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-unit-display",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-use-grouping",
+      "description": "Preset or config of the number-input primitive.",
+      "values": []
+    },
+    {
+      "name": "data-number-input-variant",
+      "description": "Preset or config of the number-input primitive.",
+      "values": [
+        {
+          "name": "stacked"
         }
       ]
     },

@@ -32,6 +32,7 @@ Component scripts are co-located with their CSS and example HTML in `src/primiti
 - `embed/embed.ts`
 - `lightbox/lightbox.ts`
 - `menu/menu.ts`
+- `number-input/number-input.ts`
 - `password-group/password-group.ts`
 - `resizable/resizable.ts`
 - `sidebar/sidebar.ts`
@@ -120,6 +121,7 @@ Attach a named export object or class to `window` for the documented public API,
 | `ui/password-group/password-group.ts` | _(none)_            | `<ui-password>` element class (module export only)                                                                                                                                                                                                        |
 | `ui/resizable/resizable.ts`           | _(none)_            | `<ui-resizable>` element class and `onGroupReady` (module exports only); `resizable-layout.ts` beside it has no DOM, so a server can import it: `parseLayout`, `serializeLayout`, `layoutCookieName`, `layoutStyle`, `moveHandle`, `snapHandle`, `toFlex` |
 | `ui/sidebar/sidebar.ts`               | _(none)_            | `sidebarMode`, `toggleSidebar` (module exports only)                                                                                                                                                                                                      |
+| `ui/number-input/number-input.ts`     | _(none)_            | `<ui-number-input>` element class + `parseNumber`, `formatValue`, `readFormat`, `fractionDigits` (module exports only)                                                                                                                                    |
 | `ui/slider/slider.ts`                 | _(none)_            | `<ui-slider>` element class + `pickHandle` (module exports only)                                                                                                                                                                                          |
 | `ui/stepper/stepper.ts`               | _(none)_            | `<ui-stepper>` element class + `canReach` (module exports only)                                                                                                                                                                                           |
 | `ui/tabs/tabs.ts`                     | _(none)_            | `<ui-tabs>` element class (module export only)                                                                                                                                                                                                            |
@@ -218,6 +220,7 @@ Scripts declare dependencies with ES imports so the module graph resolves order:
 | `behaviors/typeahead.ts`              | `behaviors/command-score.ts`, `behaviors/list-navigation.ts`, `base/zazz-element.ts`, `base/signals.ts` | Base class for autocomplete, combobox, and command                                                                                      |
 | `ui/resizable/resizable.ts`           | `base/zazz-element.ts`, `base/declarations.ts`, `behaviors/gesture.ts`                                  | `<ui-resizable>`; tracks with `lock: false`, since a splitter moves from the first px. `head.ts` has a small inline copy of the restore |
 | `ui/sidebar/sidebar.ts`               | `ui/resizable/resizable.ts`, `behaviors/hotkeys.ts`, `base/zazz-element.ts`                             | Reads its mode from `--ui-sidebar-mode`, never a width; refresh hook, and `onGroupReady` for layouts added later                        |
+| `ui/number-input/number-input.ts`     | `base/zazz-element.ts`                                                                                  | `<ui-number-input>`; tries each step on a detached input first, so the real one changes once and a bound is known                       |
 | `ui/slider/slider.ts`                 | `base/zazz-element.ts`                                                                                  | `<ui-slider>`; pointer, clamp, and fill for two range inputs                                                                            |
 | `ui/stepper/stepper.ts`               | `base/zazz-element.ts`                                                                                  | `<ui-stepper>`; checks one panel through a temporary form, since `reportValidity()` never sets `:user-invalid`                          |
 | `ui/tabs/tabs.ts`                     | `base/zazz-element.ts`, `behaviors/list-navigation.ts`                                                  | `<ui-tabs>`                                                                                                                             |

@@ -1,9 +1,10 @@
 <div data-ui="field">
-  <label data-field-slot="label" for="f-search">Search</label>
+  <label data-field-slot="label" id="f-search-label" for="f-search">Search</label>
   <label data-ui="input-group">
     <input
       data-ui="input"
       id="f-search"
+      aria-labelledby="f-search-label"
       type="search"
       name="q"
       inputmode="search"
@@ -78,11 +79,12 @@
 </div>
 
 <div data-ui="field">
-  <label data-field-slot="label" for="f-url">Website</label>
+  <label data-field-slot="label" id="f-url-label" for="f-url">Website</label>
   <label data-ui="input-group">
     <input
       data-ui="input"
       id="f-url"
+      aria-labelledby="f-url-label"
       type="url"
       name="url"
       inputmode="url"
@@ -108,10 +110,11 @@
 </div>
 
 <div data-ui="field">
-  <label data-field-slot="label" for="f-prompt">Prompt</label>
+  <label data-field-slot="label" id="f-prompt-label" for="f-prompt">Prompt</label>
   <label data-ui="input-group">
     <textarea
       id="f-prompt"
+      aria-labelledby="f-prompt-label"
       data-ui="textarea"
       name="prompt"
       inputmode="text"

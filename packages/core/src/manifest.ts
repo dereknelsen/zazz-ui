@@ -470,6 +470,21 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     ],
     data: "primitives/navigation-menu/navigation-menu.json",
   },
+  "number-input": {
+    tags: ["ui-number-input"],
+    css: ["primitives/number-input/number-input.css"],
+    js: ["primitives/number-input/number-input.js"],
+    base: [],
+    primitives: ["fields", "input", "input-group", "button"],
+    bare: [],
+    examples: [
+      "primitives/number-input/number-input.html",
+      "primitives/number-input/number-input-format.html",
+      "primitives/number-input/number-input-stacked.html",
+    ],
+    data: "primitives/number-input/number-input.json",
+  },
+
   otp: {
     tags: ["ui-otp"],
     css: ["primitives/otp/otp.css"],
@@ -1072,6 +1087,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "slider",
   "switch",
   "input-group",
+  "number-input",
   "password-group",
   "otp",
   "radio",
@@ -1142,6 +1158,7 @@ export type ExampleScript =
   | "lightbox"
   | "menu"
   | "multiselect"
+  | "number-input"
   | "otp"
   | "password"
   | "sidebar"
@@ -1198,6 +1215,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
   lightbox: ["primitives/carousel/carousel.js", "primitives/lightbox/lightbox.js"],
   menu: ["behaviors/list-navigation.js", "primitives/menu/menu.js"],
   multiselect: ["primitives/select/multiselect.js"],
+  "number-input": ["primitives/number-input/number-input.js"],
   otp: ["primitives/otp/otp.js"],
   password: ["primitives/password-group/password-group.js"],
   resizable: [

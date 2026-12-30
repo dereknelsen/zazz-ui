@@ -810,12 +810,18 @@
                   </div>
 
                   <div data-ui="field">
-                    <label data-field-slot="label" for="f-login-password">Password</label>
+                    <label
+                      data-field-slot="label"
+                      id="f-login-password-label"
+                      for="f-login-password"
+                      >Password</label
+                    >
                     <ui-password>
                       <label data-ui="password-group">
                         <input
                           data-ui="input"
                           id="f-login-password"
+                          aria-labelledby="f-login-password-label"
                           name="password"
                           type="password"
                           autocomplete="new-password"

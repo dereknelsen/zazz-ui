@@ -1,0 +1,70 @@
+<div data-ui="field">
+  <label data-field-slot="label" for="f-width">Width</label>
+  <ui-number-input
+    data-ui="input-group"
+    data-number-input-variant="stacked"
+    data-number-input-format="unit"
+    data-number-input-unit="centimeter"
+  >
+    <span data-number-input-slot="control">
+      <input
+        data-ui="input"
+        id="f-width"
+        name="width"
+        type="number"
+        inputmode="numeric"
+        value="120"
+        min="0"
+        aria-describedby="f-width-hint"
+      />
+    </span>
+    <span data-input-group-slot="addon" data-input-group-align="inline-end">
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="decrement"
+        type="button"
+        tabindex="-1"
+        aria-label="Decrease width"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        data-number-input-slot="increment"
+        type="button"
+        tabindex="-1"
+        aria-label="Increase width"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="m6 15 6-6 6 6" />
+        </svg>
+      </button>
+    </span>
+  </ui-number-input>
+  <div data-field-slot="description">
+    <span data-field-slot="hint" id="f-width-hint">Hold Shift for steps of 10.</span
+    ><span data-field-slot="error" role="alert">Enter a whole number, 0 or more.</span>
+  </div>
+</div>

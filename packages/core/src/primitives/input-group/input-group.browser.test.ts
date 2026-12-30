@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
+import { page } from "vite-plus/test/browser/context";
 import {
   lengthPx,
   mount,
@@ -17,6 +18,7 @@ import {
   useCss,
   useKit,
 } from "../../../test/browser.ts";
+import example from "./input-group.html?raw";
 
 const GROUP = (attrs = "") => `<label data-ui="input-group" ${attrs}>
     <span data-input-group-slot="addon" data-lead>@</span>
@@ -164,6 +166,48 @@ describe("input group", () => {
       root.removeProperty("--_touch-min");
     }
   });
+
+  it("pads the input only at an edge with no addon", () => {
+    const addon = (align: string) =>
+      `<span data-input-group-slot="addon" ${align && `data-input-group-align="${align}"`}>a</span>`;
+    const group = (addons: string) =>
+      `<label data-ui="input-group"><input data-ui="input" />${addons}</label>`;
+    const root = document.documentElement.style;
+    for (const floor of ["0px", "44px"]) {
+      root.setProperty("--_touch-min", floor);
+      try {
+        const own =
+          lengthPx("var(--ui-field-px)") +
+          Math.max(0, (Number.parseFloat(floor) - lengthPx("var(--ui-field-h)")) / 2);
+        for (const [addons, start, end] of [
+          ["", own, own],
+          [addon(""), 0, own],
+          [addon("inline-start"), 0, own],
+          [addon("inline-end"), own, 0],
+          [addon("") + addon("inline-end"), 0, 0],
+          [addon("block-start"), own, own],
+        ] as const) {
+          const input = mount(group(addons)).querySelector("input")!;
+          expect(Number.parseFloat(style(input, "padding-inline-start"))).toBeCloseTo(start, 1);
+          expect(Number.parseFloat(style(input, "padding-inline-end"))).toBeCloseTo(end, 1);
+        }
+      } finally {
+        root.removeProperty("--_touch-min");
+      }
+    }
+  });
+
+  it.each([
+    ["Search", "searchbox"],
+    ["Website", "textbox"],
+    ["Prompt", "textbox"],
+  ] as const)(
+    "the %s example is named by its label, not by its buttons too",
+    async (name, role) => {
+      mount(`<div>${example}</div>`);
+      await expect.element(page.getByRole(role, { name, exact: true })).toBeInTheDocument();
+    },
+  );
 
   it("the shell's focus ring survives a --shadow utility", async () => {
     const shell = mount(GROUP('style="--shadow: 0 4px 8px rgba(0, 0, 0, 0.2)"'));

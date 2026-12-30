@@ -1,0 +1,67 @@
+{
+  "name": "number-input",
+  "summary": "number-input.css: Number input (<ui-number-input data-ui=\"input-group\">; slots control, decrement, increment, and display and status, which the script adds) A native number field with step buttons and a formatted display. data-ui=\"input-group\" on the same element draws the field; this file adds only what a number needs. At rest a formatted copy of the value lies exactly over the input, and focus shows the input itself.",
+  "identities": [
+    "number-input"
+  ],
+  "tags": [
+    "ui-number-input"
+  ],
+  "hooks": {
+    "Typography": {
+      "--ui-number-input-text-align": "center"
+    }
+  },
+  "attributes": {
+    "data-number-input-currency": [],
+    "data-number-input-currency-display": [],
+    "data-number-input-format": [],
+    "data-number-input-large-step": [],
+    "data-number-input-locale": [],
+    "data-number-input-maximum-fraction-digits": [],
+    "data-number-input-minimum-fraction-digits": [],
+    "data-number-input-notation": [],
+    "data-number-input-sign-display": [],
+    "data-number-input-small-step": [],
+    "data-number-input-unit": [],
+    "data-number-input-unit-display": [],
+    "data-number-input-use-grouping": [],
+    "data-number-input-variant": [
+      "stacked"
+    ]
+  },
+  "slots": {
+    "data-number-input-slot": [
+      "control",
+      "decrement",
+      "display",
+      "increment",
+      "status"
+    ]
+  },
+  "states": {
+    "data-number-input-state": [
+      "formatted"
+    ]
+  },
+  "requires": [
+    "fields",
+    "input",
+    "input-group",
+    "button"
+  ],
+  "files": {
+    "css": [
+      "primitives/number-input/number-input.css"
+    ],
+    "js": [
+      "primitives/number-input/number-input.js"
+    ],
+    "base": [],
+    "examples": [
+      "primitives/number-input/number-input.html",
+      "primitives/number-input/number-input-format.html",
+      "primitives/number-input/number-input-stacked.html"
+    ]
+  }
+}

@@ -213,6 +213,8 @@ Copy the `fields` fragment. The parts carry the meaning the kit and the browser 
   hand-built flex row.
 - One choice from two to five short options can be a `<ui-segmented-control>`. A price or date
   range is a `<ui-slider>` around two named range inputs.
+- A number with minus and plus buttons, or one that reads as money, a percent, or a unit, is a
+  `<ui-number-input data-ui="input-group">` around `<input type="number">`, not a text input.
 - A star score is a `<fieldset data-ui="rating">` of radios. In a field, the `<legend>` takes
   `data-field-slot="label"` and there is no `<label for>`.
 - A required combobox takes `required` on its visible input; the selection decides whether it
@@ -411,6 +413,9 @@ were removed from the kit, so don't write them and don't rebuild them with utili
   </span>
 </label>
 ```
+
+The shell is a `<label>`, so the button's name would join the input's. `aria-label` prevents that
+here. In a field, give the field's label an `id` and put it in the input's `aria-labelledby`.
 
 ### When the user wants another size
 

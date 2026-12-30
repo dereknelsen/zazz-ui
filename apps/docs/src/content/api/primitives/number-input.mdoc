@@ -1,0 +1,147 @@
+---
+title: "Number input"
+description: "A number field with step buttons, large steps, and a formatted display."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: number-input
+---
+
+{% callout type="warning" title="Unreleased" %}
+The number input ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="number-input" /%}
+
+## Examples
+
+{% examples primitive="number-input" /%}
+
+## Anatomy
+
+`<ui-number-input data-ui="input-group">` goes around a native `<input type="number">`. That input is the form control: `name`, `value`, `min`, `max`, `step`, `required`, `readonly`, and `disabled` are the native ones, and it submits, validates, and resets as usual.
+
+```html
+<ui-number-input data-ui="input-group">
+  <span data-number-input-slot="control">
+    <input data-ui="input" id="guests" name="guests" type="number" value="2" min="1" max="8" />
+  </span>
+  <span data-input-group-slot="addon">
+    <button data-ui="button" data-button-variant="ghost" data-button-size="icon"
+      data-number-input-slot="decrement" type="button" tabindex="-1" aria-label="Decrease guests">
+      <svg aria-hidden="true">…</svg>
+    </button>
+  </span>
+  <span data-input-group-slot="addon" data-input-group-align="inline-end">
+    <button data-ui="button" data-button-variant="ghost" data-button-size="icon"
+      data-number-input-slot="increment" type="button" tabindex="-1" aria-label="Increase guests">
+      <svg aria-hidden="true">…</svg>
+    </button>
+  </span>
+</ui-number-input>
+```
+
+- Name the input with a `<label for>` outside. Don't make the shell a `<label>`, or the buttons' names join the field's.
+- Name each button for its field: "Increase guests". `tabindex="-1"` keeps them out of the Tab order, since the arrow keys do the same job.
+- For both buttons at the end, put them in one addon, decrement first. Add `data-number-input-variant="stacked"` to stack them. On a touch screen they stay side by side, where a finger can hit them.
+- Leave the buttons out and the browser's own arrows stay.
+
+Set `inputmode="numeric"` for whole numbers and `"decimal"` for the rest, but only when `min` is 0 or more. Those keyboards have no minus key on an iPhone.
+
+## Formats
+
+`data-number-input-format` takes `decimal`, `currency`, `percent`, or `unit`. The formatted number shows while the field is at rest. Focus it, and it shows the plain number to edit. The form always sends the plain one.
+
+```html
+<!-- $1,234.50 -->
+<ui-number-input data-ui="input-group" data-number-input-format="currency" data-number-input-currency="USD">
+
+<!-- 25%, and the value is 25 -->
+<ui-number-input data-ui="input-group" data-number-input-format="unit" data-number-input-unit="percent">
+
+<!-- 2.5 kg -->
+<ui-number-input data-ui="input-group" data-number-input-format="unit" data-number-input-unit="kilogram">
+```
+
+Every attribute starts with `data-number-input-`:
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `format` | `decimal`, `currency`, `percent`, `unit` | none: the plain number |
+| `currency` | a currency code, such as `EUR` | required for `currency` |
+| `currency-display` | `symbol`, `narrowSymbol`, `code`, `name` | `symbol` |
+| `unit` | a unit, such as `kilogram` or `mile-per-hour` | required for `unit` |
+| `unit-display` | `short`, `narrow`, `long` | `short` |
+| `minimum-fraction-digits`, `maximum-fraction-digits` | a number | what the currency or value needs |
+| `notation` | `standard`, `compact` | `standard` |
+| `use-grouping` | `auto`, `always`, `min2`, `false` | `auto` |
+| `sign-display` | `auto`, `always`, `exceptZero`, `negative`, `never` | `auto` |
+| `locale` | a language tag, such as `de-DE` | the page's language |
+
+They are the options of [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat) with dashes. `Intl` knows a fixed list of units: kilograms and centimeters, but not pixels.
+
+- **Percent.** `format="percent"` follows `Intl`, where 0.25 is 25%, so people type 0.25. If they should type 25, use the unit format above.
+- **Rounding.** The display never hides a digit: 19.999 in dollars shows as $19.999. Set `data-number-input-maximum-fraction-digits` to round it. `data-number-input-notation="compact"` always rounds.
+- **Locale.** It comes from `data-number-input-locale`, then the nearest `lang`, then the browser. It also decides what people can type: with `lang="de"` a comma is the decimal, and `1.234,50 €` pastes as 1234.50.
+
+## Steps
+
+`step` is the size of one step and also what the browser accepts. Without `min`, it counts from the `value` attribute, so `value="1.3"` makes 2.3 valid and 2 not.
+
+`data-number-input-large-step` sets the step for Shift and Page Up, ten steps by default. It rounds to a whole number of steps.
+
+With `step="any"` every number is valid and one step is 1. Alt then takes a small step, 0.1 unless you set `data-number-input-small-step`.
+
+A typed number out of range stays, and the field turns invalid, as every field does.
+
+## Behavior
+
+| Key | What it does |
+| --- | --- |
+| Up, Down | One step |
+| Shift with Up or Down, Page Up, Page Down | A large step |
+| Alt with Up or Down | A small step with `step="any"`, otherwise one step |
+| Home, End | To `min` or `max` when it is set |
+| Enter | Submits the form |
+
+A click on a button is one step, and Shift makes it a large one. Holding it repeats until you let go, leave the button, or reach the bound. Focus stays where it was. At its bound a button has `aria-disabled="true"`.
+
+Scrolling the page over a focused field doesn't change it.
+
+Without JavaScript it is a plain number field with the browser's arrows.
+
+## Events and methods
+
+`input` and `change` fire on the input. A key or a click fires both. Holding a button fires `input` for each step and `change` once at the end.
+
+Setting `input.value` from a script fires nothing, so the formatted number would be out of date. Set `value` on the element instead, or call `refresh()`.
+
+```js
+const field = document.querySelector("ui-number-input");
+
+field.value = 40; // no event
+field.value; // 40, or null when empty
+field.increment(); // fires input and change
+field.decrement({ large: true });
+field.refresh();
+```
+
+A button anywhere on the page can step it too:
+
+```html
+<button data-ui="button" type="button" commandfor="guests-field" command="--number-input-increment">
+  Add a guest
+</button>
+```
+
+`commandfor` is the `id` of the `<ui-number-input>`. The other command is `--number-input-decrement`.
+
+## Attributes
+
+{% attributes primitive="number-input" /%}
+
+## Hooks
+
+{% hooks primitive="number-input" /%}

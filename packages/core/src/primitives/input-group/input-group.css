@@ -39,6 +39,19 @@
   }
 }
 
+/* They inherit: the shell knows its addons, and the input inside reads them */
+@property --_input-group-pl {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --_input-group-pr {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer ui.components {
   /* ===========================================================================
   INPUT GROUP — :where([data-ui~="input-group"])
@@ -82,6 +95,10 @@
     --_p-len: var(--_p-resolved, var(--ui-input-group-p));
     --_p-num: var(--_p-resolved, var(--ui-input-group-p));
     padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
+
+    /* 1 where the input keeps its own padding: an edge with no addon (below) */
+    --_input-group-pl: 0;
+    --_input-group-pr: 0;
 
     /* The shell is a <label>: clicking a non-interactive addon focuses the
        nested control, so the whole field reads as one clickable target. */
@@ -151,7 +168,8 @@
 
   :where([data-ui~="input-group"]) [data-ui~="input"] {
     flex: 1;
-    padding-inline: 0;
+    padding-inline: calc(var(--_input-group-pl) * (var(--ui-field-px) + var(--_group-touch-px)))
+      calc(var(--_input-group-pr) * (var(--ui-field-px) + var(--_group-touch-px)));
 
     &:is(:hover, :active, :focus) {
       background-color: transparent;
@@ -161,22 +179,21 @@
   /* Restore the control's own inline padding on whichever edge has no addon, so
      text never sits flush against the shell. An addon already supplies the
      spacing on its side; block-* addons take their own row and don't count here.
-     (Default/no-data-align addons are inline-start.) */
+     (Default/no-data-align addons are inline-start.) The shell only says which edges, 0 or 1,
+     because a number input's formatted copy repeats the padding. */
   :where([data-ui~="input-group"]):not(
-      :has(
-        [data-input-group-slot~="addon"]:not([data-input-group-align]),
-        [data-input-group-slot~="addon"][data-input-group-align="inline-start"]
-      )
+    :has(
+      [data-input-group-slot~="addon"]:not([data-input-group-align]),
+      [data-input-group-slot~="addon"][data-input-group-align="inline-start"]
     )
-    [data-ui~="input"] {
-    padding-inline-start: calc(var(--ui-field-px) + var(--_group-touch-px));
+  ) {
+    --_input-group-pl: 1;
   }
 
   :where([data-ui~="input-group"]):not(
-      :has([data-input-group-slot~="addon"][data-input-group-align="inline-end"])
-    )
-    [data-ui~="input"] {
-    padding-inline-end: calc(var(--ui-field-px) + var(--_group-touch-px));
+    :has([data-input-group-slot~="addon"][data-input-group-align="inline-end"])
+  ) {
+    --_input-group-pr: 1;
   }
 
   /* A textarea claims the full width; addons stack above/below via block-* */
