@@ -1,5 +1,5 @@
 /**
- * The Unicorn Studio SDK (v2.6.0), loaded once per document (`<hero-scene>`).
+ * The Unicorn Studio SDK (v2.6.6), loaded once per document (`<hero-scene>`).
  *
  * Pages whose scene is in the first viewport load it in `<head>` with `async`
  * (pages/index.astro), as the SDK's docs advise; `loadSdk` then waits on that

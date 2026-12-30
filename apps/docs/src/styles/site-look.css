@@ -26,6 +26,7 @@
 
     --leading-heading-coefficient: 1.1;
     --tracking-eyebrow: 0.15em;
+    --font-weight-eyebrow: 300;
 
     --radius-coefficient: 0.35;
     --radius-corner-shape: superellipse(-infinity);

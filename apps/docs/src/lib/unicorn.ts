@@ -26,7 +26,7 @@ export function hashedName(name: string, body: string): string {
 const SDK_FILE = hashedName("unicornStudio.umd.js", sdk);
 const SCENE_FILE = hashedName("unicorn-hero-day-night.json", scene);
 
-/** The SDK (v2.6.0), loaded as a classic script. */
+/** The SDK (v2.6.6), loaded as a classic script. */
 export const SDK_URL = `${UNICORN_URL_BASE}/${SDK_FILE}`;
 /** The hero scene, fetched by the SDK (`filePath`). */
 export const SCENE_URL = `${UNICORN_URL_BASE}/${SCENE_FILE}`;

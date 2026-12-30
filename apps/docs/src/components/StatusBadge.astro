@@ -30,7 +30,7 @@ const { status, href } = Astro.props;
     data-badge-size="icon"
     data-badge-variant={status === "new" ? "success" : "info"}
   >
-    <Icon name={status === "new" ? "burst" : "arrows-rotate"} />
+    <Icon name={status === "new" ? "burst" : "arrow-up"} />
   </div>
   <div data-tooltip-slot="content" popover="hint">
     {statusLabel(status, href)}
@@ -52,8 +52,11 @@ const { status, href } = Astro.props;
 
   // On the document, so one pair of listeners serves every badge in the list.
   document.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
-    const badge = event.target.closest(".status-badge > [data-tooltip-slot~='trigger']");
+    if (event.pointerType === "touch" || !(event.target instanceof Element))
+      return;
+    const badge = event.target.closest(
+      ".status-badge > [data-tooltip-slot~='trigger']",
+    );
     const tip = badge?.nextElementSibling;
     if (tip === open && open) return;
     close();

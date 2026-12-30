@@ -146,26 +146,38 @@ import Icon from "../components/Icon.astro";
               </p>
               <div
                 style="
-                  --display: flex;
+                  --display: grid;
                   --justify: center;
+                  --grid-cols: 3;
                   --gap: 2;
                 "
               >
                 <a
-                  href="/docs/quick-start/"
+                  href="/docs"
                   data-ui="button"
-                  style="--elevation: 2"
+                  data-button-variant="neutral"
+                  style="--pl: 1.5"
                 >
                   <Icon name="book" />
-                  Browse the docs
+                  Getting started
                 </a>
                 <a
-                  href="/#theme-builder"
+                  href="/api/primitives/"
                   data-ui="button"
-                  data-button-variant="ghost"
+                  data-button-variant="neutral"
+                  style="--pl: 1.5"
                 >
-                  <Icon name="wand-magic-sparkles" />
-                  Build a theme
+                  <Icon name="layer-group" />
+                  Components list
+                </a>
+                <a
+                  href="/api/utilities/"
+                  data-ui="button"
+                  data-button-variant="neutral"
+                  style="--pl: 1.5"
+                >
+                  <Icon name="palette" />
+                  Style utilities API
                 </a>
               </div>
             </div>

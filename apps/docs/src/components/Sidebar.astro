@@ -29,10 +29,14 @@ const { label, sections } = Astro.props;
     --overflow-y: auto;
   "
 >
-  <nav aria-label={label} style="
+  <nav
+    aria-label={label}
+    style="
       --display: flex-col;
       --gap: 6;
-    ">
+      --gap--lg: 8;
+    "
+  >
     <SidebarNav sections={sections} showAnchors />
   </nav>
 </aside>

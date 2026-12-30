@@ -21,29 +21,28 @@ const statusOf = (href: string) =>
   href.startsWith("/api/primitives/") ? pageStatus(release, href) : undefined;
 ---
 
-{
-  sections.map((section) => (
-    <section>
-      <h2
-        data-font="eyebrow"
-        style="
-          --px: 3;
-          --mb: 1;
-          --text: var(--color-muted-foreground);
-        "
-      >
-        {section.title}
-      </h2>
-      <ul
-        style="
-          --display: flex-col;
-          --gap: 0.5;
-        "
-        aria-label={section.title}
-      >
-        {section.links.map((link) => {
-          const status = statusOf(link.href);
-          return (
+{sections.map((section) => (
+  <section>
+    <h2
+      data-font="eyebrow"
+      style="
+        --px: 3;
+        --mb: 2;
+        --text: var(--color-muted-foreground);
+      "
+    >
+      {section.title}
+    </h2>
+    <ul
+      style="
+        --display: flex-col;
+        --gap: 0.5;
+      "
+      aria-label={section.title}
+    >
+      {section.links.map((link) => {
+        const status = statusOf(link.href);
+        return (
           <li>
             <div
               style="
@@ -52,24 +51,26 @@ const statusOf = (href: string) =>
                 --gap: 1;
               "
             >
-            <a
-              href={link.href}
-              data-ui="button"
-              data-button-variant={link.current ? "muted" : "ghost"}
-              aria-current={link.current ? "page" : undefined}
-              autofocus={autofocusCurrent && link.current ? true : undefined}
-              style="
-                --justify: start;
-                --flex: 1;
-                --min-w: 0;
-              "
-            >
-              {link.title}
-              {status && <span style="--sr: only">({statusLabel(status, link.href)})</span>}
-            </a>
-            {status && (
-              <StatusBadge status={status} href={link.href} />
-            )}
+              <a
+                href={link.href}
+                data-ui="button"
+                data-button-variant={link.current ? "muted" : "ghost"}
+                aria-current={link.current ? "page" : undefined}
+                autofocus={autofocusCurrent && link.current ? true : undefined}
+                style="
+                  --justify: start;
+                  --flex: 1;
+                  --min-w: 0;
+                "
+              >
+                {link.title}
+                {status && (
+                  <span style="--sr: only">
+                    ({statusLabel(status, link.href)})
+                  </span>
+                )}
+              </a>
+              {status && <StatusBadge status={status} href={link.href} />}
             </div>
             {showAnchors && link.current && link.anchors.length > 0 && (
               <ul
@@ -100,9 +101,8 @@ const statusOf = (href: string) =>
               </ul>
             )}
           </li>
-          );
-        })}
-      </ul>
-    </section>
-  ))
-}
+        );
+      })}
+    </ul>
+  </section>
+))}
