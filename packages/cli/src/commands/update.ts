@@ -40,6 +40,7 @@ import {
   baseScriptFiles,
   entryCss,
   hasFont,
+  missingBaseCss,
   primitiveFiles,
 } from "../plan.ts";
 import { type Transaction, type Write, apply, describe } from "../transaction.ts";
@@ -144,7 +145,7 @@ export async function runUpdate(
   ui.intro("zazz-ui update");
   const target = await ui.spinner(
     `Resolving @zazz-ui/core@${version}…`,
-    () => resolveKit(kitSpec(version), fetch),
+    () => resolveKit(kitSpec(version), fetch, config.brand),
     (resolved) => `Target @zazz-ui/core@${resolved.version}`,
   );
 
@@ -163,7 +164,7 @@ export async function runUpdate(
   const kitAt = (v: string): Promise<ResolvedKit> => {
     let kit = kitCache.get(v);
     if (!kit) {
-      kit = resolveKit(kitSpec(v), fetch);
+      kit = resolveKit(kitSpec(v), fetch, config.brand);
       kitCache.set(v, kit);
     }
     return kit;
@@ -366,6 +367,14 @@ export async function runUpdate(
       `base was skipped, but the shared scripts the updated primitives import were still vendored:\n  ${required
         .map(({ write }) => path.relative(root, write.dest))
         .join("\n  ")}`,
+    );
+  }
+  const missing = missingBaseCss(target.manifest, config.base.files);
+  const moved = freshDeps.length > 0 || applied.some((u) => u.unit !== "base" && !u.removedFromKit);
+  if (moved && missing.length > 0) {
+    ui.warn(
+      `The base stayed at ${baseVersionAfter} and lacks ${missing.join(", ")}, so the updated primitives may look wrong.\n` +
+        `  run \`zazz-ui update\` with no names to bring the base up to ${target.version}`,
     );
   }
   if (freshDeps.length > 0) {

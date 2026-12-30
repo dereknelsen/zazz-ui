@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vite-plus/test";
 import type { KitManifest } from "./kit.ts";
-import { baseFiles, primitiveFiles } from "./plan.ts";
+import { baseFiles, missingBaseCss, primitiveFiles } from "./plan.ts";
 
 const manifest: KitManifest = {
   manifestVersion: 1,
@@ -22,6 +22,19 @@ describe("baseFiles", () => {
 
   it("leaves globals.d.ts out of a JavaScript vendor (the emitted .d.ts files cover it)", () => {
     expect(baseFiles(manifest, "js")).not.toContain("globals.d.ts");
+  });
+});
+
+describe("missingBaseCss", () => {
+  it("names the stylesheets a newer kit loads that an older base lacks", () => {
+    const newer = {
+      ...manifest,
+      baseCssPre: ["base/_layers.css", "base/_icons.css"],
+      baseCssPost: ["base/_properties.css"],
+    };
+    const vendored = { "base/_layers.css": "a", "base/_properties.css": "b" };
+    expect(missingBaseCss(newer, vendored)).toEqual(["base/_icons.css"]);
+    expect(missingBaseCss(newer, { ...vendored, "base/_icons.css": "c" })).toEqual([]);
   });
 });
 

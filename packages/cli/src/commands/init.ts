@@ -12,6 +12,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { nameOf, parseBrand } from "../brand.ts";
 import { filterCollisions } from "../collisions.ts";
 import { type ZazzConfig, loadConfig } from "../config.ts";
 import { ZazzError } from "../errors.ts";
@@ -33,7 +34,10 @@ export interface GlobalFlags {
 }
 
 export interface InitFlags {
-  dir: string;
+  /** Default: the name, or `zazz`. */
+  dir?: string;
+  /** The name to use in place of "zazz" throughout the vendored files. */
+  name?: string;
   ts?: boolean;
   legacy?: string;
   /** From --no-fonts (default true). */
@@ -67,7 +71,13 @@ export async function runInit(
   });
 
   const existing = await loadConfig(cwd);
+  const brand = flags.name === undefined ? undefined : parseBrand(flags.name);
   if (existing) {
+    if (flags.name !== undefined && nameOf(brand) !== nameOf(existing.config.brand)) {
+      throw new ZazzError("this project is already initialized", {
+        hint: `run \`zazz-ui rename ${flags.name}\` to rename what it has`,
+      });
+    }
     await repair(existing.config, existing.root, { fetch, ui, force: flags.force === true });
     return;
   }
@@ -76,13 +86,14 @@ export async function runInit(
   const version = parseVersionArg(versionArg);
   const kit = await ui.spinner(
     `Resolving @zazz-ui/core@${version}…`,
-    () => resolveKit(kitSpec(version), fetch),
+    () => resolveKit(kitSpec(version), fetch, brand),
     (resolved) => `Resolved @zazz-ui/core@${resolved.version}`,
   );
 
   const config: ZazzConfig = {
     kit: { version: kit.version, integrity: kit.integrity },
-    dir: flags.dir,
+    dir: flags.dir ?? nameOf(brand),
+    ...(brand ? { brand } : {}),
     language: flags.ts === true ? "ts" : "js",
     legacy: flags.legacy ?? null,
     head: { fonts: flags.fonts, themeScript: flags.themeScript },
@@ -156,7 +167,7 @@ async function repair(
   ui.intro("zazz-ui init — already initialized, checking the vendored tree");
   const kit = await ui.spinner(
     `Resolving @zazz-ui/core@${config.kit.version}…`,
-    () => resolveKit(kitSpec(config.kit.version), context.fetch),
+    () => resolveKit(kitSpec(config.kit.version), context.fetch, config.brand),
     (resolved) => `Using @zazz-ui/core@${resolved.version}`,
   );
 
@@ -198,7 +209,7 @@ async function repair(
 }
 
 /** Pristine bytes for a recorded file: tarball bytes, or regenerated artifact. */
-async function pristineContent(
+export async function pristineContent(
   kit: ResolvedKit,
   config: ZazzConfig,
   file: string,

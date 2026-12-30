@@ -13,7 +13,7 @@ pnpm dlx zazz-ui add button combobox
 
 `init` vendors the base platform into `zazz/` (or `--dir <path>`): the css layers (tokens, reset, typography, generated utilities), the core runtime scripts (plus the scroll-state polyfill, which `index.js` loads only in browsers without container scroll-state queries), an `index.css` and `index.js` entry pair, and a `head.html` snippet to paste into your `<head>` (fonts, import map, polyfills, theme persistence). It also writes `zazz.json`, which records the kit version and a hash of every vendored file's original bytes.
 
-Flags: `--dir <path>`, `--ts` (vendor TypeScript sources instead of compiled js, plus the kit's ambient `globals.d.ts`), `--legacy <path>` (wire an existing stylesheet into the `legacy.imports` cascade sublayer), `--no-fonts`, `--no-theme-script`. Re-running `init` repairs the tree: missing files come back, files you edited are left alone.
+Flags: `--dir <path>`, `--name <name>` (see [rename](#what-rename-does)), `--ts` (vendor TypeScript sources instead of compiled js, plus the kit's ambient `globals.d.ts`), `--legacy <path>` (wire an existing stylesheet into the `legacy.imports` cascade sublayer), `--no-fonts`, `--no-theme-script`. Re-running `init` repairs the tree: missing files come back, files you edited are left alone.
 
 ## What add does
 
@@ -26,6 +26,24 @@ Flags: `--dir <path>`, `--ts` (vendor TypeScript sources instead of compiled js,
 Naming primitives narrows the update (`update @0.5.0 button`): only those move, the base platform stays put, and `zazz.json` records the version skew per primitive. New dependencies a primitive gains are vendored automatically, files removed upstream are cleaned up (or kept, if you edited them), and the relevant slice of the kit's changelog prints before anything happens, breaking changes flagged.
 
 `diff [@version] [name...]` shows all of it read-only: your files against the target version's exact bytes, plus the changelog slice. `--upstream` compares pristine-to-pristine instead, ignoring your edits.
+
+## What rename does
+
+`rename <name>` replaces the name "zazz" in a vendored kit, for white-label work. To start a project that way, use `init --name <name>`.
+
+```bash
+zazz-ui rename acme --dir acme
+```
+
+It renames files (`base/acme-element.js`), events (`acme:dialog-open`), the runtime API (`window.Acme`), storage keys, and comments. Edits you made to vendored files are kept. In your own code it updates the kit's events, `window.Zazz`, storage keys, and imports, under the project root or the paths you name. It lists other files that mention "zazz" and leaves them alone. `add`, `update`, and `diff` use the new name from then on.
+
+- `--dir <path>` also moves the vendored directory, which must stay beside the old one. Links to the kit's files in your code follow.
+- `--dry-run` writes nothing.
+- `rename zazz` restores the original name.
+
+Names are lowercase words joined with hyphens (`acme-shop` gives `window.AcmeShop`). Afterward, paste `head.html` into your `<head>` again. On a live site, sizes visitors saved in a resizable layout reset once, because the storage key changed.
+
+`zazz.json` keeps its name, because the CLI finds your project by it; it doesn't need to be deployed. `data-ui`, `<ui-*>`, and `--ui-*` don't change.
 
 ## What codemod does
 

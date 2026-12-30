@@ -64,6 +64,15 @@ export function baseCss(manifest: KitManifest): string[] {
   return [...pre, ...post];
 }
 
+/**
+ * Base stylesheets `manifest` loads that a project hasn't vendored. Primitives at that version may
+ * read tokens from them (a missing `--icon-*` paints a solid square), so commands that leave the
+ * base behind say so.
+ */
+export function missingBaseCss(manifest: KitManifest, vendored: Record<string, string>): string[] {
+  return baseCss(manifest).filter((file) => !(file in vendored));
+}
+
 export function coreRuntime(manifest: KitManifest): string[] {
   return manifest.coreRuntime ?? V1_CORE_RUNTIME;
 }

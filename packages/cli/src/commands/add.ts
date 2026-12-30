@@ -19,7 +19,14 @@ import { type ZazzConfig, loadConfig } from "../config.ts";
 import { ZazzError } from "../errors.ts";
 import { type ResolvedKit, kitSpec, resolveKit } from "../kit.ts";
 import { loadFetchOptions } from "../npmrc.ts";
-import { baseCssSplit, baseScriptFiles, entryCss, hasFont, primitiveFiles } from "../plan.ts";
+import {
+  baseCssSplit,
+  baseScriptFiles,
+  entryCss,
+  hasFont,
+  missingBaseCss,
+  primitiveFiles,
+} from "../plan.ts";
 import { type Transaction, type Write, apply, describe } from "../transaction.ts";
 import { createUi } from "../ui.ts";
 import { sha256, vendorFiles } from "../vendor.ts";
@@ -61,7 +68,7 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
   // The recorded version, exactly: a project stays internally consistent.
   const kit = await ui.spinner(
     `Loading @zazz-ui/core@${config.kit.version}…`,
-    () => resolveKit(kitSpec(config.kit.version), fetch),
+    () => resolveKit(kitSpec(config.kit.version), fetch, config.brand),
     (resolved) => `Using @zazz-ui/core@${resolved.version}`,
   );
 
@@ -84,7 +91,7 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
       const record = config.primitives[name];
       const source =
         record && record.version !== kit.version
-          ? await resolveKit(kitSpec(record.version), fetch)
+          ? await resolveKit(kitSpec(record.version), fetch, config.brand)
           : kit;
       const entry = source.manifest.primitives[name];
       if (entry?.font && !hasFont(entry, record?.files)) fonts.set(name, source);
@@ -161,6 +168,13 @@ export async function runAdd(names: string[], flags: AddFlags, global: GlobalFla
   }
   await apply(tx);
 
+  const missing = missingBaseCss(kit.manifest, config.base.files);
+  if (fresh.length > 0 && missing.length > 0) {
+    ui.warn(
+      `The base is older than these primitives and lacks ${missing.join(", ")}, so they may look wrong.\n` +
+        `  run \`zazz-ui update\` to bring the base up to ${kit.version}`,
+    );
+  }
   if (skipped.length > 0) {
     ui.warn(
       `Skipped ${skipped.length} existing file(s) (kept yours; --force overwrites):\n  ${skipped

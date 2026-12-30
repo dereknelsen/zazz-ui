@@ -11,6 +11,7 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { type Brand, parseBrand } from "./brand.ts";
 import { ZazzError } from "./errors.ts";
 
 export const CONFIG_NAME = "zazz.json";
@@ -24,6 +25,8 @@ export interface ZazzConfig {
   kit: { version: string; integrity: string };
   /** Vendor target directory, posix-relative to zazz.json's directory. */
   dir: string;
+  /** The name the vendored files use instead of "zazz" (`init --name`, `rename`). */
+  brand?: Brand;
   /** Vendored script language; every command honors it. */
   language: "js" | "ts";
   /** Stylesheet wired into layer(legacy.imports), or null. */
@@ -88,6 +91,7 @@ export function serializeConfig(config: ZazzConfig): string {
   const ordered: ZazzConfig = {
     kit: { version: config.kit.version, integrity: config.kit.integrity },
     dir: config.dir,
+    ...(config.brand ? { brand: { name: config.brand.name } } : {}),
     language: config.language,
     legacy: config.legacy,
     head: { fonts: config.head.fonts, themeScript: config.head.themeScript },
@@ -131,6 +135,13 @@ export function validateConfig(raw: unknown, source: string): ZazzConfig {
     fail("kit.version missing");
   }
   if (typeof config.dir !== "string" || config.dir.length === 0) fail("dir missing");
+  if (config.brand !== undefined) {
+    const brand = config.brand as Record<string, unknown> | null;
+    if (typeof brand !== "object" || brand === null || typeof brand.name !== "string") {
+      fail("brand.name missing");
+    }
+    parseBrand((brand as unknown as Brand).name);
+  }
   if (config.language !== "js" && config.language !== "ts") fail("language must be js or ts");
   if (config.legacy !== null && typeof config.legacy !== "string")
     fail("legacy must be a path or null");

@@ -31,7 +31,8 @@ program
   .command("init")
   .description("vendor the Zazz base (tokens, reset, runtime) into this project")
   .argument("[version]", "kit version, @-prefixed (e.g. @0.5.0); default latest")
-  .option("--dir <path>", "target directory for vendored files", "zazz")
+  .option("--dir <path>", 'target directory for vendored files (default: the name, or "zazz")')
+  .option("--name <name>", 'use this name instead of "zazz" in the vendored files (e.g. acme)')
   .option("--ts", "vendor TypeScript sources instead of compiled .js")
   .option("--legacy <path>", "wire an existing stylesheet into the legacy.imports cascade sublayer")
   .option("--no-fonts", "omit the Geist fonts block from head.html")
@@ -103,6 +104,19 @@ program
     const { runAdd } = await import("./commands/add.ts");
     type AddParams = Parameters<typeof runAdd>;
     await runAdd(names, options as AddParams[1], program.opts() as AddParams[2]);
+  });
+
+program
+  .command("rename")
+  .description('replace the name "zazz" in the vendored files, and what your code uses of it')
+  .argument("<name>", 'the new name (e.g. acme); "zazz" restores the original')
+  .argument("[paths...]", "your files or directories to update (default the whole project)")
+  .option("--dir <path>", "also move the vendored directory (e.g. from zazz to acme)")
+  .option("--dry-run", "list what would change without writing")
+  .action(async (name: string, paths: string[], options: unknown) => {
+    const { runRename } = await import("./commands/rename.ts");
+    type RenameParams = Parameters<typeof runRename>;
+    await runRename(name, paths, options as RenameParams[2], program.opts() as RenameParams[3]);
   });
 
 program

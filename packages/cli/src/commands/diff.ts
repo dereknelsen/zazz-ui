@@ -66,7 +66,7 @@ export async function runDiff(
   ui.intro("zazz-ui diff");
   const target = await ui.spinner(
     `Resolving @zazz-ui/core@${version}…`,
-    () => resolveKit(kitSpec(version), fetch),
+    () => resolveKit(kitSpec(version), fetch, config.brand),
     (resolved) => `Comparing against @zazz-ui/core@${resolved.version}`,
   );
 
@@ -75,7 +75,7 @@ export async function runDiff(
   const kitAt = (v: string): Promise<ResolvedKit> => {
     let kit = kitCache.get(v);
     if (!kit) {
-      kit = resolveKit(kitSpec(v), fetch);
+      kit = resolveKit(kitSpec(v), fetch, config.brand);
       kitCache.set(v, kit);
     }
     return kit;

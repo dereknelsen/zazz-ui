@@ -222,14 +222,14 @@ export async function runCodemod(
 }
 
 /** What a codemod's transform gives back for one file. */
-interface Transformed {
+export interface Transformed {
   output: string;
   count: number;
   review: { line: number; text: string }[];
   notes?: { line: number; text: string }[];
 }
 
-interface Scan {
+export interface Scan {
   changed: { file: string; output: string; count: number }[];
   review: { file: string; line: number; text: string }[];
   notes: { file: string; line: number; text: string }[];
@@ -243,7 +243,7 @@ interface Scan {
  *
  * @param mentions - What a file the codemod can't read must hold to be listed.
  */
-async function scan(
+export async function scan(
   { root, cwd, paths, kit }: { root: string; cwd: string; paths: string[]; kit?: string },
   mentions: RegExp,
   transform: (source: string) => Transformed,

@@ -17,6 +17,7 @@ import { mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import pacote from "pacote";
+import { type Brand, brandKit } from "./brand.ts";
 import { ZazzError, kitTooNew, kitTooOld, offlineMiss } from "./errors.ts";
 import type { FetchOptions } from "./npmrc.ts";
 
@@ -89,6 +90,8 @@ export interface ResolvedKit {
   /** Root of the extracted package (contains package.json, src/, dist/). */
   extractDir: string;
   manifest: KitManifest;
+  /** The name this project gives the kit, when not its own; paths and contents are renamed. */
+  brand?: Brand;
   /** The tarball's own head builder (`src/head.js` → `buildHead`). */
   buildHead(options: Record<string, unknown>): string;
   /** Pristine bytes of a `src/`-relative file (e.g. "base/utils.js"). */
@@ -121,8 +124,13 @@ function isFileSpec(spec: string): boolean {
  * @param spec - Anything pacote accepts: `@zazz-ui/core@0.5.0`, `…@latest`,
  * a range, or a `file:` tarball.
  * @param fetch - Flattened npm/pacote options from `loadFetchOptions`.
+ * @param brand - The project's name for the kit (`zazz.json`), applied to everything it reads.
  */
-export async function resolveKit(spec: string, fetch: FetchOptions): Promise<ResolvedKit> {
+export async function resolveKit(
+  spec: string,
+  fetch: FetchOptions,
+  brand?: Brand,
+): Promise<ResolvedKit> {
   const fileSpec = isFileSpec(spec);
   // Exact published versions are immutable — a stale cache entry is correct
   // by definition. Tags and ranges re-resolve against the registry.
@@ -152,7 +160,7 @@ export async function resolveKit(spec: string, fetch: FetchOptions): Promise<Res
     ? await extractFresh(spec, options)
     : await extractCached(version, options);
 
-  return loadKitFromDir(extractDir, { version, integrity });
+  return brandKit(await loadKitFromDir(extractDir, { version, integrity }), brand);
 }
 
 /** Registry tarballs are immutable → extract once per version, reuse forever. */
