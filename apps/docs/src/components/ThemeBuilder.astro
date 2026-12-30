@@ -153,12 +153,12 @@ const CATEGORY_LABEL: Record<FontCategory, string> = {
   monospace: "Monospace",
 };
 const fontGroups =
-  google.length > 0 ?
-    FONT_CATEGORIES.map((category) => ({
-      label: CATEGORY_LABEL[category],
-      fonts: google.filter((f) => f.category === category),
-    })).filter((group) => group.fonts.length > 0)
-  : [{ label: "System", fonts: LOCAL_FONTS }];
+  google.length > 0
+    ? FONT_CATEGORIES.map((category) => ({
+        label: CATEGORY_LABEL[category],
+        fonts: google.filter((f) => f.category === category),
+      })).filter((group) => group.fonts.length > 0)
+    : [{ label: "System", fonts: LOCAL_FONTS }];
 
 /** The font controls: one family for headings, one for body text. */
 const fontRoles = [
@@ -209,13 +209,9 @@ const backgrounds = [
   { scheme: "dark", label: "Dark background" },
 ] as const;
 const backgroundLabel = (pick: string) =>
-  pick === "white" ? "White"
-  : pick === "black" ? "Black"
-  : `Neutral ${pick}`;
+  pick === "white" ? "White" : pick === "black" ? "Black" : `Neutral ${pick}`;
 const backgroundSwatch = (pick: string) =>
-  pick === "white" || pick === "black" ?
-    `var(--color-${pick})`
-  : `var(--color-neutral-${pick})`;
+  pick === "white" || pick === "black" ? `var(--color-${pick})` : `var(--color-neutral-${pick})`;
 
 const [featured, ...rest] = species;
 
@@ -414,10 +410,7 @@ const packScript = await inlineScript(
             style={`--_icon: ${generateIcon}`}
             aria-hidden="true"
           ></span>
-          <span
-            class="theme-builder__generate-label"
-            style="--pointer-events: none"
-          >
+          <span class="theme-builder__generate-label" style="--pointer-events: none">
             {GENERATE_BUTTON_LABEL}
           </span>
         </button>
@@ -479,12 +472,7 @@ const packScript = await inlineScript(
         >
           <Code size={16} stroke-width={1} nonScalingStroke aria-hidden="true" /> Code
         </button>
-        <button
-          data-ui="button"
-          data-button-variant="secondary"
-          type="button"
-          data-theme-share
-        >
+        <button data-ui="button" data-button-variant="secondary" type="button" data-theme-share>
           <span
             data-share-idle
             style="
@@ -542,12 +530,7 @@ const packScript = await inlineScript(
       </div>
     </ui-card>
 
-    <dialog
-      id="tb-sheet"
-      data-ui="drawer"
-      closedby="any"
-      aria-labelledby="tb-sheet-title"
-    >
+    <dialog id="tb-sheet" data-ui="drawer" closedby="any" aria-labelledby="tb-sheet-title">
       <div data-drawer-slot="handle"></div>
       <!-- The drawer shows one section at a time, titled with its name (set by
            scripts/theme-builder.ts). Its own header row: the form's header
@@ -566,12 +549,7 @@ const packScript = await inlineScript(
             --border-b: 1;
           "
         >
-          <h2
-            id="tb-sheet-title"
-            data-font="md"
-            data-theme-sheet-title
-            style="--text-align: start"
-          >
+          <h2 id="tb-sheet-title" data-font="md" data-theme-sheet-title style="--text-align: start">
             Theme builder
           </h2>
         </header>
@@ -581,12 +559,7 @@ const packScript = await inlineScript(
 
     <!-- Outside the form: on narrow screens the form sits in the closed sheet,
          where a dialog inside it could not be shown. -->
-    <dialog
-      id="tb-css"
-      data-ui="dialog"
-      closedby="any"
-      aria-labelledby="tb-css-title"
-    >
+    <dialog id="tb-css" data-ui="dialog" closedby="any" aria-labelledby="tb-css-title">
       <div data-dialog-slot="content">
         <header data-dialog-slot="header" style="--pr: 12">
           <h2 id="tb-css-title" data-font="md">
@@ -609,12 +582,7 @@ const packScript = await inlineScript(
           ><code class="theme-builder__css" data-theme-css>/* No changes yet */</code></pre>
         </div>
         <footer data-dialog-slot="footer">
-          <button
-            data-ui="button"
-            type="button"
-            commandfor="tb-css"
-            command="close"
-          >
+          <button data-ui="button" type="button" commandfor="tb-css" command="close">
             Close
           </button>
           <button
@@ -714,9 +682,7 @@ const packScript = await inlineScript(
                 style={`--_icon: ${generateIcon}`}
                 aria-hidden="true"
               ></span>
-              <span class="theme-builder__generate-label">
-                {GENERATE_BUTTON_LABEL}
-              </span>
+              <span class="theme-builder__generate-label">{GENERATE_BUTTON_LABEL}</span>
             </button>
           </div>
           <!-- The theme's actions, under Generate. Reset here is the real control; the
@@ -767,8 +733,7 @@ const packScript = await inlineScript(
                 command="show-modal"
                 commandfor="tb-css"
               >
-                <Icon name="code" aria-hidden="true" />{" "}
-                <span style="--sr: only">View CSS</span>
+                <Icon name="code" aria-hidden="true" /> <span style="--sr: only">View CSS</span>
               </button>
               <div data-tooltip-slot="content" id="tb-view-tip" popover="hint">
                 Preview CSS
@@ -804,8 +769,7 @@ const packScript = await inlineScript(
                     --gap: 2;
                   "
                 >
-                  <Icon name="check" aria-hidden="true" />{" "}
-                  <span style="--sr: only">Copied</span>
+                  <Icon name="check" aria-hidden="true" /> <span style="--sr: only">Copied</span>
                 </span>
               </button>
               <div data-tooltip-slot="content" id="tb-share-tip" popover="hint">
@@ -852,11 +816,7 @@ const packScript = await inlineScript(
               "
             >
               Palette
-              <Icon
-                name="angle-down"
-                data-accordion-slot="marker"
-                aria-hidden="true"
-              />
+              <Icon name="angle-down" data-accordion-slot="marker" aria-hidden="true" />
             </summary>
             <div
               style="
@@ -910,10 +870,7 @@ const packScript = await inlineScript(
                           />
                         </span>
                       </label>
-                      <ThemeLock
-                        field={`${p.name}-hex`}
-                        label={`${p.label.toLowerCase()} color`}
-                      />
+                      <ThemeLock field={`${p.name}-hex`} label={`${p.label.toLowerCase()} color`} />
                     </div>
                     <div
                       role="img"
@@ -983,10 +940,7 @@ const packScript = await inlineScript(
                         />
                       </button>
                       {BACKGROUNDS[b.scheme].map((pick) => (
-                        <option
-                          value={pick}
-                          selected={pick === DEFAULT_BACKGROUND[b.scheme]}
-                        >
+                        <option value={pick} selected={pick === DEFAULT_BACKGROUND[b.scheme]}>
                           <span
                             aria-hidden="true"
                             data-theme-bg-swatch={pick}
@@ -996,16 +950,13 @@ const packScript = await inlineScript(
                         </option>
                       ))}
                     </select>
-                    <ThemeLock
-                      field={`bg-${b.scheme}`}
-                      label={b.label.toLowerCase()}
-                    />
+                    <ThemeLock field={`bg-${b.scheme}`} label={b.label.toLowerCase()} />
                   </div>
                   {b.scheme === "dark" && (
                     <div data-field-slot="description">
                       <span data-field-slot="hint">
-                        The preview shows the one for the page's current mode.
-                        Text colors come from the neutral palette.
+                        The preview shows the one for the page's current mode. Text colors come from
+                        the neutral palette.
                       </span>
                     </div>
                   )}
@@ -1033,11 +984,7 @@ const packScript = await inlineScript(
               "
             >
               Typeset
-              <Icon
-                name="angle-down"
-                data-accordion-slot="marker"
-                aria-hidden="true"
-              />
+              <Icon name="angle-down" data-accordion-slot="marker" aria-hidden="true" />
             </summary>
             <div
               style="
@@ -1173,19 +1120,12 @@ const packScript = await inlineScript(
                       >
                         <Icon name="wand-magic-sparkles" aria-hidden="true" />
                       </button>
-                      <div
-                        data-tooltip-slot="content"
-                        id={`tb-pair-${f.role}-tip`}
-                        popover="hint"
-                      >
+                      <div data-tooltip-slot="content" id={`tb-pair-${f.role}-tip`} popover="hint">
                         Pair a font
                         <span data-tooltip-slot="arrow" aria-hidden="true" />
                       </div>
                     </ui-tooltip>
-                    <ThemeLock
-                      field={`font-${f.role}`}
-                      label={f.label.toLowerCase()}
-                    />
+                    <ThemeLock field={`font-${f.role}`} label={f.label.toLowerCase()} />
                   </div>
                 </div>
               ))}
@@ -1222,15 +1162,10 @@ const packScript = await inlineScript(
                         />
                       </button>
                       {SCALE_STEPS.map((step) => (
-                        <option
-                          value={step.value}
-                          selected={step.value === s.value}
-                        >
+                        <option value={step.value} selected={step.value === s.value}>
                           <span class="fieldnotes__num">{step.value}</span>
                           {step.name && (
-                            <span style="--text: var(--color-muted-foreground)">
-                              {step.name}
-                            </span>
+                            <span style="--text: var(--color-muted-foreground)">{step.name}</span>
                           )}
                         </option>
                       ))}
@@ -1240,9 +1175,8 @@ const packScript = await inlineScript(
                   {s.name === "scale-max" && (
                     <div data-field-slot="description">
                       <span data-field-slot="hint">
-                        Each heading step multiplies by the scale, which grows
-                        from the narrow value to the wide one across the fluid
-                        range.
+                        Each heading step multiplies by the scale, which grows from the narrow value
+                        to the wide one across the fluid range.
                       </span>
                     </div>
                   )}
@@ -1270,11 +1204,7 @@ const packScript = await inlineScript(
               "
             >
               Styles
-              <Icon
-                name="angle-down"
-                data-accordion-slot="marker"
-                aria-hidden="true"
-              />
+              <Icon name="angle-down" data-accordion-slot="marker" aria-hidden="true" />
             </summary>
             <div
               style="
@@ -1312,10 +1242,7 @@ const packScript = await inlineScript(
                       data-default={defaults.spacing}
                       data-theme-number="spacing"
                     />
-                    <span
-                      data-input-group-slot="addon"
-                      data-input-group-align="inline-end"
-                    >
+                    <span data-input-group-slot="addon" data-input-group-align="inline-end">
                       <span data-input-group-slot="text">rem</span>
                     </span>
                   </label>
@@ -1407,9 +1334,8 @@ const packScript = await inlineScript(
                 </div>
                 <div data-field-slot="description">
                   <span data-field-slot="hint">
-                    1 is round and higher is squarer. 0 is a bevel, and below 0
-                    the corners scoop in. The far ends are a square corner (∞)
-                    and a notch (−∞).
+                    1 is round and higher is squarer. 0 is a bevel, and below 0 the corners scoop
+                    in. The far ends are a square corner (∞) and a notch (−∞).
                   </span>
                 </div>
               </div>
@@ -1435,11 +1361,7 @@ const packScript = await inlineScript(
               "
             >
               Effects
-              <Icon
-                name="angle-down"
-                data-accordion-slot="marker"
-                aria-hidden="true"
-              />
+              <Icon name="angle-down" data-accordion-slot="marker" aria-hidden="true" />
             </summary>
             <div
               style="
@@ -1534,9 +1456,7 @@ const packScript = await inlineScript(
                   <ThemeLock field="card-elevation" label="card elevation" />
                 </div>
                 <div data-field-slot="description">
-                  <span data-field-slot="hint">
-                    Preview only: not part of the copied theme.
-                  </span>
+                  <span data-field-slot="hint">Preview only: not part of the copied theme.</span>
                 </div>
               </div>
 
@@ -1626,10 +1546,7 @@ const packScript = await inlineScript(
                       data-default={defaults.shadowKnob}
                       data-theme-number={`shadow-${key}`}
                     />
-                    <ThemeLock
-                      field={`shadow-${key}`}
-                      label={`shadow ${label.toLowerCase()}`}
-                    />
+                    <ThemeLock field={`shadow-${key}`} label={`shadow ${label.toLowerCase()}`} />
                   </div>
                   <div data-field-slot="description">
                     <span data-field-slot="hint">{hint}</span>

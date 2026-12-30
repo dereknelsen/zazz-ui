@@ -8,10 +8,7 @@ import { blogPostingLd, breadcrumbLd } from "../../lib/jsonld.ts";
 import { site } from "../../site.config.ts";
 
 export async function getStaticPaths() {
-  const posts = await getCollection(
-    "blog",
-    ({ data }) => import.meta.env.DEV || !data.draft,
-  );
+  const posts = await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
@@ -60,21 +57,15 @@ const jsonLd = [
         --band: layout-md;
       "
     >
-      <article
-        data-pagefind-body
-        data-pagefind-filter="section:Blog"
-        style="--min-w: 0;"
-      >
+      <article data-pagefind-body data-pagefind-filter="section:Blog" style="--min-w: 0;">
         <header style="--mb: 11">
           <div style="--display: flex; --items: center; --gap: 2">
-            {
-              post.data.draft && (
-                <span data-ui="badge" data-badge-variant="warning">
-                  <Icon name="pencil" />
-                  <span>Draft</span>
-                </span>
-              )
-            }
+            {post.data.draft && (
+              <span data-ui="badge" data-badge-variant="warning">
+                <Icon name="pencil" />
+                <span>Draft</span>
+              </span>
+            )}
             <p data-font="xs" style="--text: var(--color-muted-foreground)">
               <time datetime={post.data.date.toISOString()}>{date}</time>
             </p>
@@ -82,10 +73,7 @@ const jsonLd = [
           <h1 data-font="h4" style="--mt: 4" data-pagefind-meta="title">
             {post.data.title}
           </h1>
-          <p
-            data-font="lg"
-            style="--mt: 2; --text: var(--color-muted-foreground)"
-          >
+          <p data-font="lg" style="--mt: 2; --text: var(--color-muted-foreground)">
             {post.data.description}
           </p>
         </header>

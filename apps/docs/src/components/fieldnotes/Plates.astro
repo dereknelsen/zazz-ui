@@ -28,43 +28,42 @@ const steps = [
       title="Plates"
       description="Drawn from the last accepted records."
     >
-      <div style="
+      <div
+        style="
           --display: flex;
           --gap: 2;
-        ">
-        {
-          steps.map(({ slot, label, icon: Icon }) => (
-            <ui-tooltip>
-              <button
-                data-ui="button"
-                data-button-size="icon"
-                data-button-variant="outline"
-                data-carousel-slot={slot}
-                type="button"
-                interestfor={`fn-plates-${slot}`}
-                aria-label={label}
-              >
-                <Icon stroke-width={1} nonScalingStroke aria-hidden="true" />
-              </button>
-              <div data-tooltip-slot="content" id={`fn-plates-${slot}`} popover="hint">
-                {label}
-                <span data-tooltip-slot="arrow" aria-hidden="true" />
-              </div>
-            </ui-tooltip>
-          ))
-        }
+        "
+      >
+        {steps.map(({ slot, label, icon: Icon }) => (
+          <ui-tooltip>
+            <button
+              data-ui="button"
+              data-button-size="icon"
+              data-button-variant="outline"
+              data-carousel-slot={slot}
+              type="button"
+              interestfor={`fn-plates-${slot}`}
+              aria-label={label}
+            >
+              <Icon stroke-width={1} nonScalingStroke aria-hidden="true" />
+            </button>
+            <div data-tooltip-slot="content" id={`fn-plates-${slot}`} popover="hint">
+              {label}
+              <span data-tooltip-slot="arrow" aria-hidden="true" />
+            </div>
+          </ui-tooltip>
+        ))}
       </div>
     </CardHeader>
     <div data-carousel-slot="viewport">
       <div data-carousel-slot="container" style="--gap: 4">
-        {
-          species.map((s) => (
-            <button
-              data-carousel-slot="slide"
-              type="button"
-              command="show-modal"
-              commandfor={`fn-species-${s.slug}`}
-              style="
+        {species.map((s) => (
+          <button
+            data-carousel-slot="slide"
+            type="button"
+            command="show-modal"
+            commandfor={`fn-species-${s.slug}`}
+            style="
                 --display: grid;
                 --basis: calc((100% - var(--space-sm) * 2) / 3);
                 --p: 0;
@@ -74,33 +73,32 @@ const steps = [
                 --focus-ring: -2;
                 --radius: 2.5;
               "
-            >
-              <span
-                style="
+          >
+            <span
+              style="
                   --display: grid;
                   --place-items: center;
                   --aspect: 1;
                   --border: 1;
                   --radius: 2.5;
                 "
+            >
+              <Sprite slug={s.slug} size={24} />
+            </span>
+            <span style="--display: grid">
+              <span data-font="sm" style="--font-weight: strong">
+                {s.name}
+              </span>
+              <span
+                class="fieldnotes__num"
+                data-font="sm"
+                style="--text: var(--color-muted-foreground)"
               >
-                <Sprite slug={s.slug} size={24} />
+                {s.range}, {s.lastSeen}
               </span>
-              <span style="--display: grid">
-                <span data-font="sm" style="--font-weight: strong">
-                  {s.name}
-                </span>
-                <span
-                  class="fieldnotes__num"
-                  data-font="sm"
-                  style="--text: var(--color-muted-foreground)"
-                >
-                  {s.range}, {s.lastSeen}
-                </span>
-              </span>
-            </button>
-          ))
-        }
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   </ui-carousel>

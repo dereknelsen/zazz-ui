@@ -6,11 +6,7 @@
  * the rest `hidden`), so nothing moves when it upgrades.
  */
 import { ArrowUpDown } from "@lucide/astro";
-import {
-  STATUS_VARIANT,
-  bySlug,
-  sightings,
-} from "../../lib/fieldnotes.ts";
+import { STATUS_VARIANT, bySlug, sightings } from "../../lib/fieldnotes.ts";
 import CardHeader from "./CardHeader.astro";
 import Sprite from "./Sprite.astro";
 
@@ -19,14 +15,14 @@ const PAGE_SIZE = 5;
 const rows = sightings.toSorted((a, b) => b.date.localeCompare(a.date));
 const paged = rows.length > PAGE_SIZE;
 const formatDate = (date: string) =>
-  date.length === 4 ?
-    date
-  : new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    });
+  date.length === 4
+    ? date
+    : new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      });
 ---
 
 <fieldnotes-sightings
@@ -57,39 +53,35 @@ const formatDate = (date: string) =>
       data-fieldnotes-filter
       style="--w: auto"
     >
-      <button><selectedcontent></selectedcontent></button>
-      <option value="" selected>All sightings</option>
+      <button>
+        <selectedcontent></selectedcontent>
+      </button>
+      <option value="" selected>
+        All sightings
+      </option>
       <option value="Confirmed">Confirmed</option>
       <option value="Pending review">Pending review</option>
       <option value="this-year">Confirmed this year</option>
     </select>
   </CardHeader>
 
-  <div style="
+  <div
+    style="
       --min-w: 0;
       --overflow-x: auto;
-    ">
+    "
+  >
     <table class="fieldnotes__table" data-ui="table">
       <thead>
         <tr>
           <th aria-sort="none" data-sort-key="species">
-            <button
-              data-ui="button"
-              data-button-variant="ghost"
-              type="button"
-              style="--ml: -2"
-            >
+            <button data-ui="button" data-button-variant="ghost" type="button" style="--ml: -2">
               Species <ArrowUpDown stroke-width={1} nonScalingStroke aria-hidden="true" />
             </button>
           </th>
           <th>Location</th>
           <th aria-sort="descending" data-sort-key="date">
-            <button
-              data-ui="button"
-              data-button-variant="ghost"
-              type="button"
-              style="--ml: -2"
-            >
+            <button data-ui="button" data-button-variant="ghost" type="button" style="--ml: -2">
               Date <ArrowUpDown stroke-width={1} nonScalingStroke aria-hidden="true" />
             </button>
           </th>
@@ -99,70 +91,68 @@ const formatDate = (date: string) =>
         </tr>
       </thead>
       <tbody>
-        {
-          rows.map((row, i) => {
-            const s = bySlug[row.slug];
-            const tip = `fn-row-tip-${i}`;
-            return (
-              <tr
-                hidden={i >= PAGE_SIZE}
-                data-species={s.name}
-                data-date={row.date}
-                data-status={row.status}
-                data-year={row.date.slice(0, 4)}
-              >
-                <td>
-                  <span
-                    style="
+        {rows.map((row, i) => {
+          const s = bySlug[row.slug];
+          const tip = `fn-row-tip-${i}`;
+          return (
+            <tr
+              hidden={i >= PAGE_SIZE}
+              data-species={s.name}
+              data-date={row.date}
+              data-status={row.status}
+              data-year={row.date.slice(0, 4)}
+            >
+              <td>
+                <span
+                  style="
                       --display: flex;
                       --items: center;
                       --gap: 2;
                       --whitespace: nowrap;
                     "
-                  >
-                    <ui-tooltip>
-                      <button
-                        type="button"
-                        interestfor={tip}
-                        aria-label={`${s.name}, ${s.scientific}`}
-                        style="
+                >
+                  <ui-tooltip>
+                    <button
+                      type="button"
+                      interestfor={tip}
+                      aria-label={`${s.name}, ${s.scientific}`}
+                      style="
                           --display: grid;
                           --p: 0;
                           --bg: transparent;
                           --radius: 1.5;
                         "
-                      >
-                        <Sprite slug={s.slug} />
-                      </button>
-                      <div data-tooltip-slot="content" id={tip} popover="hint">
-                        <i>{s.scientific}</i>
-                        <span data-tooltip-slot="arrow" aria-hidden="true" />
-                      </div>
-                    </ui-tooltip>
-                    {s.name}
-                  </span>
-                </td>
-                <td style="--whitespace: nowrap">{row.location}</td>
-                <td class="fieldnotes__num" style="--whitespace: nowrap">
-                  <time datetime={row.date}>{formatDate(row.date)}</time>
-                </td>
-                <td style="--whitespace: nowrap">{row.observer}</td>
-                <td class="fieldnotes__num" style="--text-align: end">
-                  {row.count}
-                </td>
-                <td>
-                  <span
-                    data-ui="badge"
-                    data-badge-variant={STATUS_VARIANT[row.status]}
-                    style="--whitespace: nowrap"
-                  >
-                    {row.status}
-                  </span>
-                </td>
-              </tr>
-            );
-          })
-        }
+                    >
+                      <Sprite slug={s.slug} />
+                    </button>
+                    <div data-tooltip-slot="content" id={tip} popover="hint">
+                      <i>{s.scientific}</i>
+                      <span data-tooltip-slot="arrow" aria-hidden="true" />
+                    </div>
+                  </ui-tooltip>
+                  {s.name}
+                </span>
+              </td>
+              <td style="--whitespace: nowrap">{row.location}</td>
+              <td class="fieldnotes__num" style="--whitespace: nowrap">
+                <time datetime={row.date}>{formatDate(row.date)}</time>
+              </td>
+              <td style="--whitespace: nowrap">{row.observer}</td>
+              <td class="fieldnotes__num" style="--text-align: end">
+                {row.count}
+              </td>
+              <td>
+                <span
+                  data-ui="badge"
+                  data-badge-variant={STATUS_VARIANT[row.status]}
+                  style="--whitespace: nowrap"
+                >
+                  {row.status}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   </div>
@@ -201,11 +191,7 @@ const formatDate = (date: string) =>
       aria-live="polite"
       style="--text: var(--color-muted-foreground)"
     >
-      {
-        paged ?
-          `1–${PAGE_SIZE} of ${rows.length} sightings`
-        : `${rows.length} sightings`
-      }
+      {paged ? `1–${PAGE_SIZE} of ${rows.length} sightings` : `${rows.length} sightings`}
     </p>
     <ui-button-group role="group" aria-label="Pages">
       <button
@@ -213,15 +199,19 @@ const formatDate = (date: string) =>
         data-button-variant="outline"
         type="button"
         disabled
-        data-fieldnotes-page="prev">Previous</button
+        data-fieldnotes-page="prev"
       >
+        Previous
+      </button>
       <button
         data-ui="button"
         data-button-variant="outline"
         type="button"
         disabled={!paged}
-        data-fieldnotes-page="next">Next</button
+        data-fieldnotes-page="next"
       >
+        Next
+      </button>
     </ui-button-group>
   </footer>
 </fieldnotes-sightings>

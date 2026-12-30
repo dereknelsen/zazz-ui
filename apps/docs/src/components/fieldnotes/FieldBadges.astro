@@ -22,48 +22,56 @@ const next = ["Island hopper", "Full life list"];
     title="Field badges"
     description="Four earned. Two left on the list."
   />
-  <div style="
+  <div
+    style="
       --display: grid;
       --gap: 2;
-    ">
-    <h4 data-font="eyebrow" style="--text: var(--color-muted-foreground)">Earned</h4>
-    <ul style="
+    "
+  >
+    <h4 data-font="eyebrow" style="--text: var(--color-muted-foreground)">
+      Earned
+    </h4>
+    <ul
+      style="
         --display: flex;
         --flex-wrap: wrap;
         --gap: 2;
-      ">
-      {
-        earned.map(({ label, icon: Icon, variant }) => (
-          <li>
-            <span data-ui="badge" data-badge-variant={variant}>
-              <Icon stroke-width={1} nonScalingStroke aria-hidden="true" />
-              {label}
-            </span>
-          </li>
-        ))
-      }
+      "
+    >
+      {earned.map(({ label, icon: Icon, variant }) => (
+        <li>
+          <span data-ui="badge" data-badge-variant={variant}>
+            <Icon stroke-width={1} nonScalingStroke aria-hidden="true" />
+            {label}
+          </span>
+        </li>
+      ))}
     </ul>
   </div>
-  <div style="
+  <div
+    style="
       --display: grid;
       --gap: 2;
-    ">
-    <h4 data-font="eyebrow" style="--text: var(--color-muted-foreground)">Next up</h4>
-    <ul style="
+    "
+  >
+    <h4 data-font="eyebrow" style="--text: var(--color-muted-foreground)">
+      Next up
+    </h4>
+    <ul
+      style="
         --display: flex;
         --flex-wrap: wrap;
         --gap: 2;
-      ">
-      {
-        next.map((label) => (
-          <li>
-            <span data-ui="badge" data-badge-variant="outline">
-              <Lock stroke-width={1} nonScalingStroke aria-hidden="true" />
-              {label}
-            </span>
-          </li>
-        ))
-      }
+      "
+    >
+      {next.map((label) => (
+        <li>
+          <span data-ui="badge" data-badge-variant="outline">
+            <Lock stroke-width={1} nonScalingStroke aria-hidden="true" />
+            {label}
+          </span>
+        </li>
+      ))}
     </ul>
   </div>
   <button data-ui="button" data-button-variant="tertiary" type="button">

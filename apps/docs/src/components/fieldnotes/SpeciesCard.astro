@@ -21,11 +21,7 @@ const dialog = `fn-species-${s.slug}`;
       --gap: 3;
     "
   >
-    <Sprite
-      slug={s.slug}
-      size={12}
-      alt={`Pixel sprite of a ${s.name.toLowerCase()}`}
-    />
+    <Sprite slug={s.slug} size={12} alt={`Pixel sprite of a ${s.name.toLowerCase()}`} />
     <div
       style="
         --display: grid;
@@ -46,11 +42,9 @@ const dialog = `fn-species-${s.slug}`;
         <i>{s.scientific}</i>
       </p>
     </div>
-    <span
-      data-ui="badge"
-      data-badge-variant={RARITY_VARIANT[s.rarity]}
-      style="--self: start">{s.rarity}</span
-    >
+    <span data-ui="badge" data-badge-variant={RARITY_VARIANT[s.rarity]} style="--self: start">
+      {s.rarity}
+    </span>
   </header>
 
   <dl
@@ -78,10 +72,7 @@ const dialog = `fn-species-${s.slug}`;
       --gap: 4;
     "
   >
-    <Avatars
-      initials={s.spotters}
-      label={`${s.spotters.length} naturalists on record`}
-    />
+    <Avatars initials={s.spotters} label={`${s.spotters.length} naturalists on record`} />
     <button
       data-ui="button"
       data-button-variant="outline"
@@ -94,12 +85,7 @@ const dialog = `fn-species-${s.slug}`;
   </footer>
 </Card>
 
-<dialog
-  id={dialog}
-  data-ui="dialog"
-  closedby="any"
-  aria-labelledby={`${dialog}-heading`}
->
+<dialog id={dialog} data-ui="dialog" closedby="any" aria-labelledby={`${dialog}-heading`}>
   <div data-dialog-slot="content">
     <header
       data-dialog-slot="header"
@@ -112,11 +98,15 @@ const dialog = `fn-species-${s.slug}`;
       "
     >
       <Sprite slug={s.slug} size={14} />
-      <div style="
+      <div
+        style="
           --display: grid;
           --gap: 1;
-        ">
-        <h2 id={`${dialog}-heading`} data-font="h6">{s.name}</h2>
+        "
+      >
+        <h2 id={`${dialog}-heading`} data-font="h6">
+          {s.name}
+        </h2>
         <p data-font="sm" style="--text: var(--color-muted-foreground)">
           <i>{s.scientific}</i>
         </p>
@@ -148,9 +138,9 @@ const dialog = `fn-species-${s.slug}`;
         <dd class="fieldnotes__num">{s.lastSeen}</dd>
         <dt style="--text: var(--color-muted-foreground)">Status</dt>
         <dd>
-          <span data-ui="badge" data-badge-variant={RARITY_VARIANT[s.rarity]}
-            >{s.rarity}</span
-          >
+          <span data-ui="badge" data-badge-variant={RARITY_VARIANT[s.rarity]}>
+            {s.rarity}
+          </span>
         </dd>
       </dl>
     </div>

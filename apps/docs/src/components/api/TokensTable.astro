@@ -13,28 +13,37 @@ const shown = (t: { value: string; min?: string; max?: string }) =>
   t.min && t.max && t.min !== t.max ? `${t.min} – ${t.max}` : t.value;
 ---
 
-<Table caption={group.title} columns={isColor ? ["", "Token", "Light", "Dark"] : ["Token", "Value"]}>
-  {
-    group.tokens.map((t) => (
-      <tr>
-        {isColor && (
+<Table
+  caption={group.title}
+  columns={isColor ? ["", "Token", "Light", "Dark"] : ["Token", "Value"]}
+>
+  {group.tokens.map((t) => (
+    <tr>
+      {isColor && (
+        <td>
+          <span
+            aria-hidden="true"
+            style={`--display: inline-block; --size: 5; --radius: 1.5; --border: 1; --bg: light-dark(${t.light ?? t.value}, ${t.dark ?? t.value})`}
+          />
+        </td>
+      )}
+      <td>
+        <code>{t.name}</code>
+      </td>
+      {isColor ? (
+        <>
           <td>
-            <span
-              aria-hidden="true"
-              style={`--display: inline-block; --size: 5; --radius: 1.5; --border: 1; --bg: light-dark(${t.light ?? t.value}, ${t.dark ?? t.value})`}
-            />
+            <code>{t.light ?? t.value}</code>
           </td>
-        )}
-        <td><code>{t.name}</code></td>
-        {isColor ? (
-          <>
-            <td><code>{t.light ?? t.value}</code></td>
-            <td><code>{t.dark ?? t.value}</code></td>
-          </>
-        ) : (
-          <td><code>{shown(t)}</code></td>
-        )}
-      </tr>
-    ))
-  }
+          <td>
+            <code>{t.dark ?? t.value}</code>
+          </td>
+        </>
+      ) : (
+        <td>
+          <code>{shown(t)}</code>
+        </td>
+      )}
+    </tr>
+  ))}
 </Table>

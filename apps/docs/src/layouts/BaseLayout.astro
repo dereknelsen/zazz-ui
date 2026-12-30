@@ -63,33 +63,21 @@ const ogImage = new URL(og.src, site.url);
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="msapplication-config" content="/browserconfig.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${site.name} blog`}
-      href="/rss.xml"
-    />
-    {
-      markdown && (
-        <link
-          rel="alternate"
-          type="text/markdown"
-          href={`${Astro.url.pathname.replace(/\/?$/, "/")}index.md`}
-        />
-      )
-    }
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/rss.xml" />
+    {markdown && (
+      <link
+        rel="alternate"
+        type="text/markdown"
+        href={`${Astro.url.pathname.replace(/\/?$/, "/")}index.md`}
+      />
+    )}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={ogType} />
-    {
-      ogType === "article" && published && (
-        <meta
-          property="article:published_time"
-          content={published.toISOString()}
-        />
-      )
-    }
+    {ogType === "article" && published && (
+      <meta property="article:published_time" content={published.toISOString()} />
+    )}
     <meta property="og:site_name" content={site.title} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -99,11 +87,9 @@ const ogImage = new URL(og.src, site.url);
       content="Zazz: a web-native design system and primitives library"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    {
-      [websiteLd(), ...jsonLd].map((ld) => (
-        <script type="application/ld+json" is:inline set:html={ldJson(ld)} />
-      ))
-    }
+    {[websiteLd(), ...jsonLd].map((ld) => (
+      <script type="application/ld+json" is:inline set:html={ldJson(ld)} />
+    ))}
     <slot name="head" />
     <!-- Components ship their own scripts; this loads them after a swap navigation, which runs none. -->
     <script src="../scripts/islands.ts"></script>
@@ -112,7 +98,8 @@ const ogImage = new URL(og.src, site.url);
     <script
       defer
       src="https://guestbook.meridian.design/guestbook.js"
-      data-website-id="3aab8403-e8c4-4c9d-b90a-e630f8119697"></script>
+      data-website-id="3aab8403-e8c4-4c9d-b90a-e630f8119697"
+    ></script>
   </head>
   <body>
     <a
@@ -131,9 +118,9 @@ const ogImage = new URL(og.src, site.url);
       Skip to content
     </a>
     <ui-drawer-indent>
-    <Header />
-    <slot />
-    <Footer />
+      <Header />
+      <slot />
+      <Footer />
     </ui-drawer-indent>
   </body>
 </html>

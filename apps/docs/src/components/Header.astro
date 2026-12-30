@@ -10,11 +10,10 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
-const hasMenu = (label: string): label is keyof typeof navMenus =>
-  label in navMenus;
-const latest = (
-  await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)
-).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const hasMenu = (label: string): label is keyof typeof navMenus => label in navMenus;
+const latest = (await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+)[0];
 ---
 
 <header
@@ -70,9 +69,10 @@ const latest = (
       >
         <menu data-navigation-menu-slot="list">
           {nav.map((item) =>
-            hasMenu(item.label) ?
+            hasMenu(item.label) ? (
               <NavMenuPanel label={item.label} />
-            : <li data-navigation-menu-slot="item">
+            ) : (
+              <li data-navigation-menu-slot="item">
                 <a
                   href={item.href}
                   data-ui="button"
@@ -86,15 +86,12 @@ const latest = (
                 >
                   {item.label}
                 </a>
-              </li>,
+              </li>
+            ),
           )}
         </menu>
         {latest && (
-          <a
-            href={`/blog/${latest.id}/`}
-            data-ui="badge"
-            data-badge-variant="info"
-          >
+          <a href={`/blog/${latest.id}/`} data-ui="badge" data-badge-variant="info">
             {latest.data.title} <Icon name="arrow-right" />
           </a>
         )}
@@ -195,10 +192,7 @@ const latest = (
     <ul data-ui="tree" role="list">
       {nav.map((item) => (
         <li data-tree-slot="item">
-          <a
-            href={item.href}
-            aria-current={isCurrent(item.href) ? "page" : undefined}
-          >
+          <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
             <span data-tree-slot="label">{item.label}</span>
           </a>
         </li>

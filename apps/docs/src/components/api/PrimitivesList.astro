@@ -37,37 +37,35 @@ const primitives = (await getCollection("api", ({ data }) => data.primitive !== 
       --ui-card-bg--hover: var(--color-muted);
     "
   >
-    {
-      primitives.map(({ title, href, status, description }) => (
-        <li style="--display: grid; --items: stretch">
-          <a href={href} data-ui="card" data-card-variant="outline" style="--gap: 1">
-            <span
-              style="
+    {primitives.map(({ title, href, status, description }) => (
+      <li style="--display: grid; --items: stretch">
+        <a href={href} data-ui="card" data-card-variant="outline" style="--gap: 1">
+          <span
+            style="
                 --display: flex;
                 --items: center;
                 --justify: space-between;
                 --gap: 2;
                 --min-h: 6;
               "
-            >
-              <span data-font="md" style="--font-weight: strong">
-                {title}
-                {status && <span style="--sr: only">({statusLabel(status, href)})</span>}
-              </span>
-              {status && <StatusBadge status={status} href={href} />}
+          >
+            <span data-font="md" style="--font-weight: strong">
+              {title}
+              {status && <span style="--sr: only">({statusLabel(status, href)})</span>}
             </span>
-            <span
-              data-font="sm"
-              style="
+            {status && <StatusBadge status={status} href={href} />}
+          </span>
+          <span
+            data-font="sm"
+            style="
                 --line-clamp: 2;
                 --text: var(--color-muted-foreground);
               "
-            >
-              {description.map((part, i) => (i % 2 ? <code>{part}</code> : part))}
-            </span>
-          </a>
-        </li>
-      ))
-    }
+          >
+            {description.map((part, i) => (i % 2 ? <code>{part}</code> : part))}
+          </span>
+        </a>
+      </li>
+    ))}
   </ul>
 </div>

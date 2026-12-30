@@ -17,47 +17,45 @@ const label: Record<string, string> = {
 };
 ---
 
-{
-  api.attributes.length === 0 ? (
-    <p>
-      This primitive is a composition of other primitives and utilities: it has no presets, slots,
-      or hooks of its own. Copy its example and adapt it.
-    </p>
-  ) : (
-    <Table caption={`${api.name} attributes`} columns={["Attribute", "Kind", "Values", "Notes"]}>
-      {api.attributes.map((a) => (
-        <tr>
-          <td><code>{a.name}</code></td>
-          <td>{label[a.kind]}</td>
-          <td>
-            {a.values.length > 0
-              ? a.values.map((v, i) => (
-                  <>
-                    <code>{v}</code>
-                    {i < a.values.length - 1 ? " " : ""}
-                  </>
-                ))
-              : a.kind === "slot" || a.kind === "state"
-                ? "—"
-                : "free value"}
-          </td>
-          <td>{a.description}</td>
-        </tr>
-      ))}
-    </Table>
-  )
-}
-{
-  api.dependencies.length > 0 && (
-    <p data-font="sm" style="--text: var(--color-muted-foreground)">
-      Requires:{" "}
-      {api.dependencies.map((d, i) => (
-        <>
-          <a href={`/api/primitives/${d}/`}>{d}</a>
-          {i < api.dependencies.length - 1 ? ", " : ""}
-        </>
-      ))}
-      .
-    </p>
-  )
-}
+{api.attributes.length === 0 ? (
+  <p>
+    This primitive is a composition of other primitives and utilities: it has no presets, slots, or
+    hooks of its own. Copy its example and adapt it.
+  </p>
+) : (
+  <Table caption={`${api.name} attributes`} columns={["Attribute", "Kind", "Values", "Notes"]}>
+    {api.attributes.map((a) => (
+      <tr>
+        <td>
+          <code>{a.name}</code>
+        </td>
+        <td>{label[a.kind]}</td>
+        <td>
+          {a.values.length > 0
+            ? a.values.map((v, i) => (
+                <>
+                  <code>{v}</code>
+                  {i < a.values.length - 1 ? " " : ""}
+                </>
+              ))
+            : a.kind === "slot" || a.kind === "state"
+              ? "—"
+              : "free value"}
+        </td>
+        <td>{a.description}</td>
+      </tr>
+    ))}
+  </Table>
+)}
+{api.dependencies.length > 0 && (
+  <p data-font="sm" style="--text: var(--color-muted-foreground)">
+    Requires:{" "}
+    {api.dependencies.map((d, i) => (
+      <>
+        <a href={`/api/primitives/${d}/`}>{d}</a>
+        {i < api.dependencies.length - 1 ? ", " : ""}
+      </>
+    ))}
+    .
+  </p>
+)}

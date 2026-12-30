@@ -64,11 +64,7 @@ const statusOf = (href: string) =>
                 "
               >
                 {link.title}
-                {status && (
-                  <span style="--sr: only">
-                    ({statusLabel(status, link.href)})
-                  </span>
-                )}
+                {status && <span style="--sr: only">({statusLabel(status, link.href)})</span>}
               </a>
               {status && <StatusBadge status={status} href={link.href} />}
             </div>

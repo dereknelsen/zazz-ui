@@ -25,32 +25,36 @@ import { ChevronLeft } from "@lucide/astro";
   >
     <div class="fc-hs-body" aria-hidden="true">
       <div class="fc-hs-side">
-      <div class="fc-hs-labels">
-        <span class="fc-hs-label fc-hs-label-1">A link: Zazz swaps the page.</span>
-        <span class="fc-hs-label fc-hs-label-2">An hx-push-url tab: htmx takes the entry.</span>
-        <span class="fc-hs-label fc-hs-label-3">Back: htmx restores its entry.</span>
-        <span class="fc-hs-label fc-hs-label-4">Back again: Zazz swaps the page.</span>
-      </div>
+        <div class="fc-hs-labels">
+          <span class="fc-hs-label fc-hs-label-1">A link: Zazz swaps the page.</span>
+          <span class="fc-hs-label fc-hs-label-2">An hx-push-url tab: htmx takes the entry.</span>
+          <span class="fc-hs-label fc-hs-label-3">Back: htmx restores its entry.</span>
+          <span class="fc-hs-label fc-hs-label-4">Back again: Zazz swaps the page.</span>
+        </div>
 
-      <span class="fc-hs-caption">History</span>
-      <div class="fc-hs-history">
-      <div class="fc-hs-marker"></div>
-      <div class="fc-hs-row fc-hs-row-1">
-        <span class="fc-hs-path">/docs</span>
-        <span class="fc-hs-owners"><span class="fc-hs-pill fc-hs-pill-zazz">Zazz</span></span>
-      </div>
-      <div class="fc-hs-row fc-hs-row-2">
-        <span class="fc-hs-path">/docs/install</span>
-        <span class="fc-hs-owners">
-          <span class="fc-hs-pill fc-hs-pill-zazz fc-hs-claimed">Zazz</span>
-          <span class="fc-hs-pill fc-hs-pill-htmx fc-hs-claim">htmx</span>
-        </span>
-      </div>
-      <div class="fc-hs-row fc-hs-row-3">
-        <span class="fc-hs-path">/docs/install?tab=cdn</span>
-        <span class="fc-hs-owners"><span class="fc-hs-pill fc-hs-pill-htmx">htmx</span></span>
-      </div>
-      </div>
+        <span class="fc-hs-caption">History</span>
+        <div class="fc-hs-history">
+          <div class="fc-hs-marker"></div>
+          <div class="fc-hs-row fc-hs-row-1">
+            <span class="fc-hs-path">/docs</span>
+            <span class="fc-hs-owners">
+              <span class="fc-hs-pill fc-hs-pill-zazz">Zazz</span>
+            </span>
+          </div>
+          <div class="fc-hs-row fc-hs-row-2">
+            <span class="fc-hs-path">/docs/install</span>
+            <span class="fc-hs-owners">
+              <span class="fc-hs-pill fc-hs-pill-zazz fc-hs-claimed">Zazz</span>
+              <span class="fc-hs-pill fc-hs-pill-htmx fc-hs-claim">htmx</span>
+            </span>
+          </div>
+          <div class="fc-hs-row fc-hs-row-3">
+            <span class="fc-hs-path">/docs/install?tab=cdn</span>
+            <span class="fc-hs-owners">
+              <span class="fc-hs-pill fc-hs-pill-htmx">htmx</span>
+            </span>
+          </div>
+        </div>
       </div>
 
       <div class="fc-hs-window">
@@ -90,7 +94,8 @@ import { ChevronLeft } from "@lucide/astro";
           fill="#fff"
           stroke="#18181b"
           stroke-width="1.3"
-          stroke-linejoin="round"></path>
+          stroke-linejoin="round"
+        ></path>
       </svg>
     </div>
   </div>

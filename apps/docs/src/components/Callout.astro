@@ -16,19 +16,24 @@ const heading = title ?? kind.label;
 ---
 
 <aside
-  data-ui="callout" data-font="sm"
+  data-ui="callout"
+  data-font="sm"
   data-callout-variant={kind.variant}
   aria-label={heading}
   style="--my: 6"
 >
-  <p style="
+  <p
+    style="
       --display: flex;
       --items: center;
       --gap: 2;
       --font-weight: strong;
-    ">
-    <Icon name={kind.icon}  />
+    "
+  >
+    <Icon name={kind.icon} />
     {heading}
   </p>
-  <div><slot /></div>
+  <div>
+    <slot />
+  </div>
 </aside>

@@ -13,5 +13,7 @@ const { initials, label } = Astro.props;
 ---
 
 <div role="img" aria-label={label} style="--display: flex">
-  {initials.map((text, i) => <Avatar initials={text} stacked overlap={i > 0} />)}
+  {initials.map((text, i) => (
+    <Avatar initials={text} stacked overlap={i > 0} />
+  ))}
 </div>

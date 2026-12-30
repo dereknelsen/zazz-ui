@@ -30,7 +30,7 @@ export default defineConfig({
     ],
     overrides: [
       // Keep style="" exactly as authored (one utility per line stays one per line).
-      { files: ["**/*.html"], options: { embeddedLanguageFormatting: "off" } },
+      { files: ["**/*.html", "**/*.astro"], options: { embeddedLanguageFormatting: "off" } },
     ],
   },
   lint: {

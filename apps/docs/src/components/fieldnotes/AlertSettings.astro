@@ -32,11 +32,7 @@ const alerts = [
 ---
 
 <Card labelledby="fn-alerts-title" span={2}>
-  <CardHeader
-    id="fn-alerts-title"
-    title="Alerts"
-    description="Choose what reaches your phone."
-  />
+  <CardHeader id="fn-alerts-title" title="Alerts" description="Choose what reaches your phone." />
   <div
     style="
       --display: grid;
@@ -47,55 +43,54 @@ const alerts = [
   >
     <fieldset data-ui="field-group">
       <legend style="--sr: only">Alerts</legend>
-      <div style="
+      <div
+        style="
           --display: grid;
           --gap: 4;
-        ">
-        {
-          alerts.map((a) => (
-            <div
-              data-ui="field"
-              data-field-orientation="horizontal"
-              style="
+        "
+      >
+        {alerts.map((a) => (
+          <div
+            data-ui="field"
+            data-field-orientation="horizontal"
+            style="
                 --justify: space-between;
                 --gap: 4;
               "
-            >
-              <div style="--display: grid">
-                <label data-field-slot="label" for={`fn-${a.name}`}>
-                  {a.label}
-                </label>
-                <span
-                  data-font="sm"
-                  style="--text: var(--color-muted-foreground)"
-                >
-                  {a.hint}
-                </span>
-              </div>
-              <label
-                style="
+          >
+            <div style="--display: grid">
+              <label data-field-slot="label" for={`fn-${a.name}`}>
+                {a.label}
+              </label>
+              <span data-font="sm" style="--text: var(--color-muted-foreground)">
+                {a.hint}
+              </span>
+            </div>
+            <label
+              style="
                   --display: inline-flex;
                   --shrink: 0;
                 "
-              >
-                <input
-                  type="checkbox"
-                  role="switch"
-                  id={`fn-${a.name}`}
-                  name={a.name}
-                  checked={a.checked}
-                />
-              </label>
-            </div>
-          ))
-        }
+            >
+              <input
+                type="checkbox"
+                role="switch"
+                id={`fn-${a.name}`}
+                name={a.name}
+                checked={a.checked}
+              />
+            </label>
+          </div>
+        ))}
       </div>
     </fieldset>
 
-    <div style="
+    <div
+      style="
         --display: grid;
         --gap: 4;
-      ">
+      "
+    >
       <fieldset data-ui="field-group">
         <legend>Quiet hours</legend>
         <div
@@ -106,35 +101,23 @@ const alerts = [
           "
         >
           <div data-ui="field">
-            <label data-field-slot="label" for="fn-quiet-from">From</label>
-            <input
-              data-ui="input"
-              id="fn-quiet-from"
-              name="quiet-from"
-              type="time"
-              value="22:00"
-            />
+            <label data-field-slot="label" for="fn-quiet-from">
+              From
+            </label>
+            <input data-ui="input" id="fn-quiet-from" name="quiet-from" type="time" value="22:00" />
           </div>
           <div data-ui="field">
-            <label data-field-slot="label" for="fn-quiet-to">To</label>
-            <input
-              data-ui="input"
-              id="fn-quiet-to"
-              name="quiet-to"
-              type="time"
-              value="06:00"
-            />
+            <label data-field-slot="label" for="fn-quiet-to">
+              To
+            </label>
+            <input data-ui="input" id="fn-quiet-to" name="quiet-to" type="time" value="06:00" />
           </div>
         </div>
         <p data-font="sm" style="--text: var(--color-muted-foreground)">
           Anything spotted overnight waits for the morning.
         </p>
       </fieldset>
-      <aside
-        data-ui="callout"
-        data-callout-variant="info"
-        aria-labelledby="fn-alerts-quiet"
-      >
+      <aside data-ui="callout" data-callout-variant="info" aria-labelledby="fn-alerts-quiet">
         <p
           id="fn-alerts-quiet"
           data-font="sm"
@@ -156,9 +139,7 @@ const alerts = [
           />
           All quiet
         </p>
-        <p data-font="sm">
-          No alerts have fired since 1918. We'll keep listening.
-        </p>
+        <p data-font="sm">No alerts have fired since 1918. We'll keep listening.</p>
       </aside>
     </div>
   </div>

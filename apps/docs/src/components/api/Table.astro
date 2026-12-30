@@ -11,8 +11,14 @@ const { caption, columns } = Astro.props;
   <table data-ui="table" data-table-size="sm" style="--w: 100%">
     {caption && <caption style="--sr: only">{caption}</caption>}
     <thead>
-      <tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr>
+      <tr>
+        {columns.map((c) => (
+          <th scope="col">{c}</th>
+        ))}
+      </tr>
     </thead>
-    <tbody><slot /></tbody>
+    <tbody>
+      <slot />
+    </tbody>
   </table>
 </div>

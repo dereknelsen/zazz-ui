@@ -34,8 +34,12 @@ No photo. The phone was inside.`;
     "
   >
     <ui-button-group role="group" aria-label="History">
-      <button data-ui="button" data-button-variant="outline" type="button">Undo</button>
-      <button data-ui="button" data-button-variant="outline" type="button">Redo</button>
+      <button data-ui="button" data-button-variant="outline" type="button">
+        Undo
+      </button>
+      <button data-ui="button" data-button-variant="outline" type="button">
+        Redo
+      </button>
     </ui-button-group>
     <hr
       data-ui="separator"
@@ -46,11 +50,15 @@ No photo. The phone was inside.`;
     <ui-toggle-group role="group" aria-label="Text formatting">
       <label data-ui="toggle" data-toggle-size="icon">
         <input type="checkbox" name="journal-format" value="bold" aria-label="Bold" />
-        <span aria-hidden="true" style="--font-weight: strong">B</span>
+        <span aria-hidden="true" style="--font-weight: strong">
+          B
+        </span>
       </label>
       <label data-ui="toggle" data-toggle-size="icon">
         <input type="checkbox" name="journal-format" value="italic" aria-label="Italic" />
-        <span aria-hidden="true" style="--font-style: italic">I</span>
+        <span aria-hidden="true" style="--font-style: italic">
+          I
+        </span>
       </label>
       <label data-ui="toggle" data-toggle-size="icon">
         <input type="checkbox" name="journal-format" value="underline" aria-label="Underline" />
@@ -64,8 +72,12 @@ No photo. The phone was inside.`;
       style="--mx: 2"
     />
     <select data-ui="select" name="journal-style" aria-label="Paragraph style" style="--w: auto">
-      <button><selectedcontent></selectedcontent></button>
-      <option value="entry" selected>Entry</option>
+      <button>
+        <selectedcontent></selectedcontent>
+      </button>
+      <option value="entry" selected>
+        Entry
+      </option>
       <option value="heading">Heading</option>
       <option value="sketch-note">Sketch note</option>
     </select>
@@ -75,8 +87,8 @@ No photo. The phone was inside.`;
     id="fn-journal-entry"
     name="journal-entry"
     rows="6"
-    aria-label="Today's entry">{entry}</textarea
-  >
+    aria-label="Today's entry"
+    >{entry}</textarea>
   <footer
     style="
       --display: flex;

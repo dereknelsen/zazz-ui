@@ -38,10 +38,14 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd} markdown>
-  <main id="main" data-ui="layout" style="
+  <main
+    id="main"
+    data-ui="layout"
+    style="
       --py--lg: 16;
       --pt: 8;
-    ">
+    "
+  >
     <div
       style="
         --display: grid;
@@ -64,28 +68,23 @@ const jsonLd = [
         "
       >
         <header style="--mb: 11">
-          <p
-            data-font="eyebrow"
-            style="--text: var(--color-muted-foreground)"
-          >
+          <p data-font="eyebrow" style="--text: var(--color-muted-foreground)">
             {section}
           </p>
           <h1 data-font="h4" style="--mt: 1" data-pagefind-meta="title">
             {title}
           </h1>
-          {
-            description && (
-              <p
-                data-font="lg"
-                style="
+          {description && (
+            <p
+              data-font="lg"
+              style="
                   --mt: 2;
                   --text: var(--color-muted-foreground);
                 "
-              >
-                {description}
-              </p>
-            )
-          }
+            >
+              {description}
+            </p>
+          )}
         </header>
         <slot />
       </article>

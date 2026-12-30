@@ -27,73 +27,72 @@ const options = [
 ] as const;
 ---
 
-{
-  variant === "menu" ? (
-    <theme-toggle>
-      <ui-menu>
-        <button
-          data-ui="button"
-          data-button-variant="outline"
-          data-button-size="icon"
-          type="button"
-          popovertarget="theme-menu"
-          aria-label="Color theme"
-        >
-          {options.map(({ value, icon }) => (
-            <Icon
-              name={icon}
-              aria-hidden="true"
-              class={`theme-toggle__icon theme-toggle__icon--${value}`}
-            />
-          ))}
-        </button>
-        <div
-          id="theme-menu"
-          data-menu-slot="popover"
-          data-popover-side="bottom"
-          data-popover-align="end"
-          popover="auto"
-        >
-          <menu>
-            {options.map(({ value, label, icon }) => (
-              <li>
-                <button
-                  data-ui="button"
-                  data-button-variant="ghost"
-                  type="button"
-                  data-theme-option={value}
-                  aria-pressed="false"
-                  style="
+{variant === "menu" ? (
+  <theme-toggle>
+    <ui-menu>
+      <button
+        data-ui="button"
+        data-button-variant="outline"
+        data-button-size="icon"
+        type="button"
+        popovertarget="theme-menu"
+        aria-label="Color theme"
+      >
+        {options.map(({ value, icon }) => (
+          <Icon
+            name={icon}
+            aria-hidden="true"
+            class={`theme-toggle__icon theme-toggle__icon--${value}`}
+          />
+        ))}
+      </button>
+      <div
+        id="theme-menu"
+        data-menu-slot="popover"
+        data-popover-side="bottom"
+        data-popover-align="end"
+        popover="auto"
+      >
+        <menu>
+          {options.map(({ value, label, icon }) => (
+            <li>
+              <button
+                data-ui="button"
+                data-button-variant="ghost"
+                type="button"
+                data-theme-option={value}
+                aria-pressed="false"
+                style="
                     --justify: start;
                     --w: 100%;
                   "
-                >
-                  <Icon name={icon}  />
-                  {label}
-                  <Icon
-                    name="check"
-                    aria-hidden="true"
-                    class={`theme-toggle__check theme-toggle__check--${value}`}
-                    style="--ml: auto"
-                  />
-                </button>
-              </li>
-            ))}
-          </menu>
-        </div>
-      </ui-menu>
+              >
+                <Icon name={icon} />
+                {label}
+                <Icon
+                  name="check"
+                  aria-hidden="true"
+                  class={`theme-toggle__check theme-toggle__check--${value}`}
+                  style="--ml: auto"
+                />
+              </button>
+            </li>
+          ))}
+        </menu>
+      </div>
+    </ui-menu>
+  </theme-toggle>
+) : (
+  <Fragment>
+    <theme-toggle data-ui="toggle-group" role="group" aria-label="Color theme">
+      {options.map(({ value, label, icon }) => (
+        <label data-ui="toggle" data-toggle-size="icon">
+          <input type="radio" name="theme" value={value} aria-label={`${label} theme`} />
+          <Icon name={icon} />
+        </label>
+      ))}
     </theme-toggle>
-  ) : (
-    <Fragment>
-      <theme-toggle data-ui="toggle-group" role="group" aria-label="Color theme">
-        {options.map(({ value, label, icon }) => (
-          <label data-ui="toggle" data-toggle-size="icon">
-            <input type="radio" name="theme" value={value} aria-label={`${label} theme`} />
-            <Icon name={icon}  />
-          </label>
-        ))}
-      </theme-toggle>
-      <script is:inline>
+    <script is:inline>
         // Check the stored choice before first paint; theme-toggle.ts takes over once it loads.
         (function () {
           var group = document.currentScript.previousElementSibling;
@@ -101,9 +100,8 @@ const options = [
           for (var input of group.querySelectorAll("input")) input.checked = input.value === value;
         })();
       </script>
-    </Fragment>
-  )
-}
+  </Fragment>
+)}
 
 <script>
   import "../scripts/theme-toggle.ts";

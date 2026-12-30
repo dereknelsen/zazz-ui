@@ -28,7 +28,12 @@ const head =
         theme,
         fontDisplay: fonts ? "swap" : false,
       })
-    : buildHead({ scripts, theme, fontDisplay: fonts ? "swap" : false, ...(list ? { primitives: list } : {}) });
+    : buildHead({
+        scripts,
+        theme,
+        fontDisplay: fonts ? "swap" : false,
+        ...(list ? { primitives: list } : {}),
+      });
 ---
 
 <Code code={head} lang="html" themes={themes} defaultColor={false} wrap />

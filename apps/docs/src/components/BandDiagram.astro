@@ -23,10 +23,9 @@ const bands = [
     --w: 100%;
   "
 >
-  {
-    bands.map((band) => (
-      <div
-        style={`
+  {bands.map((band) => (
+    <div
+      style={`
           --display: flex;
           --justify: space-between;
           --gap: 2;
@@ -42,12 +41,11 @@ const bands = [
               : "--text: var(--color-foreground); --bg: var(--color-muted);"
           }
         `}
-      >
-        <span style="--font-family: var(--font-family-mono)">layout-{band.name}</span>
-        <span style="--opacity: 0.8">{band.width}</span>
-      </div>
-    ))
-  }
+    >
+      <span style="--font-family: var(--font-family-mono)">layout-{band.name}</span>
+      <span style="--opacity: 0.8">{band.width}</span>
+    </div>
+  ))}
   <figcaption
     style="
       --mt: 2;

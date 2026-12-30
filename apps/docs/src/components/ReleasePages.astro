@@ -19,29 +19,28 @@ const groups = [
 ].filter((group) => group.links.length > 0);
 ---
 
-{
-  groups.length > 0 && (
-    <section
-      aria-labelledby="release-pages"
-      data-pagefind-ignore
-      style="
+{groups.length > 0 && (
+  <section
+    aria-labelledby="release-pages"
+    data-pagefind-ignore
+    style="
         --display: flex-col;
         --gap: 6;
         --mt: 11;
         --pt: 6;
         --border-t: 1;
       "
-    >
-      <h2 id="release-pages" data-font="h6">
-        New and updated in this release
-      </h2>
-      {groups.map((group) => (
-        <div>
-          <h3 data-font="eyebrow" style="--text: var(--color-muted-foreground)">
-            {group.title}
-          </h3>
-          <ul
-            style="
+  >
+    <h2 id="release-pages" data-font="h6">
+      New and updated in this release
+    </h2>
+    {groups.map((group) => (
+      <div>
+        <h3 data-font="eyebrow" style="--text: var(--color-muted-foreground)">
+          {group.title}
+        </h3>
+        <ul
+          style="
               --display: grid;
               --grid-cols: 1;
               --grid-cols--sm: 2;
@@ -49,25 +48,24 @@ const groups = [
               --gap-y: 2;
               --mt: 2;
             "
-          >
-            {group.links.map((link) => (
-              <li
-                style="
+        >
+          {group.links.map((link) => (
+            <li
+              style="
                   --display: flex;
                   --items: center;
                   --gap: 2;
                 "
-              >
-                <a data-ui="link" href={link.href}>
-                  {link.title}
-                  <span style="--sr: only">({statusLabel(link.status, link.href)})</span>
-                </a>
-                <StatusBadge status={link.status} href={link.href} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </section>
-  )
-}
+            >
+              <a data-ui="link" href={link.href}>
+                {link.title}
+                <span style="--sr: only">({statusLabel(link.status, link.href)})</span>
+              </a>
+              <StatusBadge status={link.status} href={link.href} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+)}

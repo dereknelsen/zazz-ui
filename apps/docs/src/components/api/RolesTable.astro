@@ -42,31 +42,34 @@ const groups = [
   >
     <caption style="--sr: only">Typography roles, with a specimen of each</caption>
     <thead style="--sr: only">
-      <tr><th scope="col">Role</th><th scope="col">Specimen</th></tr>
+      <tr>
+        <th scope="col">Role</th>
+        <th scope="col">Specimen</th>
+      </tr>
     </thead>
-    {
-      groups.map((group, i) => (
-        <tbody>
-          <tr>
-            <th scope="rowgroup" colspan="2" style={i > 0 ? "--pt: 11; --pb: 3" : "--pb: 3"}>
-              <span style="--display: flex; --flex-wrap: wrap; --items: baseline; --gap-x: 3">
-                <b data-font="md">{group.title}</b>
-                <span data-font="sm" style="--text: var(--color-muted-foreground)">{group.note}</span>
+    {groups.map((group, i) => (
+      <tbody>
+        <tr>
+          <th scope="rowgroup" colspan="2" style={i > 0 ? "--pt: 11; --pb: 3" : "--pb: 3"}>
+            <span style="--display: flex; --flex-wrap: wrap; --items: baseline; --gap-x: 3">
+              <b data-font="md">{group.title}</b>
+              <span data-font="sm" style="--text: var(--color-muted-foreground)">
+                {group.note}
               </span>
+            </span>
+          </th>
+        </tr>
+        {group.roles.map((role) => (
+          <tr>
+            <th scope="row" style="--w: 28">
+              <code>{role}</code>
             </th>
+            <td style="--whitespace: nowrap">
+              <span data-font={role}>{group.specimen}</span>
+            </td>
           </tr>
-          {group.roles.map((role) => (
-            <tr>
-              <th scope="row" style="--w: 28">
-                <code>{role}</code>
-              </th>
-              <td style="--whitespace: nowrap">
-                <span data-font={role}>{group.specimen}</span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      ))
-    }
+        ))}
+      </tbody>
+    ))}
   </table>
 </div>

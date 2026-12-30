@@ -50,63 +50,57 @@ const panels = [
     <ui-tabs style="--w: 100%">
       <div data-tabs-slot="list" role="tablist">
         <div data-tabs-slot="indicator" aria-hidden="true"></div>
-        {
-          panels.map((p, i) => (
-            <>
-              <input
-                type="radio"
-                role="tab"
-                name="fn-life-range"
-                id={`fn-life-${p.id}`}
-                checked={i === 0}
-              />
-              <label for={`fn-life-${p.id}`} data-tabs-slot="label">
-                <span data-tabs-slot="label-text">{p.label}</span>
-              </label>
-            </>
-          ))
-        }
+        {panels.map((p, i) => (
+          <>
+            <input
+              type="radio"
+              role="tab"
+              name="fn-life-range"
+              id={`fn-life-${p.id}`}
+              checked={i === 0}
+            />
+            <label for={`fn-life-${p.id}`} data-tabs-slot="label">
+              <span data-tabs-slot="label-text">{p.label}</span>
+            </label>
+          </>
+        ))}
       </div>
-      {
-        panels.map((p) => (
-          <div
-            data-tabs-slot="panel"
-            role="tabpanel"
-            style="
+      {panels.map((p) => (
+        <div
+          data-tabs-slot="panel"
+          role="tabpanel"
+          style="
               --display: grid;
               --pt: 4;
               --gap: 3;
             "
-          >
-            <p
-              style="
+        >
+          <p
+            style="
                 --display: flex;
                 --items: baseline;
                 --gap: 1;
               "
-            >
-              <span class="fieldnotes__num" data-font="h2">
-                {p.value}
-              </span>
-              <span style="--text: var(--color-muted-foreground)">
-                of {total} confirmed
-              </span>
-            </p>
-            <progress
-              data-ui="progress"
-              style="--w: 100%"
-              max={total}
-              value={p.value}
-              aria-label={`${p.label}: ${p.value} of ${total} species confirmed`}
-            >
-              {p.value} of {total}
-            </progress>
-            <p data-font="sm" style="--text: var(--color-muted-foreground)">
-              {p.caption}
-            </p>
-          </div>
-        ))
-      }
+          >
+            <span class="fieldnotes__num" data-font="h2">
+              {p.value}
+            </span>
+            <span style="--text: var(--color-muted-foreground)">of {total} confirmed</span>
+          </p>
+          <progress
+            data-ui="progress"
+            style="--w: 100%"
+            max={total}
+            value={p.value}
+            aria-label={`${p.label}: ${p.value} of ${total} species confirmed`}
+          >
+            {p.value} of {total}
+          </progress>
+          <p data-font="sm" style="--text: var(--color-muted-foreground)">
+            {p.caption}
+          </p>
+        </div>
+      ))}
     </ui-tabs>
 
     <figure
@@ -124,12 +118,12 @@ const panels = [
           --gap: 4;
         "
       >
-        <span data-font="sm" style="--font-weight: strong"
-          >Today by hour</span
-        >
-        <span data-font="sm" style="--text: var(--color-muted-foreground)"
-          >Busiest at {busiest.hour}m</span
-        >
+        <span data-font="sm" style="--font-weight: strong">
+          Today by hour
+        </span>
+        <span data-font="sm" style="--text: var(--color-muted-foreground)">
+          Busiest at {busiest.hour}m
+        </span>
       </figcaption>
       <div
         role="img"
@@ -149,21 +143,21 @@ const panels = [
             --h: 28;
           `}
         >
-          {
-            todayByHour.map((d) => (
-              <div
-                style={`
+          {todayByHour.map((d) => (
+            <div
+              style={`
                   --h: ${Math.max(4, Math.round((d.count / peak) * 100))}%;
                   --bg: ${
-                    d.count === peak ? "var(--color-primary)"
-                    : d.count ? "var(--color-primary-300)"
-                    : "var(--color-muted)"
+                    d.count === peak
+                      ? "var(--color-primary)"
+                      : d.count
+                        ? "var(--color-primary-300)"
+                        : "var(--color-muted)"
                   };
                   --radius-t: 1;
                 `}
-              />
-            ))
-          }
+            />
+          ))}
         </div>
         <div
           aria-hidden="true"
@@ -176,7 +170,9 @@ const panels = [
             --text: var(--color-muted-foreground);
           `}
         >
-          {todayByHour.map((d, i) => <span>{i % 3 === 0 ? d.hour : ""}</span>)}
+          {todayByHour.map((d, i) => (
+            <span>{i % 3 === 0 ? d.hour : ""}</span>
+          ))}
         </div>
       </div>
     </figure>

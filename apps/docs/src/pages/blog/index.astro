@@ -3,9 +3,9 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 
-const posts = (
-  await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)
-).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 // Frontmatter dates parse as UTC midnight; format in UTC so no build renders them a day early.
 const format = (date: Date) =>
   date.toLocaleDateString("en-US", {
@@ -16,16 +16,15 @@ const format = (date: Date) =>
   });
 ---
 
-<BaseLayout
-  title="Blog"
-  description="Releases, announcements, and engineering notes from Zazz."
->
+<BaseLayout title="Blog" description="Releases, announcements, and engineering notes from Zazz.">
   <main id="main" data-ui="layout" style="--py: 8">
-    <div style="
+    <div
+      style="
         --display: flex-col;
         --band: layout-md;
         --gap: 11;
-      ">
+      "
+    >
       <header>
         <div
           style="
@@ -38,80 +37,74 @@ const format = (date: Date) =>
             --border-b: 1;
           "
         >
-          <p
-            data-font="eyebrow"
-            style="--text: var(--color-muted-foreground)"
-          >
+          <p data-font="eyebrow" style="--text: var(--color-muted-foreground)">
             The Zazz Blog
           </p>
-          <a href="/rss.xml" data-ui="badge" data-badge-variant="outline"
-            ><Icon name="newspaper" /> <span>RSS feed</span></a
-          >
+          <a href="/rss.xml" data-ui="badge" data-badge-variant="outline">
+            <Icon name="newspaper" /> <span>RSS feed</span>
+          </a>
         </div>
       </header>
-      {
-        posts.length === 0 ? (
-          <p style="--text: var(--color-muted-foreground)">
-            Nothing published yet.
-          </p>
-        ) : (
-          <ul style="
+      {posts.length === 0 ? (
+        <p style="--text: var(--color-muted-foreground)">Nothing published yet.</p>
+      ) : (
+        <ul
+          style="
               --display: flex-col;
               --gap: 6;
               --divide-y: 1;
-            ">
-            {posts.map((post) => (
-              <li data-ui="card" style="--pb: 6">
-                <a
-                  href={`/blog/${post.id}/`}
-                  style="
+            "
+        >
+          {posts.map((post) => (
+            <li data-ui="card" style="--pb: 6">
+              <a
+                href={`/blog/${post.id}/`}
+                style="
                     --opacity--hover: 0.8;
                     --transition: var(--default-transition);
                   "
-                >
-                  <article style="
+              >
+                <article
+                  style="
                       --display: flex-col;
                       --gap: 2;
-                    ">
-                    <div style="
+                    "
+                >
+                  <div
+                    style="
                         --display: flex;
                         --items: center;
                         --gap: 2;
-                      ">
-                      {post.data.draft && (
-                        <span data-ui="badge" data-badge-variant="warning">
-                          <Icon name="pencil" />
-                          <span>Draft</span>
-                        </span>
-                      )}
-                      <p
-                        data-font="xs"
-                        style="--text: var(--color-muted-foreground)"
-                      >
-                        <time datetime={post.data.date.toISOString()}>
-                          {format(post.data.date)}
-                        </time>
-                      </p>
-                    </div>
+                      "
+                  >
+                    {post.data.draft && (
+                      <span data-ui="badge" data-badge-variant="warning">
+                        <Icon name="pencil" />
+                        <span>Draft</span>
+                      </span>
+                    )}
+                    <p data-font="xs" style="--text: var(--color-muted-foreground)">
+                      <time datetime={post.data.date.toISOString()}>{format(post.data.date)}</time>
+                    </p>
+                  </div>
 
-                    <h2 data-font="lg">
-                      <span style="
+                  <h2 data-font="lg">
+                    <span
+                      style="
                           --text-decoration: none;
                           --text: var(--color-foreground);
-                        ">
-                        {post.data.title}
-                      </span>
-                    </h2>
-                    <p style="--text: var(--color-muted-foreground)">
-                      {post.data.description}
-                    </p>
-                  </article>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
+                        "
+                    >
+                      {post.data.title}
+                    </span>
+                  </h2>
+                  <p style="--text: var(--color-muted-foreground)">{post.data.description}</p>
+                </article>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   </main>
 </BaseLayout>

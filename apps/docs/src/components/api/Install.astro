@@ -31,9 +31,8 @@ const head = buildHead({
 /** Markup-only primitives (toolbar) have no stylesheet of their own. */
 const ownCss = (PRIMITIVES[primitive]?.css.length ?? 0) > 0;
 const source = `${links.github}/tree/main/packages/core/src/primitives/${primitive}`;
-const loads =
-  ownCss ?
-    `the base layers and ${primitive}${dependencies.length > 0 ? " with its dependencies" : ""}`
+const loads = ownCss
+  ? `the base layers and ${primitive}${dependencies.length > 0 ? " with its dependencies" : ""}`
   : `the base layers${dependencies.length > 0 ? ` and what ${primitive} depends on` : ""}`;
 const cdnNote = `that loads ${loads} from jsDelivr, pinned to ${version}.${
   ownCss ? "" : ` ${primitive} has no stylesheet of its own.`
@@ -58,12 +57,7 @@ const methods = [
       --w: 100%;
     "
   >
-    <div
-      data-tabs-slot="list"
-      role="tablist"
-      aria-label="Install method"
-      style="--w: 100%"
-    >
+    <div data-tabs-slot="list" role="tablist" aria-label="Install method" style="--w: 100%">
       <div data-tabs-slot="indicator" aria-hidden="true"></div>
       {methods.map(({ id, label }, i) => (
         <>
@@ -127,12 +121,7 @@ const methods = [
         {commands.map(({ command }) => (
           <div data-tabs-slot="panel" role="tabpanel" style="--w: 100%">
             <div style="--position: relative">
-              <Code
-                code={command}
-                lang="bash"
-                themes={themes}
-                defaultColor={false}
-              />
+              <Code code={command} lang="bash" themes={themes} defaultColor={false} />
               <div
                 style="
                   --position: absolute;
@@ -175,20 +164,9 @@ const methods = [
       </p>
     </div>
 
-    <div
-      data-tabs-slot="panel"
-      role="tabpanel"
-      data-pagefind-ignore
-      style="--w: 100%"
-    >
+    <div data-tabs-slot="panel" role="tabpanel" data-pagefind-ignore style="--w: 100%">
       <div data-copy-scope style="--position: relative">
-        <Code
-          code={head}
-          lang="html"
-          themes={themes}
-          defaultColor={false}
-          wrap
-        />
+        <Code code={head} lang="html" themes={themes} defaultColor={false} wrap />
         <div
           style="
             --position: absolute;
@@ -206,8 +184,7 @@ const methods = [
           --text: var(--color-muted-foreground);
         "
       >
-        A <code>&lt;head&gt;</code> {cdnNote} To load the whole kit in two
-        requests, see{" "}
+        A <code>&lt;head&gt;</code> {cdnNote} To load the whole kit in two requests, see{" "}
         <a href="/docs/install/installation/#cdn" data-ui="link">
           the CDN install
         </a>

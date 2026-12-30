@@ -61,7 +61,7 @@ const defaults = [
         --text: var(--color-muted-foreground);
       "
     >
-      <Icon name="magnifying-glass"  />
+      <Icon name="magnifying-glass" />
       Search…
     </span>
     <ui-kbd-group
@@ -71,56 +71,52 @@ const defaults = [
         --text: var(--color-muted-foreground);
       "
     >
-      <kbd>⌘</kbd><kbd>K</kbd>
+      <kbd>⌘</kbd>
+      <kbd>K</kbd>
     </ui-kbd-group>
   </button>
-  <dialog
-    id="site-search"
-    data-ui="dialog"
-    data-command-slot="panel"
-    closedby="any"
-  >
+  <dialog id="site-search" data-ui="dialog" data-command-slot="panel" closedby="any">
     <div data-dialog-slot="content">
-    <header data-command-slot="header" data-dialog-slot="header">
-      <input
-        data-command-slot="input"
-        type="text"
-        name="q"
-        placeholder="Search the docs…"
-        role="combobox"
-        aria-expanded="false"
-        aria-autocomplete="list"
-        autocomplete="off"
-        aria-label="Search the docs"
-      />
-      <button
-        data-ui="button"
-        data-button-variant="ghost"
-        data-button-size="icon"
-        type="button"
-        command="close"
-        commandfor="site-search"
-        aria-label="Close search"
-      >
-        <Icon name="xmark"  />
-      </button>
-    </header>
+      <header data-command-slot="header" data-dialog-slot="header">
+        <input
+          data-command-slot="input"
+          type="text"
+          name="q"
+          placeholder="Search the docs…"
+          role="combobox"
+          aria-expanded="false"
+          aria-autocomplete="list"
+          autocomplete="off"
+          aria-label="Search the docs"
+        />
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          data-button-size="icon"
+          type="button"
+          command="close"
+          commandfor="site-search"
+          aria-label="Close search"
+        >
+          <Icon name="xmark" />
+        </button>
+      </header>
 
-    <div
-      role="listbox"
-      data-command-slot="list"
-      data-dialog-slot="body"
-      aria-label="Results"
-      data-search-results
-      style="
+      <div
+        role="listbox"
+        data-command-slot="list"
+        data-dialog-slot="body"
+        aria-label="Results"
+        data-search-results
+        style="
         --position: relative;
         --min-h: 60;
       "
-    >
-      <p
-        data-command-slot="empty"
-        data-font="sm"
-        style="
+      >
+        <p
+          data-command-slot="empty"
+          data-font="sm"
+          style="
           --position: absolute;
           --py: 4;
           --inset: 0;
@@ -129,17 +125,12 @@ const defaults = [
           --text: var(--color-muted-foreground);
           --pointer-events: none;
         "
-        data-search-empty
-      >
-        Type to search the docs, API, and blog.
-      </p>
-      {
-        defaults.map((group) => (
-          <div
-            role="group"
-            data-command-slot="group"
-            aria-labelledby={`site-search-${group.id}`}
-          >
+          data-search-empty
+        >
+          Type to search the docs, API, and blog.
+        </p>
+        {defaults.map((group) => (
+          <div role="group" data-command-slot="group" aria-labelledby={`site-search-${group.id}`}>
             <span
               id={`site-search-${group.id}`}
               data-command-slot="group-label"
@@ -163,27 +154,36 @@ const defaults = [
                 "
               >
                 <span>{link.title}</span>
-                <span
-                  data-font="xs"
-                  style="--text: var(--color-muted-foreground)"
-                >
+                <span data-font="xs" style="--text: var(--color-muted-foreground)">
                   {link.section}
                 </span>
               </a>
             ))}
           </div>
-        ))
-      }
-    </div>
-    <footer data-command-slot="footer" data-dialog-slot="footer" style="
+        ))}
+      </div>
+      <footer
+        data-command-slot="footer"
+        data-dialog-slot="footer"
+        style="
         --display: none;
         --display--lg: flex;
-      ">
-      <span><ui-kbd-group><kbd>↑</kbd><kbd>↓</kbd></ui-kbd-group> navigate</span
+      "
       >
-      <span><kbd>↵</kbd> open</span>
-      <span><kbd>esc</kbd> close</span>
-    </footer>
+        <span>
+          <ui-kbd-group>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd>
+          </ui-kbd-group>{" "}
+          navigate
+        </span>
+        <span>
+          <kbd>↵</kbd> open
+        </span>
+        <span>
+          <kbd>esc</kbd> close
+        </span>
+      </footer>
     </div>
   </dialog>
 </ui-command>

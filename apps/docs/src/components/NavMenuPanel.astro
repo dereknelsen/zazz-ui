@@ -32,22 +32,13 @@ const sections = sectionStarts(
 );
 
 const featuredSection = menu.featured?.section;
-const featured =
-  featuredSection ?
-    sections.find((s) => s.title === featuredSection)
-  : undefined;
+const featured = featuredSection ? sections.find((s) => s.title === featuredSection) : undefined;
 const tiles = sections.flatMap((section) => {
   if (section.title === featuredSection) return [];
-  const tile = (
-    menu.tiles as Record<
-      string,
-      { icon: string; blurb: string; label?: string }
-    >
-  )[section.title];
-  if (!tile)
-    throw new Error(
-      `No header tile for the ${label} section "${section.title}".`,
-    );
+  const tile = (menu.tiles as Record<string, { icon: string; blurb: string; label?: string }>)[
+    section.title
+  ];
+  if (!tile) throw new Error(`No header tile for the ${label} section "${section.title}".`);
   return [{ ...section, ...tile, name: tile.label ?? section.title }];
 });
 const id = `site-nav-${label.toLowerCase()}`;
@@ -155,9 +146,9 @@ const id = `site-nav-${label.toLowerCase()}`;
       )}
       <div
         style={
-          featured ?
-            `--display: grid; --grid-cols: ${menu.columns}; --col-span: 2; --py: 2; --pr: 2; --gap: 1;`
-          : `--display: grid; --grid-cols: 2; --gap: 1;`
+          featured
+            ? `--display: grid; --grid-cols: ${menu.columns}; --col-span: 2; --py: 2; --pr: 2; --gap: 1;`
+            : `--display: grid; --grid-cols: 2; --gap: 1;`
         }
       >
         {tiles.map((tile) => (

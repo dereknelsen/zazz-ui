@@ -40,30 +40,36 @@ const tabs = [
 const themes = { light: "github-light", dark: "github-dark" } as const;
 ---
 
-{fonts.map((file) => <link rel="stylesheet" href={`${ZAZZ_URL_BASE}/${file}`} />)}
-<ui-tabs style="
+{fonts.map((file) => (
+  <link rel="stylesheet" href={`${ZAZZ_URL_BASE}/${file}`} />
+))}
+<ui-tabs
+  style="
     --gap-y: 2;
     --my: 6;
     --w: 100%;
-  ">
+  "
+>
   <div data-tabs-slot="list" role="tablist">
     <div data-tabs-slot="indicator" aria-hidden="true"></div>
-    {
-      tabs.map((tab, i) => (
-        <>
-          <input type="radio" role="tab" name={uid} id={`${uid}-${tab.id}`} checked={i === 0} />
-          <label for={`${uid}-${tab.id}`} data-tabs-slot="label">
-            <span data-tabs-slot="label-text">{tab.label}</span>
-          </label>
-        </>
-      ))
-    }
+    {tabs.map((tab, i) => (
+      <>
+        <input type="radio" role="tab" name={uid} id={`${uid}-${tab.id}`} checked={i === 0} />
+        <label for={`${uid}-${tab.id}`} data-tabs-slot="label">
+          <span data-tabs-slot="label-text">{tab.label}</span>
+        </label>
+      </>
+    ))}
   </div>
 
-  <div data-tabs-slot="panel" role="tabpanel" style="
+  <div
+    data-tabs-slot="panel"
+    role="tabpanel"
+    style="
       --gap-y: 2;
       --w: 100%;
-    ">
+    "
+  >
     <div
       style="
         --bg: var(--color-background);
@@ -84,59 +90,73 @@ const themes = { light: "github-light", dark: "github-dark" } as const;
     </div>
   </div>
 
-  <div data-tabs-slot="panel" role="tabpanel" style="
+  <div
+    data-tabs-slot="panel"
+    role="tabpanel"
+    style="
       --gap-y: 2;
       --w: 100%;
-    ">
+    "
+  >
     <div data-copy-scope style="--position: relative">
       <Code code={html} lang="html" themes={themes} defaultColor={false} />
-      <div style="
+      <div
+        style="
           --position: absolute;
           --top: 2;
           --right: 2;
-        ">
+        "
+      >
         <CopyButton label="Copy the HTML" />
       </div>
     </div>
   </div>
-  {
-    css && (
-      <div data-tabs-slot="panel" role="tabpanel" style="
+  {css && (
+    <div
+      data-tabs-slot="panel"
+      role="tabpanel"
+      style="
           --gap-y: 2;
           --w: 100%;
-        ">
-        <div data-copy-scope style="--position: relative">
-          <Code code={css} lang="css" themes={themes} defaultColor={false} />
-          <div style="
+        "
+    >
+      <div data-copy-scope style="--position: relative">
+        <Code code={css} lang="css" themes={themes} defaultColor={false} />
+        <div
+          style="
               --position: absolute;
               --top: 2;
               --right: 2;
-            ">
-            <CopyButton label="Copy the CSS" />
-          </div>
+            "
+        >
+          <CopyButton label="Copy the CSS" />
         </div>
       </div>
-    )
-  }
-  {
-    js && (
-      <div data-tabs-slot="panel" role="tabpanel" style="
+    </div>
+  )}
+  {js && (
+    <div
+      data-tabs-slot="panel"
+      role="tabpanel"
+      style="
           --gap-y: 2;
           --w: 100%;
-        ">
-        <div data-copy-scope style="--position: relative">
-          <Code code={js} lang="js" themes={themes} defaultColor={false} />
-          <div style="
+        "
+    >
+      <div data-copy-scope style="--position: relative">
+        <Code code={js} lang="js" themes={themes} defaultColor={false} />
+        <div
+          style="
               --position: absolute;
               --top: 2;
               --right: 2;
-            ">
-            <CopyButton label="Copy the JS" />
-          </div>
+            "
+        >
+          <CopyButton label="Copy the JS" />
         </div>
       </div>
-    )
-  }
+    </div>
+  )}
 </ui-tabs>
 
 <script>

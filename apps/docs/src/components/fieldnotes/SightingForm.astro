@@ -20,7 +20,9 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
   />
 
   <div data-ui="field">
-    <label data-field-slot="label" for="fn-species">Species</label>
+    <label data-field-slot="label" for="fn-species">
+      Species
+    </label>
     <ui-combobox>
       <input type="hidden" name="species" data-combobox-slot="value" value="" />
       <div data-combobox-slot="control">
@@ -37,7 +39,8 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
           type="button"
           data-combobox-slot="trigger"
           tabindex="-1"
-          aria-label="Show species"></button>
+          aria-label="Show species"
+        ></button>
       </div>
       <div
         data-combobox-slot="panel"
@@ -46,27 +49,21 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
         popover="manual"
       >
         <ul role="listbox" data-combobox-slot="list" aria-label="Species">
-          {
-            species.map((s) => (
-              <li
-                role="option"
-                data-combobox-slot="item"
-                data-ui="button"
-                data-button-variant="ghost"
-                data-combobox-value={s.slug}
-                style="--justify: start"
-              >
-                <Sprite slug={s.slug} size={6} />
-                {s.name}
-              </li>
-            ))
-          }
+          {species.map((s) => (
+            <li
+              role="option"
+              data-combobox-slot="item"
+              data-ui="button"
+              data-button-variant="ghost"
+              data-combobox-value={s.slug}
+              style="--justify: start"
+            >
+              <Sprite slug={s.slug} size={6} />
+              {s.name}
+            </li>
+          ))}
         </ul>
-        <p
-          data-combobox-slot="empty"
-          data-font="sm"
-          style="--text: var(--color-muted-foreground)"
-        >
+        <p data-combobox-slot="empty" data-font="sm" style="--text: var(--color-muted-foreground)">
           Not on the list yet. Describe it in the notes.
         </p>
       </div>
@@ -81,24 +78,16 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
     "
   >
     <div data-ui="field">
-      <label data-field-slot="label" for="fn-date">Date</label>
-      <input
-        data-ui="input"
-        id="fn-date"
-        name="date"
-        type="date"
-        value="2026-10-16"
-      />
+      <label data-field-slot="label" for="fn-date">
+        Date
+      </label>
+      <input data-ui="input" id="fn-date" name="date" type="date" value="2026-10-16" />
     </div>
     <div data-ui="field">
-      <label data-field-slot="label" for="fn-time">Time</label>
-      <input
-        data-ui="input"
-        id="fn-time"
-        name="time"
-        type="time"
-        value="06:10"
-      />
+      <label data-field-slot="label" for="fn-time">
+        Time
+      </label>
+      <input data-ui="input" id="fn-time" name="time" type="time" value="06:10" />
     </div>
   </div>
 
@@ -112,20 +101,18 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
         --gap-y: 2;
       "
     >
-      {
-        weather.map((w, i) => (
-          <label data-ui="field" data-field-orientation="horizontal">
-            <input
-              data-ui="radio"
-              type="radio"
-              name="weather"
-              value={w.toLowerCase()}
-              checked={i === 3}
-            />
-            <span data-field-slot="label">{w}</span>
-          </label>
-        ))
-      }
+      {weather.map((w, i) => (
+        <label data-ui="field" data-field-orientation="horizontal">
+          <input
+            data-ui="radio"
+            type="radio"
+            name="weather"
+            value={w.toLowerCase()}
+            checked={i === 3}
+          />
+          <span data-field-slot="label">{w}</span>
+        </label>
+      ))}
     </div>
   </fieldset>
 
@@ -140,31 +127,24 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
       "
     >
       <span>How many?</span>
-      <output
-        class="fieldnotes__num"
-        for="fn-count"
-        style="--text: var(--color-muted-foreground)">0</output
-      >
+      <output class="fieldnotes__num" for="fn-count" style="--text: var(--color-muted-foreground)">
+        0
+      </output>
     </label>
-    <input
-      id="fn-count"
-      name="count"
-      type="range"
-      min="0"
-      max="20"
-      step="1"
-      value="0"
-    />
+    <input id="fn-count" name="count" type="range" min="0" max="20" step="1" value="0" />
   </div>
 
   <div data-ui="field">
-    <label data-field-slot="label" for="fn-notes">Notes</label>
+    <label data-field-slot="label" for="fn-notes">
+      Notes
+    </label>
     <textarea
       data-ui="textarea"
       id="fn-notes"
       name="notes"
       rows="3"
-      placeholder="Plumage, behavior, who else saw it…"></textarea>
+      placeholder="Plumage, behavior, who else saw it…"
+    ></textarea>
   </div>
 
   <footer
@@ -184,8 +164,15 @@ const weather = ["Clear", "Overcast", "Rain", "Fog"];
         --text: var(--color-muted-foreground);
       "
     >
-      <ui-kbd-group><kbd>⌘</kbd><kbd>↵</kbd></ui-kbd-group> or
-      <ui-kbd-group><kbd>Ctrl</kbd><kbd>↵</kbd></ui-kbd-group>
+      <ui-kbd-group>
+        <kbd>⌘</kbd>
+        <kbd>↵</kbd>
+      </ui-kbd-group>{" "}
+      or
+      <ui-kbd-group>
+        <kbd>Ctrl</kbd>
+        <kbd>↵</kbd>
+      </ui-kbd-group>
     </span>
     <button
       data-ui="button"
