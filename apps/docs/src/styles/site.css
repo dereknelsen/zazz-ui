@@ -335,4 +335,76 @@
       border-radius: var(--radius-sm);
     }
   }
+
+  /* The home page's clips (components/HomeClips.astro): a slide has its clip's
+     shape before the clip arrives (styles/clip-kit.css has the same two) */
+  .home-clips {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 30rem;
+    margin-inline: auto;
+
+    @media (width >= 64rem) {
+      max-inline-size: none;
+    }
+  }
+
+  .home-clips__slide {
+    position: relative;
+    aspect-ratio: 25 / 36;
+
+    @media (width >= 64rem) {
+      aspect-ratio: 64 / 23;
+    }
+  }
+
+  .home-clips__placeholder {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+    place-content: center;
+    justify-items: center;
+    block-size: 100%;
+    padding: calc(var(--spacing) * 6);
+    text-align: center;
+  }
+
+  /* Its clip covers it */
+  .home-clips__placeholder:has(+ *) {
+    visibility: hidden;
+  }
+
+  .home-clips__name {
+    position: relative;
+  }
+
+  /* On a phone the names need the room: the button keeps its icon and its name */
+  @media (width < 40rem) {
+    .home-clips__pause {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* How far its clip has played */
+  .home-clips__fill {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: 2px;
+    background-color: currentColor;
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  /* Nothing plays under reduced motion, so the current name is simply marked */
+  @media (prefers-reduced-motion: reduce) {
+    .home-clips__name[aria-current] .home-clips__fill {
+      scale: 1;
+    }
+  }
 }

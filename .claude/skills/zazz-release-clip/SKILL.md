@@ -68,7 +68,7 @@ Copy the primitive's real behavior too. A collapsed toast stack hides the conten
 
 ## Story and keyframes
 
-- **3 or 4 beats** on a 10-second, 0 to 100% timeline. Fade the body in over the first 3% and out over the last 4%. A longer clip (the home page's SyntaxClip runs 18s) is fine: the scripts seek by percentage of each animation's own duration.
+- **3 or 4 beats** on a 10-second, 0 to 100% timeline. Fade the body in over the first 3% and out over the last 4%. A longer clip is fine: the scripts seek by percentage of each animation's own duration.
 - **The base styles are the last frame.** With no keyframes, every element must already look finished, so anything that leaves during the loop has `opacity: 0` at base.
 - **Share timing**: labels sit in one grid cell and swap with `step-end` (two labels mid-fade smear). Type text by stepping `clip-path: inset(0 100% 0 0)` to `inset(0)` with `steps()` sized to the character count.
 - **Pointer**: a mouse pointer's tip is its top-left corner (`transform-origin: 0 0`); a fingertip is placed by its center (`translate: -50% -50%`). Give it its own keyframes with `top`/`left` percentages and a brief `scale: 0.8` per press, and move it 1:1 with the thing it drags.
@@ -139,6 +139,22 @@ $S/sheet.sh $OUT/built HistoryClip sheet.png
 ```
 
 For a clip outside a post, pass the page's path instead of `--post` (`--page /` for the home page). It serves `apps/docs/dist` itself and loads the post in Chromium, WebKit, and Firefox, light and dark. It fails on a pointer more than 2px off a press target (`--hits`, tip or `--fingertip` center), on visible boxes that overlap (`--apart`, checked at every frame; list grouped labels by their shared class so each one is checked), on horizontal scroll at 390px, and on anything running or a visible pointer under reduced motion. Look at its contact sheet too. Done when the script prints `All built-page checks passed.` and the frames read in every engine.
+
+## Home page clips
+
+The clips in the home page carousel are built differently from post clips. Copy from `UtilitiesWide.astro`, `UtilitiesTall.astro`, `UtilitiesPreview.astro`, and `utilities.ts` in `apps/docs/src/components/clips/home/`.
+
+- **Two compositions** of one story: `<Name>Wide.astro` (64:23) and `<Name>Tall.astro` (25:36, under 64rem). Tall has fewer, shorter lines, not a smaller copy. Add the clip to `src/lib/home-clips.ts`.
+- **They load on demand.** `/home-clips/<slug>/<wide|tall>/` serves the fragment and `src/scripts/home-clips.ts` fetches it, so a clip's rules go in `<style is:inline>`. Shared ones are in `src/styles/clip-kit.css`.
+- **No keyframes.** A cue (`[start, length, curve]`, in seconds) becomes `--hc-<name>`, 0 to 1, on the preview, and the clip's CSS is a formula over its cues. At rest every cue is 1: the finished frame. The editor's lines come from `lib/clip-kit.ts`, which gives each its own short animation; an inherited clock there costs about three times the style work per frame.
+- **It plays once** and its end steps the carousel. Leave about a second of hold, and no fades at either end.
+- **Check it** on a running docs dev server; `/home-clips/review/?clip=<slug>&layout=tall&at=4.2` shows one frame.
+
+  ```bash
+  vp node $S/home.mjs --clip utilities --out $OUT --frames 0.3,5,9.5,13.9 --hits "9.7:.hc-utilities__handle"
+  ```
+
+  Add `--engines webkit` for the final pass. Look at both layouts' sheets in both themes.
 
 ## Deliver
 

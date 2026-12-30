@@ -4,7 +4,6 @@ import { defineConfig, fontProviders } from "astro/config";
 import pagefind from "astro-pagefind";
 import { readFileSync } from "node:fs";
 import type { AstroUserConfig } from "astro";
-import { CLIPS_DIR, clipDirOf, generateClip } from "./scripts/clips/generate.ts";
 import { ZAZZ_URL_BASE, contentType, servedFile } from "./src/lib/kit.ts";
 
 // `astro dev` computes the `/zazz/*` route's static paths once, at start, so a
@@ -31,34 +30,6 @@ const kitFromDisk: VitePlugin = {
   },
 };
 
-// A generated clip (scripts/clips/<name>/) regenerates when its template or
-// generator changes; Astro then hot-reloads the component it writes.
-const clipsFromTemplates: VitePlugin = {
-  name: "zazz-clips-from-templates",
-  apply: "serve",
-  configureServer(server) {
-    server.watcher.add(CLIPS_DIR);
-    // "add" too: an editor that saves by replacing the file reports a new file
-    const regenerate = (file: string) => {
-      const dir = clipDirOf(file);
-      if (!dir) return;
-      generateClip(dir).then(
-        (out) => server.config.logger.info(`[clips] ${out}`, { timestamp: true }),
-        (error: Error) => {
-          server.config.logger.error(`[clips] ${error.message}`, { timestamp: true });
-          // A failed run leaves the old component in place, so say so in the browser too
-          server.ws.send({
-            type: "error",
-            err: { message: `[clips] ${error.message}`, stack: "", plugin: "zazz-clips" },
-          });
-        },
-      );
-    };
-    server.watcher.on("change", regenerate);
-    server.watcher.on("add", regenerate);
-  },
-};
-
 export default defineConfig({
   site: "https://www.zazz.sh",
   output: "static",
@@ -68,7 +39,7 @@ export default defineConfig({
     // Pages only: drafts are never built in production; the 404 page, the kit
     // mirror under /zazz/, and the Markdown twins are not search results.
     sitemap({
-      filter: (page) => !/\/(404|zazz)\/|\.md$/.test(new URL(page).pathname),
+      filter: (page) => !/\/(404|home-clips|zazz)\/|\.md$/.test(new URL(page).pathname),
     }),
   ],
   // The playground renders user HTML in an opaque-origin (sandboxed) iframe in
@@ -77,7 +48,7 @@ export default defineConfig({
   // preview` gets it from Vite's `cors` here. (In `astro dev` the frame is
   // same-origin instead: Astro's dev server blocks cross-site subresources.)
   vite: {
-    plugins: [kitFromDisk, clipsFromTemplates],
+    plugins: [kitFromDisk],
     server: {
       cors: { origin: "*" },
       allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".shares.zrok.io"],

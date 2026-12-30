@@ -1,0 +1,42 @@
+---
+/**
+ * The frame every home clip shares: the stage, its description, the clock, and
+ * the window's title bar. The default slot is what sits under the bar.
+ *
+ * The rules a clip needs come inline with its markup, because the player
+ * fetches a clip on its own (pages/home-clips/). The shared ones are already on
+ * the page (styles/clip-kit.css).
+ */
+import { clipCss, type Cue } from "../../../lib/clip-kit.ts";
+import { homeClips, type ClipLayout } from "../../../lib/home-clips.ts";
+
+interface Props {
+  slug: string;
+  layout: ClipLayout;
+  /** The file name in the title bar. */
+  file: string;
+  /** What happens in the clip, for someone who can't see it. */
+  label: string;
+  cues: Record<string, Cue>;
+}
+
+const { slug, layout, file, label, cues } = Astro.props;
+const clip = homeClips.find((entry) => entry.slug === slug);
+if (!clip) throw new Error(`"${slug}" is not in lib/home-clips.ts`);
+const id = `hc-${slug}-${layout}`;
+---
+
+<figure class={`hc hc-${layout} hc-${slug} ${id}`}>
+  <style is:inline set:html={clipCss(id, clip.duration, cues)}></style>
+  <div class="hc-stage" role="img" aria-label={label}>
+    <div class="hc-body" aria-hidden="true">
+      <div class="hc-bar">
+        <span class="hc-dot"></span>
+        <span class="hc-dot"></span>
+        <span class="hc-dot"></span>
+        <span class="hc-file">{file}</span>
+      </div>
+      <slot />
+    </div>
+  </div>
+</figure>

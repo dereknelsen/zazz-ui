@@ -1,0 +1,28 @@
+---
+/**
+ * The editor pane: highlighted lines that open, get typed, and dim on the
+ * clip's clock. Lines come from the helpers in lib/clip-kit.ts.
+ */
+import { codeHtml, type Line } from "../../../lib/clip-kit.ts";
+
+interface Props {
+  /** Prefix for the class names that time each line: `hc-<slug>-<layout>`. */
+  id: string;
+  lines: readonly Line[];
+}
+
+const { id, lines } = Astro.props;
+const { html, css } = codeHtml(id, lines);
+---
+
+<div class="hc-editor">
+  <style is:inline set:html={css}></style>
+  <div class="hc-code">
+    <span class="hc-numbers">
+      {lines.map((_, index) => (
+        <span>{index + 1}</span>
+      ))}
+    </span>
+    <span class="hc-lines" set:html={html} />
+  </div>
+</div>

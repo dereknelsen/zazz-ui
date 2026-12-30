@@ -3,13 +3,7 @@ import { links, nav, site } from "../site.config.ts";
 import Logo from "./Logo.astro";
 ---
 
-<footer
-  style="
-    --pt: 11;
-    --bg: var(--color-background);
-    --border-t: 1;
-  "
->
+<footer style="--pt: 11; --bg: var(--color-background); --border-t: 1">
   <ui-layout>
     <div
       style="
@@ -38,11 +32,7 @@ import Logo from "./Logo.astro";
           --text-align--sm: left;
         "
       >
-        <h2
-          id="navigation"
-          data-font="eyebrow"
-          style="--text: var(--color-foreground)"
-        >
+        <h2 id="navigation" data-font="eyebrow" style="--text: var(--color-foreground)">
           Navigation
         </h2>
         <ul
@@ -95,70 +85,34 @@ import Logo from "./Logo.astro";
         >
           <p>
             Zazz is heavily inspired by{" "}
-            <a
-              data-ui="link"
-              href="https://tailwindcss.com/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://tailwindcss.com/" target="_blank" rel="noopener">
               Tailwind
             </a>
             ,{" "}
-            <a
-              data-ui="link"
-              href="https://ui.shadcn.com/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://ui.shadcn.com/" target="_blank" rel="noopener">
               Shadcn
             </a>
             ,{" "}
-            <a
-              data-ui="link"
-              href="https://base-ui.org/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://base-ui.org/" target="_blank" rel="noopener">
               Base UI
             </a>
             ,{" "}
-            <a
-              data-ui="link"
-              href="https://ui-sdk.dev/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://ui-sdk.dev/" target="_blank" rel="noopener">
               UI SDK
             </a>
             ,{" "}
-            <a
-              data-ui="link"
-              href="https://www.kevinpowell.co/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://www.kevinpowell.co/" target="_blank" rel="noopener">
               Kevin Powell
             </a>
             ,{" "}
-            <a
-              data-ui="link"
-              href="https://www.joshwcomeau.com/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://www.joshwcomeau.com/" target="_blank" rel="noopener">
               Josh Comeau
-            </a>{" "}
+            </a>
             ,{" "}
-            <a
-              data-ui="link"
-              href="https://emilkowal.ski/"
-              target="_blank"
-              rel="noopener"
-            >
+            <a data-ui="link" href="https://emilkowal.ski/" target="_blank" rel="noopener">
               Emil Kowalski
             </a>{" "}
-            and many others. Thank you all for your incredible work, support,
-            and inspiration.
+            and many others. Thank you all for your incredible work, support, and inspiration.
           </p>
         </div>
       </section>
@@ -183,8 +137,8 @@ import Logo from "./Logo.astro";
         "
       >
         <p style="--text-wrap: balance">
-          Built and maintained by Derek Nelsen. Licensed under the MIT License.
-          Source code available on{" "}
+          Built and maintained by Derek Nelsen. Licensed under the MIT License. Source code
+          available on{" "}
           <a data-ui="link" href={links.github} rel="noopener">
             GitHub
           </a>

@@ -1,0 +1,18 @@
+---
+/** The Theme clip, wide: the editor beside the preview. See theme.ts. */
+import ClipCode from "./ClipCode.astro";
+import ClipWindow from "./ClipWindow.astro";
+import ThemePreview from "./ThemePreview.astro";
+import { cues, lines } from "./theme.ts";
+---
+
+<ClipWindow
+  slug="theme"
+  layout="wide"
+  file="theme.css"
+  cues={cues}
+  label="A stylesheet beside a live preview of a small app with an invite form. Three tokens are typed on :root, and the whole app follows each one: --color-primary turns the logo, the badge, the checkbox, and the main button from black to pink, --radius-coefficient: 0 squares their corners and the card's, and --spacing: 0.3rem makes everything roomier. Then the app's theme toggle is pressed, and the app goes dark with a lighter pink, the second color of the light-dark() pair."
+>
+  <ClipCode id="hc-theme-wide" lines={lines} />
+  <ThemePreview />
+</ClipWindow>

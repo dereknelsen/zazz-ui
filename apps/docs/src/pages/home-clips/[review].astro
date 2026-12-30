@@ -1,0 +1,55 @@
+---
+/**
+ * Development only: `/home-clips/review/` shows the home page's clips on their
+ * own, in the site's fonts and theme. The build makes no page from it.
+ *
+ * - `?clip=utilities` and `?layout=wide|tall` narrow what's shown.
+ * - `?at=4.2` stops them that many seconds in; without it they repeat.
+ * - `?frame` drops the site's header and margins (scripts/home.mjs in the
+ *   zazz-release-clip skill photographs it).
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/clip-kit.css";
+
+export const getStaticPaths = () => (import.meta.env.DEV ? [{ params: { review: "review" } }] : []);
+---
+
+<BaseLayout title="Home clips">
+  <main id="main" data-clips-review style="--display: grid; --gap: 6; --p: 6"></main>
+</BaseLayout>
+
+<script>
+  import { clipPlayer } from "../../lib/clip-player.ts";
+  import { CLIP_LAYOUTS, clipUrl, homeClips } from "../../lib/home-clips.ts";
+
+  const main = document.querySelector<HTMLElement>("[data-clips-review]")!;
+  const query = new URLSearchParams(location.search);
+  if (query.has("frame")) {
+    main.style.cssText = "display: grid; padding: 0; margin: 0";
+    document.body.replaceChildren(main);
+  }
+  for (const { slug } of homeClips) {
+    if ((query.get("clip") ?? slug) !== slug) continue;
+    for (const layout of CLIP_LAYOUTS) {
+      if ((query.get("layout") ?? layout) !== layout) continue;
+      const response = await fetch(clipUrl(slug, layout));
+      if (!response.ok) continue;
+      const box = document.createElement("div");
+      // The home page's frame at 1440 and at 390
+      box.style.cssText = `width: 100%; max-width: ${layout === "wide" ? 1280 : 480}px; background: var(--color-background); overflow: hidden`;
+      box.innerHTML = await response.text();
+      main.append(box);
+      const player = clipPlayer(box);
+      if (query.has("at")) {
+        player.time = Number(query.get("at")) * 1000;
+      } else {
+        player.play();
+        player.onEnd(() => {
+          player.time = 0;
+          player.play();
+        });
+      }
+    }
+  }
+  main.dataset.clipsReview = "ready";
+</script>

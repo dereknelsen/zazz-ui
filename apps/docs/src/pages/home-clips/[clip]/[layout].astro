@@ -1,0 +1,30 @@
+---
+/**
+ * One home page clip, as the fragment the player inserts in its slide
+ * (scripts/home-clips.ts): the markup and its own rules, with no page around it.
+ */
+import type { GetStaticPaths } from "astro";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+
+export const partial = true;
+
+// Astro runs this apart from the rest of the frontmatter, so it globs for itself.
+// `<Name>Wide.astro` is /home-clips/<name>/wide/
+export const getStaticPaths = (() =>
+  Object.entries(
+    import.meta.glob<{ default: AstroComponentFactory }>(
+      "../../../components/clips/home/*{Wide,Tall}.astro",
+      { eager: true },
+    ),
+  ).map(([path, module]) => {
+    const [, name, layout] = /(\w+)(Wide|Tall)\.astro$/.exec(path)!;
+    return {
+      params: { clip: name!.toLowerCase(), layout: layout!.toLowerCase() },
+      props: { Clip: module.default },
+    };
+  })) satisfies GetStaticPaths;
+
+const { Clip } = Astro.props;
+---
+
+<Clip />

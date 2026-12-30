@@ -13,6 +13,7 @@
  */
 const ISLANDS: Record<string, () => Promise<unknown>> = {
   "hero-scene": () => import("./hero-scene.ts"),
+  "home-clips": () => import("./home-clips.ts"),
   "theme-builder": () => import("./theme-builder.ts"),
   "fieldnotes-demo": () => import("./fieldnotes.ts"),
 };

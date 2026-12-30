@@ -1,0 +1,247 @@
+---
+/**
+ * The Forms clip's preview: the kit's email field, drawn from its own hooks in
+ * the states `:user-invalid` and focus give it.
+ *
+ * Lengths are the kit's in em, before the zoom: the input 2 tall (--ui-field-h)
+ * with 0.625 at each side (--ui-field-px), 0.25 between the rows, the messages
+ * 0.25 apart (--ui-field-hint-translate--start), and a 3px ring.
+ *
+ * The kit crossfades the two messages in place; here one goes before the other
+ * comes, because a slowed-down crossfade smears them.
+ */
+import ClipCursor from "./ClipCursor.astro";
+import { ADDRESS, ERROR, HINT, TYPING } from "./validation.ts";
+
+const characters = [...ADDRESS.before, ...ADDRESS.after];
+const typing = [
+  `--hc-before: ${TYPING.before}`,
+  `--hc-after: ${TYPING.after}`,
+  `--hc-speed: ${TYPING.speed}`,
+  `--hc-before-n: ${ADDRESS.before.length}`,
+  `--hc-after-n: ${ADDRESS.after.length}`,
+].join("; ");
+---
+
+<div class="hc-preview" data-preview-stage>
+  <span class="hc-validation__state">:user-invalid</span>
+  <div class="hc-validation__card">
+    <span class="hc-validation__lift" style="--elevation: 3"></span>
+    <div class="hc-validation__field">
+      <span class="hc-validation__label">Email</span>
+      <div class="hc-validation__input" style={typing}>
+        <span class="hc-validation__placeholder">you@example.com</span>
+        <span class="hc-validation__value">
+          {characters.map((character, index) => (
+            <span class="hc-validation__character" style={`--hc-i: ${index}`}>
+              {character}
+            </span>
+          ))}
+        </span>
+        <span class="hc-validation__caret"></span>
+        <ClipCursor class="hc-validation__cursor" />
+      </div>
+      <div class="hc-validation__description">
+        <span class="hc-validation__hint">{HINT}</span>
+        <span class="hc-validation__error">{ERROR}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:inline>
+  .hc-validation .hc-preview {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+  }
+
+  .hc-validation-wide .hc-preview {
+    --hc-zoom: 1.25;
+    --hc-top: 5.3em;
+    --hc-card-pad: calc(var(--hc-spacing) * 6);
+    /* From the field's center to below the card */
+    --hc-away-y: 6.6em;
+  }
+
+  .hc-validation-tall .hc-preview {
+    --hc-zoom: 1.15;
+    --hc-top: 2.1em;
+    --hc-card-pad: calc(var(--hc-spacing) * 3.5);
+    --hc-away-y: 4.2em;
+  }
+
+  /* Lit while the field matches it */
+  .hc-validation__state {
+    --hc-lit: calc(var(--hc-left) - var(--hc-valid));
+    position: absolute;
+    top: calc(var(--hc-spacing) * 2);
+    left: calc(var(--hc-spacing) * 3);
+    padding: 0.1em 0.6em;
+    font-family: var(--font-family-mono);
+    font-size: 0.7em;
+    color: color-mix(
+      in oklab,
+      var(--color-primary-foreground) calc(var(--hc-lit) * 100%),
+      var(--color-muted-foreground)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--color-primary) calc(var(--hc-lit) * 100%),
+      var(--color-muted)
+    );
+    border-radius: var(--radius-full);
+  }
+
+  .hc-validation__card {
+    position: relative;
+    box-sizing: border-box;
+    width: 20.5em;
+    padding: var(--hc-card-pad);
+    margin-top: var(--hc-top);
+    background-color: var(--color-card);
+    border-radius: var(--hc-radius-lg);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-validation__lift {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+
+  .hc-validation__field {
+    --hc-bad: calc(var(--hc-left) - var(--hc-valid));
+    --hc-focused: calc(var(--hc-focus) - var(--hc-left) + var(--hc-again) - var(--hc-done));
+    position: relative;
+    display: grid;
+    gap: 0.25em;
+    font-size: calc(1em * var(--hc-zoom));
+  }
+
+  .hc-validation__label {
+    font-size: 0.875em;
+    font-weight: var(--font-weight-strong);
+    line-height: 1.5;
+    color: color-mix(
+      in oklab,
+      var(--color-destructive-foreground) calc(var(--hc-bad) * 100%),
+      var(--color-foreground)
+    );
+  }
+
+  .hc-validation__input {
+    /* Characters typed so far */
+    --hc-count: calc(
+      clamp(
+          0,
+          round(up, (var(--hc-t) - var(--hc-before)) * var(--hc-speed), 1),
+          var(--hc-before-n)
+        ) +
+        clamp(0, round(up, (var(--hc-t) - var(--hc-after)) * var(--hc-speed), 1), var(--hc-after-n))
+    );
+    --hc-bad-fill: calc(var(--hc-bad) * 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 2em;
+    padding-inline: 0.625em;
+    color: var(--ui-field-text);
+    white-space: nowrap;
+    background-color: color-mix(
+      in oklab,
+      var(--ui-field-bg--focus-within) calc(var(--hc-focused) * 100%),
+      color-mix(in oklab, var(--color-destructive) var(--hc-bad-fill), var(--ui-field-bg))
+    );
+    border: 0.0625em solid
+      color-mix(
+        in oklab,
+        var(--color-destructive-foreground) var(--hc-bad-fill),
+        color-mix(
+          in oklab,
+          var(--ui-field-border-color--focus-within) calc(var(--hc-focused) * 100%),
+          var(--ui-field-border-color)
+        )
+      );
+    border-radius: var(--hc-radius-md);
+    corner-shape: var(--ui-field-corner-shape);
+    box-shadow: 0 0 0 calc(0.1875em * var(--hc-focused))
+      color-mix(
+        in oklab,
+        color-mix(
+            in oklab,
+            var(--color-destructive-foreground) var(--hc-bad-fill),
+            var(--ui-field-ring-color)
+          )
+          var(--ring-opacity),
+        transparent
+      );
+  }
+
+  .hc-validation__placeholder {
+    position: absolute;
+    font-size: 0.875em;
+    color: var(--color-muted-foreground);
+    opacity: calc(1 - var(--hc-count));
+  }
+
+  .hc-validation__value {
+    display: flex;
+    font-size: 0.875em;
+  }
+
+  /* No width until it's typed, so the caret follows the text */
+  .hc-validation__character {
+    max-width: calc(clamp(0, var(--hc-count) - var(--hc-i), 1) * 2em);
+    overflow: clip;
+  }
+
+  .hc-validation__caret {
+    width: 0.08em;
+    height: 1.1em;
+    margin-inline-end: -0.08em;
+    background-color: var(--ui-field-text);
+    opacity: var(--hc-focused);
+  }
+
+  .hc-validation__description {
+    display: grid;
+    font-size: 0.75em;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .hc-validation__hint {
+    grid-area: 1 / 1;
+    color: var(--color-muted-foreground);
+    opacity: calc(1 - 2 * var(--hc-bad));
+    translate: 0 calc(var(--hc-spacing) * -1 * var(--hc-bad));
+  }
+
+  .hc-validation__error {
+    grid-area: 1 / 1;
+    color: var(--color-destructive-foreground);
+    opacity: calc(2 * var(--hc-bad) - 1);
+    translate: 0 calc(var(--hc-spacing) * (var(--hc-bad) - 1));
+  }
+
+  /* Its tip on the input's center, or out below the card */
+  .hc-validation__cursor {
+    --hc-press: calc(
+      var(--hc-press-0) - var(--hc-lift-0) + var(--hc-press-1) - var(--hc-lift-1) +
+        var(--hc-press-2) - var(--hc-lift-2) + var(--hc-press-3) - var(--hc-lift-3)
+    );
+    --hc-off: calc(var(--hc-away) - var(--hc-back) + var(--hc-away-again));
+    --hc-rest: calc(1 - var(--hc-enter) + var(--hc-leave));
+    top: calc(50% + var(--hc-off) * var(--hc-away-y) + (1 - var(--hc-enter)) * 2.5em);
+    left: calc(50% + var(--hc-off) * 3em + var(--hc-rest) * 1.5em);
+    font-size: calc(1em / var(--hc-zoom));
+    opacity: calc(
+      var(--hc-enter) - var(--hc-hide) + var(--hc-show) - var(--hc-hide-again) +
+        var(--hc-show-again) - var(--hc-leave)
+    );
+  }
+</style>

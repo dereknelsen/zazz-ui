@@ -1,0 +1,35 @@
+---
+/** The Utilities clip, tall: fewer lines, over the preview. See utilities.ts. */
+import ClipCode from "./ClipCode.astro";
+import ClipWindow from "./ClipWindow.astro";
+import UtilitiesPreview from "./UtilitiesPreview.astro";
+import { timeline } from "./utilities.ts";
+
+const { cues, lines } = timeline([
+  { cue: "column", name: "--display", value: "flex-col" },
+  { cue: "gap", name: "--gap", value: "4" },
+  { cue: "row", name: "--display--md", value: "flex", hint: "≥ 48rem" },
+  { cue: "center", name: "--items--md", value: "center", hint: "≥ 48rem" },
+  { cue: "fill", name: "--bg", value: "var(--color-card)" },
+  { cue: "pad", name: "--p", value: "4" },
+  { cue: "round", name: "--radius", value: "4.5" },
+  { cue: "lifted", name: "--elevation", value: "3" },
+]);
+---
+
+<ClipWindow
+  slug="utilities"
+  layout="tall"
+  file="call-to-action.html"
+  cues={cues}
+  label="An editor over a live preview. Style utilities typed on a div turn a dodo, a heading, a line of text, and two buttons into a raised card: --display and --gap space them, --display--md: flex puts the buttons beside the text, and --bg, --p, --radius, and --elevation draw the card. The preview is then dragged narrower than 48rem, where the two --md lines stop applying and the card stacks, and back."
+>
+  <ClipCode id="hc-utilities-tall" lines={lines} />
+  <UtilitiesPreview />
+</ClipWindow>
+<style is:inline>
+  /* No --justify line here, so the buttons stay beside the text */
+  .hc-utilities-tall .hc-utilities__window {
+    --hc-apart: 0;
+  }
+</style>

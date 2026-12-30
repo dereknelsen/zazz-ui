@@ -8,7 +8,6 @@
     "dev": "vp run core#build && vp run --parallel --log labeled -F @zazz-ui/core -F docs -F experiments dev",
     "generate": "vp run core#generate && vp run zazz-vscode#generate",
     "icons": "vp run --no-cache core#icons && vp run generate",
-    "generate:clips": "vp run docs#generate:clips",
     "fmt:html": "eslint --fix \"**/*.html\"",
     "lint:html": "eslint \"**/*.html\"",
     "playground": "vp run experiments#dev",

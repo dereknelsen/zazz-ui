@@ -1,0 +1,70 @@
+---
+/** The Forms clip, wide: the editor beside the preview. See validation.ts. */
+import { punct, tag, type Line } from "../../../lib/clip-kit.ts";
+import ClipCode from "./ClipCode.astro";
+import ClipWindow from "./ClipWindow.astro";
+import ValidationPreview from "./ValidationPreview.astro";
+import {
+  attribute,
+  close,
+  cues,
+  errorShows,
+  errorText,
+  HINT,
+  hintShows,
+  open,
+} from "./validation.ts";
+
+const lines: Line[] = [
+  { pieces: [open("div", attribute("data-ui", "field"))] },
+  {
+    indent: 2,
+    pieces: [
+      open("label", attribute("data-field-slot", "label"), attribute("for", "email")),
+      "Email",
+      close("label"),
+    ],
+  },
+  { indent: 2, pieces: [punct("<") + tag("input")] },
+  { indent: 4, pieces: [attribute("data-ui", "input")] },
+  { indent: 4, pieces: [attribute("id", "email")] },
+  { indent: 4, pieces: [attribute("name", "email")] },
+  { indent: 4, pieces: [attribute("type", "email")] },
+  { indent: 4, pieces: [attribute("required")] },
+  { indent: 4, pieces: [attribute("placeholder", "you@example.com")] },
+  { indent: 4, pieces: [attribute("aria-describedby", "email-hint")] },
+  { indent: 2, pieces: [punct("/>")] },
+  { indent: 2, pieces: [open("div", attribute("data-field-slot", "description"))] },
+  {
+    indent: 4,
+    pieces: [
+      open("span", attribute("data-field-slot", "hint"), attribute("id", "email-hint")),
+      HINT,
+      close("span"),
+    ],
+    active: hintShows,
+  },
+  {
+    indent: 4,
+    pieces: [
+      open("span", attribute("data-field-slot", "error"), attribute("role", "alert")),
+      errorText,
+      close("span"),
+    ],
+    active: errorShows,
+  },
+  { indent: 2, pieces: [close("div")] },
+  { pieces: [close("div")] },
+];
+---
+
+<ClipWindow
+  slug="validation"
+  layout="wide"
+  file="sign-in.html"
+  cues={cues}
+  label="An editor beside a live preview. The markup of an email field is on screen, and its error message, Enter a valid email address, is typed into it. In the preview the field is clicked and ada@acme. is typed, with no error yet. When the field is left, it turns red and its hint gives way to the error. Back in the field, the next letter makes the address valid: the error goes and the hint, We only use it to sign you in, returns. The field is left again with ada@acme.com in it. The file is only HTML."
+>
+  <ClipCode id="hc-validation-wide" lines={lines} />
+  <ValidationPreview />
+</ClipWindow>

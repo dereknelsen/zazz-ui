@@ -1,0 +1,82 @@
+---
+/**
+ * The home page's clips in a carousel, with their names under it. Each slide
+ * holds a placeholder that reads on its own (no script, or a clip that can't
+ * load); `<home-clips>` (scripts/home-clips.ts) fetches the clip and fades it in
+ * over it. scripts/islands.ts loads the script after a swap navigation.
+ */
+import { FALLBACK_DELAY, homeClips } from "../lib/home-clips.ts";
+import "../styles/clip-kit.css";
+import Icon from "./Icon.astro";
+---
+
+<home-clips class="home-clips">
+  <ui-carousel
+    role="region"
+    aria-label="What Zazz does"
+    data-carousel-loop="true"
+    data-carousel-plugins="autoplay"
+    data-carousel-autoplay-delay={FALLBACK_DELAY}
+    data-carousel-autoplay-play-on-init="false"
+    data-carousel-autoplay-stop-on-interaction="false"
+    style="
+      --display: flex-col;
+      --gap: 6;
+    "
+  >
+    <div
+      data-carousel-slot="viewport"
+      style="
+        --bg: var(--color-faded-foreground);
+        --elevation: 4;
+        --backdrop-filter: blur(5px) saturate(300%);
+        --radius: 4.5;
+        --outline: 6px solid var(--color-muted);
+      "
+    >
+      <div data-carousel-slot="container">
+        {homeClips.map(({ slug, name, caption, href }) => (
+          <div class="home-clips__slide" data-carousel-slot="slide" data-home-clip={slug}>
+            <div class="home-clips__placeholder">
+              <p data-font="h5">{name}</p>
+              <p style="--text-wrap: balance">{caption}</p>
+              <a data-ui="link" href={href}>
+                Read the docs
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div style="--display: flex; --items: center; --justify: space-between; --gap: 2">
+      <div role="group" aria-label="Clips" style="--display: flex; --gap: 4">
+        {homeClips.map(({ name }) => (
+          <button
+            type="button"
+            class="home-clips__name"
+            data-ui="button"
+            data-button-variant="link"
+            data-home-clips-name
+          >
+            {name}
+            <span class="home-clips__fill" />
+          </button>
+        ))}
+      </div>
+      <button type="button" data-ui="button" data-button-variant="ghost" data-carousel-slot="pause">
+        <Icon name="pause" data-carousel-slot="playing" />
+        <span class="home-clips__pause" data-carousel-slot="playing">
+          Pause
+        </span>
+        <Icon name="play" data-carousel-slot="paused" />
+        <span class="home-clips__pause" data-carousel-slot="paused">
+          Play
+        </span>
+      </button>
+    </div>
+  </ui-carousel>
+</home-clips>
+
+<script>
+  import "../scripts/home-clips.ts";
+</script>

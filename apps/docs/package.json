@@ -10,8 +10,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vp test run",
-    "links": "node scripts/check-links.mjs",
-    "generate:clips": "node scripts/clips/generate.ts"
+    "links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/markdoc": "catalog:",
@@ -37,7 +36,7 @@
   "devDependencies": {
     "@astrojs/check": "catalog:",
     "@types/node": "catalog:",
-    "typescript": "^6.0.0",
+    "typescript": "^6.0.3",
     "vite-plus": "catalog:"
   }
 }

@@ -1,6 +1,6 @@
 ---
-import SyntaxCtaClip from "../components/clips/SyntaxCtaClip.astro";
 import HeroScene from "../components/HeroScene.astro";
+import HomeClips from "../components/HomeClips.astro";
 import ThemeBuilder from "../components/ThemeBuilder.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { softwareLd } from "../lib/jsonld.ts";
@@ -15,28 +15,14 @@ import Icon from "../components/Icon.astro";
     <!-- The hero scene is in the first viewport: start the SDK and the scene
          now, not when <hero-scene>'s module runs after the document parses. A
          failed SDK load marks its tag, so the element doesn't wait on it. -->
-    <script
-      is:inline
-      async
-      src={SDK_URL}
-      onerror="this.dataset.failed=''"
-    ></script>
+    <script is:inline async src={SDK_URL} onerror="this.dataset.failed = ''"></script>
     <link rel="preload" as="fetch" href={SCENE_URL} crossorigin="anonymous" />
   </Fragment>
-  <main
-    id="main"
-    style="
-      --display: grid;
-      --position: relative;
-    "
-  >
+  <main id="main" style="--display: grid; --position: relative">
     <section
       data-ui="layout"
       data-layout-size="bleed"
-      style="
-        --min-h: 0;
-        --min-h--lg: calc(100svh - var(--ui-header-height));
-      "
+      style="--min-h: 0; --min-h--lg: calc(100svh - var(--ui-header-height))"
     >
       <section
         style="
@@ -90,36 +76,14 @@ import Icon from "../components/Icon.astro";
             --z: 30;
           "
         >
-          <hgroup
-            style="
-              --display: flex-col;
-              --gap: 4;
-              --w: 100%;
-            "
-          >
-            <div
-              style="
-                --display: flex-col;
-                --gap: 4;
-                --text-align: center;
-              "
-            >
-              <h1
-                style="
-                  --text-align: center;
-                  --text: var(--color-muted-foreground);
-                  --sr: only;
-                "
-              >
+          <hgroup style="--display: flex-col; --gap: 4; --w: 100%">
+            <div style="--display: flex-col; --gap: 4; --text-align: center">
+              <h1 style="--text-align: center; --text: var(--color-muted-foreground); --sr: only">
                 {site.title}
               </h1>
               <p
                 data-font="h1"
-                style="
-                  --font-weight: 700;
-                  --text-align: center;
-                  --text-wrap: balance;
-                "
+                style="--font-weight: 700; --text-align: center; --text-wrap: balance"
               >
                 HTML&rsquo;s missing design system.
               </p>
@@ -134,30 +98,20 @@ import Icon from "../components/Icon.astro";
                 --h: 100%;
               "
             >
-              <p
-                data-font="2xl"
-                style="
-                  --max-w: 65ch;
-                  --text-align: center;
-                  --text-wrap: balance;
-                "
-              >
+              <p data-font="2xl" style="--max-w: 65ch; --text-align: center; --text-wrap: balance">
                 A no-build, web-native primitives and inline utilities library.
               </p>
               <div
                 style="
-                  --display: grid;
+                  --display: flex;
+                  --display--sm: grid;
+                  --flex-wrap: wrap;
                   --justify: center;
                   --grid-cols: 3;
                   --gap: 2;
                 "
               >
-                <a
-                  href="/docs"
-                  data-ui="button"
-                  data-button-variant="neutral"
-                  style="--pl: 1.5"
-                >
+                <a href="/docs" data-ui="button" data-button-variant="neutral" style="--pl: 1.5">
                   <Icon name="book" />
                   Getting started
                 </a>
@@ -183,32 +137,12 @@ import Icon from "../components/Icon.astro";
             </div>
           </hgroup>
         </div>
-        <figure
-          style="
-            --display: flex-col;
-            --position: relative;
-            --band: layout-xl;
-            --gap: 10;
-            --bg: var(--color-faded-foreground);
-            --elevation: 4;
-            --backdrop-filter: blur(5px) saturate(300%);
-            --radius: 4.5;
-            --overflow: hidden;
-            --outline: 6px solid var(--color-muted);
-            --z: 20;
-          "
-        >
-          <SyntaxCtaClip />
-        </figure>
+        <div style="--position: relative; --band: layout-xl; --min-w: 0; --z: 20">
+          <HomeClips />
+        </div>
       </section>
 
-      <section
-        id="theme-builder"
-        style="
-          --band: layout-bleed;
-          --scroll-m: 14;
-        "
-      >
+      <section id="theme-builder" style="--band: layout-bleed; --scroll-m: 14">
         <ThemeBuilder />
       </section>
     </section>

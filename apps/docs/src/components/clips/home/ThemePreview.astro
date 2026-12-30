@@ -1,0 +1,286 @@
+---
+/**
+ * The Theme clip's preview: a small app that reads the three tokens. They are
+ * set on the preview from the cues, and the layout is real, so everything that
+ * reads them moves together; a stylesheet edit would snap instead.
+ *
+ * It is drawn twice, pinned to light and to dark, because a color scheme can't
+ * be interpolated: the dark one fades in over the light one. Pinning it also
+ * keeps the change visible when the site itself is in dark mode.
+ *
+ * Lengths are the kit's, in multiples of --spacing: buttons and the input 8
+ * tall (--ui-field-h) with 2.5 of side padding, the badge 5 tall, the checkbox
+ * 4.5, and the floating card's padding 6 and gap 4.
+ */
+import ClipCursor from "./ClipCursor.astro";
+import { BRAND } from "./theme.ts";
+
+const schemes = ["light", "dark"] as const;
+---
+
+<div class="hc-preview" data-preview-stage>
+  {schemes.map((scheme) => (
+    <div class={`hc-theme__app hc-theme__app--${scheme}`}>
+      <div class="hc-theme__bar">
+        <span class="hc-theme__logo">A</span>
+        <span class="hc-theme__name">Acme</span>
+        <span class="hc-theme__scheme">{`data-theme="${scheme}"`}</span>
+        <span class="hc-theme__toggle">
+          <svg class="hc-theme__icon" viewBox="0 0 24 24">
+            {scheme === "light" ? (
+              <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            ) : (
+              <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+            )}
+          </svg>
+          <ClipCursor class="hc-theme__cursor" />
+        </span>
+      </div>
+      <div class="hc-theme__card">
+        <div class="hc-theme__head">
+          <span class="hc-theme__title">Invite a teammate</span>
+          <span class="hc-theme__badge">
+            <span class="hc-theme__count">2 left</span>
+          </span>
+        </div>
+        <div class="hc-theme__field">
+          <span class="hc-theme__text">Email</span>
+          <span class="hc-theme__input">
+            <span class="hc-theme__value">ada@acme.com</span>
+          </span>
+        </div>
+        <div class="hc-theme__foot">
+          <span class="hc-theme__checkbox" />
+          <span class="hc-theme__text">Can edit</span>
+          <span class="hc-theme__button hc-theme__button--cancel">
+            <span class="hc-theme__text">Cancel</span>
+          </span>
+          <span class="hc-theme__button hc-theme__button--primary">
+            <span class="hc-theme__text">Send invite</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style
+  is:inline
+  set:html={`.hc-theme .hc-preview { --hc-theme-brand: light-dark(${BRAND.light}, ${BRAND.dark}); }`}
+></style>
+<style is:inline>
+  .hc-theme .hc-preview {
+    /* The three tokens, each from the kit's default to the typed value */
+    --color-primary: color-mix(
+      in oklab,
+      var(--hc-theme-brand) calc(var(--hc-brand) * 100%),
+      light-dark(var(--color-primary-950), var(--color-primary-50))
+    );
+    --radius-coefficient: calc(1 - var(--hc-square));
+    --hc-spacing: calc(0.25em + 0.05em * var(--hc-roomy));
+    /* The kit's --radius-sm and --radius-xs */
+    --hc-theme-radius-sm: calc(var(--hc-spacing) * 1.5 * var(--radius-coefficient));
+    --hc-theme-radius-xs: calc(var(--hc-spacing) * var(--radius-coefficient));
+    display: grid;
+  }
+
+  .hc-theme__app {
+    display: grid;
+    grid-area: 1 / 1;
+    align-content: center;
+    justify-content: center;
+    grid-template-columns: 20.5em;
+    gap: calc(var(--hc-spacing) * 3);
+    color: var(--color-foreground);
+    background: linear-gradient(var(--color-muted) 0 0) var(--color-background);
+  }
+
+  .hc-theme__app--light {
+    color-scheme: light;
+  }
+
+  .hc-theme__app--dark {
+    color-scheme: dark;
+    opacity: var(--hc-dark);
+  }
+
+  .hc-theme__bar,
+  .hc-theme__head,
+  .hc-theme__foot {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hc-spacing) * 2);
+    white-space: nowrap;
+  }
+
+  .hc-theme__logo {
+    display: grid;
+    place-items: center;
+    width: calc(var(--hc-spacing) * 6);
+    height: calc(var(--hc-spacing) * 6);
+    font-weight: var(--font-weight-heading);
+    line-height: 1;
+    color: var(--color-primary-foreground);
+    background-color: var(--color-primary);
+    border-radius: var(--hc-theme-radius-sm);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-theme__name {
+    font-weight: var(--font-weight-heading);
+  }
+
+  /* What the toggle sets on the html element */
+  .hc-theme__scheme {
+    margin-inline-start: auto;
+    font-family: var(--font-family-mono);
+    font-size: 0.7em;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Gone as the dark one starts to show, so the two values never mix */
+  .hc-theme__app--light .hc-theme__scheme {
+    opacity: calc(1 - 100 * var(--hc-dark));
+  }
+
+  .hc-theme__toggle {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: calc(var(--hc-spacing) * 8);
+    height: calc(var(--hc-spacing) * 8);
+    background-color: color-mix(
+      in oklab,
+      var(--ui-button-bg--active) calc((var(--hc-hold) - var(--hc-release)) * 100%),
+      transparent
+    );
+    border: 1px solid var(--color-border);
+    border-radius: var(--hc-radius-md);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-theme__icon {
+    width: calc(var(--hc-spacing) * 4);
+    height: calc(var(--hc-spacing) * 4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hc-theme__card {
+    display: grid;
+    gap: calc(var(--hc-spacing) * 4);
+    padding: calc(var(--hc-spacing) * 6);
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--hc-radius-lg);
+    corner-shape: var(--radius-corner-shape);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hc-theme__title {
+    font-family: var(--font-family-heading);
+    font-size: 1.25em;
+    font-weight: var(--font-weight-heading);
+    line-height: 1.2;
+  }
+
+  .hc-theme__badge {
+    display: grid;
+    align-items: center;
+    height: calc(var(--hc-spacing) * 5);
+    padding-inline: calc(var(--hc-spacing) * 1.5);
+    margin-inline-start: auto;
+    color: var(--color-primary-foreground);
+    background-color: var(--color-primary);
+    border-radius: var(--hc-theme-radius-sm);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-theme__count {
+    font-size: 0.7em;
+    font-weight: var(--font-weight-strong);
+    line-height: 1;
+  }
+
+  .hc-theme__field {
+    display: grid;
+    gap: var(--hc-spacing);
+  }
+
+  .hc-theme__text {
+    font-size: 0.8em;
+    font-weight: var(--font-weight-strong);
+    line-height: 1.5;
+  }
+
+  .hc-theme__input {
+    box-sizing: border-box;
+    display: grid;
+    align-items: center;
+    height: calc(var(--hc-spacing) * 8);
+    padding-inline: calc(var(--hc-spacing) * 2.5);
+    color: var(--color-input-foreground);
+    background-color: var(--color-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--hc-radius-md);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-theme__value {
+    font-size: 0.8em;
+    line-height: 1;
+  }
+
+  .hc-theme__checkbox {
+    display: grid;
+    place-items: center;
+    width: calc(var(--hc-spacing) * 4.5);
+    height: calc(var(--hc-spacing) * 4.5);
+    background-color: var(--color-primary);
+    border-radius: var(--hc-theme-radius-xs);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-theme__checkbox::before {
+    width: 0.8em;
+    height: 0.8em;
+    content: "";
+    background-color: var(--color-primary-foreground);
+    mask: var(--icon-check) center / contain no-repeat;
+  }
+
+  .hc-theme__button {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    height: calc(var(--hc-spacing) * 8);
+    padding-inline: calc(var(--hc-spacing) * 2.5);
+    border: 1px solid transparent;
+    border-radius: var(--hc-radius-md);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-theme__button--cancel {
+    margin-inline-start: auto;
+    background-color: var(--color-background);
+    border-color: var(--color-border);
+  }
+
+  .hc-theme__button--primary {
+    color: var(--color-primary-foreground);
+    background-color: var(--color-primary);
+  }
+
+  /* In both schemes, so it stays solid while one fades in over the other */
+  .hc-theme__cursor {
+    --hc-press: calc(var(--hc-hold) - var(--hc-release));
+    --hc-theme-away: calc(1 - var(--hc-enter) + var(--hc-leave));
+    top: calc(50% + var(--hc-theme-away) * 2.5em);
+    left: calc(50% - var(--hc-theme-away) * 1.5em);
+    opacity: calc(var(--hc-enter) - var(--hc-leave));
+  }
+</style>

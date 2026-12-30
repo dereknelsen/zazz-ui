@@ -27,6 +27,15 @@
   ],
   "headers": [
     {
+      "source": "/home-clips/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/zazz/(.*)",
       "headers": [
         {

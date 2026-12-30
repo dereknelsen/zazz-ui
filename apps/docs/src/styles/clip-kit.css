@@ -1,0 +1,302 @@
+/**
+ * What the home page clips share (components/clips/home/): the clock, the
+ * stage, the window, the editor, and the pointer. A clip's own rules arrive
+ * with its markup. See lib/clip-kit.ts for the clock and the cues.
+ *
+ * Lengths are in em: the stage's font size is a share of its width, so a clip
+ * scales like a video. `--hc-spacing` is an em copy of the kit's `--spacing`.
+ */
+
+/* Seconds into the clip, for its preview. At rest it is past every cue: the
+   finished frame. */
+@property --hc-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1000;
+}
+
+@keyframes hc-clock {
+  from {
+    --hc-t: 0;
+  }
+
+  to {
+    --hc-t: var(--hc-d);
+  }
+}
+
+/* The editor's (lib/clip-kit.ts sets the times): each ends at its element's own rules */
+
+@keyframes hc-open {
+  from,
+  99% {
+    height: 0;
+  }
+}
+
+@keyframes hc-type {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes hc-gone {
+  from,
+  99% {
+    width: calc(var(--hc-n) * 1ch);
+  }
+}
+
+@keyframes hc-active {
+  from,
+  to {
+    background-color: #31363b;
+  }
+}
+
+@keyframes hc-dims {
+  from,
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes hc-show {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+/* The radii are declared again in the preview, which resets the theme to the kit's */
+.hc,
+.hc-preview {
+  --hc-spacing: 0.25em;
+  --hc-radius-md: calc(var(--hc-spacing) * 2.5 * var(--radius-coefficient));
+  --hc-radius-lg: calc(var(--hc-spacing) * 4.5 * var(--radius-coefficient));
+}
+
+.hc {
+  container-type: inline-size;
+  width: 100%;
+  margin: 0;
+}
+
+.hc-wide {
+  aspect-ratio: 64 / 23;
+}
+
+.hc-tall {
+  aspect-ratio: 25 / 36;
+}
+
+.hc-stage {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-family-body);
+  color: var(--color-foreground);
+}
+
+/* 62.5em by 22.46em */
+.hc-wide .hc-stage {
+  font-size: 1.6cqw;
+}
+
+/* 25em by 36em: 14px on a 390px phone */
+.hc-tall .hc-stage {
+  font-size: 4cqw;
+}
+
+.hc-body {
+  display: grid;
+  height: 100%;
+}
+
+.hc-wide .hc-body {
+  grid-template-columns: 5fr 3fr;
+  grid-template-rows: 2em minmax(0, 1fr);
+}
+
+.hc-tall .hc-body {
+  grid-template-columns: minmax(0, 1fr);
+  /* The editor is as tall as its finished code, so the preview never moves */
+  grid-template-rows: 2.4em var(--hc-code-h, 20.4em) minmax(0, 1fr);
+}
+
+/* --- The window --- */
+
+.hc-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: calc(var(--hc-spacing) * 1.5);
+  padding-inline: calc(var(--hc-spacing) * 3.5);
+  border-bottom: 1px solid oklch(from var(--color-foreground) l c h / 0.05);
+}
+
+.hc-dot {
+  width: 0.6em;
+  height: 0.6em;
+  background-color: color-mix(in oklab, var(--color-muted-foreground) 35%, transparent);
+  border-radius: var(--radius-full);
+}
+
+.hc-file {
+  margin-inline-start: calc(var(--hc-spacing) * 2);
+  font-family: var(--font-family-mono);
+  font-size: 0.7em;
+  color: var(--color-muted-foreground);
+}
+
+.hc-tall .hc-file {
+  font-size: 0.8em;
+}
+
+/* The kit as shipped, not the site's look (`data-preview-stage`), and the clip's
+   clock: its length is --hc-d, and its end is the clip's */
+.hc-preview {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-family-body);
+  font-variation-settings: var(--font-settings-body);
+  color: var(--color-foreground);
+  /* A shade off the page, so a card on it shows */
+  background: linear-gradient(var(--color-muted) 0 0) var(--color-background);
+  animation: hc-clock calc(var(--hc-d) * 1s) linear forwards;
+}
+
+/* --- The editor: github-dark, as the docs' code blocks in dark mode --- */
+
+.hc-editor {
+  --hc-code-fg: #e1e4e8;
+  --hc-code-dim: #8b949e;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--hc-code-fg);
+  background-color: #24292e;
+}
+
+/* Areal (the site's mono) is monospaced only at MONO 100; typing steps in ch */
+.hc-code {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 3ch;
+  padding: calc(var(--hc-spacing) * 5);
+  font-family: var(--font-family-mono);
+  font-variation-settings: "MONO" 100;
+  font-size: 0.66em;
+  line-height: 1.7;
+}
+
+/* 11.5px on a 390px phone, and no line numbers */
+.hc-tall .hc-code {
+  grid-template-columns: minmax(0, 1fr);
+  padding: calc(var(--hc-spacing) * 3);
+  font-size: 0.8em;
+  line-height: 1.6;
+}
+
+.hc-tall .hc-numbers {
+  display: none;
+}
+
+/* As tall as the open lines, so it counts only those */
+.hc-numbers {
+  display: grid;
+  height: 0;
+  min-height: 100%;
+  overflow: clip;
+  text-align: end;
+  color: var(--hc-code-dim);
+}
+
+.hc-lines {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+/* Indented with padding (in its own rule): the build squeezes runs of spaces */
+.hc-row {
+  display: block;
+  height: 1lh;
+  overflow: clip;
+  white-space: pre;
+}
+
+.hc-punct {
+  color: var(--hc-code-fg);
+}
+
+.hc-tag {
+  color: #85e89d;
+}
+
+.hc-attr {
+  color: #b392f0;
+}
+
+.hc-str {
+  color: #9ecbff;
+}
+
+.hc-dim {
+  color: var(--hc-code-dim);
+}
+
+.hc-fold {
+  display: inline-block;
+  padding-inline: 0.5ch;
+  margin-inline: 0.3ch;
+  line-height: 1.2;
+  background-color: #39414a;
+  border-radius: 0.3em;
+}
+
+/* One ch per character, typed in steps, pushing the rest of the line along */
+.hc-typed {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  white-space: pre;
+}
+
+.hc-gone {
+  display: inline-block;
+  width: 0;
+  overflow: clip;
+  vertical-align: top;
+}
+
+/* No width, so it never moves the text */
+.hc-caret {
+  display: inline-block;
+  width: 0.12em;
+  height: 1.3em;
+  margin-inline-end: -0.12em;
+  vertical-align: -0.25em;
+  background-color: var(--hc-code-fg);
+  opacity: 0;
+}
+
+/* --- The pointer --- */
+
+.hc-cursor {
+  position: absolute;
+  z-index: 2;
+  width: 1.1em;
+  scale: calc(1 - 0.15 * var(--hc-press, 0));
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc,
+  .hc * {
+    animation: none !important;
+  }
+
+  .hc-cursor {
+    display: none;
+  }
+}

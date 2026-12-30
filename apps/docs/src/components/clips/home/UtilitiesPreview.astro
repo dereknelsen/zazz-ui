@@ -1,0 +1,203 @@
+---
+/**
+ * The Utilities clip's preview: the call to action in a window that can be
+ * resized. Every part's place is a formula over the cues, so each change
+ * morphs; real CSS would snap, which is the clip's simplification.
+ *
+ * Lengths are the kit's in em: the dodo 2, the heading 1.4 and the text 1.15
+ * tall; the buttons 2 tall (--ui-field-h), 3.25 and 2.85 wide, 0.5 apart
+ * (--gap: 2); --gap: 4 and --p: 4 are 1.
+ */
+import ClipCursor from "./ClipCursor.astro";
+---
+
+<div class="hc-preview" data-preview-stage>
+  <div class="hc-utilities__window">
+    <span class="hc-utilities__tier">md ≥ 48rem</span>
+    <div class="hc-utilities__band">
+      <span class="hc-utilities__lift" style="--elevation: 3"></span>
+      <div class="hc-utilities__content">
+        <div class="hc-utilities__text">
+          <img
+            class="hc-utilities__image"
+            src="/fieldnotes/dodo.webp"
+            alt=""
+            width="512"
+            height="512"
+          />
+          <span class="hc-utilities__title">Seen a dodo?</span>
+          <span class="hc-utilities__line">Log it in ten seconds.</span>
+        </div>
+        <div class="hc-utilities__actions">
+          <span class="hc-utilities__button hc-utilities__button--primary">
+            <span>Log it</span>
+          </span>
+          <span class="hc-utilities__button">
+            <span>Map</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <span class="hc-utilities__handle"></span>
+    <ClipCursor class="hc-utilities__cursor" />
+  </div>
+</div>
+
+<style is:inline>
+  .hc-utilities .hc-preview {
+    display: grid;
+    justify-items: center;
+  }
+
+  .hc-utilities__window {
+    /* Beside the text (1) or under it (0). Going up, x leads and y follows, so
+       the buttons go around the text; going down, the other way around. */
+    --hc-x: calc(var(--hc-row) - var(--hc-under-lag) + var(--hc-over));
+    --hc-y: calc(var(--hc-row-lag) - var(--hc-under) + var(--hc-over-lag));
+    --hc-held: calc(var(--hc-hold) - var(--hc-release));
+    position: relative;
+    box-sizing: border-box;
+    width: calc(20.5em - 7.5em * (var(--hc-narrow) - var(--hc-back)));
+    padding: var(--hc-band-top) calc(var(--hc-spacing) * 3) 0;
+  }
+
+  .hc-utilities-wide .hc-utilities__window {
+    --hc-band-top: 5.55em;
+  }
+
+  .hc-utilities-tall .hc-utilities__window {
+    --hc-band-top: 2em;
+  }
+
+  /* Lit while the window is at least 48rem wide */
+  .hc-utilities__tier {
+    --hc-lit: calc(1 - var(--hc-under) + var(--hc-over));
+    position: absolute;
+    top: calc(var(--hc-spacing) * 2);
+    left: calc(var(--hc-spacing) * 3);
+    padding: 0.1em 0.6em;
+    font-family: var(--font-family-mono);
+    font-size: 0.7em;
+    color: color-mix(
+      in oklab,
+      var(--color-primary-foreground) calc(var(--hc-lit) * 100%),
+      var(--color-muted-foreground)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--color-primary) calc(var(--hc-lit) * 100%),
+      var(--color-muted)
+    );
+    border-radius: var(--radius-full);
+    opacity: calc(var(--hc-enter) - var(--hc-leave));
+  }
+
+  .hc-utilities__band {
+    position: relative;
+    padding: calc(var(--hc-spacing) * 4 * var(--hc-pad));
+    background-color: color-mix(
+      in oklab,
+      var(--color-card) calc(var(--hc-fill) * 100%),
+      transparent
+    );
+    border-radius: calc(var(--hc-radius-lg) * var(--hc-round));
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  /* The kit's own shadow, faded in */
+  .hc-utilities__lift {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    corner-shape: inherit;
+    opacity: var(--hc-lifted);
+  }
+
+  .hc-utilities__content {
+    position: relative;
+    height: calc(4.55em + (1 - var(--hc-y)) * (2em + 1em * var(--hc-gap)));
+  }
+
+  .hc-utilities__text {
+    width: 7.7em;
+    white-space: nowrap;
+  }
+
+  .hc-utilities__image {
+    display: block;
+    width: 2em;
+    height: 2em;
+    image-rendering: pixelated;
+  }
+
+  .hc-utilities__title {
+    display: block;
+    font-family: var(--font-family-heading);
+    font-size: 1.1em;
+    font-weight: var(--font-weight-heading);
+    line-height: calc(1.4em / 1.1);
+  }
+
+  .hc-utilities__line {
+    display: block;
+    font-size: 0.8em;
+    line-height: calc(1.15em / 0.8);
+  }
+
+  .hc-utilities__actions {
+    position: absolute;
+    top: calc(
+      (1 - var(--hc-y)) * (4.55em + 1em * var(--hc-gap)) + var(--hc-y) * 1.275em * var(--hc-center)
+    );
+    left: calc(var(--hc-x) * (8.7em + var(--hc-apart) * (100% - 15.3em)));
+    display: flex;
+    gap: 0.5em;
+    /* Until --items--md: center, a flex row stretches its items */
+    height: calc(2em + var(--hc-y) * (1 - var(--hc-center)) * 2.55em);
+  }
+
+  .hc-utilities__button {
+    display: grid;
+    place-items: center;
+    width: 2.85em;
+    white-space: nowrap;
+    border-radius: var(--hc-radius-md);
+    corner-shape: var(--radius-corner-shape);
+  }
+
+  .hc-utilities__button--primary {
+    width: 3.25em;
+    color: var(--color-primary-foreground);
+    background-color: var(--color-primary);
+  }
+
+  .hc-utilities__button > span {
+    font-size: 0.75em;
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* The drawer's handle, darker while it's held */
+  .hc-utilities__handle {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.3em);
+    width: 0.4em;
+    height: 2.6em;
+    background-color: color-mix(
+      in oklab,
+      var(--ui-drawer-handle-bg--dragging) calc(var(--hc-held) * 100%),
+      color-mix(in oklab, var(--ui-drawer-handle-bg--dragging) 25%, transparent)
+    );
+    border-radius: var(--radius-full);
+    translate: 0 -50%;
+  }
+
+  /* Its tip on the handle's center, so it moves with the window's edge */
+  .hc-utilities__cursor {
+    --hc-press: var(--hc-held);
+    top: calc(50% + (1 - var(--hc-enter) + var(--hc-leave)) * 2.5em);
+    left: calc(100% + 0.5em + (1 - var(--hc-enter) + var(--hc-leave)) * 1.5em);
+    opacity: calc(var(--hc-enter) - var(--hc-leave));
+  }
+</style>
