@@ -45,12 +45,12 @@
     "commander": "catalog:",
     "diff": "catalog:",
     "node-diff3": "catalog:",
-    "pacote": "catalog:"
+    "pacote": "catalog:",
+    "tar": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/pacote": "catalog:",
-    "tar": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

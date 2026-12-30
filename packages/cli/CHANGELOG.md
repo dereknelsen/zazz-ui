@@ -2,6 +2,10 @@
 
 Notable changes to the `zazz-ui` CLI. The CLI versions independently of `@zazz-ui/core` (ADR-0010); the kit's own changelog is the one `update` and `diff` print.
 
+## 0.3.7 (unreleased)
+
+- Security: the CLI unpacks the kit with `tar` 8, not the `tar` 7 inside `pacote`, which has open advisories. A kit tarball that is damaged, or has a path outside the package, is now refused instead of unpacked in part, and links in it are left out. `npm audit` still lists `tar` 7 until `pacote` moves to 8; the CLI doesn't unpack with it.
+
 ## 0.3.6 (2026-12-30)
 
 - New: white-labeling. `init --name acme` vendors the kit with "zazz" replaced everywhere: file names, `acme:*` events, `window.Acme`, storage keys, and comments. The directory defaults to the name. `add`, `update`, and `diff` keep using it.

@@ -4,7 +4,7 @@
  * @fileoverview The kit engine: npm tarball → validated, importable kit.
  * @description Resolves a `@zazz-ui/core` spec through pacote (npm-identical
  * semver/dist-tag resolution, SSRI verification, offline-capable caching),
- * extracts the tarball into a version-keyed cache directory, then imports the
+ * unpacks the tarball with the CLI's own `tar` into a version-keyed cache directory, then imports the
  * kit's own compiled `src/manifest.js` and `src/head.js` straight out of the
  * extract — the manifest in the tarball is the registry, and the
  * kit's own `buildHead`/`resolveClosure` run rather than reimplementations.
@@ -17,6 +17,7 @@ import { mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import pacote from "pacote";
+import { extract } from "tar";
 import { type Brand, brandKit } from "./brand.ts";
 import { ZazzError, kitTooNew, kitTooOld, offlineMiss } from "./errors.ts";
 import type { FetchOptions } from "./npmrc.ts";
@@ -163,6 +164,24 @@ export async function resolveKit(
   return brandKit(await loadKitFromDir(extractDir, { version, integrity }), brand);
 }
 
+/**
+ * @description Fetches a tarball through pacote, which checks its integrity,
+ * and unpacks it into `dir`. Not `pacote.extract()`: that unpacks with tar 7,
+ * whose advisories are fixed only in 8, and pacote can't run on 8. `strict`
+ * fails on an entry tar would skip, so a partial kit is never cached.
+ */
+async function unpack(spec: string, dir: string, options: FetchOptions): Promise<void> {
+  await extract({
+    input: await pacote.tarball(spec, options),
+    cwd: dir,
+    strip: 1, // npm tarballs root their contents at "package/"
+    strict: true,
+    noMtime: true,
+    preserveOwner: false,
+    filter: (_path, entry) => !("type" in entry && String(entry.type).endsWith("Link")),
+  });
+}
+
 /** Registry tarballs are immutable → extract once per version, reuse forever. */
 async function extractCached(version: string, options: FetchOptions): Promise<string> {
   const dir = path.join(options.cache, "extract", KIT_PACKAGE, version);
@@ -173,7 +192,7 @@ async function extractCached(version: string, options: FetchOptions): Promise<st
   await mkdir(path.dirname(dir), { recursive: true });
   const tmp = await mkdtemp(`${dir}.tmp-`);
   try {
-    await pacote.extract(`${KIT_PACKAGE}@${version}`, tmp, options);
+    await unpack(`${KIT_PACKAGE}@${version}`, tmp, options);
     await rename(tmp, dir);
   } catch (error) {
     await rm(tmp, { recursive: true, force: true });
@@ -189,7 +208,7 @@ async function extractFresh(spec: string, options: FetchOptions): Promise<string
   const base = path.join(options.cache, "extract", "local");
   await mkdir(base, { recursive: true });
   const dir = await mkdtemp(path.join(base, "kit-"));
-  await pacote.extract(spec, dir, options);
+  await unpack(spec, dir, options);
   return dir;
 }
 

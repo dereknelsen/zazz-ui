@@ -6,7 +6,7 @@
  * pacote round-trip through a `file:` tarball.
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import pacote from "pacote";
@@ -162,7 +162,7 @@ export const CORE_FALLBACKS = [
 });
 
 describe("resolveKit with a file: tarball", () => {
-  it("extracts through pacote and loads the kit", async () => {
+  it("unpacks the tarball and loads the kit", async () => {
     const kitDir = await fixtureKitDir();
     const scratch = await tmpDir();
     const tarball = path.join(scratch, "fixture-kit.tgz");
@@ -177,6 +177,42 @@ describe("resolveKit with a file: tarball", () => {
     expect(kit.manifest.resolveClosure(["button"])).toEqual(["kbd", "button"]);
     expect(kit.has("primitives/button/button.css")).toBe(true);
   });
+
+  async function pack(entries: tar.WriteEntry[]): Promise<string> {
+    const file = path.join(await tmpDir(), "hostile.tgz");
+    const kitDir = await fixtureKitDir();
+    await tar.create({ gzip: true, file, cwd: kitDir, prefix: "package", preservePaths: true }, [
+      "package.json",
+      "src",
+      ...entries,
+    ]);
+    return file;
+  }
+
+  it("leaves links out", async () => {
+    const link = new tar.WriteEntry({
+      path: "src/link.css",
+      type: "SymbolicLink",
+      linkpath: "head.js",
+    });
+    const cache = path.join(await tmpDir(), "cache");
+    const kit = await resolveKit(`file:${await pack([link])}`, { cache });
+    expect(kit.has("head.js")).toBe(true);
+    expect(kit.has("link.css")).toBe(false);
+  });
+
+  it("refuses a tarball with a path outside the package", async () => {
+    const outside = new tar.WriteEntry({ path: "../../outside.txt" }, "x");
+    const cache = path.join(await tmpDir(), "cache");
+    await expect(resolveKit(`file:${await pack([outside])}`, { cache })).rejects.toThrow(/\.\./);
+  });
+
+  it("refuses a truncated tarball", async () => {
+    const file = await pack([]);
+    await writeFile(file, (await readFile(file)).subarray(0, 300));
+    const cache = path.join(await tmpDir(), "cache");
+    await expect(resolveKit(`file:${file}`, { cache })).rejects.toThrow();
+  });
 });
 
 describe("resolveKit with an exact registry version", () => {
@@ -188,16 +224,16 @@ describe("resolveKit with an exact registry version", () => {
       .spyOn(pacote, "manifest")
       .mockRejectedValueOnce(new Error("No matching version found for @zazz-ui/core@9.9.9."))
       .mockResolvedValueOnce({ version: "9.9.9", dist: { integrity: "sha512-x" } } as never);
-    const extract = vi.spyOn(pacote, "extract").mockRejectedValue(new Error("extract reached"));
+    const tarball = vi.spyOn(pacote, "tarball").mockRejectedValue(new Error("tarball reached"));
 
     await expect(
       resolveKit("@zazz-ui/core@9.9.9", { cache: path.join(scratch, "cache") }),
-    ).rejects.toThrow("extract reached");
+    ).rejects.toThrow("tarball reached");
     expect(manifest).toHaveBeenCalledTimes(2);
     expect(manifest.mock.calls[0]![1]).toMatchObject({ preferOffline: true });
     expect(manifest.mock.calls[1]![1]).toMatchObject({ preferOffline: false, preferOnline: true });
     // the tarball's lookup must not fall back to the stale list either
-    expect(extract.mock.calls[0]![2]).toMatchObject({ preferOnline: true });
+    expect(tarball.mock.calls[0]![1]).toMatchObject({ preferOnline: true });
   });
 
   it("does not go online under --offline; the miss says so", async () => {
