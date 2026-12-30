@@ -5,7 +5,8 @@
  * Each module runs for its side effects: global/utility setup, scroll-reveal
  * and carousel auto-initialization, drawer dragging, tree keys, the sidebar, SPA navigation, and the custom-element
  * registrations (`<ui-autocomplete>`, `<ui-carousel>`, `<ui-codearea>`,
- * `<ui-color-picker>`, `<ui-combobox>`, `<ui-command>`, `<ui-embed>`, `<ui-lightbox>`, `<ui-menu>`, `<ui-number-input>`,
+ * `<ui-color-picker>`, `<ui-combobox>`, `<ui-command>`,
+ * `<ui-context-menu>`, `<ui-embed>`, `<ui-lightbox>`, `<ui-menu>`, `<ui-number-input>`,
  * `<ui-password>`, `<ui-resizable>`, `<ui-slider>`, `<ui-stepper>`, `<ui-tabs>`, `<ui-toaster>`),
  * plus the `<ui-drawer-indent>` wrapper the drawer script finds by selector.
  *
@@ -28,6 +29,7 @@ import "./primitives/codearea/codearea.ts";
 import "./primitives/color-picker/color-picker.ts";
 import "./primitives/combobox/combobox.ts";
 import "./primitives/command/command.ts";
+import "./primitives/context-menu/context-menu.ts";
 import "./primitives/carousel/carousel.ts";
 import "./primitives/drawer/drawer.ts";
 import "./primitives/embed/embed.ts";

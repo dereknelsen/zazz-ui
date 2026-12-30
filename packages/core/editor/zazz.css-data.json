@@ -148948,6 +148948,10 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-context-menu-trigger-bg--open",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-dialog-backdrop-color",
       "description": "Primitive hook: the public override surface."
     },
@@ -149725,6 +149729,10 @@
     },
     {
       "name": "--ui-menu-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-menu-label-p",
       "description": "Primitive hook: the public override surface."
     },
     {

@@ -71,3 +71,18 @@ export const emulateForcedColors: BrowserCommand<[enabled: boolean]> = async (co
   const page = (context as unknown as WithPage).page;
   await page.emulateMedia({ forcedColors: enabled ? "active" : "none" });
 };
+
+/** Holds a finger at a point of the window for `ms`, then lifts it (Chromium CDP). */
+export const touchHold: BrowserCommand<[x: number, y: number, ms: number]> = async (
+  context,
+  x,
+  y,
+  ms,
+) => {
+  const page = (context as unknown as WithPage).page;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  await new Promise((resolve) => setTimeout(resolve, ms));
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+};

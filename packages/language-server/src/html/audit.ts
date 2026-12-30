@@ -7,6 +7,7 @@
 
 import {
   auditLightbox,
+  auditMenu,
   auditNode,
   auditPersistence,
   auditResizable,
@@ -157,6 +158,13 @@ export function sidebarFindings(
   tags: readonly Tag[],
 ): { tag: Tag; message: string; range: [number, number] }[] {
   return auditSidebar(inOrder(tags), TAG_READER).map(located);
+}
+
+/** The findings for a file's menus. */
+export function menuFindings(
+  tags: readonly Tag[],
+): { tag: Tag; message: string; range: [number, number] }[] {
+  return auditMenu(inOrder(tags), TAG_READER).map(located);
 }
 
 /** The findings for a file's lightboxes; a fragment (no `<html>`) may leave the wrapper to another file. */

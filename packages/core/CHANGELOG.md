@@ -50,8 +50,15 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - Fix: a `readonly` input took a pick.
 
+### context-menu
+
+- New primitive. `<ui-context-menu>` opens a menu at the pointer on a right click or a long press, and at the focused element from the Menu key or Shift+F10. One panel serves every `data-context-menu-slot="trigger"` in it, so a table needs one menu, and a visible button opens the same panel with `popovertarget`.
+- `zazz:context-menu-open` fires before it shows, with the trigger, the target, and what opened it, so you can change the items first. The element's `trigger` says which row an action is for, and `openAt()` and `close()` run it from a script.
+- The browser keeps its own menu over fields, links, and selected text. `data-context-menu-native` changes that.
+
 ### debug
 
+- New `menu` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a context menu with no panel or no name, and a field in a menu of actions, where the arrow keys skip it.
 - New `lightbox` rule in `<ui-debug>`, the ESLint plugin, and the editor. It names what replaces each old lightbox slot and the carousel's `thumbs`, and finds a target id that isn't in the stage, a trigger a keyboard can't press, a trigger with no lightbox or no stage, and a stage with no name.
 - New `hook-number` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a scale number on a hook that holds a length and names the length to write. `<ui-debug>` checks the page's stylesheets too, and ESLint and the editor can fix it.
 - New `sidebar` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a sidebar with no `popover`, no name, no layout, or no close button, and a row with no icon in a sidebar that collapses to icons.
@@ -86,6 +93,14 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - The script opens the stage, so `command` and `commandfor` are optional, and a trigger can be a link. Triggers added later work.
 - With one target the stage hides its arrows and thumbnails. For a single picture it needs no carousel at all.
 - On close, only a carousel that holds the triggers moves. Focus returns to a trigger without scrolling the page. Videos pause when you leave them.
+
+### menu
+
+- New `data-menu-pattern="actions"` on `<ui-menu>`, for a menu where every item is an action or a choice. It has the ARIA menu roles, letter keys, and Tab to leave, and using an item closes it. `data-menu-select-behavior` (`close` or `persist`) on an item changes that. Without the attribute a menu works as it did.
+- New item types: checkboxes and radios in a `<label data-ui="button">`, shortcuts in a `<kbd>`, and `group` and `label` slots for labeled sets. Text lines up in every row, whether it starts with an icon, a checkbox, or a radio. `--ui-menu-label-p` pads the label.
+- New submenus: a `<ui-menu>` in an item opens beside it, or below it on a phone. ArrowRight opens one and ArrowLeft goes back. In a menu of actions the mouse opens it too, and can cross other items on its way there. The button of a `<ui-menu>` that was already nested is now one of the outer menu's arrow-key items.
+- Fix: Escape in a nested menu, or in a menu inside another popover, left focus on an item nobody could see. It goes back to the menu's button.
+- Fix: the examples had an `<hr>` directly in `<menu>`, which only allows `<li>`. If you copied one, wrap it: `<li><hr data-ui="separator" /></li>`. The menubar's had the same mistake.
 
 ### mobile-menu
 

@@ -4,11 +4,12 @@
 /**
  * @fileoverview Tests for the list navigation behavior
  * (`behaviors/list-navigation.ts`): which key is which step, per orientation
- * and writing direction, and where a step lands in a wrapping list.
+ * and writing direction, where a step lands in a wrapping list, and which item
+ * typed letters go to (`tree.test.ts` has more on languages).
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { isDisabledItem, listStep, stepIndex } from "./list-navigation.ts";
+import { isDisabledItem, listStep, stepIndex, typeAhead } from "./list-navigation.ts";
 
 describe("listStep", () => {
   it("reads the vertical arrows by default", () => {
@@ -81,5 +82,25 @@ describe("isDisabledItem", () => {
   it("is false for an enabled item, and for aria-disabled=false", () => {
     expect(isDisabledItem(item(`<button data-item></button>`))).toBe(false);
     expect(isDisabledItem(item(`<a href="/" data-item aria-disabled="false"></a>`))).toBe(false);
+  });
+});
+
+describe("typeAhead", () => {
+  const ITEMS = ["Rename", "Copy", "Run", "Delete"];
+
+  it("starts at the first item when none has focus", () => {
+    expect(typeAhead(ITEMS, -1, "r")).toBe(0);
+    expect(typeAhead(ITEMS, -1, "ru")).toBe(2);
+    expect(typeAhead(ITEMS, -1, "x")).toBe(-1);
+  });
+
+  it("goes through the matches of a repeated letter, and wraps", () => {
+    expect(typeAhead(ITEMS, 0, "r")).toBe(2);
+    expect(typeAhead(ITEMS, 0, "rr")).toBe(2);
+    expect(typeAhead(ITEMS, 2, "r")).toBe(0);
+  });
+
+  it("takes a language tag that isn't one", () => {
+    expect(typeAhead(ITEMS, -1, "d", "not_a_tag")).toBe(3);
   });
 });

@@ -1,0 +1,165 @@
+<ui-context-menu>
+  <div
+    data-context-menu-slot="trigger"
+    style="
+      --display: grid;
+      --place-items: center;
+      --p: 12;
+      --gap: 4;
+      --text-align: center;
+      --border-style: dashed;
+      --border: 1px;
+      --radius: var(--radius-lg);
+    "
+  >
+    <p>Right click here, or press and hold.</p>
+    <button data-ui="button" type="button" popovertarget="context-menu-region-panel">
+      Canvas actions
+    </button>
+  </div>
+  <div
+    id="context-menu-region-panel"
+    data-menu-slot="popover"
+    data-popover-side="bottom"
+    data-popover-align="start"
+    popover="auto"
+  >
+    <menu aria-label="Canvas actions">
+      <li>
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          type="button"
+          name="undo"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path vector-effect="non-scaling-stroke" d="M9 14 4 9l5-5" />
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"
+            />
+          </svg>
+          Undo
+          <ui-kbd-group><kbd>⌘</kbd><kbd>Z</kbd></ui-kbd-group>
+        </button>
+      </li>
+      <li>
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          type="button"
+          name="paste"
+          disabled
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path vector-effect="non-scaling-stroke" d="M11 14h10" />
+            <path vector-effect="non-scaling-stroke" d="M16 4h2a2 2 0 0 1 2 2v1.344" />
+            <path vector-effect="non-scaling-stroke" d="m17 18 4-4-4-4" />
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113"
+            />
+            <rect vector-effect="non-scaling-stroke" x="8" y="2" width="8" height="4" rx="1" />
+          </svg>
+          Paste
+          <ui-kbd-group><kbd>⌘</kbd><kbd>V</kbd></ui-kbd-group>
+        </button>
+      </li>
+      <li><hr data-ui="separator" style="--my: 2" /></li>
+      <li data-menu-slot="group">
+        <span data-menu-slot="label" data-font="eyebrow">View</span>
+        <menu>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+              ><input type="checkbox" name="context-menu-region-view" value="grid" checked />
+              Grid</label
+            >
+          </li>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+              ><input type="checkbox" name="context-menu-region-view" value="rulers" />
+              Rulers</label
+            >
+          </li>
+        </menu>
+      </li>
+      <li><hr data-ui="separator" style="--my: 2" /></li>
+      <li data-menu-slot="group">
+        <span data-menu-slot="label" data-font="eyebrow">Snap to</span>
+        <menu>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+              ><input
+                data-ui="radio"
+                type="radio"
+                name="context-menu-region-snap"
+                value="pixels"
+                checked
+              />
+              Pixels</label
+            >
+          </li>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+              ><input
+                data-ui="radio"
+                type="radio"
+                name="context-menu-region-snap"
+                value="objects"
+              />
+              Objects</label
+            >
+          </li>
+        </menu>
+      </li>
+    </menu>
+  </div>
+</ui-context-menu>

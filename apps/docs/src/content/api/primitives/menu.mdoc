@@ -19,6 +19,80 @@ primitive: menu
 
 {% behavior primitive="menu" /%}
 
+## Items
+
+An item is a link or a button with `data-ui="button"`, the ghost variant, and `--justify: start`. Each one goes in its own `<li>`, and so does a separator, because `<menu>` allows nothing else.
+
+- **An icon** goes before the text.
+- **A shortcut** is a `<kbd>`, or a `<ui-kbd-group>` for several keys, at the end. It only shows the keys. Your script binds them.
+- **A choice** is a checkbox or a radio in a `<label data-ui="button">`. Its value submits and fires `change` as it would anywhere else.
+- **A group** is an `<li data-menu-slot="group">` with a `data-menu-slot="label"` and a `<menu>` of its own.
+
+The text of every row starts at the same place, whether the row opens with an icon, a checkbox, or a radio. For an item with none of those, `--before-content: ""; --before-w: 4` holds the space of an icon.
+
+```html
+<li data-menu-slot="group">
+  <span data-menu-slot="label" data-font="eyebrow">View</span>
+  <menu>
+    <li>
+      <label
+        data-ui="button"
+        data-button-variant="ghost"
+        style="
+          --justify: start;
+          --w: 100%;
+        "
+      >
+        <input type="checkbox" name="view" value="grid" checked /> Grid
+      </label>
+    </li>
+  </menu>
+</li>
+```
+
+## Submenus
+
+Put a `<ui-menu>` in an item. Its button ends in a `chevron-right` icon, and its panel opens beside it, or below it when neither side has room. In a right-to-left page both turn around.
+
+```html
+<li>
+  <ui-menu>
+    <button data-ui="button" data-button-variant="ghost" type="button" popovertarget="share">
+      Share <svg aria-hidden="true">…</svg>
+    </button>
+    <div id="share" data-menu-slot="popover" popover="auto">
+      <menu>
+        <li><button data-ui="button" data-button-variant="ghost" type="button">Copy link</button></li>
+      </menu>
+    </div>
+  </ui-menu>
+</li>
+```
+
+## Menus of actions
+
+By default a menu is a list of links and buttons that a button shows and hides. The Tab key goes through them, and using one leaves the menu open. That suits navigation.
+
+When every item is an action or a choice, add `data-menu-pattern="actions"`. The menu then works like one in a desktop app. The script writes `role="menu"` and the other roles, so leave them out: without the script the keys they promise wouldn't work.
+
+| Key | What it does |
+| --- | --- |
+| Arrow down, arrow up | Next or previous item, round to the other end |
+| Home, End | First or last item |
+| A letter | The next item that starts with what you type |
+| Enter | Uses the item and closes the menu. On a checkbox or radio, changes it first |
+| Space | The same, but a checkbox or radio leaves the menu open |
+| Arrow right | On a submenu's button, opens it and goes in |
+| Arrow left | In a submenu, closes it and goes back to its button |
+| Escape | Closes the menu, or only the submenu you are in |
+| Tab | Closes the menu and moves on |
+
+From the closed button, arrow down opens the menu on its first item and arrow up on its last. Arrow right and left swap in a right-to-left page.
+
+Listen for the item's own `click`, or for `change` on an input. To keep the menu open after an item is used, or to close it after a checkbox, put `data-menu-select-behavior="persist"` or `"close"` on that item.
+
+For the same menu on a right click, use the [context menu](/api/primitives/context-menu/).
+
 ## Previews
 
 To draw the open panel on a page editor's canvas, use the [popover preview form](/api/primitives/popover/#previews-in-a-page-editor).

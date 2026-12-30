@@ -16,7 +16,7 @@ import type { Review, Rewrite } from "./data-font.ts";
 /** What the kit's hook names start with, so a project's own `--ui-*` property is left alone. */
 const OWNERS = (
   "accordion alert-dialog autocomplete avatar badge button button-group callout card carousel " +
-  "checkbox codearea color-picker combobox command dialog drawer embed field input input-group kbd lightbox list " +
+  "checkbox codearea color-picker combobox command context-menu dialog drawer embed field input input-group kbd lightbox list " +
   "menu meter mobile-menu multiselect navigation-menu number-input option otp password-group popover " +
   "progress prose radio rating resizable rich-text scroll-fade segmented-control select sheet sidebar " +
   "slider stepper switch table tabs textarea timeline toaster toggle toggle-group tooltip tree"

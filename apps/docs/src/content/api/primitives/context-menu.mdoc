@@ -1,0 +1,114 @@
+---
+title: "Context menu"
+description: "A menu that opens at the pointer, on a right click or a long press."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: context-menu
+---
+
+{% callout type="warning" title="Unreleased" %}
+The context menu ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+A context menu is never the only way to an action. Nothing on the page shows that it is there, a Mac keyboard has no key for it, and voice control can't open it. Give each trigger a visible button that opens the same panel, as the examples do, or put the actions somewhere else too.
+
+## Installation
+
+{% install primitive="context-menu" /%}
+
+## Examples
+
+{% examples primitive="context-menu" /%}
+
+## One menu, many triggers
+
+Wrap the content in `<ui-context-menu>` and put `data-context-menu-slot="trigger"` on each row, card, or area. The panel is a direct child, and there is one for all of them.
+
+```html
+<ui-context-menu>
+  <article data-context-menu-slot="trigger" data-file-id="41">
+    Report.pdf
+    <button data-ui="button" type="button" popovertarget="file-actions">Actions</button>
+  </article>
+
+  <div id="file-actions" data-menu-slot="popover" popover="auto">
+    <menu aria-label="File actions">
+      <li>
+        <button data-ui="button" data-button-variant="ghost" type="button" name="delete">
+          Delete
+        </button>
+      </li>
+    </menu>
+  </div>
+</ui-context-menu>
+```
+
+Name the list with `aria-label`. The buttons that open the panel need nothing but `popovertarget`.
+
+In an item's click handler, `trigger` is the element the menu was opened for, by pointer, key, or button:
+
+```js
+const menu = document.querySelector("ui-context-menu");
+menu.addEventListener("click", (event) => {
+  if (event.target.closest("[name=delete]")) deleteFile(menu.trigger.dataset.fileId);
+});
+```
+
+The items, groups, shortcuts, checkboxes, and submenus are [menu's](/api/primitives/menu/#items), and so are the keys, as in a [menu of actions](/api/primitives/menu/#menus-of-actions).
+
+## What opens it
+
+| Input | Where the menu opens |
+| --- | --- |
+| Right click, or Control and click on a Mac | At the pointer |
+| The Menu key, or Shift+F10 | At the focused element, on the first item |
+| Press and hold for half a second | At the finger. Moving 10px or adding a finger cancels it |
+| A button with `popovertarget` | Beside the button, where `data-popover-side` and `data-popover-align` put it |
+
+At the pointer the panel opens down and toward the end of the line, and turns around when it would leave the window. The keys need something in the trigger that takes focus, such as that button.
+
+It closes on Escape, on a click outside, when an item is used, when the page is scrolled by hand, and when the window is resized or loses focus.
+
+## The browser's own menu
+
+People need Paste in a field, Open in new tab on a link, and Copy on selected text. The browser keeps its menu in all three. `data-context-menu-native` on the root or on one trigger lists where: any of `field`, `link`, and `selection`, or `none` to take over everywhere. Shift and right click always gets the browser's menu.
+
+A trigger that is itself a link opens yours.
+
+## Changing the items first
+
+`zazz:context-menu-open` fires on the trigger before the panel shows. `event.detail` has the `trigger`, the `target` that was pressed or focused, and the `source`: `pointer`, `touch`, `keyboard`, `button`, or `script`.
+
+```js
+menu.addEventListener("zazz:context-menu-open", (event) => {
+  const isLocked = event.detail.trigger.dataset.locked === "true";
+  menu.querySelector("[name=delete]").disabled = isLocked;
+});
+```
+
+Cancel the event to keep the menu closed. After a right click, the browser's menu then opens instead.
+
+From a script, `openAt(trigger, { x, y })` opens the menu at a point in the window, or at the trigger when you leave the point out. `close()` closes it.
+
+## The open trigger
+
+While the menu is open its trigger has `data-context-menu-state="open"`. Set `--ui-context-menu-trigger-bg--open` to color it, for one menu or for all of them:
+
+```css
+:root {
+  --ui-context-menu-trigger-bg--open: var(--color-muted);
+}
+```
+
+On a touch screen, holding text in a trigger doesn't select it, because the hold opens the menu. Fields and links in a trigger still work as usual.
+
+Without JavaScript, a right click gets the browser's menu and the buttons still open the panel.
+
+## Attributes
+
+{% attributes primitive="context-menu" /%}
+
+## Hooks
+
+{% hooks primitive="context-menu" /%}

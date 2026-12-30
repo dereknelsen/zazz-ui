@@ -234,6 +234,9 @@ with `<th>` cells, `<tbody>`, and `<tfoot>` for totals. Add `scope="row"` on a r
 cell. Never use a table for layout or for a card grid; never use a `<div>` grid for data people
 will read across rows.
 
+Actions for a row go in one `<ui-context-menu>` around the table: each `<tr>` is a trigger, and a "More"
+button in its last cell opens the same panel. Don't write a menu per row.
+
 ### Images and icons
 
 - Decorative imagery goes in CSS: a gradient wash via `--bg-linear` and `--bg-stops`, or a

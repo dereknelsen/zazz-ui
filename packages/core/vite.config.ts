@@ -6,6 +6,7 @@ import {
   mouseDown,
   mouseUp,
   parkMouse,
+  touchHold,
 } from "./test/commands.ts";
 
 // Chromium always; ZAZZ_BROWSERS=webkit,firefox opts the other engines in
@@ -95,7 +96,14 @@ export default defineConfig({
                       ? { browser, provider: playwright({ launchOptions: { firefoxUserPrefs } }) }
                       : { browser },
                   ),
-                  commands: { emulateForcedColors, emulateTouch, mouseDown, mouseUp, parkMouse },
+                  commands: {
+                    emulateForcedColors,
+                    emulateTouch,
+                    mouseDown,
+                    mouseUp,
+                    parkMouse,
+                    touchHold,
+                  },
                 },
               },
             },

@@ -22,6 +22,7 @@ import {
   auditNode,
   auditPersistence,
   auditLightbox,
+  auditMenu,
   auditResizable,
   auditSidebar,
   carriesIdentity,
@@ -165,6 +166,7 @@ export function audit(root: Element, options: AuditOptions = {}): Warning[] {
     ...auditResizable(elements, reader),
     ...auditSidebar(elements, reader),
     ...auditLightbox(elements, reader, true),
+    ...auditMenu(elements, reader),
   ];
   for (const { el, message, rule } of groups) found.push({ el, message, rule });
   return found;

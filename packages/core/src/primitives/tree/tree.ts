@@ -54,7 +54,12 @@
 
 import { registerRefresh } from "../../base/zazz-element.ts";
 import { isApplePlatform } from "../../behaviors/hotkeys.ts";
-import { isDisabledItem, listStep, type ListStep } from "../../behaviors/list-navigation.ts";
+import {
+  isDisabledItem,
+  listStep,
+  type ListStep,
+  typeAhead,
+} from "../../behaviors/list-navigation.ts";
 
 const TREE = '[data-ui~="tree"]';
 const ITEM = '[data-tree-slot~="item"]';
@@ -146,37 +151,6 @@ function treeCheck(
   if (key === " ") return "check-range";
   if (key === "ArrowDown") return "toggle-next";
   return key === "ArrowUp" ? "toggle-previous" : null;
-}
-
-/**
- * @description The label that typed text goes to: the next one that starts with it, past the end
- * and round to the start. Case and accents count only where the language says they make another
- * letter.
- *
- * @param labels - The rows' labels, in order.
- * @param current - The index of the row that has focus.
- * @param typed - What was typed. One letter, repeated, goes to the next match each time; a longer
- *   text stays where it is while the current label still matches.
- * @param locale - The language of the labels. Defaults to the browser's.
- * @returns The label's index, or -1 when none matches.
- */
-function typeAhead(
-  labels: readonly string[],
-  current: number,
-  typed: string,
-  locale?: string,
-): number {
-  const letters = Array.from(typed.normalize("NFC"));
-  const same = letters.every((letter) => letter === letters[0]);
-  const text = same ? (letters[0] ?? "") : letters.join("");
-  if (!text) return -1;
-  const { compare } = new Intl.Collator(locale, { sensitivity: "base" });
-  for (let i = same ? 1 : 0; i <= labels.length; i += 1) {
-    const index = (current + i) % labels.length;
-    const start = (labels[index] ?? "").normalize("NFC").slice(0, text.length);
-    if (start && compare(start, text) === 0) return index;
-  }
-  return -1;
 }
 
 // --- Parts ---
@@ -403,14 +377,7 @@ function onType(event: KeyboardEvent, tree: Element, item: Element, target: Elem
     return other === item || (row !== null && !isDisabledItem(row));
   });
   const lang = tree.closest("[lang]")?.getAttribute("lang") || undefined;
-  let index: number;
-  const labels = items.map(labelOf);
-  try {
-    index = typeAhead(labels, items.indexOf(item), text, lang);
-  } catch {
-    // a lang that is not a language tag
-    index = typeAhead(labels, items.indexOf(item), text);
-  }
+  const index = typeAhead(items.map(labelOf), items.indexOf(item), text, lang);
   if (index < 0) return;
   event.preventDefault();
   // from a split row's marker, its own row is not a move

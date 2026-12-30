@@ -12,6 +12,7 @@ describe("installApi", () => {
       "popover",
       "menu",
       "select",
+      "font",
     ]);
   });
 

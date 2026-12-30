@@ -1,0 +1,362 @@
+<ui-menu data-menu-pattern="actions" style="--w: fit-content">
+  <button data-ui="button" type="button" popovertarget="menu-actions-panel">
+    Document
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path vector-effect="non-scaling-stroke" d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+  <div
+    id="menu-actions-panel"
+    data-menu-slot="popover"
+    data-popover-side="bottom"
+    data-popover-align="start"
+    popover="auto"
+  >
+    <menu>
+      <li>
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          type="button"
+          name="rename"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+            />
+            <path vector-effect="non-scaling-stroke" d="m15 5 4 4" />
+          </svg>
+          Rename <kbd>F2</kbd>
+        </button>
+      </li>
+      <li>
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          type="button"
+          name="duplicate"
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect
+              vector-effect="non-scaling-stroke"
+              width="14"
+              height="14"
+              x="8"
+              y="8"
+              rx="2"
+              ry="2"
+            />
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+            />
+          </svg>
+          Duplicate
+          <ui-kbd-group><kbd>⌘</kbd><kbd>D</kbd></ui-kbd-group>
+        </button>
+      </li>
+      <li>
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          type="button"
+          name="move"
+          disabled
+          style="
+            --justify: start;
+            --w: 100%;
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"
+            />
+            <path vector-effect="non-scaling-stroke" d="M2 13h10" />
+            <path vector-effect="non-scaling-stroke" d="m9 16 3-3-3-3" />
+          </svg>
+          Move to folder
+        </button>
+      </li>
+      <li>
+        <ui-menu>
+          <button
+            data-ui="button"
+            data-button-variant="ghost"
+            type="button"
+            popovertarget="menu-actions-share"
+            style="
+              --justify: start;
+              --w: 100%;
+            "
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle vector-effect="non-scaling-stroke" cx="18" cy="5" r="3" />
+              <circle vector-effect="non-scaling-stroke" cx="6" cy="12" r="3" />
+              <circle vector-effect="non-scaling-stroke" cx="18" cy="19" r="3" />
+              <line vector-effect="non-scaling-stroke" x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+              <line vector-effect="non-scaling-stroke" x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+            </svg>
+            Share
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path vector-effect="non-scaling-stroke" d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+          <div id="menu-actions-share" data-menu-slot="popover" popover="auto">
+            <menu>
+              <li>
+                <button
+                  data-ui="button"
+                  data-button-variant="ghost"
+                  type="button"
+                  name="copy-link"
+                  style="
+                    --justify: start;
+                    --w: 100%;
+                  "
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      vector-effect="non-scaling-stroke"
+                      d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                    />
+                    <path
+                      vector-effect="non-scaling-stroke"
+                      d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                    />
+                  </svg>
+                  Copy link
+                </button>
+              </li>
+              <li>
+                <button
+                  data-ui="button"
+                  data-button-variant="ghost"
+                  type="button"
+                  name="email"
+                  style="
+                    --justify: start;
+                    --w: 100%;
+                  "
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      vector-effect="non-scaling-stroke"
+                      d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"
+                    />
+                    <rect
+                      vector-effect="non-scaling-stroke"
+                      x="2"
+                      y="4"
+                      width="20"
+                      height="16"
+                      rx="2"
+                    />
+                  </svg>
+                  Email
+                </button>
+              </li>
+              <li>
+                <button
+                  data-ui="button"
+                  data-button-variant="ghost"
+                  type="button"
+                  name="invite"
+                  style="
+                    --justify: start;
+                    --w: 100%;
+                  "
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      vector-effect="non-scaling-stroke"
+                      d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                    />
+                    <path vector-effect="non-scaling-stroke" d="M16 3.128a4 4 0 0 1 0 7.744" />
+                    <path vector-effect="non-scaling-stroke" d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <circle vector-effect="non-scaling-stroke" cx="9" cy="7" r="4" />
+                  </svg>
+                  Invite people
+                </button>
+              </li>
+            </menu>
+          </div>
+        </ui-menu>
+      </li>
+      <li><hr data-ui="separator" style="--my: 2" /></li>
+      <li data-menu-slot="group">
+        <span data-menu-slot="label" data-font="eyebrow">Show</span>
+        <menu>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+            >
+              <input type="checkbox" name="menu-actions-show" value="comments" checked /> Comments
+            </label>
+          </li>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+            >
+              <input type="checkbox" name="menu-actions-show" value="lines" /> Line numbers
+            </label>
+          </li>
+        </menu>
+      </li>
+      <li><hr data-ui="separator" style="--my: 2" /></li>
+      <li data-menu-slot="group">
+        <span data-menu-slot="label" data-font="eyebrow">Zoom</span>
+        <menu>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+            >
+              <input data-ui="radio" type="radio" name="menu-actions-zoom" value="fit" checked />
+              Fit page
+            </label>
+          </li>
+          <li>
+            <label
+              data-ui="button"
+              data-button-variant="ghost"
+              style="
+                --justify: start;
+                --w: 100%;
+              "
+            >
+              <input data-ui="radio" type="radio" name="menu-actions-zoom" value="actual" /> Actual
+              size
+            </label>
+          </li>
+        </menu>
+      </li>
+      <li><hr data-ui="separator" style="--my: 2" /></li>
+      <li>
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          type="button"
+          name="delete"
+          style="
+            --justify: start;
+            --w: 100%;
+            --text: var(--color-destructive-foreground);
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path vector-effect="non-scaling-stroke" d="M10 11v6" />
+            <path vector-effect="non-scaling-stroke" d="M14 11v6" />
+            <path vector-effect="non-scaling-stroke" d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path vector-effect="non-scaling-stroke" d="M3 6h18" />
+            <path vector-effect="non-scaling-stroke" d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+          Delete <kbd>⌫</kbd>
+        </button>
+      </li>
+    </menu>
+  </div>
+</ui-menu>

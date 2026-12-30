@@ -1,0 +1,146 @@
+/**
+ * context-menu.css: Context menu (<ui-context-menu>, or data-ui="menu context-menu"; slot
+ * data-context-menu-slot="trigger", and menu's slot data-menu-slot="popover | group | label")
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, menu.css (the panel and its items), popover.css,
+ *             button.css
+ * @uses       @position-try: the panel flips at the edges of the window, and is held at the bottom
+ *             edge when it fits on neither side. A browser without it gets the same from the script
+ * @uses       data-context-menu-state="placed" on the panel: it opened at the pointer or at the
+ *             focused element, and not from a button
+ * @uses       data-context-menu-state="open" on a trigger: the menu is open for it
+ * @uses       @media (hover: hover): off on touch screens, where holding a trigger must not select
+ *             its text or open the system's preview
+ * @uses       forced-colors: outlines the open trigger, because the mode drops its background
+ * @tokens     --ui-context-menu-* (@layer variables)
+ * @presets    data-context-menu-native="field | link | selection | none" on the root or a trigger, any
+ *             of the first three together (all three when absent; read by the script)
+ * @see        context-menu.ts: right click, long press, the Menu key, and Shift+F10
+ *
+ * The panel, its width, its shadow, and its items are menu's: --ui-menu-* and --ui-popover-*
+ * restyle both. The attribute form is the look only (ADR-0020): it never opens at the pointer.
+ */
+
+@layer variables {
+  :root {
+    /* unset: an open trigger looks as it did */
+    --ui-context-menu-trigger-bg--open: initial;
+  }
+}
+
+/* The box the panel opens from, written by the script: a point for a pointer, the focused element
+   for a key. Inline values run from the inline-start edge of the window, so RTL needs no other rule. */
+@property --_context-menu-inline-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_context-menu-inline-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_context-menu-block-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_context-menu-block-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer ui.components {
+  /* it wraps page content, so it lays out as a plain block and not as menu's grid */
+  :where(ui-context-menu, [data-ui~="context-menu"]) {
+    display: block;
+  }
+
+  /* The panel is anchored to the button that opened it, whichever that was */
+  :where(ui-context-menu, [data-ui~="context-menu"]) > [data-menu-slot~="popover"] {
+    position-anchor: auto;
+  }
+
+  /* Outside popover.css's @supports, so it works without anchor positioning too */
+  :where(ui-context-menu, [data-ui~="context-menu"])
+    > [data-menu-slot~="popover"][data-context-menu-state~="placed"] {
+    position: fixed;
+    position-area: none;
+    margin: 0;
+    inset-block: var(--_context-menu-block-end) auto;
+    inset-inline: var(--_context-menu-inline-start) auto;
+    inline-size: max-content;
+    max-block-size: 100dvb;
+    transform-origin: top var(--_origin-inline-start);
+    position-try-fallbacks:
+      --ui-context-menu-flip-inline, --ui-context-menu-flip-block, --ui-context-menu-flip-both,
+      --ui-context-menu-pin, --ui-context-menu-pin-flip-inline, --ui-context-menu-pin-both;
+  }
+
+  /* ===========================================================================
+  TRIGGER
+  =========================================================================== */
+
+  /* an image, so a trigger keeps the background color it has */
+  :where(ui-context-menu, [data-ui~="context-menu"])
+    [data-context-menu-slot~="trigger"][data-context-menu-state~="open"] {
+    background-image: linear-gradient(var(--ui-context-menu-trigger-bg--open, transparent) 0 0);
+
+    @media (forced-colors: active) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+
+  @media not (hover: hover) {
+    :where(ui-context-menu, [data-ui~="context-menu"]) :where([data-context-menu-slot~="trigger"]) {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* the browser's own menu is kept here */
+    :where(ui-context-menu, [data-ui~="context-menu"]):where(
+        :not([data-context-menu-native~="none"])
+      )
+      :where([data-context-menu-slot~="trigger"]:not([data-context-menu-native~="none"]))
+      :where(a[href], input, textarea, select, [contenteditable]) {
+      -webkit-touch-callout: default;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  }
+}
+
+@position-try --ui-context-menu-flip-inline {
+  inset-inline: auto calc(100% - var(--_context-menu-inline-end));
+}
+
+@position-try --ui-context-menu-flip-block {
+  inset-block: auto calc(100% - var(--_context-menu-block-start));
+}
+
+@position-try --ui-context-menu-flip-both {
+  inset-block: auto calc(100% - var(--_context-menu-block-start));
+  inset-inline: auto calc(100% - var(--_context-menu-inline-end));
+}
+
+/* fits on neither side: held at the bottom edge */
+@position-try --ui-context-menu-pin {
+  inset-block: auto 0;
+}
+
+@position-try --ui-context-menu-pin-flip-inline {
+  inset-block: auto 0;
+  inset-inline: auto calc(100% - var(--_context-menu-inline-end));
+}
+
+@position-try --ui-context-menu-pin-both {
+  inset-block: auto 0;
+  inset-inline: auto 0;
+}

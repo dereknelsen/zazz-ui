@@ -34,6 +34,10 @@ interface HTMLElementEventMap {
   "zazz:dialog-close": Event;
   /** A move between steps, before it happens (primitives/stepper/stepper.ts). Cancelable. */
   "zazz:stepper-change": CustomEvent<{ from: string; to: string }>;
+  /** A context menu is about to open (primitives/context-menu/context-menu.ts). Cancelable. */
+  "zazz:context-menu-open": CustomEvent<
+    import("./primitives/context-menu/context-menu.ts").ContextMenuOpenDetail
+  >;
 }
 
 interface DocumentEventMap {

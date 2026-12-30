@@ -1,5 +1,5 @@
 /**
- * menu.css: Menu (ui-menu | [data-ui~="menu"]; slot data-menu-slot="popover")
+ * menu.css: Menu (ui-menu | [data-ui~="menu"]; slots data-menu-slot="popover | group | label")
  *
  * @layer      variables, components
  * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved), popover.css, button.css, fields.css
@@ -8,9 +8,17 @@
  *             (Interest Invokers, Chromium 142+; polyfill via invokers)
  * @uses       anchor-name, anchor-scope, position-anchor: tether panel to trigger
  * @uses       data-popover-side / data-popover-align: maps to --ui-popover-position-* in popover.css
+ * @uses       @position-try: a submenu goes below its button, or above it, when neither side has room
+ * @uses       data-menu-state="no-hover" on the panel: the keys are moving focus, or the mouse is on
+ *             its way to a submenu, so the item under the mouse isn't lit
  * @tokens     --ui-menu-* (@layer variables)
+ * @presets    data-menu-pattern="disclosure | actions" on <ui-menu> (disclosure when absent; read by
+ *             the script)
+ * @presets    data-menu-select-behavior="close | persist" on an item (close when absent; persist on a
+ *             checkbox or radio; read by the script)
  * @consumedby select.css (--ui-menu-button-radius), autocomplete.css, combobox.css, command.css (--ui-menu-shadow)
- * @see        menu.ts: optional arrow-key navigation; both forms stay no-JS
+ * @consumedby context-menu.css (the same panel and items, opened at the pointer)
+ * @see        menu.ts: optional arrow-key navigation and the ARIA menu contract; both forms stay no-JS
  */
 
 @layer variables {
@@ -20,6 +28,12 @@
     --ui-menu-min-w: calc(var(--spacing) * 52);
     --ui-menu-gap: var(--ui-field-option-gap);
     --ui-menu-shadow: var(--shadow-sm);
+    /* the label starts where an item's text does */
+    --ui-menu-label-p: calc(var(--spacing) * 2)
+      calc(
+        var(--ui-button-px) + var(--ui-button-border-width) +
+          max(0px, (var(--_touch-min) - var(--ui-button-min-h)) / 2)
+      );
   }
 }
 
@@ -34,7 +48,7 @@
     (hover/focus) triggers; implicit interest anchors are not polyfilled.
   =========================================================================== */
 
-  :where(ui-menu, [data-ui~="menu"]) {
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"]) {
     anchor-scope: --ui-menu-trigger;
     display: grid;
     --_gap-len: var(--_gap-resolved, var(--ui-menu-gap));
@@ -42,11 +56,11 @@
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
   }
 
-  :where(ui-menu, [data-ui~="menu"]) > :where([popovertarget], [interestfor]) {
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"]) > :where([popovertarget], [interestfor]) {
     anchor-name: --ui-menu-trigger;
   }
 
-  :where(ui-menu, [data-ui~="menu"]) [data-menu-slot~="popover"] {
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"]) [data-menu-slot~="popover"] {
     position-anchor: --ui-menu-trigger;
     --_min-w-len: var(--_min-w-resolved, var(--ui-menu-min-w));
     --_min-w-num: var(--_min-w-resolved, 0);
@@ -54,8 +68,138 @@
     box-shadow: var(--_shadow-resolved, var(--ui-menu-shadow));
   }
 
-  :where(ui-menu, [data-ui~="menu"]) [data-menu-slot~="popover"] [data-ui~="button"] {
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    [data-ui~="button"] {
     --ui-button-radius: var(--ui-menu-button-radius);
     --ui-button-corner-shape: var(--ui-menu-button-corner-shape);
   }
+
+  /* focus rests here when a pointer opened the menu: no item is chosen yet */
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"]) :where([role="menu"]) {
+    outline: none;
+  }
+
+  /* ===========================================================================
+  ITEMS: links, buttons, and labels around a checkbox or radio, all data-ui="button"
+  =========================================================================== */
+
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"]) [data-menu-slot~="label"] {
+    display: block;
+    color: var(--_text-resolved, var(--color-muted-foreground));
+    padding: var(--ui-menu-label-p);
+  }
+
+  /* A shortcut goes to the end. It and a checkbox are taller than text: half a step less at
+     each side keeps their rows as high as the others. */
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    [data-ui~="button"]
+    > :where(kbd, ui-kbd-group, [data-ui~="kbd-group"]) {
+    margin-block: calc(var(--spacing) * -0.5);
+    margin-inline-start: auto;
+  }
+
+  /* one lit item: see data-menu-state above */
+  @media (hover: hover) {
+    :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+      :where([data-menu-state~="no-hover"])
+      [data-ui~="button"]:hover:not(:focus, :has(> input:focus)) {
+      color: var(--_text-resolved, var(--_button-text, var(--ui-button-text)));
+      background-color: var(--_bg-resolved, var(--_button-bg, var(--ui-button-bg)));
+    }
+  }
+
+  /* The control takes the width of an icon, so its text lines up with the items that have one */
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    label:where([data-ui~="button"])
+    > input:where([type="checkbox"], [type="radio"]) {
+    margin-block: calc(var(--spacing) * -0.5);
+    margin-inline: calc(
+      (
+          var(--ui-button-icon-size) -
+            max(var(--_size-len) + var(--_size-num) * var(--spacing), var(--spacing-control-min))
+        ) /
+        2
+    );
+    /* the label draws the ring and the disabled look for both */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+    outline-width: 0;
+    opacity: 1;
+  }
+
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    label:where([data-ui~="button"]):has(> input:focus-visible) {
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+
+    --_button-bg--focus-visible: var(--ui-button-bg--focus-visible);
+    --_button-text--focus-visible: var(--ui-button-text--focus-visible);
+    --_button-border-color--focus-visible: var(--ui-button-border-color--focus-visible);
+
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
+    outline-color: transparent;
+  }
+
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    label:where([data-ui~="button"]):has(> input:disabled) {
+    cursor: default;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* ===========================================================================
+  SUBMENU: a menu inside an item. Its button is an item of the outer menu, and
+  ends in an arrow that points to where the panel opens.
+  =========================================================================== */
+
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    ui-menu
+    > [data-ui~="button"]:where([popovertarget])
+    > svg:last-child {
+    margin-inline-start: auto;
+    color: var(--color-muted-foreground);
+
+    &:dir(rtl) {
+      scale: -1 1;
+    }
+  }
+
+  /* lit for as long as its panel is open */
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    ui-menu:has(> [data-menu-slot~="popover"]:popover-open)
+    > [data-ui~="button"]:where([popovertarget]) {
+    color: var(--_text-resolved, var(--_button-text--hover, var(--ui-button-text--hover)));
+    background-color: var(--_bg-resolved, var(--_button-bg--hover, var(--ui-button-bg--hover)));
+  }
+
+  /* every placement token, because they inherit from the panel around it */
+  :where(ui-menu, ui-context-menu, [data-ui~="menu"])
+    [data-menu-slot~="popover"]
+    ui-menu
+    > [data-menu-slot~="popover"]:where(:not([data-popover-side])) {
+    --ui-popover-position-area: inline-end span-block-end;
+    --ui-popover-origin: top var(--_origin-inline-start);
+    --ui-popover-my: 0px;
+    --ui-popover-mx: var(--ui-popover-p);
+    --ui-popover-position-try-fallbacks:
+      flip-inline, flip-block, flip-inline flip-block, --ui-menu-below, --ui-menu-below flip-block;
+    /* its first item lines up with the button */
+    margin-block-start: calc(-1 * (var(--_p-len) + var(--_p-num) * var(--spacing) + 1px));
+  }
+}
+
+/* no room at either side, on a phone: below the button and indented, so the button stays in view */
+@position-try --ui-menu-below {
+  position-area: block-end span-inline-end;
+  margin-block: var(--spacing);
+  margin-inline: 1rem 0;
+  min-inline-size: 0;
+  max-inline-size: calc(100% - 1rem);
 }

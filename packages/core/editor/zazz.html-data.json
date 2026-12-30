@@ -47,6 +47,11 @@
       "attributes": []
     },
     {
+      "name": "ui-context-menu",
+      "description": "Zazz context-menu (tag form; the attribute form is data-ui=\"context-menu\").",
+      "attributes": []
+    },
+    {
       "name": "ui-debug",
       "description": "Zazz debug (tag form; the attribute form is data-ui=\"debug\").",
       "attributes": []
@@ -193,6 +198,9 @@
         },
         {
           "name": "command"
+        },
+        {
+          "name": "context-menu"
         },
         {
           "name": "dialog"
@@ -1207,6 +1215,36 @@
       "values": []
     },
     {
+      "name": "data-context-menu-native",
+      "description": "Preset or config of the context-menu primitive.",
+      "values": [
+        {
+          "name": "none"
+        }
+      ]
+    },
+    {
+      "name": "data-context-menu-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "data-context-menu-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "open"
+        },
+        {
+          "name": "placed"
+        }
+      ]
+    },
+    {
       "name": "data-dialog-size",
       "description": "Preset or config of the dialog primitive.",
       "values": [
@@ -1630,11 +1668,36 @@
       ]
     },
     {
+      "name": "data-menu-pattern",
+      "description": "Preset or config of the menu primitive.",
+      "values": []
+    },
+    {
+      "name": "data-menu-select-behavior",
+      "description": "Preset or config of the menu primitive.",
+      "values": []
+    },
+    {
       "name": "data-menu-slot",
       "description": "Slot: a part inside the primitive.",
       "values": [
         {
+          "name": "group"
+        },
+        {
+          "name": "label"
+        },
+        {
           "name": "popover"
+        }
+      ]
+    },
+    {
+      "name": "data-menu-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "no-hover"
         }
       ]
     },

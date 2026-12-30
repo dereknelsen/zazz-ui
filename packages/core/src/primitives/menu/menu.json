@@ -1,6 +1,6 @@
 {
   "name": "menu",
-  "summary": "menu.css: Menu (ui-menu | [data-ui~=\"menu\"]; slot data-menu-slot=\"popover\")",
+  "summary": "menu.css: Menu (ui-menu | [data-ui~=\"menu\"]; slots data-menu-slot=\"popover | group | label\")",
   "identities": [
     "menu"
   ],
@@ -12,6 +12,7 @@
       "--ui-menu-gap": "var(--ui-field-option-gap)"
     },
     "Box Model & Sizing": {
+      "--ui-menu-label-p": "calc(var(--spacing) * 2) calc( var(--ui-button-px) + var(--ui-button-border-width) + max(0px, (var(--_touch-min) - var(--ui-button-min-h)) / 2) )",
       "--ui-menu-min-w": "calc(var(--spacing) * 52)"
     },
     "Borders & Outlines": {
@@ -22,16 +23,26 @@
       "--ui-menu-shadow": "var(--shadow-sm)"
     }
   },
-  "attributes": {},
+  "attributes": {
+    "data-menu-pattern": [],
+    "data-menu-select-behavior": []
+  },
   "slots": {
     "data-menu-slot": [
+      "group",
+      "label",
       "popover"
     ]
   },
-  "states": {},
+  "states": {
+    "data-menu-state": [
+      "no-hover"
+    ]
+  },
   "requires": [
     "popover",
-    "button"
+    "button",
+    "font"
   ],
   "files": {
     "css": [
@@ -45,6 +56,7 @@
     ],
     "examples": [
       "primitives/menu/menu.html",
+      "primitives/menu/menu-actions.html",
       "primitives/menu/menu-interest.html"
     ]
   }

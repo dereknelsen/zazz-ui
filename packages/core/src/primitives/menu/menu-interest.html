@@ -21,31 +21,22 @@
       popover="auto"
     >
       <menu>
-        <li
-          style="
-            --display: inline-flex;
-            --p: 2;
-            --font-size: var(--font-size-eyebrow);
-            --font-weight: strong;
-            --leading: var(--leading-eyebrow);
-            --tracking: var(--tracking-eyebrow);
-            --text-transform: uppercase;
-            --text: var(--color-muted-foreground);
-          "
-        >
-          Account
+        <li data-menu-slot="group">
+          <span data-menu-slot="label" data-font="eyebrow">Account</span>
+          <menu>
+            <li>
+              <a href="#" data-ui="button" data-button-variant="ghost" style="--justify: start"
+                >Profile</a
+              >
+            </li>
+            <li>
+              <a href="#" data-ui="button" data-button-variant="ghost" style="--justify: start"
+                >Settings</a
+              >
+            </li>
+          </menu>
         </li>
-        <li>
-          <a href="#" data-ui="button" data-button-variant="ghost" style="--justify: start"
-            >Profile</a
-          >
-        </li>
-        <li>
-          <a href="#" data-ui="button" data-button-variant="ghost" style="--justify: start"
-            >Settings</a
-          >
-        </li>
-        <hr data-ui="separator" style="--my: 2" />
+        <li><hr data-ui="separator" style="--my: 2" /></li>
         <li>
           <a href="#" data-ui="button" data-button-variant="ghost" style="--justify: start"
             >Sign out</a

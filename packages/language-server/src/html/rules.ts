@@ -43,6 +43,7 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
     "A sidebar that is no popover, has no name or no close button, is outside its layout, or has a row with no icon where it collapses to icons. Also a mobile menu in a layout, or still written as a dialog.",
   lightbox:
     "A lightbox with a slot from before the stage, a trigger that can't be pressed or has no stage, a target id that is not in the stage, or a stage with no name.",
+  menu: "A context menu with no panel or no name, or a menu of actions with something in it that its arrow keys skip.",
 };
 
 export const STYLE_FORMAT_DESCRIPTION =

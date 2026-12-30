@@ -55,7 +55,8 @@ export type RuleId =
   | "persist"
   | "resizable"
   | "sidebar"
-  | "lightbox";
+  | "lightbox"
+  | "menu";
 
 export const RULE_IDS: readonly RuleId[] = [
   "unknown-utility",
@@ -83,6 +84,7 @@ export const RULE_IDS: readonly RuleId[] = [
   "resizable",
   "sidebar",
   "lightbox",
+  "menu",
 ];
 
 /** `[start, end)` offsets into the `style` attribute's value. */
@@ -1250,6 +1252,91 @@ export function auditLightbox<T>(
     if (id && /^\S+$/.test(id) && !stage.open && !stage.ids.has(id)) {
       warn(el, `Nothing in the stage has \`id="${id}"\`, so the trigger shows its own image.`, ID);
     }
+  }
+  return found;
+}
+
+/** How {@link auditMenu} reads an element, in the DOM or in parsed source. */
+export type MenuReader<T> = ResizableReader<T>;
+
+/**
+ * Checks the menus among `elements`, which are in document order: a context menu's triggers have a
+ * panel to open, its list has a name, and a menu of actions holds nothing its keys can't reach.
+ */
+export function auditMenu<T>(
+  elements: readonly T[],
+  { tagName, attribute, parent }: MenuReader<T>,
+): (Finding & { el: T; rule: "menu" })[] {
+  const found: (Finding & { el: T; rule: "menu" })[] = [];
+  const warn = (el: T, message: string, on: string) =>
+    found.push({ el, rule: "menu", message, attribute: on });
+  const tokens = (el: T, name: string) => (attribute(el, name) ?? "").split(/\s+/);
+  const tag = (el: T) => tagName(el).toLowerCase();
+  const closest = (el: T, matches: (node: T) => boolean): T | null => {
+    for (let at = parent(el); at !== null; at = parent(at)) if (matches(at)) return at;
+    return null;
+  };
+  const isContext = (el: T) =>
+    tag(el) === "ui-context-menu" || tokens(el, "data-ui").includes("context-menu");
+  const isMenu = (el: T) =>
+    isContext(el) || tag(el) === "ui-menu" || tokens(el, "data-ui").includes("menu");
+  const isPanel = (el: T) => tokens(el, "data-menu-slot").includes("popover");
+  /** Whether a panel follows the ARIA menu contract, which a submenu takes from the menu around it. */
+  const holdsActions = (panel: T): boolean => {
+    const root = parent(panel);
+    if (root === null || !isMenu(root)) return false;
+    const outer = closest(root, isPanel);
+    if (outer !== null) return holdsActions(outer);
+    return isContext(root) || attribute(root, "data-menu-pattern") === "actions";
+  };
+
+  /** Each context menu's panel, with whether its list turned up, and named. */
+  const panels = new Map<T, { root: T; list: T | null }>();
+  for (const el of elements) {
+    const root = parent(el);
+    if (isPanel(el) && root !== null && isContext(root)) panels.set(el, { root, list: null });
+    if (!["menu", "ul"].includes(tag(el))) continue;
+    const panel = closest(el, isPanel);
+    const known = panel === null ? undefined : panels.get(panel);
+    if (known) known.list ??= el;
+  }
+  for (const [panel, { list }] of panels) {
+    if (list === null || ["aria-label", "aria-labelledby"].some((name) => attribute(list, name))) {
+      continue;
+    }
+    warn(
+      panel,
+      'The list in this context menu has no name. Say what the actions are for: `<menu aria-label="File actions">`.',
+      "data-menu-slot",
+    );
+  }
+
+  const withPanel = new Set([...panels.values()].map(({ root }) => root));
+  const told = new Set<T>();
+  for (const el of elements) {
+    if (tokens(el, "data-context-menu-slot").includes("trigger")) {
+      const root = closest(el, isContext);
+      if (root !== null && !withPanel.has(root) && !told.has(root)) {
+        told.add(root);
+        warn(
+          el,
+          'This context menu has no panel, so the trigger opens nothing. Put `<div data-menu-slot="popover" popover="auto">` directly in `<ui-context-menu>`.',
+          "data-context-menu-slot",
+        );
+      }
+    }
+    const type = (attribute(el, "type") ?? "text").toLowerCase();
+    const isField =
+      ["select", "textarea", "summary"].includes(tag(el)) ||
+      (tag(el) === "input" && !["checkbox", "radio", "hidden"].includes(type));
+    if (!isField) continue;
+    const panel = closest(el, isPanel);
+    if (panel === null || !holdsActions(panel)) continue;
+    warn(
+      el,
+      "The arrow keys of a menu of actions skip this. It takes links, buttons, checkboxes, and radios; put anything else in a popover or a dialog.",
+      "type",
+    );
   }
   return found;
 }

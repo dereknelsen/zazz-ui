@@ -200,6 +200,35 @@ describe("lightboxes", () => {
   });
 });
 
+describe("menus", () => {
+  const context = (inner: string, name = 'aria-label="File actions"') =>
+    `<ui-context-menu><div data-context-menu-slot="trigger"></div><div data-menu-slot="popover" popover="auto"><menu ${name}>${inner}</menu></div></ui-context-menu>`;
+  const menu = (inner: string, attrs = 'data-menu-pattern="actions"') =>
+    `<ui-menu ${attrs}><div data-menu-slot="popover" popover="auto"><menu>${inner}</menu></div></ui-menu>`;
+  const ITEM = `<li><button type="button">Rename</button></li>`;
+  const CHECK = `<li><label><input type="checkbox" id="c" /> Grid</label></li>`;
+  const FIELD = `<li><input type="search" id="f" aria-label="Find" /></li>`;
+
+  it("has nothing to say about a sound one", () => {
+    expect(warningsFor(context(ITEM + CHECK))).toEqual([]);
+    expect(warningsFor(menu(ITEM + CHECK))).toEqual([]);
+    expect(warningsFor(menu(FIELD, "")), "a disclosure may hold a field").toEqual([]);
+  });
+
+  it("asks a context menu for a panel and a name", () => {
+    const empty = `<ui-context-menu><p data-context-menu-slot="trigger"></p><p data-context-menu-slot="trigger"></p></ui-context-menu>`;
+    expect(warningsFor(empty)).toHaveLength(1);
+    expect(warningsFor(empty).join()).toContain("no panel");
+    expect(warningsFor(context(ITEM, "")).join()).toContain("no name");
+  });
+
+  it("finds what the arrow keys skip in a menu of actions, submenus included", () => {
+    expect(warningsFor(context(FIELD)).join()).toContain("skip this");
+    expect(warningsFor(menu(FIELD)).join()).toContain("skip this");
+    expect(warningsFor(menu(`<li>${menu(FIELD, "")}</li>`))).toHaveLength(1);
+  });
+});
+
 describe("stateHooks", () => {
   const css = `:root {
     --ui-button-bg--hover: red;

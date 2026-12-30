@@ -48,6 +48,8 @@ so the `data-ui`, preset, slot, and utility markup inside them keeps working.
 | `<ui-number-input>`  | `number-input.js`   | Step buttons, large steps, and a format                 | A `control` slot around a native number input, with `data-ui="input-group"` on the element; `decrement` and `increment` slots on the buttons; `data-number-input-format`                                                                                                           |
 | `<ui-slider>`        | `slider.js`         | A range with two handles                                | Two range inputs, `data-slider-slot="start"` and `"end"`, each with its own `name` and `aria-label`                                                                                                                                                                                |
 | `<ui-color-picker>`  | `color-picker.js`   | A color field with an area, sliders, and theme swatches | A text input in the `input` slot holds the value; around it an `area`, `slider` range inputs, and a `<ui-autocomplete data-autocomplete-filter="typing">` named "Swatches"                                                                                                         |
+| `<ui-menu>`          | `menu.js`           | A menu from a button                                    | Arrow keys in every menu; `data-menu-pattern="actions"` adds the ARIA menu roles, letters, and close on use                                                                                                                                                                        |
+| `<ui-context-menu>`  | `context-menu.js`   | A menu at the pointer                                   | `data-context-menu-slot="trigger"` on each row or area, and one `data-menu-slot="popover"` panel as a direct child                                                                                                                                                                 |
 | `<ui-stepper>`       | `stepper.js`        | A form split into steps                                 | One `<form>` around it; `href="#id"` on each trigger names its panel; `previous`, `next`, and `submit` slots                                                                                                                                                                       |
 | `<ui-codearea>`      | `codearea.js`       | Code to copy, or a textarea to write it in              | Copies the text of its `pre`, else its textarea's value; `idle` and `copied` slots in the button                                                                                                                                                                                   |
 | `<ui-embed>`         | `embed.js`          | An iframe that loads on request, or a video player      | `cover` link plus `data-embed-src` on the iframe                                                                                                                                                                                                                                   |
@@ -277,6 +279,18 @@ leaves the formatted copy stale, so set the element's `value` (a number or `null
 `refresh()`. `increment({ large })` and `decrement({ large })` fire both events.
 `command="--number-input-increment"` and `"--number-input-decrement"` need `commandfor="<the
 element's id>"`. Exports: `parseNumber(text, locale)` and `formatValue(value, locale, options)`.
+
+### Menu and context menu: `menu.js`, `context-menu.js`
+
+An item is a link, a button, or a checkbox or radio in a `<label data-ui="button">`. Listen for its
+native `click`, or `change` on an input: there is no select event. In a menu of actions, using an item
+closes the menu, except a checkable one; `data-menu-select-behavior="close"` or `"persist"` on the item
+decides otherwise. The script writes `role="menu"` and the rest, so leave them out.
+On `<ui-context-menu>`, `trigger` is the row the menu is or was last open for, and it is still set when
+an item's click handler runs. `zazz:context-menu-open` (`detail: { trigger, target, source }`) fires on
+the trigger before the panel shows: change the items there, or cancel it to keep the menu closed.
+`openAt(trigger, { x, y })` and `close()` do it from a script. The browser's own menu stays over fields,
+links, and selected text; `data-context-menu-native="none"` takes those over too.
 
 ### Color picker: `color-picker.js`
 

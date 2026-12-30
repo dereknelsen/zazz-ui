@@ -21,6 +21,7 @@ import {
   auditTag,
   persistenceFindings,
   lightboxFindings,
+  menuFindings,
   resizableFindings,
   sidebarFindings,
   rangeOf,
@@ -163,6 +164,7 @@ const rules: Record<string, Rule.RuleModule> = {
   resizable: pageRule("resizable", resizableFindings),
   sidebar: pageRule("sidebar", sidebarFindings),
   lightbox: pageRule("lightbox", lightboxFindings),
+  menu: pageRule("menu", menuFindings),
   "style-format": styleFormatRule,
 };
 

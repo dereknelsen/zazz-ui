@@ -1,0 +1,56 @@
+{
+  "name": "context-menu",
+  "summary": "context-menu.css: Context menu (<ui-context-menu>, or data-ui=\"menu context-menu\"; slot data-context-menu-slot=\"trigger\", and menu's slot data-menu-slot=\"popover | group | label\")",
+  "identities": [
+    "context-menu"
+  ],
+  "tags": [
+    "ui-context-menu"
+  ],
+  "hooks": {
+    "Color & Backgrounds": {
+      "--ui-context-menu-trigger-bg--open": "initial"
+    }
+  },
+  "attributes": {
+    "data-context-menu-native": [
+      "none"
+    ]
+  },
+  "slots": {
+    "data-context-menu-slot": [
+      "trigger"
+    ]
+  },
+  "states": {
+    "data-context-menu-state": [
+      "open",
+      "placed"
+    ]
+  },
+  "requires": [
+    "menu",
+    "popover",
+    "button",
+    "separator",
+    "kbd",
+    "checkbox",
+    "radio",
+    "font"
+  ],
+  "files": {
+    "css": [
+      "primitives/context-menu/context-menu.css"
+    ],
+    "js": [
+      "primitives/context-menu/context-menu.js"
+    ],
+    "base": [
+      "behaviors/hotkeys.js"
+    ],
+    "examples": [
+      "primitives/context-menu/context-menu.html",
+      "primitives/context-menu/context-menu-region.html"
+    ]
+  }
+}

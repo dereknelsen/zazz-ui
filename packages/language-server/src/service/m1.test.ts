@@ -88,6 +88,13 @@ describe("diagnostics", () => {
     ).toEqual([`data-ui="dialog mobile-menu"`, `data-mobile-menu-slot="viewport"`]);
   });
 
+  it("checks menus", () => {
+    const text = `<ui-context-menu><p data-context-menu-slot="trigger"></p></ui-context-menu>`;
+    expect(diagnose(parseHtml(text)).map((d) => [d.rule, slice(text, d.range)])).toEqual([
+      ["menu", `data-context-menu-slot="trigger"`],
+    ]);
+  });
+
   it("checks a lightbox's target ids, unless the stage's come from a template", () => {
     const trigger = `<button type="button" data-lightbox-slot="trigger" data-lightbox-target-id="b"></button>`;
     const page = (id: string) =>

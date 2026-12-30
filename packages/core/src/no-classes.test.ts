@@ -44,6 +44,7 @@ const MIGRATED = [
   "sheet",
   "drawer",
   "menu",
+  "context-menu",
   "sidebar",
   "navigation-menu",
   "mobile-menu",

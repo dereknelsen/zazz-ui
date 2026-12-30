@@ -286,6 +286,19 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     ],
     data: "primitives/command/command.json",
   },
+  "context-menu": {
+    tags: ["ui-context-menu"],
+    css: ["primitives/context-menu/context-menu.css"],
+    js: ["primitives/context-menu/context-menu.js"],
+    base: ["behaviors/hotkeys.js"],
+    primitives: ["menu", "popover", "button", "separator", "kbd", "checkbox", "radio", "font"],
+    bare: [],
+    examples: [
+      "primitives/context-menu/context-menu.html",
+      "primitives/context-menu/context-menu-region.html",
+    ],
+    data: "primitives/context-menu/context-menu.json",
+  },
   debug: {
     css: [],
     js: ["primitives/debug/audit-core.js", "primitives/debug/debug.js"],
@@ -445,9 +458,13 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     css: ["primitives/menu/menu.css"],
     js: ["primitives/menu/menu.js"],
     base: ["behaviors/list-navigation.js"],
-    primitives: ["popover", "button"],
+    primitives: ["popover", "button", "font"],
     bare: [],
-    examples: ["primitives/menu/menu.html", "primitives/menu/menu-interest.html"],
+    examples: [
+      "primitives/menu/menu.html",
+      "primitives/menu/menu-actions.html",
+      "primitives/menu/menu-interest.html",
+    ],
     data: "primitives/menu/menu.json",
   },
   menubar: {
@@ -1095,6 +1112,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "sheet",
   "drawer",
   "menu",
+  "context-menu",
   "sidebar",
   "navigation-menu",
   "mobile-menu",
@@ -1174,6 +1192,7 @@ export type ExampleScript =
   | "combobox"
   | "command"
   | "command-actions"
+  | "context-menu"
   | "drawer"
   | "embed"
   | "resizable"
@@ -1241,6 +1260,12 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "behaviors/typeahead.js",
     "primitives/command/command.js",
     "primitives/command/command-actions.js",
+  ],
+  "context-menu": [
+    "behaviors/list-navigation.js",
+    "behaviors/hotkeys.js",
+    "primitives/menu/menu.js",
+    "primitives/context-menu/context-menu.js",
   ],
   carousel: ["primitives/carousel/carousel.js"],
   checkbox: ["primitives/checkbox/checkbox.js"],

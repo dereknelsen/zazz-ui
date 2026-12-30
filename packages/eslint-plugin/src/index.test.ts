@@ -260,6 +260,14 @@ describe("@zazz-ui/eslint-plugin", () => {
     expect(findings(menu(""))).toEqual([["sidebar", `data-ui="sidebar mobile-menu"`]]);
   });
 
+  it("checks menus", () => {
+    const panel = `<div data-menu-slot="popover" popover="auto"><menu><li><button type="button">Rename</button></li></menu></div>`;
+    expect(findings(`<ui-context-menu>${panel}</ui-context-menu>`)).toEqual([
+      ["menu", `data-menu-slot="popover"`],
+    ]);
+    expect(findings(`<ui-menu data-menu-pattern="actions">${panel}</ui-menu>`)).toEqual([]);
+  });
+
   it("checks lightboxes, and leaves a fragment's missing wrapper alone", () => {
     const trigger = `<button type="button" data-lightbox-slot="trigger"></button>`;
     expect(findings(trigger)).toEqual([]);

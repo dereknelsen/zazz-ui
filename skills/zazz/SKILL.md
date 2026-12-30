@@ -331,6 +331,9 @@ number input.
 Nested rows that open and close (files, docs navigation) are `<ul role="list" data-ui="tree">` over
 native `<details>`. Panels a person can resize or collapse are `<ui-resizable>`, sized with `--flex`.
 App navigation is `data-ui="sidebar"`: a column that collapses, and a sheet on a phone, from one element.
+Actions behind a button are `<ui-menu>`, with `data-menu-pattern="actions"` when nothing in it is
+navigation. Actions on a right click or a long press are `<ui-context-menu>`: one panel for all of its
+triggers, and a visible button on each for the same panel.
 
 ## Modern APIs and JS behaviors
 
