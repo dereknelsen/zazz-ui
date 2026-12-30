@@ -21,6 +21,7 @@ export default defineConfig({
     // The e2e tests spawn node and copy a packed kit: ~1 s alone, but past the
     // 5 s default when `vp run -r test` runs every package at once.
     testTimeout: 20_000,
+    hookTimeout: 20_000,
   },
   lint: {
     options: {

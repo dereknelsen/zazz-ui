@@ -2,7 +2,7 @@
 
 Notable changes to the `zazz-ui` CLI. The CLI versions independently of `@zazz-ui/core` (ADR-0010); the kit's own changelog is the one `update` and `diff` print.
 
-## 0.3.6 (unreleased)
+## 0.3.6 (2026-12-30)
 
 - New: white-labeling. `init --name acme` vendors the kit with "zazz" replaced everywhere: file names, `acme:*` events, `window.Acme`, storage keys, and comments. The directory defaults to the name. `add`, `update`, and `diff` keep using it.
 - New command: `rename <name> [paths...]` does the same to a project that already has the kit, and keeps your edits. It also updates your own code where it uses the kit's events, `window.Zazz`, storage keys, or imports. `--dir` moves the vendored directory too, `rename zazz` restores the original, and `--dry-run` writes nothing. Paste `head.html` into your pages again afterward. `zazz.json` records the name in a new optional `brand`; `zazz-ui` 0.3.5 and earlier drop it when they rewrite the file, so don't use them on a renamed project.
