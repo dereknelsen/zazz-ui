@@ -1,0 +1,133 @@
+---
+title: "Zazz 0.18 alpha"
+description: "Zazz 0.18 alpha adds nine primitives, lets a lightbox wrap any layout, rebuilds the mobile menu on the new sidebar, and drops scale numbers from hooks."
+date: 2026-12-30
+draft: true
+tags: ["release"]
+release: "0.18.0"
+---
+
+**Zazz 0.18 alpha is mostly new primitives. There are nine, including a color picker, a tree, and a sidebar. A lightbox now wraps any layout you write. The mobile menu is rebuilt on the new sidebar. Hooks no longer take scale numbers. Four areas have breaking changes; the migration list at the end covers them, and two codemods do most of the work.**
+
+## Nine new primitives
+
+Three of the nine work with no script:
+
+- [Rating](/api/primitives/rating/) is a `<fieldset>` of radios that collects a score, or a `<meter>` that shows one.
+- [Timeline](/api/primitives/timeline/) draws dated items on a line, stacked, split, or horizontal.
+- [Tree](/api/primitives/tree/) nests rows of files, pages, or choices in native `<details>`. An optional script adds the ARIA tree view's keys.
+
+The other six use a custom element:
+
+- [Stepper](/api/primitives/stepper/) splits a form into steps and checks each step's fields with the browser's own validation. A version for progress across pages has no script.
+- [Number input](/api/primitives/number-input/) adds buttons to `<input type="number">` and can show the value as a currency, a percent, or a unit. The form still sends the plain number.
+- [Color picker](/api/primitives/color-picker/) takes any CSS color and lists your theme's own colors as swatches.
+- [Resizable](/api/primitives/resizable/) puts panels side by side with a handle between them, and can save their sizes.
+- [Context menu](/api/primitives/context-menu/) opens on a right click or a long press. One menu serves every row of a table.
+- [Sidebar](/api/primitives/sidebar/) is app navigation you write once: a column where there is room, and a sheet on a small screen.
+
+Where a native element does the job, the primitive starts from it. This is a whole rating:
+
+```html
+<fieldset data-ui="rating">
+  <legend>Rate your stay</legend>
+  <input type="radio" name="stay" value="1" aria-label="1 star" />
+  <input type="radio" name="stay" value="2" aria-label="2 stars" />
+  <input type="radio" name="stay" value="3" aria-label="3 stars" />
+  <input type="radio" name="stay" value="4" aria-label="4 stars" />
+  <input type="radio" name="stay" value="5" aria-label="5 stars" />
+</fieldset>
+```
+
+Without JavaScript the color picker is a text field, the number input is a number field, and the stepper shows its whole form.
+
+## A lightbox around your own layout
+
+Through 0.17 the lightbox was a carousel on the page and a second one in a dialog, with a fixed set of slots for both. If your images were in a grid or an article, it had no place for them.
+
+In 0.18 `<ui-lightbox>` goes around whatever you have. Each `trigger` inside it opens its image in the `stage`, which is the `<dialog>`:
+
+```html
+<ui-lightbox>
+  <ul role="list" style="--display: grid; --grid-cols: 3; --gap: 2">
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img src="ridge.jpg" alt="A ridge at dawn" />
+      </button>
+    </li>
+    <!-- more triggers -->
+  </ul>
+  <dialog data-lightbox-slot="stage"><!-- … --></dialog>
+</ui-lightbox>
+```
+
+A trigger shows its own image unless it names another target or a file to load. The page's images also keep their own shape now; they used to be cropped to 3:2.
+
+The thumbnails moved to the [carousel](/api/primitives/carousel/), as a variant of its dots, so you can use them without a lightbox. Carousel slides also get a gap by default.
+
+`npx zazz-ui codemod lightbox` converts the old markup and lists anything it leaves alone, such as slides written by a loop. [Upgrading a lightbox](/docs/concepts/upgrading-lightbox/) covers the rest.
+
+## The mobile menu is a sidebar
+
+The mobile menu was a `<dialog>` with accordion rows, and its layout was its own. The new sidebar already opens as a sheet, and the tree already nests rows, so I dropped the separate version. In 0.18 the mobile menu is a sidebar that is always a sheet and fills the screen:
+
+```html
+<!-- 0.17 -->
+<dialog id="menu" data-ui="dialog mobile-menu" data-dialog-size="bleed" closedby="any">…</dialog>
+
+<!-- 0.18 -->
+<div
+  id="menu"
+  data-ui="sidebar mobile-menu"
+  popover="auto"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu"
+>
+  …
+</div>
+```
+
+This one is work. Accordion rows can't be converted reliably, so there is no codemod. An old menu still opens and closes, but its header stacks and its footer leaves the bottom. `<ui-debug>`, the ESLint plugin, and the editor name each thing to change, and the [mobile menu page](/api/primitives/mobile-menu/#moving-from-the-dialog) has the steps.
+
+One thing got worse. A `<dialog>` keeps the Tab key off the page behind it with no script. A popover doesn't, so that part now needs `sidebar.js`.
+
+## Hooks take lengths
+
+`--px: 2` on an element means two steps of the spacing scale. Some `--ui-*` hooks accepted a number the same way, and others dropped it: `--ui-table-cell-py: 4` removed a cell's padding. Nothing told you which kind you had.
+
+In 0.18 scale numbers belong to style utilities only. A hook that holds a length takes a CSS length:
+
+```css
+/* 0.17 */
+--ui-button-px: 2;
+
+/* 0.18 */
+--ui-button-px: var(--space-xs);
+```
+
+`npx zazz-ui codemod hook-lengths` rewrites them in markup, stylesheets, and scripts. Hooks that are plain numbers, such as `--ui-carousel-slides`, are unchanged. A new `hook-number` rule in `<ui-debug>`, the ESLint plugin, and the editor finds any you add later.
+
+## Smaller things
+
+- **[Menu](/api/primitives/menu/)** has `data-menu-pattern="actions"`, for a menu where every item does something. It adds the ARIA menu roles and letter keys. Any menu can now hold checkboxes, radios, shortcuts, and submenus.
+- **Icons** in the kit are [Lucide](https://lucide.dev)'s, with a 1px stroke at every size. The ones drawn from CSS are tokens: set `--icon-check` or `--icon-close` on `:root` to swap it everywhere.
+- **Shadows** have three new utilities, `--shadow-intensity`, `--shadow-blur`, and `--shadow-distance`, that scale a shadow for one element and what's in it.
+- **[Embed](/api/primitives/embed/)** has a `controls` slot for a video's own play, seek, caption, and fullscreen buttons.
+- **White-labeling**: `npx zazz-ui init --name acme` vendors the kit under your own name, and `rename` does it to a project that already has it.
+- Quick drags on a looped carousel could run out of slides or land on the wrong one. Fixed.
+- A popover with no width of its own could be wider than a phone. Fixed.
+- `<details>` content animates open in Safari. Closing still jumps.
+- The kit's tests now run in Firefox too. That turned up a slider that filled the wrong side, and a limit of strict security policies that the [security page](/docs/install/security/) now explains.
+
+## Migrating
+
+- Update the CLI first (`zazz-ui` 0.3.6), then run `npx zazz-ui update` in a vendored project.
+- Run `npx zazz-ui codemod hook-lengths`. A scale number left on a hook that holds a length is dropped, and the default doesn't come back.
+- Run `npx zazz-ui codemod lightbox`. It converts lightboxes to `trigger`, `stage`, and `target`, and the carousel's `thumbs` slot to `data-carousel-slot="dots" data-carousel-dots-variant="thumbnails"`. Attributes and hooks move with them: `data-carousel-thumbs-*` → `data-carousel-dots-*`, `--ui-lightbox-thumb-*` → `--ui-carousel-thumbnail-*` (`-opacity--active` → `-opacity--current`), and `--ui-lightbox-slide-*` → `--ui-lightbox-target-*`.
+- Put `--aspect: 3 / 2; --object-fit: cover` on a lightbox's images to keep the old crop. `--ui-lightbox-aspect` and `--ui-lightbox-object-fit` are gone.
+- Set `--ui-carousel-gap: 0px` if your slides carry their own spacing or have a `--basis` that adds up to 100%. The default is now `var(--space-sm)`.
+- Rewrite each mobile menu with the [steps on its page](/api/primitives/mobile-menu/#moving-from-the-dialog). Replace `--ui-mobile-menu-nested-accordion-pl` with `--ui-tree-group-pl` on the tree, and any `--ui-dialog-*` hook on a menu with the matching `--ui-sidebar-*` or `--ui-sheet-transition-*` hook.
+- If you link the base stylesheets one by one, add `_icons.css` after `_shadows.css`. Without it, the icons drawn from CSS are solid squares.
+
+The [changelog](https://github.com/dereknelsen/zazz-ui/blob/main/packages/core/CHANGELOG.md) has every entry. `npx zazz-ui update` prints the part that touches the files you've vendored.

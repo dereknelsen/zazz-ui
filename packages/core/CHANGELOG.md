@@ -1,6 +1,6 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
-## 0.18.0 (unreleased)
+## 0.18.0 (2026-12-30)
 
 ### accordion
 
@@ -15,10 +15,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 ### base
 
 - **BREAKING**: hooks no longer take scale numbers; only style utilities do. A number on a hook that holds a length (`--ui-button-px: 2`, `--ui-card-radius: 2.5`) is now dropped. Some hooks already dropped it: `--ui-table-cell-py: 4` removed the padding. Migration: run `npx zazz-ui codemod hook-lengths`, or write `var(--space-xs)` or `calc(var(--spacing) * 3)` by hand. Hooks that are plain numbers, such as `--ui-carousel-slides`, are unchanged.
-
 - New `--icon-*` tokens, in the new `base/_icons.css`, for the icons primitives draw from CSS: `--icon-check`, `--icon-indeterminate`, `--icon-close`, `--icon-picker`, `--icon-calendar`, `--icon-star`, and `--icon-star-filled`. Set one on `:root` to swap that icon in every primitive. The `--ui-*-mask` hooks still work and default to these. If you link the base files one by one, add `_icons.css` after `_shadows.css`; without it these icons are solid squares.
 - These icons are Lucide's, with a 1px stroke at every size. The select, multiselect, and combobox arrows, the option checkmark, the tag remove and search clear buttons, and the date picker's calendar change slightly. The checkbox's check and dash, and the check on a finished step, are thinner: they were about 2px with square ends.
 - New `--shadow-intensity`, `--shadow-blur`, and `--shadow-distance` utilities: multipliers on the alpha, blur, and offset of every `--shadow-*` token and `--elevation`, for an element and its subtree (`--shadow: var(--shadow-lg); --shadow-intensity: 2`). Each replaces the page's `--default-shadow-*` value there, and none takes tiers. A box-shadow you write out in `--shadow` is not scaled.
+- The fallback for a policy that blocks `style` attributes does nothing in Firefox, which empties a blocked attribute. It always did; the [security page](https://zazz.sh/docs/install/security/) now says so. Allow the attribute with `style-src-attr 'unsafe-inline'`.
 
 ### base/colors
 
@@ -128,6 +128,11 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Typing and pasting follow the locale: with `lang="de"`, `12,75` is 12.75 and `1.234,50 €` pastes as 1234.50.
 - `value`, `increment()`, `decrement()`, and `refresh()` are on the element, and `command="--number-input-increment"` and `"--number-input-decrement"` work from any button. Without JavaScript it is a plain number field.
 
+### popover
+
+- Fix: a popover without its own width could be wider than a phone. It was cut off at the edge of the screen, and in Firefox it could open entirely off it. `--ui-popover-min-w` now stops at the width of the viewport.
+- A popover that fits on neither side of its trigger now opens centered below or above it. `--ui-popover-position-try-fallbacks` has two more positions, `block-end span-all` and `block-start span-all`.
+
 ### resizable
 
 - New primitive. `<ui-resizable>` puts panels side by side or stacked, with a handle between them to drag. A panel's size and limits are the utilities `--flex`, `--min-w`, and `--max-w`, so the layout is right before the script runs, and without it.
@@ -135,11 +140,6 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - The keys are the ARIA window splitter's: arrows, Home, End, and Enter, and Shift with an arrow for a larger step.
 - `data-resizable-persist` saves the sizes in local storage or a cookie. `buildHead({ resizable: true })` adds an inline script that restores them before first paint, and `resizable-layout.js` has `parseLayout()` and `layoutStyle()` for a server.
 - Each panel's size is in `--ui-resizable-size`, and in `--ui-resizable-<panel id>-size` on the group. `zazz:resizable-resize` and `zazz:resizable-change` report it to a script.
-
-### popover
-
-- Fix: a popover without its own width could be wider than a phone. It was cut off at the edge of the screen, and in Firefox it could open entirely off it. `--ui-popover-min-w` now stops at the width of the viewport.
-- A popover that fits on neither side of its trigger now opens centered below or above it. `--ui-popover-position-try-fallbacks` has two more positions, `block-end span-all` and `block-start span-all`.
 
 ### primitives
 

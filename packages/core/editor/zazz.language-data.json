@@ -301,7 +301,7 @@
         "uses": [
           "::details-content: native open/close block-size transition (reset layer)",
           "--_touch-min (touch screens): the summary row grows to the touch floor",
-          "interpolate-size: allow-keywords (from _variables.css): block-size 0 -> auto. Without it (Safari, Firefox) a grid row grows from 0fr to 1fr, when the content after the summary is one element. Safari hides closed content at once, so closing still snaps there"
+          "interpolate-size: allow-keywords (from _variables.css): block-size 0 -> auto. Without it (Safari) a grid row grows from 0fr to 1fr, when the content after the summary is one element. Safari hides closed content at once, so closing still snaps there. Firefox has neither it nor a transition on display, so it opens and closes in one step"
         ],
         "tokens": [
           "--ui-accordion-* (@layer variables; named after the utilities they back)"

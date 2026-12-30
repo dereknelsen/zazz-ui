@@ -142,6 +142,11 @@ and `--default-shadow-distance` on `:root` (all `1`) scale every shadow's alpha,
 a theme; `--shadow-intensity`, `--shadow-blur`, and `--shadow-distance` replace them for an element and
 its subtree (no tiers). Keep blur ÷ distance at 2 or under, or the shadow shows above the element. A shadow utility never removes a primitive's focus ring.
 
+**Icons drawn from CSS** (0.18): `--icon-check`, `--icon-indeterminate`, `--icon-close`, `--icon-picker`,
+`--icon-calendar`, `--icon-star`, and `--icon-star-filled` hold an SVG `url()`, used as a mask, so only its
+shape matters. Set one on `:root` to swap that icon in every primitive; a primitive's own `--ui-*-mask`
+hook still wins.
+
 ## 7. Layout & breakpoints
 
 - **Layout bands:** `data-ui="layout"` (or `<ui-layout>`) makes the element the band grid for

@@ -12,7 +12,7 @@ data-carousel-slot="slide"`). Hooks are the `--ui-<name>-*` names declared at th
 primitive's stylesheet (`primitives/<name>/<name>.css` in the kit). `[popover]` elements take `data-popover-side`
 (top, bottom, left, right) and `data-popover-align` (start, center, end).
 
-Newer primitives need a recent kit: color picker, number input, rating, resizable, sidebar, stepper, timeline, and tree 0.18; codearea, embed, list, rich text,
+Newer primitives need a recent kit: color picker, context menu, number input, rating, resizable, sidebar, stepper, timeline, and tree 0.18; codearea, embed, list, rich text,
 segmented control, sheet, and the two-handle slider 0.17.3. Check the project's version before
 using one, and offer to update an older project.
 

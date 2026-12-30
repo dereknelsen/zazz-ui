@@ -1,4 +1,4 @@
-# Reset groups (Zazz 0.17.3)
+# Reset groups (Zazz 0.18.0)
 
 One section per group of the Zazz reset. **Detect** names what to grep in the legacy CSS (`css`)
 and the server templates (`tpl`). **Close** gives the lines that go inside the baseline's
@@ -180,6 +180,8 @@ the legacy CSS leaves the property unset.
   turns primary on hover and while dragging.
   From 0.17.3, in forced colors (Windows High Contrast), a checked checkbox or switch and the
   range input set `forced-color-adjust: none` and draw in system colors.
+  From 0.18.0 `details` content also animates open in Safari, the checkbox's check and dash
+  are thinner 1px strokes, and a `[popover]` is never wider by default than the viewport.
   From 0.8.2, while a `<dialog>` is open as a modal, `html` gets `overflow: hidden;
   scrollbar-gutter: stable`.
 - **Symptom:** legacy checkboxes, sliders, disclosures, and dialogs take the Zazz look. Often an

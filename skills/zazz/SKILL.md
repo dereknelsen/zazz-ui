@@ -148,8 +148,8 @@ Zazz markup needs no classes. Every styling decision is one of four channels:
   states only and `--shadow-angle` breakpoints only. A tier
   needs a base unless the utility is on the tier-only list (AUTHORING.md, "Rules that bite").
   Utilities need the `style` attribute. A strict CSP must allow `style-src-attr 'unsafe-inline'`
-  (otherwise the kit falls back to the CSSOM). If a sanitizer strips `style` from your markup,
-  use presets, slots, and stylesheet hooks instead.
+  (otherwise the kit falls back to the CSSOM, which needs JavaScript and does nothing in Firefox).
+  If a sanitizer strips `style` from your markup, use presets, slots, and stylesheet hooks instead.
 
 Behind the channels:
 
