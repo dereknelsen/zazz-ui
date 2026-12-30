@@ -6,7 +6,7 @@
  * after interaction only, and the message is the browser's own.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser/context";
 import { frame, mount, style, useCss, useKit } from "../../../test/browser.ts";
 import type { UiCombobox } from "./combobox.ts";
@@ -70,6 +70,15 @@ function form(variant: "single" | "multiselect", { input = "required", selected 
   };
 }
 
+/**
+ * Closes the browser's own validation message by taking focus off its field. Firefox's covers
+ * what is under the field, the list or the next test's page, and takes the clicks there.
+ */
+function closeMessage(): void {
+  (document.activeElement as HTMLElement | null)?.blur();
+}
+afterEach(closeMessage);
+
 /** The text this browser gives an empty required field, in its own language. */
 function browserMessage(): string {
   const probe = document.createElement("input");
@@ -104,6 +113,7 @@ describe.each(["single", "multiselect"] as const)("a required %s combobox", (var
   it("submits once something is picked, and the error clears", async () => {
     const { submits, input, item, error, send } = form(variant, {});
     await send();
+    closeMessage();
     await userEvent.click(input);
     await userEvent.click(item("Banana"));
     expect(input.validationMessage).toBe("");

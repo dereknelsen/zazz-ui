@@ -8,11 +8,11 @@
   "hooks": {
     "Layout & Positioning": {
       "--ui-popover-position-area": "block-end inline-start",
-      "--ui-popover-position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline"
+      "--ui-popover-position-try-fallbacks": "flip-block, flip-inline, flip-block flip-inline, block-end span-all, block-start span-all"
     },
     "Box Model & Sizing": {
       "--ui-popover-max-w": "100vi",
-      "--ui-popover-min-w": "var(--article-xs)",
+      "--ui-popover-min-w": "min(var(--article-xs), 100vi)",
       "--ui-popover-mx": "0",
       "--ui-popover-my": "calc(var(--spacing) * 1.5)",
       "--ui-popover-p": "calc(var(--spacing) * 1.5)"

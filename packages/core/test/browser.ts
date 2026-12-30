@@ -125,15 +125,15 @@ export async function throughTransitions<T>(
 
 /**
  * Keyboard focus on `el` with `:focus-visible` matching and its transitions settled.
- * Tab reaches it in Chromium and Firefox; WebKit skips buttons on Tab (the macOS
- * "Tab to all controls" default), where a focus() after the key press still counts
- * as keyboard focus.
+ * Tab reaches it in Chromium; WebKit skips buttons on Tab (the macOS "Tab to all
+ * controls" default), and Firefox's first Tab in a page can land elsewhere. There a
+ * focus() after the key press still counts as keyboard focus.
  */
 export async function tabTo(el: HTMLElement): Promise<void> {
   await userEvent.tab();
   if (document.activeElement !== el) {
-    if (server.browser !== "webkit") throw new Error("tabTo: Tab did not reach the element");
-    el.focus();
+    if (server.browser === "chromium") throw new Error("tabTo: Tab did not reach the element");
+    el.focus({ focusVisible: true });
   }
   await settled(el);
 }
@@ -145,6 +145,19 @@ export async function tabTo(el: HTMLElement): Promise<void> {
 export async function parkPointer(): Promise<void> {
   await (commands as unknown as { parkMouse(): Promise<void> }).parkMouse();
   await frame();
+}
+
+/**
+ * After an element starts to render, waits until its `@starting-style` transition shows in the
+ * computed style. Firefox starts it with the next frame; the other engines at once.
+ */
+export async function entered(): Promise<void> {
+  if (server.browser === "firefox") await frame();
+}
+
+/** Rounds the px lengths in a computed value to 0.1px: Firefox snaps some to its 1/60px units and not others. */
+export function roundPx(value: string): string {
+  return value.replace(/[\d.]+(?=px)/g, (px) => String(Math.round(Number(px) * 10) / 10));
 }
 
 /** Two animation frames: enough for a viewport change or pointer event to settle. */

@@ -9,20 +9,22 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { frame, mount, style, useKit } from "../../test/browser.ts";
+import { entered, frame, mount, style, useKit } from "../../test/browser.ts";
 
 const SLOW = "--transition: opacity 100s linear";
 
 describe("starting state", () => {
   useKit();
 
-  it("transitions from --<utility>--starting on first render", () => {
+  it("transitions from --<utility>--starting on first render", async () => {
     const el = mount(`<p style="--opacity--starting: 0; --opacity: 1; ${SLOW}">x</p>`);
+    await entered();
     expect(Number(style(el, "opacity"))).toBeLessThan(0.05);
   });
 
-  it("transitions toward the utility's default when there is no base", () => {
+  it("transitions toward the utility's default when there is no base", async () => {
     const el = mount(`<p style="--opacity--starting: 0; ${SLOW}">x</p>`);
+    await entered();
     expect(Number(style(el, "opacity"))).toBeLessThan(0.05);
   });
 
@@ -30,6 +32,7 @@ describe("starting state", () => {
     const el = mount(`<p hidden style="--opacity--starting: 0; --opacity: 1; ${SLOW}">x</p>`);
     await frame();
     el.hidden = false;
+    await entered();
     expect(Number(style(el, "opacity"))).toBeLessThan(0.05);
   });
 
@@ -48,7 +51,8 @@ describe("starting state", () => {
   const CHILD = `<p data-child style="--opacity--starting: 0; --opacity: 1; ${SLOW}">x</p>
     <p data-still style="--opacity: 1; ${SLOW}">x</p>`;
   /** The child is near its starting value and on its way; its sibling without a tier never moves. */
-  function expectEntering(root: HTMLElement): void {
+  async function expectEntering(root: HTMLElement): Promise<void> {
+    await entered();
     const child = root.querySelector("[data-child]")!;
     expect(Number(style(child, "opacity"))).toBeLessThan(0.05);
     expect(child.getAnimations()).toHaveLength(1);
@@ -65,16 +69,17 @@ describe("starting state", () => {
       await frame();
       expect(group.querySelector("[data-child]")!.getAnimations()).toHaveLength(0);
       show(group, true);
-      expectEntering(group);
+      await expectEntering(group);
     }
   });
 
   it("children stagger with --transition-delay, and settle on their base", async () => {
     const child = (i: number) =>
-      `<p style="--opacity--starting: 0; --opacity: 1; --transition: opacity 40ms linear; --transition-delay: ${i * 60}ms">x</p>`;
+      `<p style="--opacity--starting: 0; --opacity: 1; --transition: opacity 200ms linear; --transition-delay: ${i * 250}ms">x</p>`;
     const group = mount(`<div data-ui="group" hidden>${child(0)}${child(1)}${child(2)}</div>`);
     await frame();
     group.hidden = false;
+    await entered();
     const children = [...group.children];
     expect(children.map((el) => Number(style(el, "opacity")) < 0.5)).toEqual([true, true, true]);
     const ends: number[] = [];
@@ -94,7 +99,7 @@ describe("starting state", () => {
     for (let time = 0; time < 2; time++) {
       await frame();
       popover.showPopover();
-      expectEntering(popover);
+      await expectEntering(popover);
       popover.hidePopover();
       // the kit's popover stays rendered while it closes; the entry replays once it is gone
       await expect.poll(() => style(popover, "display")).toBe("none");
@@ -108,7 +113,7 @@ describe("starting state", () => {
       for (let time = 0; time < 2; time++) {
         await frame();
         dialog[open]();
-        expectEntering(dialog);
+        await expectEntering(dialog);
         dialog.close();
         await expect.poll(() => style(dialog, "display")).toBe("none");
       }

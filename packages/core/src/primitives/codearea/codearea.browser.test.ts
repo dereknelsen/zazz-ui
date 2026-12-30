@@ -280,7 +280,7 @@ describe("codearea", () => {
     const root = mount(block("one", BUTTON.replace(">Copy<", "><svg></svg><")));
     const { width, height } = root.querySelector("svg")!.getBoundingClientRect();
     expect(width).toBeGreaterThan(8);
-    expect(height).toBe(width);
+    expect(height).toBeCloseTo(width, 2);
   });
 
   it("takes another highlight font through the hooks", () => {

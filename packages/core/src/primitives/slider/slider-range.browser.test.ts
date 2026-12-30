@@ -362,7 +362,10 @@ describe("two handles", () => {
   it("leaves a bare range input as it was", () => {
     const root = mount(`<div><input type="range" /></div>`);
     const input = root.firstElementChild!;
-    expect(style(input, "overflow-x")).toBe("hidden");
+    // the fill clips the input only where it runs on a view timeline
+    expect(style(input, "overflow-x")).toBe(
+      CSS.supports("animation-timeline: view()") ? "hidden" : "visible",
+    );
     expect(style(input, "pointer-events")).toBe("auto");
     expect(style(input, "grid-row-start")).toBe("auto");
   });

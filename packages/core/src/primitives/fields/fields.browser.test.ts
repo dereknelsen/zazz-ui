@@ -40,7 +40,8 @@ describe("field slots and validation", () => {
     expect(visibility("[data-field-slot='error']")).toBe("hidden");
     await userEvent.click(root.querySelector("input")!);
     await userEvent.keyboard("nope");
-    await userEvent.tab();
+    // not Tab: with nothing else to focus, Firefox keeps focus here
+    root.querySelector("input")!.blur();
     expect(visibility("[data-field-slot='hint']")).toBe("hidden");
     expect(visibility("[data-field-slot='error']")).toBe("visible");
   });

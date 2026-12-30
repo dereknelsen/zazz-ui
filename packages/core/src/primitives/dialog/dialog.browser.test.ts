@@ -11,6 +11,7 @@ import { commands, server } from "vite-plus/test/browser/context";
 import {
   atWidth,
   below,
+  entered,
   mount,
   scale,
   settled,
@@ -312,11 +313,13 @@ describe("dialog preview form with transitions on", () => {
     // the first style pass holds transitions at 0s (`ui-first-style`)
     await settled(document.documentElement);
     dialog.dataset["dialogState"] = "open";
+    await entered();
     expect(Number.parseFloat(style(dialog, "opacity"))).toBeLessThan(1);
     await settled(dialog);
     expect(style(dialog, "opacity")).toBe("1");
     dialog.dataset["dialogState"] = "closed";
-    expect(style(dialog, "display")).toBe("grid");
+    // Firefox has no transition on display, so it hides at once
+    if (server.browser !== "firefox") expect(style(dialog, "display")).toBe("grid");
     await settled(dialog);
     expect(style(dialog, "display")).toBe("none");
   });

@@ -738,6 +738,9 @@ function createCarousel(
     if (Math.abs(getPos() - pos) < 1) {
       // said now: a track springing back from past its end settles later
       select(target);
+      // Firefox puts a viewport that was hidden back where it had scrolled to, a frame
+      // after it shows (a dialog that reopens), unless a scroll has been set by then
+      if (instant) jump(pos);
       settle();
       return;
     }

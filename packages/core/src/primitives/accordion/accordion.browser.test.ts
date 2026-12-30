@@ -125,6 +125,8 @@ describe("details motion", () => {
     const opening = await heights(true);
     const open = opening.at(-1)!;
     expect(open).toBeCloseTo(closed + 200, -1);
+    // Firefox has no interpolate-size: it opens in one step
+    if (!CSS.supports("interpolate-size: allow-keywords")) return;
     expect(opening[0]).toBeGreaterThan(closed + 1);
     for (const [n, height] of opening.slice(1).entries()) {
       expect(height, `step ${n + 1}`).toBeGreaterThan(opening[n]!);

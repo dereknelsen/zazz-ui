@@ -152,6 +152,8 @@ describe("tree motion", () => {
         (await throughTransitions(set(ids, !open), set(ids, open), measure)).map((m) => m.height);
       const opening = await heights(true);
       expect(opening.at(-1)).toBeCloseTo(full, 0);
+      // Firefox has no interpolate-size: it opens in one step
+      if (!CSS.supports("interpolate-size: allow-keywords")) continue;
       expect(opening[0]).toBeGreaterThan(closed + 1);
       for (const [n, height] of opening.slice(1).entries()) {
         expect(height, `step ${n + 1}`).toBeGreaterThan(opening[n]!);

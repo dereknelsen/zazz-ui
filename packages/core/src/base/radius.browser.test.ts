@@ -129,15 +129,18 @@ describe("corner shape", () => {
   const round = () => computed("round");
   const bevel = () => computed("bevel");
 
-  it("--radius and its corner forms pick up the token", () => {
-    const expected = token();
-    expect(expected).not.toBe(round());
-    const root = mount(
-      `<div><i data-all style="${BOX} --radius: 2"></i><i data-top style="${BOX} --radius-t: 2"></i></div>`,
-    );
-    expect(shape(root.querySelector("[data-all]")!)).toBe(expected);
-    expect(shape(root.querySelector("[data-top]")!)).toBe(expected);
-  });
+  it.runIf(CSS.supports("corner-shape: squircle"))(
+    "--radius and its corner forms pick up the token",
+    () => {
+      const expected = token();
+      expect(expected).not.toBe(round());
+      const root = mount(
+        `<div><i data-all style="${BOX} --radius: 2"></i><i data-top style="${BOX} --radius-t: 2"></i></div>`,
+      );
+      expect(shape(root.querySelector("[data-all]")!)).toBe(expected);
+      expect(shape(root.querySelector("[data-top]")!)).toBe(expected);
+    },
+  );
 
   it("a tier-only radius picks up the token", () => {
     const el = mount(`<div><i style="${BOX} --radius--md: 2"></i></div>`).firstElementChild!;

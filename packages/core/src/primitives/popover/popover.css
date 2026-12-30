@@ -38,7 +38,7 @@
     --ui-popover-button-corner-shape: var(--radius-corner-shape);
     --ui-popover-shadow: var(--shadow-md);
     --ui-popover-p: calc(var(--spacing) * 1.5);
-    --ui-popover-min-w: var(--article-xs);
+    --ui-popover-min-w: min(var(--article-xs), 100vi);
     --ui-popover-max-w: 100vi;
 
     /* Reveal transitions/animations */
@@ -54,7 +54,10 @@
     --ui-popover-my: calc(var(--spacing) * 1.5);
     --ui-popover-mx: 0;
     --ui-popover-position-area: block-end inline-start;
-    --ui-popover-position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    /* The last two span the viewport, for a popover too wide for either side of its trigger:
+       Chromium and Safari shift one back into view, Firefox leaves it off the edge */
+    --ui-popover-position-try-fallbacks:
+      flip-block, flip-inline, flip-block flip-inline, block-end span-all, block-start span-all;
   }
 }
 

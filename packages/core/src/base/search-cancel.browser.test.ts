@@ -9,7 +9,10 @@ import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
 import { frame, mount, useKit } from "../../test/browser.ts";
 
-describe("search clear button", () => {
+// Firefox's clear button can't be styled, so the kit draws none there.
+const drawn = CSS.supports("selector(::-webkit-search-cancel-button)");
+
+describe.runIf(drawn)("search clear button", () => {
   useKit();
 
   /** Whether any pixel in the input's last fifth is red (at full or the hover's half opacity). */

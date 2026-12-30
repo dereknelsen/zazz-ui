@@ -288,14 +288,6 @@
       --_slider-fill-before: transparent;
       --_slider-fill-after: var(--ui-slider-fill-bg);
     }
-
-    :where(input[type="range"])::-moz-range-track {
-      background: var(--ui-slider-fill-bg);
-    }
-
-    :where(input[type="range"])::-moz-range-progress {
-      background: var(--ui-slider-track-bg);
-    }
   }
 
   /* No gradient fill right to left (see the header); after the side query, so it wins */
@@ -383,6 +375,17 @@
     background: var(--ui-slider-fill-bg);
     border-radius: var(--ui-slider-track-radius);
     corner-shape: var(--_slider-track-shape, round);
+  }
+
+  /* Firefox fills the track and paints the progress over it; after both base rules, so it wins */
+  @container style(--ui-slider-fill-side: end) {
+    :where(input[type="range"])::-moz-range-track {
+      background: var(--ui-slider-fill-bg);
+    }
+
+    :where(input[type="range"])::-moz-range-progress {
+      background: var(--ui-slider-track-bg);
+    }
   }
 
   :where(input[type="range"])::-moz-range-thumb {

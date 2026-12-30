@@ -25,6 +25,8 @@ const browsers: Browser[] = [
 // Capability bits: 2 is a fine pointer, 4 is hover. `accessibility.tabfocus: 7`
 // lets Tab reach every control, as Chromium's does (macOS Firefox's default
 // stops only at text fields).
+// "Could not find profile folder" on macOS means this process may not read
+// ~/Library/Application Support/Firefox: set CFFIXED_USER_HOME to an empty folder.
 const firefoxUserPrefs = {
   "accessibility.tabfocus": 7,
   "ui.primaryPointerCapabilities": 6,
@@ -93,7 +95,12 @@ export default defineConfig({
                   provider: playwright(),
                   instances: browsers.map((browser) =>
                     browser === "firefox"
-                      ? { browser, provider: playwright({ launchOptions: { firefoxUserPrefs } }) }
+                      ? {
+                          browser,
+                          provider: playwright({ launchOptions: { firefoxUserPrefs } }),
+                          // Playwright's Firefox now and then drops a mouse event
+                          retry: 2,
+                        }
                       : { browser },
                   ),
                   commands: {

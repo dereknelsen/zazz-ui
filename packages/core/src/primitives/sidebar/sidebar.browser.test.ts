@@ -111,7 +111,8 @@ async function press(keys: string): Promise<void> {
 /** Puts keyboard focus on an element: a key press first, so `:focus-visible` matches. */
 async function focus(id: string): Promise<void> {
   await userEvent.keyboard("{Shift}");
-  at(id).focus();
+  // Firefox counts only the keys that move focus, so ask for the ring
+  at(id).focus({ focusVisible: true });
   await frame();
 }
 

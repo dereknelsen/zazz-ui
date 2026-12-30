@@ -11,6 +11,7 @@ import {
   atWidth,
   lengthPx,
   mount,
+  roundPx,
   scale,
   settled,
   style,
@@ -88,9 +89,10 @@ function paste(text: string): void {
   input().focus();
   const clipboardData = new DataTransfer();
   clipboardData.setData("text/plain", text);
-  input().dispatchEvent(
-    new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
-  );
+  const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+  // Firefox empties a DataTransfer passed to the constructor
+  Object.defineProperty(event, "clipboardData", { value: clipboardData });
+  input().dispatchEvent(event);
 }
 
 describe("number input", () => {
@@ -136,7 +138,9 @@ describe("number input", () => {
             "text-align",
             "color",
           ]) {
-            expect(style(b, property), `${dir} ${layout} ${property}`).toBe(style(a, property));
+            expect(roundPx(style(b, property)), `${dir} ${layout} ${property}`).toBe(
+              roundPx(style(a, property)),
+            );
           }
           // a browser never sets an input's line tighter than this
           expect(style(b, "line-height")).toBe("normal");

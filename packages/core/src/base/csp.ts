@@ -11,7 +11,8 @@
  * `cssText` or `setAttribute`, which the policy blocks), then watches for
  * attributes written later. Utilities then need JavaScript and apply after the
  * module runs; a policy that allows attributes (`style-src-attr
- * 'unsafe-inline'`) needs none of this. `data-style-guard="off"` opts an element
+ * 'unsafe-inline'`) needs none of this. Firefox empties a blocked attribute, so there
+ * is nothing to read and the fallback does nothing there (ADR-0016). `data-style-guard="off"` opts an element
  * out, as it does for the style guard.
  *
  * Detection never writes a probe: it looks for an element whose attribute

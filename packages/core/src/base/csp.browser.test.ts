@@ -10,6 +10,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { server } from "vite-plus/test/browser/context";
 import { kitCss } from "../../test/browser.ts";
 import { Csp } from "./csp.ts";
 
@@ -45,7 +46,20 @@ function scale(n: number): number {
   return px;
 }
 
-describe("CSP fallback", () => {
+// Firefox empties a blocked `style` attribute, so there is no text to read or match (ADR-0016).
+const keepsText = server.browser !== "firefox";
+
+describe.runIf(!keepsText)("a blocked style attribute in Firefox", () => {
+  afterEach(() => frame.remove());
+
+  it("loses its text, so the fallback has nothing to apply", async () => {
+    await load(`<div data-probe style="--px: 4">x</div>`);
+    expect(doc.querySelector("[data-probe]")!.getAttribute("style")).toBe("");
+    expect(Csp.blockedInlineStyles(doc)).toBe(false);
+  });
+});
+
+describe.runIf(keepsText)("CSP fallback", () => {
   beforeEach(() => load(`<div data-probe style="--px: 4; --bg: red !important">x</div>`));
   afterEach(() => {
     Csp.stop();
@@ -100,7 +114,7 @@ describe("CSP fallback", () => {
 });
 
 /** Before the runtime starts, or where it never loads: only rules that match the attribute's text apply. */
-describe("under a blocked style attribute, with no runtime", () => {
+describe.runIf(keepsText)("under a blocked style attribute, with no runtime", () => {
   const computed = (selector: string, property: string) =>
     doc.defaultView!.getComputedStyle(doc.querySelector(selector)!).getPropertyValue(property);
 

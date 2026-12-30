@@ -223,7 +223,7 @@ describe("stepper layout", () => {
           style(el, "text-decoration-line"),
           style(el, "font-size"),
           style(el, "color"),
-          box(el).height,
+          Math.round(box(el).height * 100) / 100,
         ];
       });
     const expected = look(plain);

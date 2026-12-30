@@ -33,6 +33,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Fix: a mouse drag past the last slide could leave the carousel resting between slides, where the next drags did nothing. The pull past the end now shows, and springs back.
 - Fix: a looped carousel could jump to another slide after a drag, and quick drags in a row ran out of slides. A looped track now has no end to drag into.
 - Fix: a drag that caught the track on its way to a slide counted from the slide it had left, so quick drags could get lost. Each flick now moves on from the slide the track was going to.
+- Fix: in Firefox, a dialog's carousel or a lightbox that reopened at its first slide moved to the slide it last showed.
 
 ### color-picker
 
@@ -130,6 +131,11 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - `data-resizable-persist` saves the sizes in local storage or a cookie. `buildHead({ resizable: true })` adds an inline script that restores them before first paint, and `resizable-layout.js` has `parseLayout()` and `layoutStyle()` for a server.
 - Each panel's size is in `--ui-resizable-size`, and in `--ui-resizable-<panel id>-size` on the group. `zazz:resizable-resize` and `zazz:resizable-change` report it to a script.
 
+### popover
+
+- Fix: a popover without its own width could be wider than a phone. It was cut off at the edge of the screen, and in Firefox it could open entirely off it. `--ui-popover-min-w` now stops at the width of the viewport.
+- A popover that fits on neither side of its trigger now opens centered below or above it. `--ui-popover-position-try-fallbacks` has two more positions, `block-end span-all` and `block-start span-all`.
+
 ### primitives
 
 - The icons in the example fragments are [Lucide](https://lucide.dev)'s, replacing three other sets. Each is plain SVG with a 1px stroke at every size (`stroke-width="1"`, and `vector-effect="non-scaling-stroke"` on each shape), and is hidden from assistive technology unless it has a name. Your own icons look as they did.
@@ -149,6 +155,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Its rows are a `data-ui="tree"`. It has slots for a header, content, a footer, groups with a label and a button, and a close button.
 - Outside a layout a sidebar is always a sheet. The mobile menu is one.
 - `sidebar.js` keeps `aria-expanded` right in both, makes the page `inert` under the sheet, returns focus, and adds a shortcut if you ask with `data-sidebar-hotkey="mod+b"`. It exports `toggleSidebar` and `sidebarMode`.
+
+### slider
+
+- Fix: `--ui-slider-fill-side: end` filled the wrong side in Firefox.
 
 ### stepper
 

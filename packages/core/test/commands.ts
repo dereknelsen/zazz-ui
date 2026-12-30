@@ -7,23 +7,33 @@
 
 import type { BrowserCommand } from "vite-plus/test/node";
 
-/** The slice of the Playwright command context these commands touch. */
-interface HeldMouse {
-  page: { mouse: { down(): Promise<void>; up(): Promise<void> } };
-}
-
-export const mouseDown: BrowserCommand<[]> = async (context) => {
-  await (context as unknown as HeldMouse).page.mouse.down();
-};
-
-export const mouseUp: BrowserCommand<[]> = async (context) => {
-  await (context as unknown as HeldMouse).page.mouse.up();
-};
-
 /** The slice of the Playwright command context that reads and drives the whole window. */
 interface WithPage {
   page: import("playwright").Page;
 }
+
+/**
+ * Lets Firefox paint. It finds what is under the mouse from its last painted frame, so a press
+ * right after a change lands on what was there before.
+ */
+async function painted(page: WithPage["page"]): Promise<void> {
+  if (page.context().browser()?.browserType().name() !== "firefox") return;
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
+export const mouseDown: BrowserCommand<[]> = async (context) => {
+  const page = (context as unknown as WithPage).page;
+  await painted(page);
+  await page.mouse.down();
+};
+
+export const mouseUp: BrowserCommand<[]> = async (context) => {
+  const page = (context as unknown as WithPage).page;
+  await painted(page);
+  await page.mouse.up();
+};
 
 /**
  * Moves the mouse to the window's right edge, halfway down: off the test frame, or at its very

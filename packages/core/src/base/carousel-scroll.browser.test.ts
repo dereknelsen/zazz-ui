@@ -123,7 +123,8 @@ describe("carousel engine", () => {
     expect(html.hasAttribute("data-ui-dragging")).toBe(false);
     await until(() => viewport.scrollLeft === 300);
     expect(api.selectedSnap()).toBe(1);
-    expect(style(viewport, "scroll-snap-type")).toBe("x mandatory");
+    // Firefox sends scrollend some frames after the track stops
+    await expect.poll(() => style(viewport, "scroll-snap-type")).toBe("x mandatory");
   });
 
   it("a slow short mouse drag springs back to the same snap", async () => {

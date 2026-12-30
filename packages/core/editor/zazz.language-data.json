@@ -3920,7 +3920,7 @@
       "file": "primitives/popover/popover.css"
     },
     "--ui-popover-min-w": {
-      "value": "var(--article-xs)",
+      "value": "min(var(--article-xs), 100vi)",
       "file": "primitives/popover/popover.css"
     },
     "--ui-popover-mx": {
@@ -3952,7 +3952,7 @@
       "file": "primitives/popover/popover.css"
     },
     "--ui-popover-position-try-fallbacks": {
-      "value": "flip-block, flip-inline, flip-block flip-inline",
+      "value": "flip-block, flip-inline, flip-block flip-inline, block-end span-all, block-start span-all",
       "file": "primitives/popover/popover.css"
     },
     "--ui-popover-radius": {

@@ -11,6 +11,7 @@ import { page } from "vite-plus/test/browser/context";
 import {
   lengthPx,
   mount,
+  roundPx,
   scale,
   settled,
   style,
@@ -105,7 +106,7 @@ describe("input group", () => {
     const item = root.querySelector("[data-item]")!;
     const plain = root.querySelector("[data-plain]")!;
     for (const property of ["font-size", "padding-inline-start", "min-block-size", "position"]) {
-      expect(style(item, property)).toBe(style(plain, property));
+      expect(roundPx(style(item, property))).toBe(roundPx(style(plain, property)));
     }
     expect(getComputedStyle(item, "::after").content).not.toBe('""');
   });

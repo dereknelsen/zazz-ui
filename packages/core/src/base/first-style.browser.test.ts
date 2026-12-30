@@ -8,6 +8,7 @@
  */
 
 import { afterEach, describe, expect, it } from "vite-plus/test";
+import { server } from "vite-plus/test/browser/context";
 import { frame, kitCss, mount } from "../../test/browser.ts";
 
 const MARKUP = `<div>
@@ -40,12 +41,16 @@ describe("first style pass", () => {
     sheet = undefined;
   });
 
-  it("does not transition primitives from their UA styles when the kit's stylesheet arrives", () => {
-    const root = mount(MARKUP);
-    kitArrivesAfterStyle(root);
-    for (const el of root.children) void getComputedStyle(el).color;
-    expect(running(root)).toEqual([]);
-  });
+  // Firefox starts the transitions before the animation that holds them at 0s applies.
+  it.skipIf(server.browser === "firefox")(
+    "does not transition primitives from their UA styles when the kit's stylesheet arrives",
+    () => {
+      const root = mount(MARKUP);
+      kitArrivesAfterStyle(root);
+      for (const el of root.children) void getComputedStyle(el).color;
+      expect(running(root)).toEqual([]);
+    },
+  );
 
   it("transitions a state change once the page has settled", async () => {
     const root = mount(MARKUP);

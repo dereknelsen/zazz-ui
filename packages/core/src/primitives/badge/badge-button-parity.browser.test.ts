@@ -125,7 +125,8 @@ describe("button and badge states", () => {
       const { resolve } = mountPair(theme, variant);
       expect(alpha(resolve("button", "bg--active"))).toBeCloseTo(
         alpha(resolve("button", "bg--hover")) * 1.5,
-        3,
+        // Firefox reports alpha to three decimals
+        2,
       );
     });
 

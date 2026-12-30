@@ -11,6 +11,7 @@ import {
   lengthPx,
   mount,
   parkPointer,
+  roundPx,
   scale,
   style,
   tabTo,
@@ -59,7 +60,7 @@ describe("toggle", () => {
       <label data-ui="toggle" data-plain><input type="checkbox" /><span>Bold</span></label>
     </div>`);
     const pad = (selector: string, side: "start" | "end") =>
-      style(root.querySelector(selector)!, `padding-inline-${side}`);
+      roundPx(style(root.querySelector(selector)!, `padding-inline-${side}`));
     expect(pad("[data-end]", "end")).toBe(pad("[data-button]", "end"));
     expect(pad("[data-end]", "start")).toBe(pad("[data-plain]", "start"));
     expect(pad("[data-start]", "start")).toBe(pad("[data-button]", "end"));

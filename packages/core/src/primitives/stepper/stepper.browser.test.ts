@@ -504,8 +504,8 @@ describe("stepper", () => {
   it("works under a strict Content Security Policy", async () => {
     const host = document.createElement("iframe");
     host.style.cssText = "inline-size: 900px; block-size: 700px";
-    const policy =
-      "default-src 'none'; script-src 'self'; style-src 'nonce-kit'; img-src data:; form-action 'none'";
+    // the origin by name: Firefox doesn't match 'self' in a srcdoc page
+    const policy = `default-src 'none'; script-src ${location.origin}; style-src 'nonce-kit'; img-src data:; form-action 'none'`;
     const script = new URL("./stepper.ts", import.meta.url).href;
     host.srcdoc = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}">
       <style nonce="kit">${kitCss()}</style><script type="module" src="${script}"></script></head>

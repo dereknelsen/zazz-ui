@@ -265,8 +265,8 @@ describe("sheet with transitions on", () => {
       await settled(dialog);
       expect(gaps(dialog)[edge]).toBe(0);
       dialog.close();
-      // WebKit removes a closed dialog without its exit transition
-      if (server.browser !== "webkit") {
+      // WebKit and Firefox remove a closed dialog without its exit transition
+      if (server.browser === "chromium") {
         expect(style(dialog, "display")).toBe("grid");
         // halfway out by the transition's own clock: a timeout can end before a busy machine paints
         const leaving = dialog.getAnimations();

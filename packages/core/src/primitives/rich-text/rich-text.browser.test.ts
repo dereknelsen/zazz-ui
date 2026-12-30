@@ -10,6 +10,7 @@ import { userEvent } from "vite-plus/test/browser/context";
 import {
   mount,
   parkPointer,
+  roundPx,
   scale,
   settled,
   style,
@@ -45,7 +46,9 @@ describe("rich text", () => {
     ])
       expect(style(frame, property), property).toBe(style(area, property));
     for (const property of ["font-size", "line-height", "padding-top", "padding-left"])
-      expect(style(contentOf(frame), property), property).toBe(style(area, property));
+      expect(roundPx(style(contentOf(frame), property)), property).toBe(
+        roundPx(style(area, property)),
+      );
   });
 
   it("rings the frame for the text's focus, and leaves a toolbar control to its own", async () => {

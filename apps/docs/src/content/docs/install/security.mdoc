@@ -31,11 +31,15 @@ For a static site with a fixed set of pages, there is a stricter option: `'unsaf
 
 ## When the attribute is blocked anyway
 
-Some policies forbid `'unsafe-inline'` on attributes outright. The attribute text still arrives in the DOM; the browser parses the markup, keeps the attribute, and declines to apply it. The kit's rules still match (`[style*="--p:"]` reads the attribute text), but the values never reach the element. Three utilities are exceptions: `--sr: only`, `--display: grid-pile`, and `--text-wrap: truncate` match the attribute text and write fixed declarations, so they apply with no help, at every breakpoint and state.
+Some policies forbid `'unsafe-inline'` on attributes outright. In Chrome and Safari, the attribute text still arrives in the DOM; the browser parses the markup, keeps the attribute, and declines to apply it. Firefox is different, as explained below. The kit's rules still match (`[style*="--p:"]` reads the attribute text), but the values never reach the element. Three utilities are exceptions: `--sr: only`, `--display: grid-pile`, and `--text-wrap: truncate` match the attribute text and write fixed declarations, so they apply with no help, at every breakpoint and state.
 
 The kit notices. On load, `index.js` looks for a styled element whose declaration block is empty, which is what a blocked attribute looks like, and if it finds one it loads `base/csp.js`. That module reads each attribute and writes its declarations one by one with `style.setProperty()`. The policy does not govern writes through the CSSOM, so the values land, the rules read them, and the page looks as it should. The module keeps watching for attributes written or inserted later, including pages that arrive through swap navigation. `data-style-guard="off"` on an element opts it out, as it does for the style guard. No probe element is written, so the kit never raises a violation report of its own.
 
-Two costs come with it. Utilities now need JavaScript, and they apply after the module runs, so the page paints once without them. A policy that allows the attribute pays neither, which is why the directive above comes first and the fallback second.
+Two costs come with it. Utilities now need JavaScript, and they apply after the module runs, so the page paints once without them.
+
+It also does not work in Firefox. Chrome and Safari keep the blocked attribute's text; Firefox empties it, so there is nothing for the module to read or for a rule to match. Under such a policy, every utility is missing there, including the three exceptions above, and text marked `--sr: only` shows on the page. Primitives, presets, and hooks set in a stylesheet still work.
+
+So treat the fallback as a safety net, not a plan. If you support Firefox, allow the attribute with `style-src-attr 'unsafe-inline'`, or use `'unsafe-hashes'` on a static site. If you can do neither, style with presets and stylesheet hooks instead of utilities.
 
 ## The head under a strict script policy
 

@@ -6,7 +6,18 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { mount, scale, settled, style, useCss, useKit } from "../../../test/browser.ts";
+import { server } from "vite-plus/test/browser/context";
+import {
+  atWidth,
+  entered,
+  frame,
+  mount,
+  scale,
+  settled,
+  style,
+  useCss,
+  useKit,
+} from "../../../test/browser.ts";
 
 describe("popover", () => {
   useKit();
@@ -208,12 +219,37 @@ describe("popover preview form with transitions on", () => {
     // the first style pass holds transitions at 0s (`ui-first-style`)
     await settled(document.documentElement);
     panel.dataset["popoverState"] = "open";
+    await entered();
     expect(Number.parseFloat(style(panel, "opacity"))).toBeLessThan(1);
     await settled(panel);
     expect(style(panel, "opacity")).toBe("1");
     delete panel.dataset["popoverState"];
-    expect(style(panel, "display")).toBe("grid");
+    // Firefox has no transition on display, so it hides at once
+    if (server.browser !== "firefox") expect(style(panel, "display")).toBe("grid");
     await settled(panel);
     expect(style(panel, "display")).toBe("none");
+  });
+});
+
+describe("popover on a phone", () => {
+  useKit();
+  useCss(`[popover] { transition: none !important; }`);
+
+  it.each([
+    ["its default width", ""],
+    ["a width that fits neither side of the trigger", "--w: 300px; --min-w: 0px"],
+  ])("stays on the screen at %s, wherever its trigger is", async (_, width) => {
+    await atWidth(390);
+    for (const left of [0, 150, 320]) {
+      const root = mount(`<div style="padding-inline-start: ${left}px">
+        <button popovertarget="phone" type="button">Open</button>
+        <div id="phone" popover style="${width}">x</div>
+      </div>`);
+      root.querySelector("button")!.click();
+      await frame();
+      const box = root.querySelector("#phone")!.getBoundingClientRect();
+      expect(box.left, `trigger at ${left}: left`).toBeGreaterThanOrEqual(-0.5);
+      expect(box.right, `trigger at ${left}: right`).toBeLessThanOrEqual(390.5);
+    }
   });
 });

@@ -7,7 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
-import { page } from "vite-plus/test/browser/context";
+import { page, server } from "vite-plus/test/browser/context";
 import { frame, kitCss, mount, useCss, useKit } from "../../../test/browser.ts";
 import { swapBody } from "../../base/navigation.ts";
 import { buildHead } from "../../head.ts";
@@ -123,17 +123,21 @@ describe("resizable first paint", () => {
     for (const widths of frames) expect(widths).toEqual([200, 468, 250, 80]);
   });
 
-  it("keeps the utilities and applies its writes when a policy blocks style attributes", async () => {
-    localStorage.setItem("zazz:resizable:page", SAVED);
-    const policy = `<meta http-equiv="Content-Security-Policy" content="style-src-attr 'none'">`;
-    await load(policy + restoreScript(), group());
-    const inner = frameElement!.contentDocument!;
-    const files = inner.getElementById("files")!;
-    expect(files.getBoundingClientRect().width).toBe(300);
-    expect(files.style.getPropertyValue("--flex")).toBe("0 1 200px");
-    expect(files.style.getPropertyValue("--min-w")).toBe("100px");
-    expect(files.style.getPropertyValue("--ui-resizable-size")).toBe("300px");
-  });
+  // Firefox empties a blocked attribute, so no utility can be kept (ADR-0016).
+  it.skipIf(server.browser === "firefox")(
+    "keeps the utilities and applies its writes when a policy blocks style attributes",
+    async () => {
+      localStorage.setItem("zazz:resizable:page", SAVED);
+      const policy = `<meta http-equiv="Content-Security-Policy" content="style-src-attr 'none'">`;
+      await load(policy + restoreScript(), group());
+      const inner = frameElement!.contentDocument!;
+      const files = inner.getElementById("files")!;
+      expect(files.getBoundingClientRect().width).toBe(300);
+      expect(files.style.getPropertyValue("--flex")).toBe("0 1 200px");
+      expect(files.style.getPropertyValue("--min-w")).toBe("100px");
+      expect(files.style.getPropertyValue("--ui-resizable-size")).toBe("300px");
+    },
+  );
 });
 
 describe("resizable across a swap", () => {

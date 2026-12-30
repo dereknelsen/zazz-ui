@@ -369,7 +369,9 @@ describe("touch targets", () => {
       1,
     );
     await userEvent.click(input, { position: { x: b.width / 2 + offset, y: b.height / 2 } });
-    if (where === "lands on the thumb") expect(input.valueAsNumber).toBe(50);
+    // Firefox centers the thumb on any press, even one that lands on it
+    if (server.browser === "firefox") expect(input.valueAsNumber).toBeGreaterThan(50);
+    else if (where === "lands on the thumb") expect(input.valueAsNumber).toBe(50);
     else expect(input.valueAsNumber).toBeGreaterThan(50);
   });
 
