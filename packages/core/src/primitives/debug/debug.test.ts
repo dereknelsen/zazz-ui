@@ -105,6 +105,29 @@ describe("sidebars", () => {
     expect(warningsFor(page("")).join()).toContain("no close button");
   });
 
+  describe("mobile menus", () => {
+    const menu = (inner = CLOSE) =>
+      `<div data-ui="sidebar mobile-menu" popover="auto" role="dialog" aria-modal="true" aria-label="Menu">${inner}</div>`;
+
+    it("needs no layout, and still needs a close button", () => {
+      expect(warningsFor(menu())).toEqual([]);
+      expect(warningsFor(menu("")).join()).toContain("no close button");
+    });
+
+    it("can't be in a layout, at any depth", () => {
+      const layout = `<ui-resizable data-ui="sidebar-layout"><main>${menu()}</main></ui-resizable>`;
+      expect(warningsFor(layout).join()).toContain("Move it out of the layout");
+    });
+
+    it("names what replaces the dialog and each of its slots", () => {
+      const old = `<dialog data-ui="dialog mobile-menu"><div data-mobile-menu-slot="viewport"><div data-mobile-menu-slot="header"></div><div data-mobile-menu-slot="body"></div><div data-mobile-menu-slot="footer"></div></div></dialog>`;
+      const found = warningsFor(old);
+      expect(found).toHaveLength(5);
+      expect(found.join()).toContain('data-ui="sidebar mobile-menu"');
+      expect(found.join()).toContain('data-sidebar-slot="content"');
+    });
+  });
+
   it("asks for an icon in each row a rail shows, and in no other", () => {
     const rail = (inner: string) =>
       warningsFor(page(`${CLOSE}<ul data-ui="tree">${inner}</ul>`, RAIL));

@@ -76,7 +76,7 @@
         data-ui="button"
         data-button-size="icon"
         data-button-variant="ghost"
-        command="show-modal"
+        command="toggle-popover"
         commandfor="navbar-menu"
         aria-label="Open menu"
         style="
@@ -102,89 +102,62 @@
   </ui-layout>
 </header>
 
-<dialog
+<div
   id="navbar-menu"
-  data-ui="dialog mobile-menu"
-  data-dialog-size="bleed"
+  data-ui="sidebar mobile-menu"
   data-mobile-menu-animation="slide-right"
-  closedby="any"
+  popover="auto"
+  role="dialog"
+  aria-modal="true"
   aria-label="Menu"
-  style="--ui-dialog-border-width: 0"
 >
-  <div data-mobile-menu-slot="viewport" data-dialog-slot="content">
-    <div data-mobile-menu-slot="header" data-dialog-slot="header">
-      <span data-font="lg" style="--font-weight: strong">Logo</span>
-      <button
-        type="button"
-        data-ui="button"
-        data-button-size="icon"
-        data-button-variant="ghost"
-        commandfor="navbar-menu"
-        command="close"
-        aria-label="Close menu"
+  <div data-sidebar-slot="header">
+    <span data-font="lg" style="--font-weight: strong">Logo</span>
+    <button
+      type="button"
+      data-ui="button"
+      data-button-size="icon"
+      data-button-variant="ghost"
+      data-sidebar-slot="close"
+      commandfor="navbar-menu"
+      command="hide-popover"
+      aria-label="Close menu"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path vector-effect="non-scaling-stroke" d="M18 6 6 18" />
-          <path vector-effect="non-scaling-stroke" d="m6 6 12 12" />
-        </svg>
-      </button>
-    </div>
-    <nav data-mobile-menu-slot="body" data-dialog-slot="body" aria-label="Main">
-      <a
-        href="#"
-        data-ui="button"
-        data-button-variant="ghost"
-        style="
-          --justify: start;
-          --w: 100%;
-        "
-        >Product</a
-      >
-      <a
-        href="#"
-        data-ui="button"
-        data-button-variant="ghost"
-        style="
-          --justify: start;
-          --w: 100%;
-        "
-        >Pricing</a
-      >
-      <a
-        href="#"
-        data-ui="button"
-        data-button-variant="ghost"
-        style="
-          --justify: start;
-          --w: 100%;
-        "
-        >Customers</a
-      >
-      <a
-        href="#"
-        data-ui="button"
-        data-button-variant="ghost"
-        style="
-          --justify: start;
-          --w: 100%;
-        "
-        >Docs</a
-      >
-    </nav>
-    <div data-mobile-menu-slot="footer" data-dialog-slot="footer">
-      <a href="#" data-ui="button" data-button-variant="outline" style="--flex: 1">Sign in</a>
-      <a href="#" data-ui="button" data-button-variant="primary" style="--flex: 1">Get started</a>
-    </div>
+        <path vector-effect="non-scaling-stroke" d="M18 6 6 18" />
+        <path vector-effect="non-scaling-stroke" d="m6 6 12 12" />
+      </svg>
+    </button>
   </div>
-</dialog>
+  <nav data-sidebar-slot="content" aria-label="Main">
+    <ul data-ui="tree" role="list">
+      <li data-tree-slot="item">
+        <a href="#"><span data-tree-slot="label">Product</span></a>
+      </li>
+      <li data-tree-slot="item">
+        <a href="#"><span data-tree-slot="label">Pricing</span></a>
+      </li>
+      <li data-tree-slot="item">
+        <a href="#"><span data-tree-slot="label">Customers</span></a>
+      </li>
+      <li data-tree-slot="item">
+        <a href="#"><span data-tree-slot="label">Docs</span></a>
+      </li>
+    </ul>
+  </nav>
+  <div data-sidebar-slot="footer">
+    <a href="#" data-ui="button" data-button-variant="outline" style="--flex: 1">Sign in</a>
+    <a href="#" data-ui="button" data-button-variant="primary" style="--flex: 1">Get started</a>
+  </div>
+</div>
 
 <!-- Page content goes here; the header stays pinned while it scrolls. -->
 <main style="--min-h: 150svh"></main>

@@ -150,7 +150,7 @@ const latest = (
           data-button-variant="outline"
           data-button-size="icon"
           type="button"
-          command="show-modal"
+          command="toggle-popover"
           commandfor="site-menu"
           aria-label="Open menu"
           style="
@@ -165,107 +165,77 @@ const latest = (
   </ui-layout>
 </header>
 
-<dialog
+<div
   id="site-menu"
-  data-ui="dialog mobile-menu"
-  data-dialog-size="bleed"
+  data-ui="sidebar mobile-menu"
   data-mobile-menu-animation="slide-right"
-  closedby="any"
-  style="--ui-dialog-border-width: 0"
+  popover="auto"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu"
 >
-  <div
-    data-mobile-menu-slot="viewport"
-    style="
-      --display: flex-col;
-      --items: stretch;
-    "
-  >
-    <div data-mobile-menu-slot="header">
-      <Logo size={20} />
+  <div data-sidebar-slot="header">
+    <Logo size={20} />
 
-      <button
-        data-ui="button"
-        data-button-variant="ghost"
-        data-button-size="icon"
-        type="button"
-        commandfor="site-menu"
-        command="close"
-        aria-label="Close menu"
-      >
-        <Icon name="times" aria-hidden="true" />
-      </button>
-    </div>
+    <button
+      data-ui="button"
+      data-button-variant="ghost"
+      data-button-size="icon"
+      type="button"
+      data-sidebar-slot="close"
+      commandfor="site-menu"
+      command="hide-popover"
+      aria-label="Close menu"
+    >
+      <Icon name="times" aria-hidden="true" />
+    </button>
+  </div>
 
-    <div data-mobile-menu-slot="body">
-      <div
-        style="
-          --display: flex-col;
-          --gap: 1;
-        "
-      >
-        <nav
-          aria-label="Menu"
+  <nav data-sidebar-slot="content" aria-label="Menu">
+    <ul data-ui="tree" role="list">
+      {nav.map((item) => (
+        <li data-tree-slot="item">
+          <a
+            href={item.href}
+            aria-current={isCurrent(item.href) ? "page" : undefined}
+          >
+            <span data-tree-slot="label">{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {latest && (
+      <div data-sidebar-slot="group">
+        <a
+          href={`/blog/${latest.id}/`}
+          data-ui="button"
+          data-button-variant="info"
           style="
-            --display: flex-col;
-            --gap: 1;
+            --justify: space-between;
+            --px: 2;
           "
         >
-          {nav.map((item) => (
-            <a
-              href={item.href}
-              data-ui="button"
-              data-button-variant="ghost"
-              aria-current={isCurrent(item.href) ? "page" : undefined}
-              style="
-                --justify: start;
-                --w: 100%;
-                --bg--current: var(--color-muted);
-              "
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        {latest && (
-          <a
-            href={`/blog/${latest.id}/`}
-            data-ui="button"
-            data-button-variant="info"
-            style="
-              --justify: space-between;
-              --mb: 4;
-            "
-          >
-            {latest.data.title} <Icon name="arrow-right" />
-          </a>
-        )}
+          {latest.data.title} <Icon name="arrow-right" />
+        </a>
       </div>
-    </div>
-    <div
-      data-mobile-menu-slot="footer"
+    )}
+  </nav>
+
+  <div data-sidebar-slot="footer">
+    <a
+      href={links.github}
+      data-ui="button"
+      data-button-variant="outline"
+      data-button-size="icon"
+      aria-label="Zazz on GitHub"
+      target="_blank"
+      rel="noopener noreferrer"
       style="
-        --display: flex;
-        --items: center;
-        --justify: space-between;
-        --mt: auto;
+        --pb: 1px;
+        --pl: 1px;
       "
     >
-      <a
-        href={links.github}
-        data-ui="button"
-        data-button-variant="outline"
-        data-button-size="icon"
-        aria-label="Zazz on GitHub"
-        target="_blank"
-        rel="noopener noreferrer"
-        rel="noopener"
-        style="
-          --pb: 1px;
-          --pl: 1px;
-        "
-      >
-        <GithubIcon size={16} />
-      </a>
-    </div>
+      <GithubIcon size={16} />
+    </a>
   </div>
-</dialog>
+</div>

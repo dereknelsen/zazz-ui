@@ -1006,9 +1006,21 @@ export function auditResizable<T>(
 /** How {@link auditSidebar} reads an element, in the DOM or in parsed source. */
 export type SidebarReader<T> = ResizableReader<T>;
 
+/** In two parts: the generator offers every whole `data-*` string in a script as an attribute. */
+const RETIRED_MOBILE_MENU_SLOT = `data-${"mobile-menu"}-slot`;
+
+/** Slots of the mobile menu that was a dialog, with what replaces each. */
+const RETIRED_MOBILE_MENU_SLOTS: Readonly<Record<string, string>> = {
+  viewport: "Remove it: the slots are direct children of the menu.",
+  header: 'Use `data-sidebar-slot="header"`.',
+  body: 'Use `data-sidebar-slot="content"`.',
+  footer: 'Use `data-sidebar-slot="footer"`.',
+};
+
 /**
  * Checks the sidebars among `elements`, which are in document order: each is a named popover in a
- * layout, has a button that closes its sheet, and has an icon in every row its rail shows.
+ * layout, has a button that closes its sheet, and has an icon in every row its rail shows. A mobile
+ * menu is a sidebar outside any layout, with nothing left of the dialog it used to be.
  */
 export function auditSidebar<T>(
   elements: readonly T[],
@@ -1021,12 +1033,29 @@ export function auditSidebar<T>(
     (attribute(el, name) ?? "").split(/\s+/).includes(token);
   const isSidebar = (el: T) => has(el, "data-ui", "sidebar");
   const isLayout = (el: T | null): el is T => el !== null && has(el, "data-ui", "sidebar-layout");
+  const isMenu = (el: T) => has(el, "data-ui", "mobile-menu");
+  const inLayout = (el: T) => {
+    for (let at = parent(el); at !== null; at = parent(at)) if (isLayout(at)) return true;
+    return false;
+  };
 
   /** Each sidebar, with whether a close button turned up in it. */
   const closable = new Map<T, boolean>();
   /** The rows a rail shows, with whether an icon turned up in each. */
   const rows = new Map<T, boolean>();
   for (const el of elements) {
+    const SLOT = RETIRED_MOBILE_MENU_SLOT;
+    for (const slot of (attribute(el, SLOT) ?? "").split(/\s+/)) {
+      if (!Object.hasOwn(RETIRED_MOBILE_MENU_SLOTS, slot)) continue;
+      warn(el, `\`${SLOT}="${slot}"\` is gone. ${RETIRED_MOBILE_MENU_SLOTS[slot]}`, SLOT);
+    }
+    if (isMenu(el) && !isSidebar(el)) {
+      warn(
+        el,
+        'A mobile menu is a sidebar now: `<div data-ui="sidebar mobile-menu" popover="auto" role="dialog" aria-modal="true">`, opened with `command="toggle-popover"` and closed with `command="hide-popover"`.',
+        "data-ui",
+      );
+    }
     if (isSidebar(el)) {
       closable.set(el, false);
       if (attribute(el, "popover") === null) {
@@ -1039,11 +1068,19 @@ export function auditSidebar<T>(
       if (!["aria-label", "aria-labelledby"].some((name) => attribute(el, name))) {
         warn(el, "This sidebar has no name. Give it an `aria-label`.", "data-ui");
       }
-      // a file of its own holds only the sidebar
-      if (parent(el) !== null && !isLayout(parent(el))) {
+      if (isMenu(el)) {
+        if (inLayout(el)) {
+          warn(
+            el,
+            "This menu is in a `sidebar-layout`, which makes it a column. Move it out of the layout.",
+            "data-ui",
+          );
+        }
+        // a file of its own holds only the sidebar
+      } else if (parent(el) !== null && !isLayout(parent(el))) {
         warn(
           el,
-          'This sidebar is not a child of `<ui-resizable data-ui="sidebar-layout">`, so it is neither a column nor a sheet.',
+          'This sidebar is not a child of `<ui-resizable data-ui="sidebar-layout">`, so it can\'t be a column beside the page. For site navigation that is always a sheet, use `data-ui="sidebar mobile-menu"`.',
           "data-ui",
         );
       }
@@ -1075,8 +1112,11 @@ export function auditSidebar<T>(
 
   for (const [sidebar, closes] of closable) {
     const layout = parent(sidebar);
-    if (closes || !isLayout(layout)) continue;
-    if (attribute(layout, "data-sidebar-breakpoint") === "none") continue;
+    if (closes) continue;
+    if (!isMenu(sidebar)) {
+      if (!isLayout(layout)) continue;
+      if (attribute(layout, "data-sidebar-breakpoint") === "none") continue;
+    }
     warn(
       sidebar,
       'This sidebar has no close button. On a small screen a screen reader needs one: `<button data-sidebar-slot="close" command="hide-popover" commandfor="…">`.',

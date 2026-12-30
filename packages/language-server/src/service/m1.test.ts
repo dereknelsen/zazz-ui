@@ -79,6 +79,15 @@ describe("diagnostics", () => {
     ]);
   });
 
+  it("checks mobile menus written as a dialog", () => {
+    const text = `<dialog data-ui="dialog mobile-menu" aria-label="Menu"><div data-mobile-menu-slot="viewport"></div></dialog>`;
+    expect(
+      diagnose(parseHtml(text))
+        .filter((d) => d.rule === "sidebar")
+        .map((d) => slice(text, d.range)),
+    ).toEqual([`data-ui="dialog mobile-menu"`, `data-mobile-menu-slot="viewport"`]);
+  });
+
   it("checks a lightbox's target ids, unless the stage's come from a template", () => {
     const trigger = `<button type="button" data-lightbox-slot="trigger" data-lightbox-target-id="b"></button>`;
     const page = (id: string) =>

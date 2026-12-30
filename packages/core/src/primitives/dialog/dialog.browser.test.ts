@@ -240,7 +240,6 @@ describe("dialog preview form", () => {
       <div data-ui="dialog" data-stateless style="--mt: 0">${PARTS}</div>
       <div data-ui="dialog" data-dialog-size="bleed" data-stateless>${PARTS}</div>
       <div data-ui="dialog alert-dialog" data-stateless>${PARTS}</div>
-      <div data-ui="dialog mobile-menu" data-mobile-menu-animation="slide-right" data-stateless>${PARTS}</div>
       <p>last</p>
     </div>`);
     for (const el of root.querySelectorAll("[data-stateless]")) {

@@ -10,7 +10,8 @@
  *
  * The layout publishes which one it is in --ui-sidebar-mode, from a container query, and every
  * other rule asks that variable. Read it anywhere in the layout with
- * @container style(--ui-sidebar-mode: sheet).
+ * @container style(--ui-sidebar-mode: sheet). Outside a layout a sidebar is always a sheet, which
+ * is what mobile-menu.css builds on.
  *
  * @layer      variables, components
  * @requires   _layers.css, _variables.css (--color-sidebar-*), resizable.css (the layout and its
@@ -101,6 +102,11 @@
   /* ===========================================================================
   LAYOUT: publishes the mode
   =========================================================================== */
+
+  /* outside a layout there is no column to be */
+  :where(:root) {
+    --ui-sidebar-mode: sheet;
+  }
 
   :where([data-ui~="sidebar-layout"]) {
     --ui-sidebar-mode: column;

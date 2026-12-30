@@ -574,7 +574,7 @@
                 data-ui="button"
                 data-button-size="icon"
                 type="button"
-                command="show-modal"
+                command="toggle-popover"
                 commandfor="site-menu"
                 aria-label="Open menu"
                 style="
@@ -841,106 +841,80 @@
       </div>
     </div>
 
-    <dialog
+    <div
       id="site-menu"
-      data-ui="dialog mobile-menu"
-      data-dialog-size="bleed"
+      data-ui="sidebar mobile-menu"
       data-mobile-menu-animation="slide-right"
-      closedby="any"
-      style="--ui-dialog-border-width: 0"
+      popover="auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
     >
-      <div data-mobile-menu-slot="viewport">
-        <div data-mobile-menu-slot="header">
-          <span
-            data-font="xl"
-            style="
-              --font-weight: 300;
-              --tracking: var(--tracking-eyebrow);
-              --text-transform: uppercase;
-              --text: var(--color-secondary-500);
-            "
-            >ACME</span
-          >
-          <button
-            data-ui="button"
-            data-button-variant="ghost"
-            data-button-size="icon"
-            type="button"
-            commandfor="site-menu"
-            command="close"
-            aria-label="Close menu"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path vector-effect="non-scaling-stroke" d="M18 6 6 18" />
-              <path vector-effect="non-scaling-stroke" d="m6 6 12 12" />
-            </svg>
-          </button>
-        </div>
-        <nav
-          data-mobile-menu-slot="body"
-          aria-label="Main"
+      <div data-sidebar-slot="header">
+        <span
+          data-font="xl"
           style="
+            --font-weight: 300;
             --tracking: var(--tracking-eyebrow);
             --text-transform: uppercase;
+            --text: var(--color-secondary-500);
           "
+          >ACME</span
         >
-          <a
-            href="#pieces"
-            data-ui="button"
-            data-button-variant="ghost"
-            style="
-              --justify: start;
-              --w: 100%;
-            "
-            >Rooms</a
+        <button
+          data-ui="button"
+          data-button-variant="ghost"
+          data-button-size="icon"
+          type="button"
+          data-sidebar-slot="close"
+          commandfor="site-menu"
+          command="hide-popover"
+          aria-label="Close menu"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-          <a
-            href="#lookbooks"
-            data-ui="button"
-            data-button-variant="ghost"
-            style="
-              --justify: start;
-              --w: 100%;
-            "
-            >Lookbooks</a
-          >
-          <a
-            href="#"
-            data-ui="button"
-            data-button-variant="ghost"
-            style="
-              --justify: start;
-              --w: 100%;
-            "
-            >Materials</a
-          >
-          <a
-            href="#"
-            data-ui="button"
-            data-button-variant="ghost"
-            style="
-              --justify: start;
-              --w: 100%;
-            "
-            >Open an account</a
-          >
-        </nav>
-        <div data-mobile-menu-slot="footer">
-          <a href="#" data-ui="button" style="--flex: 1">Sign in</a>
-          <a href="#" data-ui="button" data-button-variant="primary" style="--flex: 1"
-            >Open lookbooks</a
-          >
-        </div>
+            <path vector-effect="non-scaling-stroke" d="M18 6 6 18" />
+            <path vector-effect="non-scaling-stroke" d="m6 6 12 12" />
+          </svg>
+        </button>
       </div>
-    </dialog>
+      <nav
+        data-sidebar-slot="content"
+        aria-label="Main"
+        style="
+          --tracking: var(--tracking-eyebrow);
+          --text-transform: uppercase;
+        "
+      >
+        <ul data-ui="tree" role="list">
+          <li data-tree-slot="item">
+            <a href="#pieces"><span data-tree-slot="label">Rooms</span></a>
+          </li>
+          <li data-tree-slot="item">
+            <a href="#lookbooks"><span data-tree-slot="label">Lookbooks</span></a>
+          </li>
+          <li data-tree-slot="item">
+            <a href="#"><span data-tree-slot="label">Materials</span></a>
+          </li>
+          <li data-tree-slot="item">
+            <a href="#"><span data-tree-slot="label">Open an account</span></a>
+          </li>
+        </ul>
+      </nav>
+      <div data-sidebar-slot="footer">
+        <a href="#" data-ui="button" style="--flex: 1">Sign in</a>
+        <a href="#" data-ui="button" data-button-variant="primary" style="--flex: 1"
+          >Open lookbooks</a
+        >
+      </div>
+    </div>
 
     <main>
       <!-- ================================================================ -->

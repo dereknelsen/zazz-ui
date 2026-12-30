@@ -16,7 +16,7 @@
       "ui-link": "a[data-ui=link]",
       "ui-list": "ul[data-ui=list]",
       "ui-meter": "meter[data-ui=meter]",
-      "ui-mobile-menu": "dialog[data-ui=mobile-menu]",
+      "ui-mobile-menu": "div[data-ui=mobile-menu]",
       "ui-navigation-menu": "nav[data-ui=navigation-menu]",
       "ui-password-group": "label[data-ui=password-group]",
       "ui-popover": "div[popover=auto]",

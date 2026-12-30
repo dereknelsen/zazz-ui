@@ -149804,10 +149804,6 @@
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-mobile-menu-nested-accordion-pl",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
       "name": "--ui-mobile-menu-text",
       "description": "Primitive hook: the public override surface."
     },

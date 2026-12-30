@@ -114,9 +114,9 @@ smaller. Never pick the tag for its size, and never pair a tag with its own role
   hidden from screen readers, and its last link carries `aria-current="page"`. Breadcrumbs show
   the site hierarchy, never the visitor's history.
 - Render the link list once, not a desktop and a mobile copy. The page shell below hides the
-  desktop `<nav>` on small screens and the mobile control on large ones. The mobile menu's
-  dialog is the one permitted duplicate, and it is inert until opened. The `mobile-menu`
-  fragment stacks its links as buttons; wrap them in a `<menu>` when the count matters.
+  desktop `<nav>` on small screens and the mobile control on large ones. The mobile menu is
+  the one permitted duplicate, and it is hidden until opened. Its links are the rows of a
+  `<ul data-ui="tree" role="list">`, so a screen reader counts them.
 
 ### Links and buttons
 
@@ -310,7 +310,7 @@ The standard page: a skip link, a `<header>` with logo, desktop nav, and mobile 
 `<main>` of `<section>`s, and a `<footer>`. `data-ui="layout"` makes an element the band grid
 for its children (default band `xl`); `<section>`s own the vertical rhythm with `--py`. The
 desktop nav is `--display: none; --display--sm: flex`; the mobile control is `--display: flex;
---display--sm: none` and opens a dialog (copy the `mobile-menu` fragment). Change the default
+--display--sm: none` and opens a full-screen sheet (copy the `mobile-menu` fragment). Change the default
 band with `data-layout-size="md"` on the layout, or place one child with
 `--band: layout-bleed | layout-full | layout-2xl … layout-sm`.
 

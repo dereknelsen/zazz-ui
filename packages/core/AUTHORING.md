@@ -32,7 +32,7 @@ State tokens (`data-<identity>-state="active open"`) are written by the kit's sc
 
 ### Choosing between similar primitives
 
-- **Sheet, drawer, or mobile menu.** `data-ui="dialog sheet"` is a dialog on one side of the screen (`data-sheet-side`), for filters, settings, or a cart. `data-ui="drawer"` rises from the bottom and is dragged away. `data-ui="dialog mobile-menu"` is a site's navigation on a phone.
+- **Sheet, drawer, or mobile menu.** `data-ui="dialog sheet"` is a dialog on one side of the screen (`data-sheet-side`), for filters, settings, or a cart. `data-ui="drawer"` rises from the bottom and is dragged away. `data-ui="sidebar mobile-menu"` is a site's navigation on a phone: a sidebar that is always a full-screen sheet, so it is a popover, not a `<dialog>`, and never sits in a `sidebar-layout`.
 - **Segmented control, toggle group, or tabs.** `<ui-segmented-control>` holds one value from a few radios, and one is always on. `<ui-toggle-group>` joins separate toggles, and any number can be on. `<ui-tabs>` shows and hides panels.
 - **Stepper, tabs, or timeline.** `data-ui="stepper"` is numbered steps through one task: a checkout across pages, or, as `<ui-stepper>`, one form split into parts. Tabs open in any order and check nothing. A timeline is what happened and when; nobody clicks through it.
 

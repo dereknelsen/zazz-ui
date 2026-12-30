@@ -1,20 +1,21 @@
 /**
- * mobile-menu.css — Mobile menu ([data-ui~="mobile-menu"] on a [data-ui~="dialog"] <dialog>;
- *                   slots data-mobile-menu-slot="viewport | header | body | footer")
+ * mobile-menu.css: Mobile menu ([data-ui~="sidebar"][data-ui~="mobile-menu"] on a <div popover>;
+ * slots data-sidebar-slot="header | content | footer | close")
+ *
+ * Site navigation on a small screen: a sidebar that is always a sheet, and fills the screen. The
+ * sheet, its slots, its rows, and its script are the sidebar's. This file is what differs. Keep it
+ * outside a sidebar-layout, where a sidebar is a column.
  *
  * @layer      variables, components
- * @requires   _layers.css, _variables.css, dialog.css, accordion.css
- * @uses       Composes [data-ui~="dialog"][data-dialog-size="bleed"] — fullscreen native <dialog>;
- *             the slots carry data-dialog-slot="content | header | body | footer" beside their own,
- *             so dialog.css owns the grid, the body scroller, and the safe-area padding
- * @uses       Invoker Commands (command="show-modal") — open without JS (markup)
- * @uses       view-transition-name — stable menu across navigations
- * @uses       @starting-style — viewport enter animation
- * @uses       Writes the dialog's --_dialog-* motion privates for the slide-right variant, which a
- *             dialog nested in the menu does not inherit
- * @uses       :dir(rtl): slide-right mirrors to enter from the inline-start (right) edge
+ * @requires   _layers.css, _variables.css, sidebar.css (the sheet and its slots), tree.css (the
+ *             rows, --ui-tree-row-px), sheet.css (--ui-sheet-transition-*)
+ * @uses       view-transition-name: the open menu stays still while the page behind it changes
+ * @uses       @starting-style: with slide-right, what is in the menu follows it in
+ * @uses       env(safe-area-inset-*): on all four sides, as it touches them all
+ * @uses       :dir(rtl): what follows the menu in comes from the same side
  * @tokens     --ui-mobile-menu-* (@layer variables)
  * @presets    data-mobile-menu-animation="slide-right"
+ * @see        sidebar.ts: inert, focus, and closing on a link
  */
 
 @layer variables {
@@ -22,14 +23,16 @@
     --ui-mobile-menu-bg: var(--color-background);
     --ui-mobile-menu-text: var(--color-foreground);
     --ui-mobile-menu-backdrop-color: var(--color-faded-foreground);
-    --ui-mobile-menu-header-px: var(--space-md) var(--space-xs);
+    /* the title is in line with what is in the rows, and the close button with their end */
+    --ui-mobile-menu-header-px: calc(var(--space-sm) + var(--ui-tree-row-px)) var(--space-sm);
     --ui-mobile-menu-header-py: var(--space-xs);
+    /* the content slot */
     --ui-mobile-menu-body-px: var(--space-sm);
     --ui-mobile-menu-body-py: var(--space-md);
     --ui-mobile-menu-footer-p: var(--space-sm);
     --ui-mobile-menu-footer-gap: var(--space-xs);
-    --ui-mobile-menu-nested-accordion-pl: var(--space-sm);
 
+    /* slide-right: how the header, the content, and the footer arrive */
     --ui-mobile-menu-viewport-opacity--start: 0;
     --ui-mobile-menu-viewport-opacity--end: 1;
     --ui-mobile-menu-viewport-scale--start: 0.98;
@@ -39,54 +42,69 @@
   }
 }
 
-/* the menu's own duration; inherits, so the viewport slot reads it */
-@property --_mobile-menu-duration {
-  syntax: "*";
-  inherits: true;
-}
-
 @layer ui.components {
   /* ===========================================================================
-  MOBILE MENU — full-screen dialog with accordion-based nested navigation
-  - Composes [data-ui~="dialog"][data-dialog-size="bleed"] + the accordion for expand/collapse
-  - No JavaScript — Invoker Commands to open, native dialog close, native details
+  SURFACE: the sidebar's sheet, edge to edge
   =========================================================================== */
 
   :where([data-ui~="mobile-menu"]) {
-    /* View transitions - keeps the menu stable when navigating between pages */
     view-transition-name: global-mobile-menu;
 
-    --ui-dialog-bg: var(--ui-mobile-menu-bg);
-    --ui-dialog-text: var(--ui-mobile-menu-text);
-    --_mobile-menu-duration: var(--ui-dialog-transition-duration);
+    --ui-sidebar-bg: var(--ui-mobile-menu-bg);
+    --ui-sidebar-text: var(--ui-mobile-menu-text);
 
-    overflow: clip;
+    inline-size: 100%;
+    max-inline-size: none;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    border-width: 0;
+    box-shadow: none;
   }
 
   :where([data-ui~="mobile-menu"])::backdrop {
     background-color: var(--ui-mobile-menu-backdrop-color);
   }
 
-  /* The dialog's content slot supplies the grid; a menu is full-screen at every width,
-     so it fills the dialog here too (the dialog does that only below the sm band) */
-  :where([data-ui~="mobile-menu"]) [data-mobile-menu-slot~="viewport"] {
-    block-size: 100%;
-    overflow: clip;
-    align-items: start;
-    transition: var(--default-transition);
-    transition-duration: var(--_mobile-menu-duration);
-    transition-delay: calc(var(--_mobile-menu-duration) / 1.5);
+  /* ===========================================================================
+  SLOTS
+  =========================================================================== */
+
+  :where([data-ui~="mobile-menu"]) > :where([data-sidebar-slot~="header"]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--ui-mobile-menu-header-py);
+    padding-inline: var(--ui-mobile-menu-header-px);
+    border-block-end: 1px solid var(--ui-sidebar-border-color);
   }
 
-  :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"])[open]
-    [data-mobile-menu-slot~="viewport"],
-  :where(
-      [data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]:not(dialog)
-    )[data-dialog-state~="open"]
-    [data-mobile-menu-slot~="viewport"] {
+  :where([data-ui~="mobile-menu"]) > :where([data-sidebar-slot~="content"]) {
+    padding-block: var(--ui-mobile-menu-body-py);
+    padding-inline: var(--ui-mobile-menu-body-px);
+  }
+
+  :where([data-ui~="mobile-menu"]) > :where([data-sidebar-slot~="footer"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-mobile-menu-footer-gap);
+    padding: var(--ui-mobile-menu-footer-p);
+    border-block-start: 1px solid var(--ui-sidebar-border-color);
+  }
+
+  /* ===========================================================================
+  SLIDE-RIGHT: what is in the menu follows it in
+  =========================================================================== */
+
+  :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"])
+    > :where([data-sidebar-slot]) {
     opacity: var(--ui-mobile-menu-viewport-opacity--end);
     transform: scale(var(--ui-mobile-menu-viewport-scale--end))
       translate3d(var(--ui-mobile-menu-viewport-translate--end));
+    transition:
+      opacity var(--ui-sheet-transition-duration) var(--ui-sheet-transition-timing-function),
+      transform var(--ui-sheet-transition-duration) var(--ui-sheet-transition-timing-function);
+    transition-delay: calc(var(--ui-sheet-transition-duration) / 4);
 
     @starting-style {
       opacity: var(--ui-mobile-menu-viewport-opacity--start);
@@ -95,71 +113,11 @@
     }
   }
 
-  :where([data-ui~="mobile-menu"]) [data-mobile-menu-slot~="header"] {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: var(--ui-mobile-menu-header-px);
-    padding-block: var(--ui-mobile-menu-header-py);
-    border-block-end: 1px solid var(--color-border);
-    background-color: var(--ui-mobile-menu-bg);
-    z-index: 1;
-  }
-
-  /* The dialog's body slot scrolls; this shapes the interior */
-  :where([data-ui~="mobile-menu"]) [data-mobile-menu-slot~="body"] {
-    display: flex;
-    flex-direction: column;
-    padding-inline: var(--ui-mobile-menu-body-px);
-    padding-block: var(--ui-mobile-menu-body-py);
-    scrollbar-gutter: stable both-edges;
-  }
-
-  :where([data-ui~="mobile-menu"]) [data-mobile-menu-slot~="footer"] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: var(--ui-mobile-menu-footer-gap);
-    padding: var(--ui-mobile-menu-footer-p);
-    border-block-start: 1px solid var(--color-border);
-    background-color: var(--ui-mobile-menu-bg);
-  }
-
-  /* Tighter padding for nested accordion sub-levels */
-  :where([data-ui~="mobile-menu"])
-    [data-mobile-menu-slot~="body"]
-    :where(ui-accordion, [data-ui~="accordion"])
-    :where(ui-accordion, [data-ui~="accordion"]) {
-    padding-inline-start: var(--ui-mobile-menu-nested-accordion-pl);
-  }
-
-  :where([data-ui~="mobile-menu"])
-    [data-mobile-menu-slot~="body"]
-    :where(ui-accordion, [data-ui~="accordion"])
-    details:not(:last-child) {
-    border-bottom-color: var(--color-border);
-  }
-
-  /* ===========================================================================
-  MOBILE MENU SLIDE DOWN ANIMATION
-  =========================================================================== */
-
-  /* Slide-right: accordion-style block-size reveal on the viewport (not scaleY). */
-  :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]) {
-    --_mobile-menu-duration: calc(var(--default-transition-duration) * 1.75);
-    --_dialog-transition-duration: var(--_mobile-menu-duration);
-    --_dialog-opacity--start: 1;
-    --_dialog-scale--start: 1;
-    --_dialog-translate--start: -100%, 0, 0;
-
-    transform-origin: left center;
-  }
-
-  /* Translate and transform-origin are physical: in RTL the menu enters from
-     the inline-start (right) edge instead. */
-  :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]:dir(rtl)) {
-    --_dialog-translate--start: 100%, 0, 0;
+  /* from the side the menu comes from: the right, in RTL or with data-sidebar-side="right" */
+  :where([data-ui~="mobile-menu"][data-mobile-menu-animation="slide-right"]):where(
+    [data-sidebar-side="right"]:not(:dir(rtl)),
+    :dir(rtl):not([data-sidebar-side="right"])
+  ) {
     --ui-mobile-menu-viewport-translate--start: 2rem, 1rem, 0;
-    transform-origin: right center;
   }
 }

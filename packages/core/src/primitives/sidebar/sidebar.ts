@@ -5,7 +5,8 @@
  * @description The sidebar (`[data-ui~="sidebar"]` in a `<ui-resizable data-ui="sidebar-layout">`)
  * is a column where there is room and a popover below the layout's breakpoint. CSS decides which,
  * in `--ui-sidebar-mode`; this script reads that and never a width of its own. Without it the
- * column shows and the trigger opens the sheet. It adds:
+ * column shows and the trigger opens the sheet. Outside a layout, as in a mobile menu
+ * (`data-ui="sidebar mobile-menu"`), it is always a sheet. The script adds:
  *
  * - **One trigger.** You write `command="toggle-popover"`. In the column the script makes it
  *   `--resizable-toggle`, so `<ui-resizable>` collapses the column, saves that, and keeps
@@ -177,9 +178,9 @@ function onCommand(event: Event): void {
   if (!(target instanceof HTMLElement) || !target.matches(SIDEBAR)) return;
   const { command, source } = event as CommandEvent;
   hideTip();
-  if (command !== TOGGLE_SHEET) return;
+  if (command !== TOGGLE_SHEET && command !== "show-popover") return;
   if (source instanceof HTMLElement) openers.set(target, source);
-  if (sidebarMode(target) === "sheet") return;
+  if (command !== TOGGLE_SHEET || sidebarMode(target) === "sheet") return;
   // a trigger that is new, or that a framework has written again
   event.preventDefault();
   if (source && handled === source) return;
@@ -228,7 +229,10 @@ function release(sidebar: Element): void {
 /** @description Focuses the button that opened the sheet, or another that shows. */
 function focusTrigger(sidebar: HTMLElement): void {
   const opener = openers.get(sidebar);
-  const target = [opener, ...triggersOf(sidebar)].find(
+  const others = document.querySelectorAll<HTMLElement>(
+    `:is([commandfor="${CSS.escape(sidebar.id)}"], [popovertarget="${CSS.escape(sidebar.id)}"])`,
+  );
+  const target = [opener, ...others].find(
     (button) => button?.isConnected && !sidebar.contains(button) && button.checkVisibility(),
   );
   target?.focus({ preventScroll: true });
@@ -237,9 +241,12 @@ function focusTrigger(sidebar: HTMLElement): void {
 function onBeforeToggle(event: Event): void {
   const { target } = event;
   if (!(target instanceof HTMLElement) || !target.matches(SIDEBAR)) return;
-  if ((event as ToggleEvent).newState === "closed") release(target);
+  const { newState, source } = event as ToggleEvent & { readonly source?: Element | null };
+  if (newState === "closed") release(target);
   // the column is never lifted off the page
   else if (sidebarMode(target) === "column") event.preventDefault();
+  // a `popovertarget` button sends no command
+  else if (source instanceof HTMLElement) openers.set(target, source);
 }
 
 function onToggle(event: Event): void {

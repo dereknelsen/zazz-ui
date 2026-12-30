@@ -472,7 +472,7 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     css: ["primitives/mobile-menu/mobile-menu.css"],
     js: [],
     base: [],
-    primitives: ["dialog", "accordion"],
+    primitives: ["sidebar", "tree", "sheet"],
     bare: [],
     examples: ["primitives/mobile-menu/mobile-menu.html"],
     data: "primitives/mobile-menu/mobile-menu.json",

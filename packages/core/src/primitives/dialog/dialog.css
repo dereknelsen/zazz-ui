@@ -34,8 +34,7 @@
  * @uses       translate, scale — in the transition list for consumers that move a dialog with
  *             them (drawer.js drags with an inline translate and releases into these
  *             transitions; a drawer behind another is scaled back)
- * @consumedby alert-dialog.css, command.css, drawer.css, lightbox.css, mobile-menu.css,
- *             sheet.css
+ * @consumedby alert-dialog.css, command.css, drawer.css, lightbox.css, sheet.css
  */
 
 @layer variables {

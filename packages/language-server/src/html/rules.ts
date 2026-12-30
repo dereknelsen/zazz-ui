@@ -40,7 +40,7 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   resizable:
     "A `<ui-resizable>` with a handle that has no name or holds a button, a saved panel with no `id`, a persist id used twice, or no panel to take the space left over.",
   sidebar:
-    "A sidebar that is no popover, has no name or no close button, is outside its layout, or has a row with no icon where it collapses to icons.",
+    "A sidebar that is no popover, has no name or no close button, is outside its layout, or has a row with no icon where it collapses to icons. Also a mobile menu in a layout, or still written as a dialog.",
   lightbox:
     "A lightbox with a slot from before the stage, a trigger that can't be pressed or has no stage, a target id that is not in the stage, or a stage with no name.",
 };

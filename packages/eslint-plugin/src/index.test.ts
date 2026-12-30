@@ -253,6 +253,13 @@ describe("@zazz-ui/eslint-plugin", () => {
     ]);
   });
 
+  it("checks mobile menus", () => {
+    const menu = (inner: string) =>
+      `<div data-ui="sidebar mobile-menu" popover="auto" aria-label="Menu">${inner}</div>`;
+    expect(findings(menu(`<button type="button" data-sidebar-slot="close"></button>`))).toEqual([]);
+    expect(findings(menu(""))).toEqual([["sidebar", `data-ui="sidebar mobile-menu"`]]);
+  });
+
   it("checks lightboxes, and leaves a fragment's missing wrapper alone", () => {
     const trigger = `<button type="button" data-lightbox-slot="trigger"></button>`;
     expect(findings(trigger)).toEqual([]);

@@ -1,6 +1,6 @@
 {
   "name": "mobile-menu",
-  "summary": "mobile-menu.css — Mobile menu ([data-ui~=\"mobile-menu\"] on a [data-ui~=\"dialog\"] <dialog>; slots data-mobile-menu-slot=\"viewport | header | body | footer\")",
+  "summary": "mobile-menu.css: Mobile menu ([data-ui~=\"sidebar\"][data-ui~=\"mobile-menu\"] on a <div popover>; slots data-sidebar-slot=\"header | content | footer | close\") Site navigation on a small screen: a sidebar that is always a sheet, and fills the screen. The sheet, its slots, its rows, and its script are the sidebar's. This file is what differs. Keep it outside a sidebar-layout, where a sidebar is a column.",
   "identities": [
     "mobile-menu"
   ],
@@ -13,9 +13,8 @@
       "--ui-mobile-menu-body-px": "var(--space-sm)",
       "--ui-mobile-menu-body-py": "var(--space-md)",
       "--ui-mobile-menu-footer-p": "var(--space-sm)",
-      "--ui-mobile-menu-header-px": "var(--space-md) var(--space-xs)",
-      "--ui-mobile-menu-header-py": "var(--space-xs)",
-      "--ui-mobile-menu-nested-accordion-pl": "var(--space-sm)"
+      "--ui-mobile-menu-header-px": "calc(var(--space-sm) + var(--ui-tree-row-px)) var(--space-sm)",
+      "--ui-mobile-menu-header-py": "var(--space-xs)"
     },
     "Color & Backgrounds": {
       "--ui-mobile-menu-backdrop-color": "var(--color-faded-foreground)",
@@ -38,18 +37,12 @@
       "slide-right"
     ]
   },
-  "slots": {
-    "data-mobile-menu-slot": [
-      "body",
-      "footer",
-      "header",
-      "viewport"
-    ]
-  },
+  "slots": {},
   "states": {},
   "requires": [
-    "dialog",
-    "accordion"
+    "sidebar",
+    "tree",
+    "sheet"
   ],
   "files": {
     "css": [

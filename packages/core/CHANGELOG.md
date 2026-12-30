@@ -87,6 +87,18 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - With one target the stage hides its arrows and thumbnails. For a single picture it needs no carousel at all.
 - On close, only a carousel that holds the triggers moves. Focus returns to a trigger without scrolling the page. Videos pause when you leave them.
 
+### mobile-menu
+
+- **BREAKING** The mobile menu is a sidebar that is always a sheet and fills the screen. It is a popover, not a `<dialog>`, and its rows are a tree. The old markup still opens and closes full-screen, but its layout is broken: the header stacks and the footer leaves the bottom. `<ui-debug>`, the lint rule, and the editor name what to change:
+  - `<dialog data-ui="dialog mobile-menu" data-dialog-size="bleed" closedby="any">` is `<div data-ui="sidebar mobile-menu" popover="auto" role="dialog" aria-modal="true" aria-label="Menu">`.
+  - `command="show-modal"` is `command="toggle-popover"`, and `command="close"` is `data-sidebar-slot="close" command="hide-popover"`. In a script, `showModal()` is `showPopover()` and `close()` is `hidePopover()`.
+  - Remove the `viewport` element. `data-mobile-menu-slot="header"`, `"body"`, and `"footer"` are `data-sidebar-slot="header"`, `"content"`, and `"footer"`, as direct children of the menu.
+  - Write the rows as `<ul data-ui="tree" role="list">`. There is no codemod, because accordion rows can't be converted reliably.
+- **BREAKING** `--ui-mobile-menu-nested-accordion-pl` is gone. Set `--ui-tree-group-pl` on the tree. The other hooks keep their names, and `--ui-dialog-*` hooks set on a menu are now `--ui-sidebar-*` and `--ui-sheet-transition-*`.
+- The menu always slides in from the start edge; it used to fade unless you asked for `slide-right`. With `data-mobile-menu-animation="slide-right"` what is in it follows it in. `data-sidebar-side="right"` brings it from the other side.
+- A press on a link closes it. This, the inert page, and moving focus need `sidebar.js`. Without a script it opens and closes, but Tab can reach the page behind it.
+- The header's title is in line with the rows: `--ui-mobile-menu-header-px` starts `--ui-tree-row-px` further in than `--ui-mobile-menu-body-px`.
+
 ### number-input
 
 - New primitive. `<ui-number-input data-ui="input-group">` adds decrement and increment buttons to a native `<input type="number">`: one on each side, both at the end, or stacked with `data-number-input-variant="stacked"`. Hold one to repeat.
@@ -120,6 +132,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - The column drags, collapses, and saves as any resizable panel does. `data-sidebar-collapse="icon"` leaves a rail of icons with a tooltip for each.
 - `data-sidebar-variant` is `floating` or `inset`, `data-sidebar-side="right"` puts it on the other side, and `data-sidebar-breakpoint` sets where the sheet begins.
 - Its rows are a `data-ui="tree"`. It has slots for a header, content, a footer, groups with a label and a button, and a close button.
+- Outside a layout a sidebar is always a sheet. The mobile menu is one.
 - `sidebar.js` keeps `aria-expanded` right in both, makes the page `inert` under the sheet, returns focus, and adds a shortcut if you ask with `data-sidebar-hotkey="mod+b"`. It exports `toggleSidebar` and `sidebarMode`.
 
 ### stepper

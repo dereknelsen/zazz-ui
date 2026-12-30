@@ -1648,24 +1648,6 @@
       ]
     },
     {
-      "name": "data-mobile-menu-slot",
-      "description": "Slot: a part inside the primitive.",
-      "values": [
-        {
-          "name": "body"
-        },
-        {
-          "name": "footer"
-        },
-        {
-          "name": "header"
-        },
-        {
-          "name": "viewport"
-        }
-      ]
-    },
-    {
       "name": "data-multiselect-align",
       "description": "Data attribute the kit reads.",
       "values": []

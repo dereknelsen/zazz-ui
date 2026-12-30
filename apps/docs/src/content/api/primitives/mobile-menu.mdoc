@@ -1,11 +1,15 @@
 ---
 title: "Mobile menu"
-description: "A fullscreen navigation dialog for small screens."
+description: "Site navigation that fills a small screen."
 section: Primitives
 sectionOrder: 5
 order: 0
 primitive: mobile-menu
 ---
+
+{% callout type="warning" title="Unreleased" %}
+This page describes the next release. In version 0.17.3, the one on npm, the mobile menu is a `<dialog>`. See [Moving from the dialog](#moving-from-the-dialog).
+{% /callout %}
 
 ## Installation
 
@@ -14,6 +18,78 @@ primitive: mobile-menu
 ## Examples
 
 {% examples primitive="mobile-menu" /%}
+
+## Anatomy
+
+A mobile menu is a [sidebar](/api/primitives/sidebar/) that is always a sheet and fills the screen. Its slots are the sidebar's, and its rows are a [tree](/api/primitives/tree/).
+
+```html
+<button data-ui="button" type="button" commandfor="site-menu" command="toggle-popover">Menu</button>
+
+<div
+  id="site-menu"
+  data-ui="sidebar mobile-menu"
+  popover="auto"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu"
+>
+  <div data-sidebar-slot="header">
+    …
+    <button
+      data-ui="button"
+      data-button-variant="ghost"
+      data-button-size="icon"
+      type="button"
+      data-sidebar-slot="close"
+      commandfor="site-menu"
+      command="hide-popover"
+      aria-label="Close menu"
+    >…</button>
+  </div>
+  <nav data-sidebar-slot="content" aria-label="Main">
+    <ul data-ui="tree" role="list">…</ul>
+  </nav>
+  <div data-sidebar-slot="footer">…</div>
+</div>
+```
+
+- **`header`** and **`footer`** stay in place while the **`content`** scrolls. All three are direct children of the menu.
+- **`close`** is required: the menu covers the page, so there is nowhere outside it to tap.
+- Mark the page you are on with `aria-current="page"`.
+
+Hide the button where your full navigation shows, with `--display--lg: none`. Don't put the menu in a `sidebar-layout`, where a sidebar is a column. An app that has one needs no mobile menu.
+
+## Motion
+
+The menu slides in from the start edge, or from the end with `data-sidebar-side="right"`. With `data-mobile-menu-animation="slide-right"`, what is in it follows it in. `--ui-sheet-transition-duration` on the menu sets how long both take.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab, Shift+Tab | Moves through the menu |
+| Up, Down, Home, End | Moves between rows |
+| Right, Left | Opens and closes a branch |
+| Escape | Closes the menu |
+
+The rest of the row keys are [the tree's](/api/primitives/tree/#keyboard). Opening the menu moves focus into it and makes the page behind it inert. Closing it returns focus to the button. A press on a link closes it too.
+
+Without JavaScript the menu still opens, closes, and stops the page from scrolling, but Tab can leave it for the page behind.
+
+## Moving from the dialog
+
+Before 0.18 the menu was a `<dialog>` with accordion rows.
+
+| Before | Now |
+| --- | --- |
+| `<dialog data-ui="dialog mobile-menu" data-dialog-size="bleed">` | `<div data-ui="sidebar mobile-menu" popover="auto" role="dialog" aria-modal="true">` |
+| `command="show-modal"`, `showModal()` | `command="toggle-popover"`, `showPopover()` |
+| `command="close"`, `close()` | `command="hide-popover"`, `hidePopover()` |
+| `data-mobile-menu-slot="viewport"` | Remove the element |
+| `data-mobile-menu-slot="header"`, `"body"`, `"footer"` | `data-sidebar-slot="header"`, `"content"`, `"footer"` |
+| `<ui-accordion>` rows | `<ul data-ui="tree" role="list">` rows |
+| `--ui-mobile-menu-nested-accordion-pl` | `--ui-tree-group-pl` on the tree |
 
 ## Attributes
 

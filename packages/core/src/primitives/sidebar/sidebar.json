@@ -10,7 +10,7 @@
     "Layout & Positioning": {
       "--ui-sidebar-group-gap": "calc(var(--spacing) * 4)",
       "--ui-sidebar-inset-block-start": "0px",
-      "--ui-sidebar-mode": "column"
+      "--ui-sidebar-mode": "sheet"
     },
     "Box Model & Sizing": {
       "--ui-sidebar-floating-m": "calc(var(--spacing) * 2)",
