@@ -172,7 +172,8 @@ picks the column count from the item count), not a `<table>` and not a run of `<
 The reset sets `list-style: none` on every list. Inside `data-ui="prose"` the markers come back
 on `ul` and `ol`. Outside it, `data-ui="list"` brings them back, with `data-list-marker` for
 dashes, checks, letters, or roman numerals. Dated entries in order (order status, activity, a
-roadmap) are `data-ui="timeline"` on the `<ol>`, not a list with hand-drawn dots and lines. A
+roadmap) are `data-ui="timeline"` on the `<ol>`, not a list with hand-drawn dots and lines.
+Numbered steps through a task are `data-ui="stepper"`. A
 content list with no markers that should still announce as a list (so the reader hears "list, 4
 items") gets `role="list"`, because Safari drops list semantics along with the markers.
 

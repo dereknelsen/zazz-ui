@@ -1,0 +1,149 @@
+<form
+  style="
+    --w: 100%;
+    --max-w: 120;
+  "
+>
+  <ui-stepper role="group" aria-label="Workspace setup" data-stepper-orientation="vertical">
+    <ol data-stepper-slot="list" role="list">
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-vertical-example-name" aria-current="step">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Name the workspace</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Shown to everyone you invite</span>
+        <section
+          id="stepper-vertical-example-name"
+          data-stepper-slot="panel"
+          aria-label="Name the workspace"
+          style="
+            --display: grid;
+            --gap: 4;
+          "
+        >
+          <div data-ui="field">
+            <label data-field-slot="label" for="stepper-vertical-example-workspace"
+              >Workspace name</label
+            >
+            <input
+              data-ui="input"
+              id="stepper-vertical-example-workspace"
+              name="stepper-vertical-example-workspace"
+              type="text"
+              required
+              autocomplete="organization"
+              aria-describedby="stepper-vertical-example-workspace-error"
+            />
+            <div data-field-slot="description">
+              <span data-field-slot="error" id="stepper-vertical-example-workspace-error"
+                >Enter a name.</span
+              >
+            </div>
+          </div>
+        </section>
+      </li>
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-vertical-example-plan">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Choose a plan</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">You can change it later</span>
+        <section
+          id="stepper-vertical-example-plan"
+          data-stepper-slot="panel"
+          aria-label="Choose a plan"
+          style="
+            --display: grid;
+            --gap: 4;
+          "
+        >
+          <fieldset data-ui="radio-group">
+            <legend>Plan</legend>
+            <div
+              style="
+                --display: flex-col;
+                --gap: 2;
+              "
+            >
+              <label data-ui="field" data-field-orientation="horizontal">
+                <input
+                  data-ui="radio"
+                  type="radio"
+                  name="stepper-vertical-example-plan-choice"
+                  value="free"
+                  checked
+                />
+                <span data-field-slot="label">Free</span>
+              </label>
+              <label data-ui="field" data-field-orientation="horizontal">
+                <input
+                  data-ui="radio"
+                  type="radio"
+                  name="stepper-vertical-example-plan-choice"
+                  value="team"
+                />
+                <span data-field-slot="label">Team</span>
+              </label>
+            </div>
+          </fieldset>
+        </section>
+      </li>
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-vertical-example-invite">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Invite a teammate</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Optional</span>
+        <section
+          id="stepper-vertical-example-invite"
+          data-stepper-slot="panel"
+          aria-label="Invite a teammate"
+          style="
+            --display: grid;
+            --gap: 4;
+          "
+        >
+          <div data-ui="field">
+            <label data-field-slot="label" for="stepper-vertical-example-email">Email</label>
+            <input
+              data-ui="input"
+              id="stepper-vertical-example-email"
+              name="stepper-vertical-example-email"
+              type="email"
+              autocomplete="off"
+              aria-describedby="stepper-vertical-example-email-error"
+            />
+            <div data-field-slot="description">
+              <span data-field-slot="error" id="stepper-vertical-example-email-error"
+                >Enter a valid email address.</span
+              >
+            </div>
+          </div>
+        </section>
+      </li>
+    </ol>
+    <div
+      style="
+        --display: flex;
+        --justify: space-between;
+        --gap: 2;
+      "
+    >
+      <button data-ui="button" type="button" data-stepper-slot="previous">Back</button>
+      <button data-ui="button" data-button-variant="primary" type="button" data-stepper-slot="next">
+        Next
+      </button>
+      <button
+        data-ui="button"
+        data-button-variant="primary"
+        type="submit"
+        data-stepper-slot="submit"
+      >
+        Create workspace
+      </button>
+    </div>
+  </ui-stepper>
+</form>

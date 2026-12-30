@@ -32,6 +32,8 @@ interface HTMLElementEventMap {
   /** Dialog lifecycle events emitted by base/dialog-lifecycle.ts. */
   "zazz:dialog-open": Event;
   "zazz:dialog-close": Event;
+  /** A move between steps, before it happens (primitives/stepper/stepper.ts). Cancelable. */
+  "zazz:stepper-change": CustomEvent<{ from: string; to: string }>;
 }
 
 interface DocumentEventMap {

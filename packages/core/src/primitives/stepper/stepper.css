@@ -1,0 +1,843 @@
+/**
+ * stepper.css: Stepper (<ui-stepper>, or [data-ui~="stepper"] on a <nav>; slots list, trigger,
+ * marker, title, description, complete-label, error-label, summary, summary-index, summary-total,
+ * panel, previous, next, submit)
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css, _reset.css (removes list styles), _properties.css
+ *             (--_*-resolved, --_focus-shadow), prose.css (loads first: a stepper inside prose
+ *             keeps its own look), checkbox.css (--ui-checkbox-checkmark-mask)
+ * @uses       :has() and [aria-current="step"]: each step takes its status from the current one
+ * @uses       @container (width < 40rem): a horizontal stepper compacts below its breakpoint
+ * @uses       @container style(): one layout, asked by every rule (Firefox 151+). A browser
+ *             without it draws every stepper horizontal with the labels under the markers
+ * @uses       @media (scripting: enabled): hides the other panels before the script arrives, and
+ *             leaves every panel in the page when JavaScript is off
+ * @uses       :nth-child(n of S): pairs the panels after the list with the steps, up to 12
+ * @uses       --_touch-min (touch screens): a marker keeps its size; an invisible ::after centered
+ *             on it is at least the touch floor square
+ * @uses       print-color-adjust: exact, because printing drops the fill behind a light check
+ * @uses       forced-colors: markers opt out and use system colors, because the mode flattens
+ *             the fills that tell the steps apart
+ * @tokens     --ui-stepper-* (@layer variables)
+ * @presets    data-stepper-orientation="horizontal | vertical" (horizontal when absent)
+ * @presets    data-stepper-label-side="bottom | end" (bottom when absent; vertical is always end)
+ * @presets    data-stepper-compact="sm | md | lg | none" (sm when absent; horizontal only)
+ * @presets    data-stepper-linear="true | false" (true when absent)
+ * @presets    data-stepper-status="complete | upcoming | error" on an <li>
+ * @see        stepper.ts: a form split into steps, with a check before each one
+ *
+ * An ordered list of steps. Each <li> holds a trigger, which is a link (or a <span> when nobody can
+ * open the step yet), and an optional description after it. aria-current="step" on one trigger
+ * marks the current step, and the steps before it look complete. data-stepper-status says it for
+ * a step where the order can't. With data-stepper-linear="false" the order never says it.
+ *
+ * The <ol> needs role="list": Safari stops reporting a list as one when it has no markers. An empty
+ * marker shows the step's number; a child element in it is an icon that takes the number's place.
+ * The marker and the summary are aria-hidden, because the list already gives a position and a count.
+ *
+ * In <ui-stepper> each trigger's href names a panel. Put the panels after the list, in the steps'
+ * order, or each one last in its own <li> when the stepper is vertical.
+ */
+
+@layer variables {
+  :root {
+    /* marker; the connector, the labels, and a vertical stepper's indents are measured from it */
+    --ui-stepper-marker-size: calc(var(--spacing) * 8);
+    /* from the marker to its label, and to the connector */
+    --ui-stepper-marker-gap: calc(var(--spacing) * 2);
+    --ui-stepper-marker-bg: var(--color-background);
+    --ui-stepper-marker-bg--current: var(--color-background);
+    --ui-stepper-marker-text: var(--color-muted-foreground);
+    --ui-stepper-marker-text--current: var(--color-primary);
+    --ui-stepper-marker-border-color: var(--color-border);
+    --ui-stepper-marker-border-color--current: var(--color-primary);
+    --ui-stepper-marker-complete-bg: var(--color-primary);
+    --ui-stepper-marker-complete-text: var(--color-primary-foreground);
+    --ui-stepper-marker-error-bg: var(--color-destructive);
+    --ui-stepper-marker-error-text: var(--color-destructive-foreground);
+
+    /* title */
+    --ui-stepper-title-text: var(--color-muted-foreground);
+    --ui-stepper-title-text--current: var(--color-foreground);
+
+    /* connector */
+    --ui-stepper-connector-border: 2px solid var(--color-border);
+    --ui-stepper-connector-complete-border: 2px solid var(--color-primary);
+  }
+}
+
+/* Lengths, set on the root for everything in it. The gap has a second reading, because a --gap
+   utility may be a scale number. */
+@property --_stepper-gap-len {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_stepper-gap-num {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --_stepper-gap {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --_stepper-marker-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* under, beside, vertical, or compact. Set on the root and asked by a style query in it. */
+@property --_stepper-layout {
+  syntax: "*";
+  inherits: true;
+}
+
+/* What a step's status says, written once on its <li> and read by its parts. */
+@property --_stepper-bg {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-text {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-border-color {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-border-width {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-ring {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-mark {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-mark-size {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-mark-fill {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-mark-mask {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-icon-display {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-complete-label {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-error-label {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-title-text {
+  syntax: "*";
+  inherits: true;
+}
+
+@property --_stepper-line {
+  syntax: "*";
+  inherits: true;
+}
+
+@layer ui.components {
+  :where(ui-stepper, [data-ui~="stepper"]) {
+    --_stepper-gap-len: var(--_gap-y-resolved, var(--_gap-resolved, var(--space-md)));
+    --_stepper-gap-num: var(--_gap-y-resolved, var(--_gap-resolved, 0));
+    --_stepper-gap: calc(var(--_stepper-gap-len) + var(--_stepper-gap-num) * var(--spacing));
+    --_stepper-size: var(--ui-stepper-marker-size);
+    --_stepper-marker-gap: var(--ui-stepper-marker-gap);
+    --_stepper-layout: under;
+
+    display: var(--_display-resolved, grid);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--_stepper-gap);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]):where([data-stepper-label-side="end"]) {
+    --_stepper-layout: beside;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]):where([data-stepper-orientation="vertical"]) {
+    --_stepper-layout: vertical;
+  }
+
+  @container (width < 40rem) {
+    :where(ui-stepper, [data-ui~="stepper"]):where(
+      :not(
+        [data-stepper-orientation="vertical"],
+        [data-stepper-compact="md"],
+        [data-stepper-compact="lg"],
+        [data-stepper-compact="none"]
+      )
+    ) {
+      --_stepper-layout: compact;
+    }
+  }
+
+  @container (width < 48rem) {
+    :where(ui-stepper, [data-ui~="stepper"]):where(
+      [data-stepper-compact="md"]:not([data-stepper-orientation="vertical"])
+    ) {
+      --_stepper-layout: compact;
+    }
+  }
+
+  @container (width < 64rem) {
+    :where(ui-stepper, [data-ui~="stepper"]):where(
+      [data-stepper-compact="lg"]:not([data-stepper-orientation="vertical"])
+    ) {
+      --_stepper-layout: compact;
+    }
+  }
+
+  /* ===========================================================================
+  LIST: under, the default, is equal columns
+  - The element names add the specificity that beats prose's scoped ol, li, a,
+    and p rules, as in timeline.css.
+  =========================================================================== */
+
+  :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) {
+    /* the current title's containing block when compact */
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-sm);
+    letter-spacing: var(--tracking-sm);
+    counter-reset: stepper stepper-index;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    counter-increment: stepper;
+  }
+
+  /* the summary's number: it stops at the current step */
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li:where(:has(~ li > [aria-current="step"]), :has(> [aria-current="step"])) {
+    counter-increment: stepper stepper-index;
+  }
+
+  /* ===========================================================================
+  CONNECTOR: from this marker to the next one
+  - Only a border, so forced colors and print keep it. Half of its own thickness
+    comes off to center it, whatever the hook says.
+  =========================================================================== */
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li:not(:last-child)::before {
+    content: "";
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: stretch;
+    margin-block-start: calc(var(--_stepper-size) / 2);
+    translate: 0 -50%;
+    /* from this column's middle to the next one's, less half a marker and a gap at both ends */
+    margin-inline: calc(50% + var(--_stepper-size) / 2 + var(--_stepper-marker-gap))
+      calc(-50% + var(--_stepper-size) / 2 + var(--_stepper-marker-gap));
+    border-block-start: var(--_stepper-line, var(--ui-stepper-connector-border));
+    transition: var(--default-transition-colors);
+    pointer-events: none;
+  }
+
+  /* ===========================================================================
+  TRIGGER, MARKER, AND TEXT
+  =========================================================================== */
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li
+    > :where([data-stepper-slot~="trigger"]) {
+    grid-row: 1;
+    grid-column: 1;
+    display: grid;
+    justify-items: center;
+    gap: var(--_stepper-marker-gap);
+    max-inline-size: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* the marker shows the focus: a ring around the whole link would cross the connectors */
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li
+    > :where([data-stepper-slot~="trigger"]:has(> [data-stepper-slot~="marker"])) {
+    outline: none;
+  }
+
+  /* out of reach: it keeps its focus stop, and nothing happens when it is pressed */
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li
+    > :where([data-stepper-slot~="trigger"][aria-disabled="true"]) {
+    cursor: default;
+  }
+
+  /* disabled by its author */
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li
+    > :where([data-stepper-slot~="trigger"][aria-disabled="true"]:not([href])) {
+    opacity: 0.6;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li
+    > :where([data-stepper-slot~="trigger"][href]:not([aria-disabled="true"])):hover {
+    --_stepper-title-text: var(--ui-stepper-title-text--current);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="marker"]) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--_stepper-size);
+    block-size: var(--_stepper-size);
+    border: var(--_stepper-border-width, 1px) solid
+      var(--_stepper-border-color, var(--ui-stepper-marker-border-color));
+    border-radius: calc(infinity * 1px);
+    background-color: var(--_stepper-bg, var(--ui-stepper-marker-bg));
+    color: var(--_stepper-text, var(--ui-stepper-marker-text));
+    /* the ring's widths grow from 0 on :focus-visible, as on a button */
+    --_ring-offset-width: 0px;
+    --_ring-width: 0px;
+    --_ring-fill: color-mix(in oklch, var(--color-ring) var(--ring-opacity), transparent);
+    --_focus-in: max(0, -1 * sign(var(--_focus-ring-w, 1px)));
+    --_focus-shadow:
+      0 0 0 calc(var(--_ring-offset-width) * (1 - var(--_focus-in))) var(--ring-offset-shadow-color),
+      0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * (1 - var(--_focus-in)))
+        var(--_ring-fill, var(--ring-shadow-color)),
+      inset 0 0 0 calc(var(--_ring-offset-width) * var(--_focus-in)) var(--ring-offset-shadow-color),
+      inset 0 0 0 calc((var(--_ring-offset-width) + var(--_ring-width)) * var(--_focus-in))
+        var(--_ring-fill, var(--ring-shadow-color));
+    box-shadow: var(--_focus-shadow, 0 0 #0000), var(--_stepper-ring, 0 0 #0000);
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(
+      var(--outline-offset) - var(--_focus-in) *
+        (2 * var(--outline-offset) + abs(var(--_focus-ring-w, var(--outline-width))))
+    );
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition: var(--default-transition);
+    print-color-adjust: exact;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    :where([data-stepper-slot~="trigger"]:focus-visible)
+    > :where([data-stepper-slot~="marker"]) {
+    --_ring-offset-width: var(--ring-offset-width);
+    --_ring-width: abs(var(--_focus-ring-w, var(--ring-width)));
+    outline-width: abs(var(--_focus-ring-w, var(--outline-width)));
+    outline-color: transparent;
+  }
+
+  /* the touch floor, without a bigger marker */
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="marker"])::after {
+    content: "";
+    position: absolute;
+    inset: calc((100% - max(100%, var(--_touch-min))) / 2);
+  }
+
+  /* The number, or the mark a status puts in its place. The mark keeps its size, and so its
+     stroke, in a bigger marker. */
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="marker"])::before {
+    content: var(--_stepper-mark, counter(stepper));
+    inline-size: var(--_stepper-mark-size, auto);
+    block-size: var(--_stepper-mark-size, auto);
+    background-color: var(--_stepper-mark-fill, transparent);
+    mask: var(--_stepper-mark-mask, none);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="marker"]:has(> *))::before {
+    content: var(--_stepper-mark, none);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="marker"]) > :where(*) {
+    display: var(--_stepper-icon-display, block);
+    inline-size: min(calc(var(--spacing) * 4), 75%);
+    block-size: auto;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="title"]) {
+    color: var(--_stepper-title-text, var(--ui-stepper-title-text));
+    font-weight: var(--font-weight-strong);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    transition: var(--default-transition-colors);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li
+    > :where([data-stepper-slot~="description"]) {
+    grid-row: 2;
+    grid-column: 1;
+    max-inline-size: 100%;
+    color: var(--color-muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-xs);
+    letter-spacing: var(--tracking-xs);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  /* Text for a screen reader, in the page only while it is true */
+  :where(ui-stepper, [data-ui~="stepper"])
+    :where([data-stepper-slot~="complete-label"], [data-stepper-slot~="error-label"]) {
+    display: var(--_stepper-complete-label, none);
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="error-label"]) {
+    display: var(--_stepper-error-label, none);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) > :where([data-stepper-slot~="summary"]) {
+    display: none;
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="summary-index"])::before {
+    content: counter(stepper-index);
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="summary-total"])::before {
+    content: counter(stepper);
+  }
+
+  /* ===========================================================================
+  STATUS: worked out once, on the <li>
+  - Complete: the attribute, then the script's state, then the order. A current
+    step keeps its number, and a complete one's connector.
+  =========================================================================== */
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li:where(
+      [data-stepper-status="complete"],
+      [data-stepper-state~="complete"]:not(
+        [data-stepper-status="upcoming"],
+        [data-stepper-status="error"]
+      )
+    ),
+  :where(ui-stepper, [data-ui~="stepper"]):where(:not([data-stepper-linear="false"]))
+    > ol:where([data-stepper-slot~="list"])
+    > li:where(
+      :not([data-stepper-status="upcoming"], [data-stepper-status="error"]):has(
+        ~ li > [aria-current="step"]
+      )
+    ) {
+    --_stepper-line: var(--ui-stepper-connector-complete-border);
+
+    &:where(:not(:has(> [aria-current="step"]))) {
+      --_stepper-bg: var(--ui-stepper-marker-complete-bg);
+      --_stepper-text: var(--ui-stepper-marker-complete-text);
+      --_stepper-border-color: var(--ui-stepper-marker-complete-bg);
+      --_stepper-mark: "";
+      --_stepper-mark-size: min(calc(var(--spacing) * 4), 75%);
+      --_stepper-mark-fill: currentcolor;
+      --_stepper-mark-mask: var(--ui-checkbox-checkmark-mask);
+      --_stepper-icon-display: none;
+      --_stepper-complete-label: block;
+    }
+  }
+
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li:where([data-stepper-status="error"]) {
+    --_stepper-bg: var(--ui-stepper-marker-error-bg);
+    --_stepper-text: var(--ui-stepper-marker-error-text);
+    --_stepper-border-color: var(--ui-stepper-marker-error-bg);
+    --_stepper-mark: "!";
+    --_stepper-icon-display: none;
+    --_stepper-error-label: block;
+  }
+
+  /* The thicker border grows inward, so the connector's gap stays the same */
+  :where(ui-stepper, [data-ui~="stepper"])
+    > ol:where([data-stepper-slot~="list"])
+    > li:where(:has(> [aria-current="step"])) {
+    --_stepper-title-text: var(--ui-stepper-title-text--current);
+    --_stepper-border-color: var(--ui-stepper-marker-border-color--current);
+    --_stepper-border-width: 2px;
+
+    &:where(:not([data-stepper-status="error"])) {
+      --_stepper-bg: var(--ui-stepper-marker-bg--current);
+      --_stepper-text: var(--ui-stepper-marker-text--current);
+    }
+
+    /* an even band of background, so the ring shows against the fill */
+    &:where([data-stepper-status="error"]) {
+      --_stepper-ring: inset 0 0 0 2px var(--ui-stepper-marker-bg--current);
+    }
+  }
+
+  /* The mode drops the fills, and a filled check with them */
+  @media (forced-colors: active) {
+    :where(ui-stepper, [data-ui~="stepper"]) {
+      --ui-stepper-marker-bg: Canvas;
+      --ui-stepper-marker-bg--current: Canvas;
+      --ui-stepper-marker-text: CanvasText;
+      --ui-stepper-marker-text--current: HighlightText;
+      --ui-stepper-marker-border-color: CanvasText;
+      --ui-stepper-marker-border-color--current: Highlight;
+      --ui-stepper-marker-complete-bg: CanvasText;
+      --ui-stepper-marker-complete-text: Canvas;
+      --ui-stepper-marker-error-bg: CanvasText;
+      --ui-stepper-marker-error-text: Canvas;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="marker"]) {
+      forced-color-adjust: none;
+    }
+
+    /* Highlight can be translucent, so it goes over the background */
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:where(:not([data-stepper-status="error"]))
+      > :where([aria-current="step"])
+      :where([data-stepper-slot~="marker"]) {
+      background-image: linear-gradient(Highlight 0 0);
+    }
+  }
+
+  /* ===========================================================================
+  BESIDE AND VERTICAL: the label starts after the marker
+  =========================================================================== */
+
+  @container style(--_stepper-layout: beside) or style(--_stepper-layout: vertical) {
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) > li {
+      justify-items: start;
+      text-align: start;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([data-stepper-slot~="trigger"]) {
+      grid-template-columns: auto minmax(0, auto);
+      justify-items: start;
+      align-items: start;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="title"]) {
+      /* the first line is level with the marker's middle, however many follow */
+      margin-block: max(0px, calc((var(--_stepper-size) - 1lh) / 2));
+      text-wrap: wrap;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([data-stepper-slot~="description"]) {
+      grid-column: 1 / -1;
+      padding-inline-start: calc(var(--_stepper-size) + var(--_stepper-marker-gap));
+      text-wrap: wrap;
+    }
+  }
+
+  @container style(--_stepper-layout: beside) {
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) {
+      display: flex;
+      gap: var(--_stepper-marker-gap);
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) > li {
+      flex: 1 1 auto;
+      grid-template-columns: auto minmax(var(--space-sm), 1fr);
+      column-gap: var(--_stepper-marker-gap);
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:last-child {
+      flex-grow: 0;
+      grid-template-columns: minmax(0, auto);
+    }
+
+    /* the space the label leaves */
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:not(:last-child)::before {
+      grid-column: 2;
+      margin-inline: 0;
+    }
+  }
+
+  @container style(--_stepper-layout: vertical) {
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) > li {
+      grid-template-columns: var(--_stepper-size) minmax(0, 1fr);
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:not(:last-child) {
+      padding-block-end: var(--_stepper-size);
+    }
+
+    /* down the marker's column, over the padding, to a gap above the next marker */
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:not(:last-child)::before {
+      grid-area: 1 / 1 / span 3;
+      align-self: stretch;
+      justify-self: center;
+      translate: none;
+      margin-inline: 0;
+      margin-block: calc(var(--_stepper-size) + var(--_stepper-marker-gap))
+        calc(var(--_stepper-marker-gap) - var(--_stepper-size));
+      border-block-start: 0;
+      border-inline-start: var(--_stepper-line, var(--ui-stepper-connector-border));
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([data-stepper-slot~="trigger"]) {
+      grid-column: 1 / -1;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([data-stepper-slot~="panel"]) {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      justify-self: stretch;
+      min-inline-size: 0;
+      margin-block-start: var(--space-sm);
+      margin-inline-start: calc(var(--_stepper-size) + var(--_stepper-marker-gap));
+    }
+  }
+
+  /* ===========================================================================
+  COMPACT: the markers, then the current title and the summary
+  =========================================================================== */
+
+  @container style(--_stepper-layout: compact) {
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) {
+      /* from edge to edge, so the first marker lines up with the text below. The last column
+         is only its marker */
+      display: flex;
+      padding-block-end: calc(var(--_stepper-marker-gap) + 1lh);
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) > ol:where([data-stepper-slot~="list"]) > li {
+      flex: 1 1 0;
+      justify-items: start;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:last-child {
+      flex: none;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li:not(:last-child)::before {
+      margin-inline: calc(var(--_stepper-size) + var(--_stepper-marker-gap))
+        var(--_stepper-marker-gap);
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([data-stepper-slot~="trigger"]) {
+      gap: 0;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([data-stepper-slot~="description"]) {
+      display: none;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="title"]) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* one line under the markers, in the list's padding */
+    :where(ui-stepper, [data-ui~="stepper"])
+      > ol:where([data-stepper-slot~="list"])
+      > li
+      > :where([aria-current="step"])
+      :where([data-stepper-slot~="title"]) {
+      inset-inline: 0;
+      inset-block-end: 0;
+      inline-size: auto;
+      block-size: auto;
+      clip-path: none;
+      text-align: start;
+      text-overflow: ellipsis;
+      /* it runs under the other markers, whose touch area reaches this far */
+      pointer-events: none;
+    }
+
+    :where(ui-stepper, [data-ui~="stepper"]) > p:where([data-stepper-slot~="summary"]) {
+      display: block;
+      margin-block: calc(-1 * var(--_stepper-gap)) 0;
+      color: var(--color-muted-foreground);
+      font-size: var(--font-size-sm);
+      line-height: var(--leading-sm);
+      letter-spacing: var(--tracking-sm);
+    }
+  }
+
+  /* ===========================================================================
+  WIZARD: <ui-stepper>
+  - `!important` in this layer outranks a --display utility on a panel or button.
+    A button eases `display` too, which would show Next and submit side by side.
+  - Before the script is ready, a step link still opens its panel, through
+    :target. Those rules replace the ones that follow aria-current.
+  =========================================================================== */
+
+  /* the script moves focus here, which is not a place to type */
+  :where(ui-stepper, [data-ui~="stepper"]) :where([data-stepper-slot~="panel"]):focus {
+    outline: none;
+  }
+
+  @media (scripting: none) {
+    :where(ui-stepper) :where([data-stepper-slot~="previous"], [data-stepper-slot~="next"]) {
+      display: none !important;
+      transition: none !important;
+    }
+  }
+
+  @media (scripting: enabled) {
+    :where(ui-stepper:not(:defined):has([data-stepper-slot~="panel"]:target))
+      :where([data-stepper-slot~="panel"]:not(:target), [data-stepper-slot~="next"]) {
+      display: none !important;
+      transition: none !important;
+    }
+
+    :where(ui-stepper):where(:defined, :not(:has([data-stepper-slot~="panel"]:target))) {
+      /* inline: each panel is in its own step */
+      &:where(:has([aria-current="step"]))
+        > ol:where([data-stepper-slot~="list"])
+        > li:where(:not(:has(> [aria-current="step"])))
+        > :where([data-stepper-slot~="panel"]) {
+        display: none !important;
+        transition: none !important;
+      }
+
+      /* after the list: when step n is current, hide every panel but the nth */
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(1) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(1 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(2) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(2 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(3) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(3 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(4) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(4 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(5) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(5 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(6) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(6 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(7) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(7 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(8) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(8 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(9) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(9 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(10) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(10 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(11) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(11 of [data-stepper-slot~="panel"]))),
+      &:where(:has(> [data-stepper-slot~="list"] > :nth-child(12) > [aria-current="step"]))
+        > :where([data-stepper-slot~="panel"]:not(:nth-child(12 of [data-stepper-slot~="panel"]))) {
+        display: none !important;
+        transition: none !important;
+      }
+
+      /* it keeps its place, so Next doesn't move */
+      &:where(:has(> [data-stepper-slot~="list"] > :first-child > [aria-current="step"]))
+        :where([data-stepper-slot~="previous"]) {
+        visibility: hidden !important;
+      }
+
+      &:where(:has([aria-current="step"])):where(
+          :not(:has(> [data-stepper-slot~="list"] > :last-child > [aria-current="step"]))
+        )
+        :where([data-stepper-slot~="submit"]) {
+        display: none !important;
+        transition: none !important;
+      }
+
+      &:where(:has(> [data-stepper-slot~="list"] > :last-child > [aria-current="step"]))
+        :where([data-stepper-slot~="next"]) {
+        display: none !important;
+        transition: none !important;
+      }
+    }
+  }
+}

@@ -688,6 +688,22 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     ],
     data: "primitives/slider/slider.json",
   },
+  stepper: {
+    tags: ["ui-stepper"],
+    css: ["primitives/stepper/stepper.css"],
+    js: ["primitives/stepper/stepper.js"],
+    base: [],
+    primitives: ["checkbox", "button", "fields", "input", "radio", "font"],
+    bare: [],
+    examples: [
+      "primitives/stepper/stepper.html",
+      "primitives/stepper/stepper-progress.html",
+      "primitives/stepper/stepper-label-side.html",
+      "primitives/stepper/stepper-vertical.html",
+      "primitives/stepper/stepper-non-linear.html",
+    ],
+    data: "primitives/stepper/stepper.json",
+  },
   switch: {
     css: ["primitives/switch/switch.css"],
     js: [],
@@ -1052,6 +1068,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "combobox",
   "command",
   "checkbox",
+  "stepper",
   "slider",
   "switch",
   "input-group",
@@ -1129,6 +1146,7 @@ export type ExampleScript =
   | "password"
   | "sidebar"
   | "slider"
+  | "stepper"
   | "tabs"
   | "toaster"
   | "tree";
@@ -1200,6 +1218,7 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "primitives/sidebar/sidebar.js",
   ],
   slider: ["primitives/slider/slider.js"],
+  stepper: ["primitives/stepper/stepper.js"],
   tabs: ["behaviors/list-navigation.js", "primitives/tabs/tabs.js"],
   toaster: ["behaviors/gesture.js", "primitives/toaster/toaster.js"],
   tree: ["behaviors/hotkeys.js", "behaviors/list-navigation.js", "primitives/tree/tree.js"],

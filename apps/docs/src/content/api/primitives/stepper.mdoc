@@ -1,0 +1,133 @@
+---
+title: "Stepper"
+description: "Numbered steps: progress through a checkout, or a long form shown one part at a time."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: stepper
+---
+
+{% callout type="warning" title="Unreleased" %}
+The stepper ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="stepper" /%}
+
+## Examples
+
+{% examples primitive="stepper" /%}
+
+## Steps
+
+A stepper is an `<ol>` of steps. Each `<li>` holds a trigger, which is a link, and an optional description after it. The number and the line to the next step are drawn for you.
+
+```html
+<nav data-ui="stepper" aria-label="Checkout progress">
+  <ol data-stepper-slot="list" role="list">
+    <li>
+      <a data-stepper-slot="trigger" href="/checkout/address">
+        <span data-stepper-slot="marker" aria-hidden="true"></span>
+        <span data-stepper-slot="title">Address</span>
+        <span data-stepper-slot="complete-label">, completed</span>
+      </a>
+      <span data-stepper-slot="description">Where it ships</span>
+    </li>
+  </ol>
+</nav>
+```
+
+Put `aria-current="step"` on the current step's trigger. The steps before it look complete. Keep `role="list"`: Safari stops announcing a list as a list when it has no markers of its own.
+
+A step nobody can open yet is a `<span>` in place of the link. If no step is a link, use a `<div role="group">` with an `aria-label`, not a `<nav>`.
+
+An icon in the marker takes the number's place, and a check still replaces it when the step is complete.
+
+## Status
+
+Where the order can't say it, put `data-stepper-status` on the `<li>`: `complete`, `upcoming`, or `error`. With `data-stepper-linear="false"` the steps have no order, so none is complete until you or the script say so.
+
+The words a screen reader hears are yours, so you can translate them. `data-stepper-slot="complete-label"` and `"error-label"` go in the trigger, after the title, and are in the page only while they are true.
+
+```html
+<li data-stepper-status="error">
+  <a data-stepper-slot="trigger" href="/listing/delivery">
+    <span data-stepper-slot="marker" aria-hidden="true"></span>
+    <span data-stepper-slot="title">Delivery</span>
+    <span data-stepper-slot="error-label">, needs attention</span>
+  </a>
+</li>
+```
+
+## Splitting a form
+
+`<ui-stepper>` shows one panel at a time. Put one form around it, and point each trigger at its panel with `href="#panel-id"`. The panels come after the list in the same order as the steps, up to 12. In a vertical stepper each can go last in its own `<li>` instead.
+
+Write `aria-current="step"` on the first step yourself, so the page shows only that panel before the script arrives.
+
+Then add three buttons, `previous`, `next`, and `submit`. Back is invisible on the first step, and submit takes Next's place on the last. To put a button outside the stepper, use `commandfor` with `command="--stepper-next"` or `"--stepper-previous"`.
+
+- **Next checks the step first**, with the browser's own validation, on that panel's fields only. The [field errors](/api/primitives/fields/) show, and focus goes to the first bad field.
+- **Steps go in order.** People can always go back, and forward to the next step or past steps they finished. With `data-stepper-linear="false"` they can open any step. An optional step needs no attribute: leave `required` off its fields.
+- **Finished steps stay finished.** Next marks a step complete, and it keeps its check when the person goes back. It also clears an `error` status.
+- **Enter in a field** goes to the next step, and submits on the last one.
+- **Submit finds hidden errors.** If a field in another panel is invalid, the stepper opens that panel and the browser shows the message.
+
+Every panel stays in the page, so one submit sends all the values. Leave `novalidate` off the form. A submit button with `formnovalidate`, such as Save draft, works from any step.
+
+Without JavaScript, the page shows every panel and the submit button.
+
+## Checking with a server
+
+`zazz:stepper-change` fires before a person changes steps, after the fields pass. `event.detail` has `from` and `to`, the panels' ids. Cancel it to stay, then call `next()` when the answer comes:
+
+```js
+stepper.addEventListener("zazz:stepper-change", async (event) => {
+  if (event.detail.from !== "username" || event.detail.to !== "profile") return;
+  event.preventDefault();
+  if (await usernameIsFree()) stepper.next();
+});
+```
+
+`next()`, `previous()`, and `goTo(id)` check nothing and fire no event. They return `false` when there is nowhere to go. `current` is the open panel's id.
+
+When a submit opens the panel with a hidden error, the event fires too, but can't be canceled.
+
+## Keyboard and focus
+
+| Key | What it does |
+| --- | --- |
+| Tab | Each step, then the panel, then the buttons |
+| Enter on a step | Opens it, if it is in reach |
+| Enter in a one-line field | Next, or submit on the last step |
+| Enter or Space on a button | Presses it |
+
+There are no arrow keys: the steps are links in a list, not tabs. A step out of reach keeps its Tab stop, so people can hear what is ahead.
+
+After a step changes, focus goes to the new panel, and the page scrolls to it only if its top is out of view. Set `--scroll-m` on the panels when a sticky header would cover them.
+
+## Layouts
+
+`data-stepper-orientation="vertical"` stacks the steps. `data-stepper-label-side="end"` puts the labels beside the markers.
+
+In a container narrower than 40rem a horizontal stepper is compact: the markers in a row, then the current title. Add a `summary` after the list to show "Step 2 of 4" there as well. CSS fills in the numbers.
+
+```html
+<p data-stepper-slot="summary" aria-hidden="true">
+  Step <span data-stepper-slot="summary-index"></span> of
+  <span data-stepper-slot="summary-total"></span>
+</p>
+```
+
+`data-stepper-compact` moves that point to `md` or `lg`, or turns it off with `none`.
+
+`--ui-stepper-marker-size` sizes the markers, and `--ui-stepper-marker-gap` is the space to the label and to the line. `--ui-stepper-connector-border` and `--ui-stepper-connector-complete-border` draw the line.
+
+## Attributes
+
+{% attributes primitive="stepper" /%}
+
+## Hooks
+
+{% hooks primitive="stepper" /%}

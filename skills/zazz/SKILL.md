@@ -317,6 +317,8 @@ breadcrumbs are a utility composition (copy the fragment). A card can be a link 
 A list with markers outside prose is `data-ui="list"`, code to copy or edit is `<ui-codearea>`,
 and a video or map in an iframe is `<ui-embed>`.
 Dated items on a line (activity, order status, a roadmap) are `<ol role="list" data-ui="timeline">`.
+Numbered steps through a task are `data-ui="stepper"` on a `<nav>` (a checkout across pages), or
+`<ui-stepper>` around a form split into parts, which checks each part before the next.
 Stars are `data-ui="rating"`: a `<fieldset>` of radios to collect a score, a `<meter>` to show one.
 Nested rows that open and close (files, docs navigation) are `<ul role="list" data-ui="tree">` over
 native `<details>`. Panels a person can resize or collapse are `<ui-resizable>`, sized with `--flex`.

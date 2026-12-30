@@ -54,6 +54,7 @@ const MIGRATED = [
   "combobox",
   "command",
   "checkbox",
+  "stepper",
   "slider",
   "switch",
   "input-group",
@@ -100,6 +101,8 @@ const IDENTITY: Record<string, { prefix: string; selectors: string[] }> = {
     prefix: "sidebar",
     selectors: ['[data-ui~="sidebar"]', '[data-ui~="sidebar-layout"]'],
   },
+  // only the tag form has panels to hide
+  stepper: { prefix: "stepper", selectors: ['[data-ui~="stepper"]', "ui-stepper"] },
   popover: { prefix: "popover", selectors: ["[popover]", '[data-ui~="popover"]'] },
   reveal: { prefix: "reveal", selectors: ["[data-reveal", "[data-reveal-each"] },
 };

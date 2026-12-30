@@ -140,14 +140,19 @@ const themes = { light: "github-light", dark: "github-dark" } as const;
 </ui-tabs>
 
 <script>
-  /** Links inside a demo stay put (they point at `#` placeholders). */
-  document.addEventListener(
-    "click",
-    (event) => {
-      const link = (event.target as Element | null)?.closest?.("[data-preview-stage] a[href]");
-      if (link) event.preventDefault();
-    },
-    true,
-  );
+  /**
+   * Links inside a demo stay put (they point at `#` placeholders). On the way up, not
+   * down: a primitive that acts on its own link (an embed's cover) has to see the click
+   * before it is canceled.
+   */
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.("[data-preview-stage] a[href]");
+    if (link) event.preventDefault();
+  });
+
+  /** A demo's form is for show too: a submit validates, and goes nowhere. */
+  document.addEventListener("submit", (event) => {
+    if ((event.target as Element | null)?.closest?.("[data-preview-stage]")) event.preventDefault();
+  });
 
 </script>

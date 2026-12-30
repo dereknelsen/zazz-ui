@@ -150776,6 +150776,70 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-stepper-connector-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-connector-complete-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-bg--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-border-color",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-border-color--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-complete-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-complete-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-error-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-error-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-marker-text--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-title-text",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-stepper-title-text--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-switch-corner-shape",
       "description": "Primitive hook: the public override surface."
     },

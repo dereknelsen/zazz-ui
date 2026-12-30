@@ -46,6 +46,14 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Its rows are a `data-ui="tree"`. It has slots for a header, content, a footer, groups with a label and a button, and a close button.
 - `sidebar.js` keeps `aria-expanded` right in both, makes the page `inert` under the sheet, returns focus, and adds a shortcut if you ask with `data-sidebar-hotkey="mod+b"`. It exports `toggleSidebar` and `sidebarMode`.
 
+### stepper
+
+- New primitive. `<nav data-ui="stepper">` shows numbered progress across pages, with no script. `aria-current="step"` on one link marks the current step, and the steps before it look complete. `data-stepper-status` (`complete`, `upcoming`, `error`) overrides one step.
+- `<ui-stepper>` splits a form into steps, one panel at a time. Next checks only that step's fields with the browser's validation, Enter goes to the next step, and submit opens the panel that holds an invalid field. Without JavaScript the whole form shows.
+- Steps go in order, or in any order with `data-stepper-linear="false"`. A finished step keeps its check on the way back.
+- `data-stepper-orientation="vertical"` stacks the steps, with panels in them if you like, and `data-stepper-label-side="end"` puts the labels beside the markers. A horizontal stepper narrower than `sm` shows the markers, the current title, and "Step 2 of 4"; `data-stepper-compact` moves that point.
+- `zazz:stepper-change` fires before a person changes steps and can be canceled. `next()`, `previous()`, `goTo(id)`, and `current` are on the element, and `command="--stepper-next"` and `"--stepper-previous"` work from any button.
+
 ### timeline
 
 - New primitive. `<ol data-ui="timeline">` draws dated items on a line, with no script. Each `<li>` has a `marker`, an optional `time`, and a `content` slot. An empty marker is a dot; it also takes an icon, a number, or an avatar.

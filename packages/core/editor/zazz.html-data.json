@@ -112,6 +112,11 @@
       "attributes": []
     },
     {
+      "name": "ui-stepper",
+      "description": "Zazz stepper (tag form; the attribute form is data-ui=\"stepper\").",
+      "attributes": []
+    },
+    {
       "name": "ui-tabs",
       "description": "Zazz tabs (tag form; the attribute form is data-ui=\"tabs\").",
       "attributes": []
@@ -289,6 +294,9 @@
         },
         {
           "name": "slider"
+        },
+        {
+          "name": "stepper"
         },
         {
           "name": "table"
@@ -2184,6 +2192,120 @@
         },
         {
           "name": "ready"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-compact",
+      "description": "Preset or config of the stepper primitive.",
+      "values": [
+        {
+          "name": "lg"
+        },
+        {
+          "name": "md"
+        },
+        {
+          "name": "none"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-label-side",
+      "description": "Preset or config of the stepper primitive.",
+      "values": [
+        {
+          "name": "end"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-linear",
+      "description": "Preset or config of the stepper primitive.",
+      "values": [
+        {
+          "name": "false"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-orientation",
+      "description": "Preset or config of the stepper primitive.",
+      "values": [
+        {
+          "name": "vertical"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "complete-label"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "error-label"
+        },
+        {
+          "name": "list"
+        },
+        {
+          "name": "marker"
+        },
+        {
+          "name": "next"
+        },
+        {
+          "name": "panel"
+        },
+        {
+          "name": "previous"
+        },
+        {
+          "name": "submit"
+        },
+        {
+          "name": "summary"
+        },
+        {
+          "name": "summary-index"
+        },
+        {
+          "name": "summary-total"
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "complete"
+        }
+      ]
+    },
+    {
+      "name": "data-stepper-status",
+      "description": "Preset or config of the stepper primitive.",
+      "values": [
+        {
+          "name": "complete"
+        },
+        {
+          "name": "error"
+        },
+        {
+          "name": "upcoming"
         }
       ]
     },

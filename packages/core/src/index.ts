@@ -6,8 +6,8 @@
  * and carousel auto-initialization, drawer dragging, tree keys, the sidebar, SPA navigation, and the custom-element
  * registrations (`<ui-autocomplete>`, `<ui-carousel>`, `<ui-codearea>`, `<ui-combobox>`,
  * `<ui-command>`, `<ui-embed>`, `<ui-lightbox>`, `<ui-menu>`, `<ui-password>`, `<ui-resizable>`,
- * `<ui-slider>`, `<ui-tabs>`, `<ui-toaster>`), plus the `<ui-drawer-indent>` wrapper the drawer script finds by
- * selector.
+ * `<ui-slider>`, `<ui-stepper>`, `<ui-tabs>`, `<ui-toaster>`), plus the `<ui-drawer-indent>` wrapper
+ * the drawer script finds by selector.
  *
  * Internal dependencies are resolved by the module graph — utils loads
  * before carousel, carousel before lightbox — so the
@@ -38,6 +38,7 @@ import "./primitives/resizable/resizable.ts";
 import "./primitives/select/multiselect.ts";
 import "./primitives/sidebar/sidebar.ts";
 import "./primitives/slider/slider.ts";
+import "./primitives/stepper/stepper.ts";
 import "./primitives/tabs/tabs.ts";
 import "./primitives/toaster/toaster.ts";
 import "./primitives/tree/tree.ts";

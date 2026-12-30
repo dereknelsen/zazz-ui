@@ -1,0 +1,155 @@
+<form
+  style="
+    --w: 100%;
+    --max-w: 180;
+  "
+>
+  <ui-stepper role="group" aria-label="Checkout">
+    <ol data-stepper-slot="list" role="list">
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-example-address" aria-current="step">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Address</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Where it ships</span>
+      </li>
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-example-shipping">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Shipping</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">How fast it comes</span>
+      </li>
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-example-review">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Review</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Check and place it</span>
+      </li>
+    </ol>
+    <p data-stepper-slot="summary" aria-hidden="true">
+      Step <span data-stepper-slot="summary-index"></span> of
+      <span data-stepper-slot="summary-total"></span>
+    </p>
+    <section
+      id="stepper-example-address"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-example-address-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-example-address-title" data-font="lg">Address</h3>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-example-name">Full name</label>
+        <input
+          data-ui="input"
+          id="stepper-example-name"
+          name="stepper-example-name"
+          type="text"
+          required
+          autocomplete="name"
+          aria-describedby="stepper-example-name-error"
+        />
+        <div data-field-slot="description">
+          <span data-field-slot="error" id="stepper-example-name-error">Enter your name.</span>
+        </div>
+      </div>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-example-street">Street</label>
+        <input
+          data-ui="input"
+          id="stepper-example-street"
+          name="stepper-example-street"
+          type="text"
+          required
+          autocomplete="street-address"
+          aria-describedby="stepper-example-street-error"
+        />
+        <div data-field-slot="description">
+          <span data-field-slot="error" id="stepper-example-street-error"
+            >Enter a street address.</span
+          >
+        </div>
+      </div>
+    </section>
+    <section
+      id="stepper-example-shipping"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-example-shipping-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-example-shipping-title" data-font="lg">Shipping</h3>
+      <fieldset data-ui="radio-group">
+        <legend>Speed</legend>
+        <div
+          style="
+            --display: flex-col;
+            --gap: 2;
+          "
+        >
+          <label data-ui="field" data-field-orientation="horizontal">
+            <input
+              data-ui="radio"
+              type="radio"
+              name="stepper-example-speed"
+              value="standard"
+              checked
+            />
+            <span data-field-slot="label">Standard, 5 days</span>
+          </label>
+          <label data-ui="field" data-field-orientation="horizontal">
+            <input data-ui="radio" type="radio" name="stepper-example-speed" value="express" />
+            <span data-field-slot="label">Express, 2 days</span>
+          </label>
+        </div>
+      </fieldset>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-example-note"
+          >Note for the driver (optional)</label
+        >
+        <input data-ui="input" id="stepper-example-note" name="stepper-example-note" type="text" />
+      </div>
+    </section>
+    <section
+      id="stepper-example-review"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-example-review-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-example-review-title" data-font="lg">Review</h3>
+      <p>Check the order, then place it.</p>
+    </section>
+    <div
+      style="
+        --display: flex;
+        --justify: space-between;
+        --gap: 2;
+      "
+    >
+      <button data-ui="button" type="button" data-stepper-slot="previous">Back</button>
+      <button data-ui="button" data-button-variant="primary" type="button" data-stepper-slot="next">
+        Next
+      </button>
+      <button
+        data-ui="button"
+        data-button-variant="primary"
+        type="submit"
+        data-stepper-slot="submit"
+      >
+        Place order
+      </button>
+    </div>
+  </ui-stepper>
+</form>

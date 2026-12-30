@@ -1,0 +1,46 @@
+<nav data-ui="stepper" aria-label="Checkout progress" style="--w: 100%">
+  <ol data-stepper-slot="list" role="list">
+    <li>
+      <a data-stepper-slot="trigger" href="#">
+        <span data-stepper-slot="marker" aria-hidden="true"></span>
+        <span data-stepper-slot="title">Cart</span>
+        <span data-stepper-slot="complete-label">, completed</span>
+      </a>
+      <span data-stepper-slot="description">3 items</span>
+    </li>
+    <li>
+      <a data-stepper-slot="trigger" href="#">
+        <span data-stepper-slot="marker" aria-hidden="true"></span>
+        <span data-stepper-slot="title">Address</span>
+        <span data-stepper-slot="complete-label">, completed</span>
+      </a>
+      <span data-stepper-slot="description">Where it ships</span>
+    </li>
+    <li>
+      <a data-stepper-slot="trigger" href="#" aria-current="step">
+        <span data-stepper-slot="marker" aria-hidden="true"></span>
+        <span data-stepper-slot="title">Shipping</span>
+        <span data-stepper-slot="complete-label">, completed</span>
+      </a>
+      <span data-stepper-slot="description">How fast it comes</span>
+    </li>
+    <li>
+      <span data-stepper-slot="trigger">
+        <span data-stepper-slot="marker" aria-hidden="true"></span>
+        <span data-stepper-slot="title">Payment</span>
+      </span>
+      <span data-stepper-slot="description">How you pay</span>
+    </li>
+    <li>
+      <span data-stepper-slot="trigger">
+        <span data-stepper-slot="marker" aria-hidden="true"></span>
+        <span data-stepper-slot="title">Review</span>
+      </span>
+      <span data-stepper-slot="description">Check and place it</span>
+    </li>
+  </ol>
+  <p data-stepper-slot="summary" aria-hidden="true">
+    Step <span data-stepper-slot="summary-index"></span> of
+    <span data-stepper-slot="summary-total"></span>
+  </p>
+</nav>

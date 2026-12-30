@@ -36,6 +36,7 @@ Component scripts are co-located with their CSS and example HTML in `src/primiti
 - `resizable/resizable.ts`
 - `sidebar/sidebar.ts`
 - `slider/slider.ts`
+- `stepper/stepper.ts`
 - `tabs/tabs.ts`
 - `toaster/toaster.ts`
 - `tree/tree.ts`
@@ -120,6 +121,7 @@ Attach a named export object or class to `window` for the documented public API,
 | `ui/resizable/resizable.ts`           | _(none)_            | `<ui-resizable>` element class and `onGroupReady` (module exports only); `resizable-layout.ts` beside it has no DOM, so a server can import it: `parseLayout`, `serializeLayout`, `layoutCookieName`, `layoutStyle`, `moveHandle`, `snapHandle`, `toFlex` |
 | `ui/sidebar/sidebar.ts`               | _(none)_            | `sidebarMode`, `toggleSidebar` (module exports only)                                                                                                                                                                                                      |
 | `ui/slider/slider.ts`                 | _(none)_            | `<ui-slider>` element class + `pickHandle` (module exports only)                                                                                                                                                                                          |
+| `ui/stepper/stepper.ts`               | _(none)_            | `<ui-stepper>` element class + `canReach` (module exports only)                                                                                                                                                                                           |
 | `ui/tabs/tabs.ts`                     | _(none)_            | `<ui-tabs>` element class (module export only)                                                                                                                                                                                                            |
 | `ui/toaster/toaster.ts`               | `window.Toaster`    | Imperative toast API + `<ui-toaster>` element class                                                                                                                                                                                                       |
 | `ui/tree/tree.ts`                     | _(none)_            | `expandTree`, `collapseTree`, `revealTreeItem`, `treeMove`, `treeCheck`, `typeAhead` (module exports only); the keyboard, the `--tree-*` commands, and the current page's branches for `[data-ui~="tree"]`, delegated from the document                   |
@@ -217,6 +219,7 @@ Scripts declare dependencies with ES imports so the module graph resolves order:
 | `ui/resizable/resizable.ts`           | `base/zazz-element.ts`, `base/declarations.ts`, `behaviors/gesture.ts`                                  | `<ui-resizable>`; tracks with `lock: false`, since a splitter moves from the first px. `head.ts` has a small inline copy of the restore |
 | `ui/sidebar/sidebar.ts`               | `ui/resizable/resizable.ts`, `behaviors/hotkeys.ts`, `base/zazz-element.ts`                             | Reads its mode from `--ui-sidebar-mode`, never a width; refresh hook, and `onGroupReady` for layouts added later                        |
 | `ui/slider/slider.ts`                 | `base/zazz-element.ts`                                                                                  | `<ui-slider>`; pointer, clamp, and fill for two range inputs                                                                            |
+| `ui/stepper/stepper.ts`               | `base/zazz-element.ts`                                                                                  | `<ui-stepper>`; checks one panel through a temporary form, since `reportValidity()` never sets `:user-invalid`                          |
 | `ui/tabs/tabs.ts`                     | `base/zazz-element.ts`, `behaviors/list-navigation.ts`                                                  | `<ui-tabs>`                                                                                                                             |
 | `ui/menu/menu.ts`                     | `base/zazz-element.ts`, `behaviors/list-navigation.ts`                                                  | `<ui-menu>`                                                                                                                             |
 | `ui/toaster/toaster.ts`               | `base/signals.ts`, `base/zazz-element.ts`, `behaviors/gesture.ts`                                       | `<ui-toaster>` + `window.Toaster` toast API; swipe-to-dismiss                                                                           |

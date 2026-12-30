@@ -66,6 +66,12 @@ const CONTROLS: [name: string, html: string, drawn: string, focused: string][] =
     "[role=separator]",
   ],
   [
+    "stepper",
+    `<nav data-ui="stepper"><ol data-stepper-slot="list"><li><a href="#x" data-stepper-slot="trigger"><span data-stepper-slot="marker"></span></a></li></ol></nav>`,
+    "[data-stepper-slot=marker]",
+    "a",
+  ],
+  [
     "tabs",
     `<div data-ui="tabs"><div data-tabs-slot="list"><input type="radio" id="t" name="t" checked /><label for="t" data-tabs-slot="label">a</label></div></div>`,
     "label",

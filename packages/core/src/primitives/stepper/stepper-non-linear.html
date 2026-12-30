@@ -1,0 +1,189 @@
+<form
+  style="
+    --w: 100%;
+    --max-w: 180;
+  "
+>
+  <ui-stepper role="group" aria-label="New listing" data-stepper-linear="false">
+    <ol data-stepper-slot="list" role="list">
+      <li data-stepper-status="complete">
+        <a data-stepper-slot="trigger" href="#stepper-non-linear-example-details">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Details</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Name and price</span>
+      </li>
+      <li>
+        <a
+          data-stepper-slot="trigger"
+          href="#stepper-non-linear-example-photos"
+          aria-current="step"
+        >
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Photos</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Optional</span>
+      </li>
+      <li data-stepper-status="error">
+        <a data-stepper-slot="trigger" href="#stepper-non-linear-example-delivery">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Delivery</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+          <span data-stepper-slot="error-label">, needs attention</span>
+        </a>
+        <span data-stepper-slot="description">Where you send it</span>
+      </li>
+      <li>
+        <a data-stepper-slot="trigger" href="#stepper-non-linear-example-publish">
+          <span data-stepper-slot="marker" aria-hidden="true"></span>
+          <span data-stepper-slot="title">Publish</span>
+          <span data-stepper-slot="complete-label">, completed</span>
+        </a>
+        <span data-stepper-slot="description">Check and publish</span>
+      </li>
+    </ol>
+    <p data-stepper-slot="summary" aria-hidden="true">
+      Step <span data-stepper-slot="summary-index"></span> of
+      <span data-stepper-slot="summary-total"></span>
+    </p>
+    <section
+      id="stepper-non-linear-example-details"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-non-linear-example-details-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-non-linear-example-details-title" data-font="lg">Details</h3>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-non-linear-example-name">Name</label>
+        <input
+          data-ui="input"
+          id="stepper-non-linear-example-name"
+          name="stepper-non-linear-example-name"
+          type="text"
+          value="Oak side table"
+          required
+          aria-describedby="stepper-non-linear-example-name-error"
+        />
+        <div data-field-slot="description">
+          <span data-field-slot="error" id="stepper-non-linear-example-name-error"
+            >Enter a name.</span
+          >
+        </div>
+      </div>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-non-linear-example-price">Price</label>
+        <input
+          data-ui="input"
+          id="stepper-non-linear-example-price"
+          name="stepper-non-linear-example-price"
+          type="text"
+          inputmode="decimal"
+          value="120"
+          required
+          aria-describedby="stepper-non-linear-example-price-error"
+        />
+        <div data-field-slot="description">
+          <span data-field-slot="error" id="stepper-non-linear-example-price-error"
+            >Enter a price.</span
+          >
+        </div>
+      </div>
+    </section>
+    <section
+      id="stepper-non-linear-example-photos"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-non-linear-example-photos-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-non-linear-example-photos-title" data-font="lg">Photos</h3>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-non-linear-example-link"
+          >Link to a photo (optional)</label
+        >
+        <input
+          data-ui="input"
+          id="stepper-non-linear-example-link"
+          name="stepper-non-linear-example-link"
+          type="url"
+          placeholder="https://"
+          aria-describedby="stepper-non-linear-example-link-error"
+        />
+        <div data-field-slot="description">
+          <span data-field-slot="error" id="stepper-non-linear-example-link-error"
+            >Enter a full link.</span
+          >
+        </div>
+      </div>
+    </section>
+    <section
+      id="stepper-non-linear-example-delivery"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-non-linear-example-delivery-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-non-linear-example-delivery-title" data-font="lg">Delivery</h3>
+      <div data-ui="field">
+        <label data-field-slot="label" for="stepper-non-linear-example-postcode"
+          >Postcode you send from</label
+        >
+        <input
+          data-ui="input"
+          id="stepper-non-linear-example-postcode"
+          name="stepper-non-linear-example-postcode"
+          type="text"
+          required
+          autocomplete="postal-code"
+          aria-describedby="stepper-non-linear-example-postcode-error"
+        />
+        <div data-field-slot="description">
+          <span data-field-slot="error" id="stepper-non-linear-example-postcode-error"
+            >Enter a postcode.</span
+          >
+        </div>
+      </div>
+    </section>
+    <section
+      id="stepper-non-linear-example-publish"
+      data-stepper-slot="panel"
+      aria-labelledby="stepper-non-linear-example-publish-title"
+      style="
+        --display: grid;
+        --gap: 4;
+      "
+    >
+      <h3 id="stepper-non-linear-example-publish-title" data-font="lg">Publish</h3>
+      <p>People can see the listing as soon as you publish it.</p>
+    </section>
+    <div
+      style="
+        --display: flex;
+        --justify: space-between;
+        --gap: 2;
+      "
+    >
+      <button data-ui="button" type="button" data-stepper-slot="previous">Back</button>
+      <button data-ui="button" data-button-variant="primary" type="button" data-stepper-slot="next">
+        Next
+      </button>
+      <button
+        data-ui="button"
+        data-button-variant="primary"
+        type="submit"
+        data-stepper-slot="submit"
+      >
+        Publish
+      </button>
+    </div>
+  </ui-stepper>
+</form>

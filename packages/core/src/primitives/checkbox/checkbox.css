@@ -12,6 +12,7 @@
  * @uses       forced-colors: checked opts out of the adjustment and takes system colors
  * @tokens     --ui-checkbox-* (@layer variables; named after the utilities they back;
  *             surface/border default to the --ui-field-* family)
+ * @consumedby stepper.css: a complete step draws --ui-checkbox-checkmark-mask
  * @see        checkbox.ts: derives select-all group state (data-checkbox-controls)
  *             into the JS-only indeterminate property; styling keys off :indeterminate
  */

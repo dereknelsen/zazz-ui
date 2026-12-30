@@ -1,0 +1,104 @@
+{
+  "name": "stepper",
+  "summary": "stepper.css: Stepper (<ui-stepper>, or [data-ui~=\"stepper\"] on a <nav>; slots list, trigger, marker, title, description, complete-label, error-label, summary, summary-index, summary-total, panel, previous, next, submit)",
+  "identities": [
+    "stepper"
+  ],
+  "tags": [
+    "ui-stepper"
+  ],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-stepper-marker-gap": "calc(var(--spacing) * 2)"
+    },
+    "Box Model & Sizing": {
+      "--ui-stepper-marker-size": "calc(var(--spacing) * 8)"
+    },
+    "Color & Backgrounds": {
+      "--ui-stepper-marker-bg": "var(--color-background)",
+      "--ui-stepper-marker-bg--current": "var(--color-background)",
+      "--ui-stepper-marker-complete-bg": "var(--color-primary)",
+      "--ui-stepper-marker-complete-text": "var(--color-primary-foreground)",
+      "--ui-stepper-marker-error-bg": "var(--color-destructive)",
+      "--ui-stepper-marker-error-text": "var(--color-destructive-foreground)",
+      "--ui-stepper-marker-text": "var(--color-muted-foreground)",
+      "--ui-stepper-marker-text--current": "var(--color-primary)",
+      "--ui-stepper-title-text": "var(--color-muted-foreground)",
+      "--ui-stepper-title-text--current": "var(--color-foreground)"
+    },
+    "Borders & Outlines": {
+      "--ui-stepper-connector-border": "2px solid var(--color-border)",
+      "--ui-stepper-connector-complete-border": "2px solid var(--color-primary)",
+      "--ui-stepper-marker-border-color": "var(--color-border)",
+      "--ui-stepper-marker-border-color--current": "var(--color-primary)"
+    }
+  },
+  "attributes": {
+    "data-stepper-compact": [
+      "lg",
+      "md",
+      "none"
+    ],
+    "data-stepper-label-side": [
+      "end"
+    ],
+    "data-stepper-linear": [
+      "false"
+    ],
+    "data-stepper-orientation": [
+      "vertical"
+    ],
+    "data-stepper-status": [
+      "complete",
+      "error",
+      "upcoming"
+    ]
+  },
+  "slots": {
+    "data-stepper-slot": [
+      "complete-label",
+      "description",
+      "error-label",
+      "list",
+      "marker",
+      "next",
+      "panel",
+      "previous",
+      "submit",
+      "summary",
+      "summary-index",
+      "summary-total",
+      "title",
+      "trigger"
+    ]
+  },
+  "states": {
+    "data-stepper-state": [
+      "complete"
+    ]
+  },
+  "requires": [
+    "checkbox",
+    "button",
+    "fields",
+    "input",
+    "radio",
+    "font"
+  ],
+  "files": {
+    "css": [
+      "primitives/stepper/stepper.css"
+    ],
+    "js": [
+      "primitives/stepper/stepper.js"
+    ],
+    "base": [],
+    "examples": [
+      "primitives/stepper/stepper.html",
+      "primitives/stepper/stepper-progress.html",
+      "primitives/stepper/stepper-label-side.html",
+      "primitives/stepper/stepper-vertical.html",
+      "primitives/stepper/stepper-non-linear.html"
+    ]
+  }
+}
