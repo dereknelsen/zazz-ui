@@ -1,0 +1,186 @@
+---
+title: "Sidebar"
+description: "App navigation beside the page, which opens over it on a small screen."
+section: Primitives
+sectionOrder: 5
+order: 0
+primitive: sidebar
+---
+
+{% callout type="warning" title="Unreleased" %}
+The sidebar ships in the next release. Version 0.17.3, the one on npm, doesn't have it.
+{% /callout %}
+
+## Installation
+
+{% install primitive="sidebar" /%}
+
+## Examples
+
+{% examples primitive="sidebar" /%}
+
+## Anatomy
+
+A sidebar is a panel of a [resizable](/api/primitives/resizable/) group, with a [tree](/api/primitives/tree/) in it. You write it once. Where there is room it is a column beside the page, and on a small screen the same element is a sheet.
+
+```html
+<ui-resizable data-ui="sidebar-layout" data-resizable-publish="off">
+  <aside
+    id="app-sidebar"
+    data-ui="sidebar"
+    data-resizable-slot="panel"
+    data-resizable-collapsible="true"
+    popover="auto"
+    aria-label="Sidebar"
+  >
+    <header data-sidebar-slot="header">
+      …
+      <button
+        data-ui="button"
+        data-button-variant="ghost"
+        data-button-size="icon"
+        type="button"
+        data-sidebar-slot="close"
+        commandfor="app-sidebar"
+        command="hide-popover"
+        aria-label="Close sidebar"
+      >…</button>
+    </header>
+    <nav data-sidebar-slot="content" aria-label="Main">
+      <section data-sidebar-slot="group" aria-labelledby="platform">
+        <h2 id="platform" data-sidebar-slot="group-label" data-font="xs">Platform</h2>
+        <ul data-ui="tree" role="list">…</ul>
+      </section>
+    </nav>
+    <footer data-sidebar-slot="footer">…</footer>
+  </aside>
+  <div data-resizable-slot="handle" role="separator" aria-label="Sidebar"></div>
+  <main data-resizable-slot="panel">
+    <button data-ui="button" type="button" commandfor="app-sidebar" command="toggle-popover">
+      Sidebar
+    </button>
+    …
+  </main>
+</ui-resizable>
+```
+
+- **`header`** and **`footer`** stay in place while the content scrolls.
+- **`content`** is the part that scrolls. Make it the `<nav>`. Add `data-ui="scroll-fade"` to fade its edges.
+- **`group`** is a section of rows, with an optional **`group-label`** and a **`group-action`** button beside it.
+- **`label`** is the text of a header or footer button, after its icon. It lines the icon up with the rows and hides in the rail.
+- **`close`** is the button that closes the sheet. The column doesn't show it. Always write one: a screen reader on a phone has no Escape key.
+
+The rows are a tree. A row is a link, or a `<details>` that holds more rows, and either can have a badge and buttons. Mark the page you are on with `aria-current="page"`.
+
+## The trigger
+
+One button does both jobs. Write it as `command="toggle-popover"`. In the column it collapses the sidebar, and on a small screen it opens the sheet. The script keeps `aria-expanded` right.
+
+Without JavaScript the column shows, and the button still opens the sheet.
+
+`data-sidebar-hotkey="mod+b"` on the sidebar adds a shortcut: Command B on a Mac, and Ctrl B elsewhere. There isn't one unless you ask. It is left alone in a rich text editor, where the same keys make text bold.
+
+## The breakpoint
+
+The sidebar is a sheet when the layout is narrower than `md`, 48rem. `data-sidebar-breakpoint` on the layout changes that to `sm`, `lg`, `xl`, or `2xl`. With `none` it is always a column.
+
+The width is the one of the nearest [container](/api/foundations/breakpoints/), which is the window unless you put the layout in a smaller one. The examples above are in boxes and use `sm`.
+
+To change something else at the same point, ask the layout which one it is:
+
+```css
+@container style(--ui-sidebar-mode: sheet) {
+  .page-tools {
+    display: none;
+  }
+}
+```
+
+## Collapsing
+
+`data-sidebar-collapse="icon"` leaves a rail of icons. Without it, the sidebar slides away. Write `data-resizable-collapsed="true"` to start collapsed.
+
+In the rail:
+
+- Every row needs an icon, or it is blank. So does a header or footer button.
+- Point at a row, or move to it with the keyboard, to see its label.
+- Branches look closed. A branch is highlighted when the page is in it, and a press expands the sidebar with it open.
+- Badges and row buttons are hidden. A screen reader still reads the label and the badge.
+
+Leave the handle out for a sidebar with one width. It can still collapse.
+
+## Saving
+
+`data-resizable-persist="app"` on the layout saves the width and whether it is collapsed. To have both there on the first paint, use the head script or a cookie, as in [Saving sizes](/api/primitives/resizable/#saving-sizes). An open sheet is never saved.
+
+With [in-page navigation](/api/javascript/navigation/), put `data-navigation-persist="sidebar"` on the sidebar to keep its scroll position and open branches. Its `aria-current` follows the page.
+
+## Variants
+
+| `data-sidebar-variant` | The look |
+| --- | --- |
+| Not set | A column with a line between it and the page |
+| `floating` | A card with space around it |
+| `inset` | The page is the card, and the sidebar is the surface behind it |
+
+For a sidebar on the right, write it after the page and add `data-sidebar-side="right"`. The attribute decides which side the sheet comes from.
+
+With two sidebars, give each its own `aria-label`. Opening one sheet closes the other.
+
+## Page scroll
+
+The page scrolls, and the sidebar stays. For a bar above the layout that stays too, set `--ui-sidebar-inset-block-start` to its height on the layout.
+
+In a box of its own instead of a whole page, give the layout `--h: 100%` and set `--ui-sidebar-h: 100%`.
+
+## Colors
+
+These roles are for sidebars. Set them on `:root` like any other [color](/api/foundations/tokens/). Everything in a sidebar takes them, except the menus that open from it.
+
+| Role | Where it shows |
+| --- | --- |
+| `--color-sidebar` | The surface |
+| `--color-sidebar-foreground` | Text and icons |
+| `--color-sidebar-primary`, `--color-sidebar-primary-foreground` | A primary button |
+| `--color-sidebar-accent`, `--color-sidebar-accent-foreground` | The current row, and hover |
+| `--color-sidebar-border` | Lines |
+| `--color-sidebar-ring` | The focus ring |
+
+For a dark sidebar beside a light page, put `data-theme="dark"` on the sidebar.
+
+## Keyboard
+
+In the rows, the keys are [the tree's](/api/primitives/tree/#keyboard), and on the handle they are [resizable's](/api/primitives/resizable/#keyboard). These are different in the rail, where every branch looks closed:
+
+| Key | What it does in the rail |
+| --- | --- |
+| Right, on a branch | Expands the sidebar with the branch open |
+| Left, on a branch | Nothing |
+| Enter or Space, on a branch | The same as Right |
+| `*` | Expands the sidebar with every branch at that level open |
+| Escape | Hides the label |
+
+Left and Right trade places in a right-to-left page.
+
+The sheet keeps focus the way a modal dialog does. Escape closes a menu in it first, and then the sheet. Focus goes back to the button that opened it. A tap outside, the close button, and a press on a link close it too.
+
+## Scripting
+
+The sidebar has no events of its own. [`zazz:resizable-change`](/api/primitives/resizable/#scripting) on the layout reports the column, and the browser's `toggle` event on the sidebar reports the sheet.
+
+```js
+import { sidebarMode, toggleSidebar } from "@zazz-ui/core/primitives/sidebar/sidebar.js";
+
+const sidebar = document.getElementById("app-sidebar");
+
+toggleSidebar(sidebar); // what the trigger does
+sidebarMode(sidebar); // "column" or "sheet"
+```
+
+## Attributes
+
+{% attributes primitive="sidebar" /%}
+
+## Hooks
+
+{% hooks primitive="sidebar" /%}

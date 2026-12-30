@@ -233,6 +233,14 @@ describe("@zazz-ui/eslint-plugin", () => {
     expect(findings(group + group)).toEqual([["resizable", `data-resizable-persist="app"`]]);
   });
 
+  it("checks sidebars, and leaves the layout of one in a file of its own alone", () => {
+    const aside = `<aside data-ui="sidebar" popover="auto" aria-label="Sidebar"></aside>`;
+    expect(findings(aside)).toEqual([]);
+    expect(findings(`<ui-resizable data-ui="sidebar-layout">${aside}</ui-resizable>`)).toEqual([
+      ["sidebar", `data-ui="sidebar"`],
+    ]);
+  });
+
   it("recommends an error for a declaration that does nothing and a warning for the rest", () => {
     const { rules } = zazz.configs.recommended;
     expect(rules).toMatchObject({

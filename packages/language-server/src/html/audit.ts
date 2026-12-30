@@ -9,6 +9,7 @@ import {
   auditNode,
   auditPersistence,
   auditResizable,
+  auditSidebar,
   type PersistMode,
   carriesIdentity,
   expandStyling,
@@ -128,20 +129,33 @@ export function persistenceFindings(
   return [...findings("element"), ...findings("scroll")];
 }
 
+/** How the page-level checks read a tag. */
+const TAG_READER = {
+  tagName: (tag: Tag) => tag.name,
+  attribute: valueOf,
+  parent: (tag: Tag) => (isTag(tag.parent) ? tag.parent : null),
+};
+
+const inOrder = (tags: readonly Tag[]) => [...tags].sort((a, b) => a.range[0] - b.range[0]);
+
+const located = (finding: Finding & { el: Tag }) => ({
+  tag: finding.el,
+  message: finding.message,
+  range: rangeOf(finding.el, finding),
+});
+
 /** The findings for a file's `<ui-resizable>` groups. */
 export function resizableFindings(
   tags: readonly Tag[],
 ): { tag: Tag; message: string; range: [number, number] }[] {
-  const ordered = [...tags].sort((a, b) => a.range[0] - b.range[0]);
-  return auditResizable(ordered, {
-    tagName: (tag) => tag.name,
-    attribute: valueOf,
-    parent: (tag) => (isTag(tag.parent) ? tag.parent : null),
-  }).map((finding) => ({
-    tag: finding.el,
-    message: finding.message,
-    range: rangeOf(finding.el, finding),
-  }));
+  return auditResizable(inOrder(tags), TAG_READER).map(located);
+}
+
+/** The findings for a file's sidebars. */
+export function sidebarFindings(
+  tags: readonly Tag[],
+): { tag: Tag; message: string; range: [number, number] }[] {
+  return auditSidebar(inOrder(tags), TAG_READER).map(located);
 }
 
 /** The indent a style is laid out under: the attribute's line, one step in when the tag starts there. */

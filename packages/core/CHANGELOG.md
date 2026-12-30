@@ -7,9 +7,14 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Opening animates in Safari too, for any `<details>` whose content after the `<summary>` is one element, inside an accordion or not. It jumped open there. Closing still jumps.
 - `will-change` is gone from `::details-content`, so open content is no longer its own stacking context or the containing block of `position: fixed` children.
 
+### base/colors
+
+- New roles for sidebars: `--color-sidebar`, `--color-sidebar-foreground`, `--color-sidebar-primary`, `--color-sidebar-primary-foreground`, `--color-sidebar-accent`, `--color-sidebar-accent-foreground`, `--color-sidebar-border`, and `--color-sidebar-ring`.
+
 ### debug
 
 - New `resizable` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a handle with no name or with a button in it, a saved panel with no `id`, a saved name used twice, and a group where no panel takes the space left over.
+- New `sidebar` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a sidebar with no `popover`, no name, no layout, or no close button, and a row with no icon in a sidebar that collapses to icons.
 
 ### drawer
 
@@ -19,6 +24,12 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - The example spaces its children with `--gap-y`. Its `--gap` also opened gaps between the band columns, so it overflowed.
 
+### rating
+
+- New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
+- `<meter data-ui="rating" max="5" value="4.2">` shows a score, at any fraction. Safari before 27.3 draws unfilled stars solid instead of outlined.
+- `--ui-rating-fill-mask` and `--ui-rating-outline-mask` swap the star for another icon in both; `--ui-rating-size`, `--ui-rating-gap`, `--ui-rating-fill-color`, `--ui-rating-outline-color`, and `--ui-rating-clear-mask` set the rest.
+
 ### resizable
 
 - New primitive. `<ui-resizable>` puts panels side by side or stacked, with a handle between them to drag. A panel's size and limits are the utilities `--flex`, `--min-w`, and `--max-w`, so the layout is right before the script runs, and without it.
@@ -27,11 +38,13 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - `data-resizable-persist` saves the sizes in local storage or a cookie. `buildHead({ resizable: true })` adds an inline script that restores them before first paint, and `resizable-layout.js` has `parseLayout()` and `layoutStyle()` for a server.
 - Each panel's size is in `--ui-resizable-size`, and in `--ui-resizable-<panel id>-size` on the group. `zazz:resizable-resize` and `zazz:resizable-change` report it to a script.
 
-### rating
+### sidebar
 
-- New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
-- `<meter data-ui="rating" max="5" value="4.2">` shows a score, at any fraction. Safari before 27.3 draws unfilled stars solid instead of outlined.
-- `--ui-rating-fill-mask` and `--ui-rating-outline-mask` swap the star for another icon in both; `--ui-rating-size`, `--ui-rating-gap`, `--ui-rating-fill-color`, `--ui-rating-outline-color`, and `--ui-rating-clear-mask` set the rest.
+- New primitive. `<aside data-ui="sidebar" popover="auto">` in `<ui-resizable data-ui="sidebar-layout">` is app navigation you write once: a column beside the page where there is room, and a sheet over it on a small screen. One button does both, and it works without a script.
+- The column drags, collapses, and saves as any resizable panel does. `data-sidebar-collapse="icon"` leaves a rail of icons with a tooltip for each.
+- `data-sidebar-variant` is `floating` or `inset`, `data-sidebar-side="right"` puts it on the other side, and `data-sidebar-breakpoint` sets where the sheet begins.
+- Its rows are a `data-ui="tree"`. It has slots for a header, content, a footer, groups with a label and a button, and a close button.
+- `sidebar.js` keeps `aria-expanded` right in both, makes the page `inert` under the sheet, returns focus, and adds a shortcut if you ask with `data-sidebar-hotkey="mod+b"`. It exports `toggleSidebar` and `sidebarMode`.
 
 ### timeline
 

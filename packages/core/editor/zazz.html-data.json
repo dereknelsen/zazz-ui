@@ -282,6 +282,12 @@
           "name": "sheet"
         },
         {
+          "name": "sidebar"
+        },
+        {
+          "name": "sidebar-layout"
+        },
+        {
           "name": "slider"
         },
         {
@@ -1772,7 +1778,11 @@
     {
       "name": "data-resizable-collapsible",
       "description": "Preset or config of the resizable primitive.",
-      "values": []
+      "values": [
+        {
+          "name": "true"
+        }
+      ]
     },
     {
       "name": "data-resizable-disabled",
@@ -1835,6 +1845,9 @@
         },
         {
           "name": "measuring"
+        },
+        {
+          "name": "opening"
         },
         {
           "name": "settling"
@@ -2061,6 +2074,92 @@
         },
         {
           "name": "sm"
+        }
+      ]
+    },
+    {
+      "name": "data-sidebar-breakpoint",
+      "description": "Preset or config of the sidebar primitive.",
+      "values": [
+        {
+          "name": "2xl"
+        },
+        {
+          "name": "lg"
+        },
+        {
+          "name": "md"
+        },
+        {
+          "name": "sm"
+        },
+        {
+          "name": "xl"
+        }
+      ]
+    },
+    {
+      "name": "data-sidebar-collapse",
+      "description": "Preset or config of the sidebar primitive.",
+      "values": [
+        {
+          "name": "icon"
+        }
+      ]
+    },
+    {
+      "name": "data-sidebar-hotkey",
+      "description": "Preset or config of the sidebar primitive.",
+      "values": []
+    },
+    {
+      "name": "data-sidebar-side",
+      "description": "Preset or config of the sidebar primitive.",
+      "values": [
+        {
+          "name": "right"
+        }
+      ]
+    },
+    {
+      "name": "data-sidebar-slot",
+      "description": "Slot: a part inside the primitive.",
+      "values": [
+        {
+          "name": "close"
+        },
+        {
+          "name": "content"
+        },
+        {
+          "name": "footer"
+        },
+        {
+          "name": "group"
+        },
+        {
+          "name": "group-action"
+        },
+        {
+          "name": "group-label"
+        },
+        {
+          "name": "header"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    },
+    {
+      "name": "data-sidebar-variant",
+      "description": "Preset or config of the sidebar primitive.",
+      "values": [
+        {
+          "name": "floating"
+        },
+        {
+          "name": "inset"
         }
       ]
     },

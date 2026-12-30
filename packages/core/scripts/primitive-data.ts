@@ -94,6 +94,8 @@ const HOOK_CATEGORIES: Record<string, string> = {
   "--ui-reveal-global-shrink": "Transforms & Animation",
   // the animation-range the fade plays over
   "--ui-scroll-fade-reveal": "Transforms & Animation",
+  // written by the stylesheet, for style queries: column or sheet
+  "--ui-sidebar-mode": "Layout & Positioning",
   // a style-query switch that swaps the track's fill and rest colors
   "--ui-slider-fill-side": "Color & Backgrounds",
   "--ui-slider-thumb-offset": "Layout & Positioning",

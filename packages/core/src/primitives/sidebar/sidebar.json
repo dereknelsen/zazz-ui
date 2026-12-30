@@ -1,0 +1,105 @@
+{
+  "name": "sidebar",
+  "summary": "sidebar.css: Sidebar ([data-ui~=\"sidebar\"] on an <aside popover>, in a <ui-resizable data-ui=\"sidebar-layout\">; slots header, content, footer, close, group, group-label, group-action, label) App navigation, written once. Where there is room it is a column beside the page: a panel of the resizable group, so it collapses, resizes, and saves the way any panel does. Below the layout's breakpoint the same element is a sheet, opened as a popover, so it works before the script runs. With data-sidebar-collapse=\"icon\" the column collapses to a rail of icons. The layout publishes which one it is in --ui-sidebar-mode, from a container query, and every other rule asks that variable. Read it anywhere in the layout with",
+  "identities": [
+    "sidebar",
+    "sidebar-layout"
+  ],
+  "tags": [],
+  "hooks": {
+    "Layout & Positioning": {
+      "--ui-sidebar-group-gap": "calc(var(--spacing) * 4)",
+      "--ui-sidebar-inset-block-start": "0px",
+      "--ui-sidebar-mode": "column"
+    },
+    "Box Model & Sizing": {
+      "--ui-sidebar-floating-m": "calc(var(--spacing) * 2)",
+      "--ui-sidebar-h": "100dvh",
+      "--ui-sidebar-icon-w": "3rem",
+      "--ui-sidebar-max-w": "24rem",
+      "--ui-sidebar-min-w": "12rem",
+      "--ui-sidebar-p": "calc(var(--spacing) * 2)",
+      "--ui-sidebar-sheet-w": "18rem",
+      "--ui-sidebar-w": "16rem"
+    },
+    "Color & Backgrounds": {
+      "--ui-sidebar-bg": "var(--color-sidebar)",
+      "--ui-sidebar-group-label-text": "color-mix( in oklch, var(--color-sidebar-foreground) 70%, transparent )",
+      "--ui-sidebar-text": "var(--color-sidebar-foreground)"
+    },
+    "Borders & Outlines": {
+      "--ui-sidebar-border-color": "var(--color-sidebar-border)",
+      "--ui-sidebar-floating-corner-shape": "var(--radius-corner-shape)",
+      "--ui-sidebar-floating-radius": "var(--radius-lg)"
+    },
+    "Visual Effects": {
+      "--ui-sidebar-floating-shadow": "var(--shadow-sm)"
+    }
+  },
+  "attributes": {
+    "data-sidebar-breakpoint": [
+      "2xl",
+      "lg",
+      "md",
+      "sm",
+      "xl"
+    ],
+    "data-sidebar-collapse": [
+      "icon"
+    ],
+    "data-sidebar-hotkey": [],
+    "data-sidebar-side": [
+      "right"
+    ],
+    "data-sidebar-variant": [
+      "floating",
+      "inset"
+    ]
+  },
+  "slots": {
+    "data-sidebar-slot": [
+      "close",
+      "content",
+      "footer",
+      "group",
+      "group-action",
+      "group-label",
+      "header",
+      "label"
+    ]
+  },
+  "states": {},
+  "requires": [
+    "resizable",
+    "tree",
+    "popover",
+    "tooltip",
+    "button",
+    "badge",
+    "menu",
+    "avatar",
+    "separator",
+    "dialog",
+    "sheet",
+    "font"
+  ],
+  "files": {
+    "css": [
+      "primitives/sidebar/sidebar.css"
+    ],
+    "js": [
+      "primitives/sidebar/sidebar.js"
+    ],
+    "base": [
+      "behaviors/hotkeys.js"
+    ],
+    "examples": [
+      "primitives/sidebar/sidebar.html",
+      "primitives/sidebar/sidebar-icon.html",
+      "primitives/sidebar/sidebar-floating.html",
+      "primitives/sidebar/sidebar-inset.html",
+      "primitives/sidebar/sidebar-right.html",
+      "primitives/sidebar/sidebar-fixed.html"
+    ]
+  }
+}

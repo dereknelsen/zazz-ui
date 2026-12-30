@@ -1,0 +1,831 @@
+/**
+ * sidebar.css: Sidebar ([data-ui~="sidebar"] on an <aside popover>, in a
+ * <ui-resizable data-ui="sidebar-layout">; slots header, content, footer, close, group, group-label,
+ * group-action, label)
+ *
+ * App navigation, written once. Where there is room it is a column beside the page: a panel of the
+ * resizable group, so it collapses, resizes, and saves the way any panel does. Below the layout's
+ * breakpoint the same element is a sheet, opened as a popover, so it works before the script runs.
+ * With data-sidebar-collapse="icon" the column collapses to a rail of icons.
+ *
+ * The layout publishes which one it is in --ui-sidebar-mode, from a container query, and every
+ * other rule asks that variable. Read it anywhere in the layout with
+ * @container style(--ui-sidebar-mode: sheet).
+ *
+ * @layer      variables, components
+ * @requires   _layers.css, _variables.css (--color-sidebar-*), resizable.css (the layout and its
+ *             handle), tree.css (--ui-tree-*, the rows), popover.css (the open state it undoes),
+ *             button.css, badge.css, separator.css, sheet.css (--ui-sheet-*), dialog.css
+ *             (--ui-dialog-backdrop-color)
+ * @uses       popover="auto": top layer, light dismiss, and Escape for the sheet
+ * @uses       @container style(): one mode, asked by every rule (Firefox 151+)
+ * @uses       position: sticky: the page scrolls, and the column stays
+ * @uses       @starting-style + allow-discrete: the sheet slides in and out. Without overlay in the
+ *             transition (Firefox, Safari) it can drop under the page on its way out
+ * @uses       ::details-content: the rail closes branches without touching their open attribute
+ * @uses       :dir(rtl): the sheet's transform is physical. The column follows the document
+ * @uses       env(safe-area-inset-*): the sheet clears the notch and the home indicator
+ * @uses       --_touch-min (touch screens): the rail grows with its rows
+ * @uses       corner-shape: superellipse corners; unsupported browsers keep plain rounded corners
+ * @uses       forced-colors: the inset panel's edge is a color and a shadow, so it takes an outline
+ * @tokens     --ui-sidebar-* (@layer variables). --ui-sidebar-mode is written here: read it only
+ * @presets    data-sidebar-variant="sidebar | floating | inset", data-sidebar-side="left | right",
+ *             data-sidebar-collapse="offcanvas | icon"; on the layout,
+ *             data-sidebar-breakpoint="sm | md | lg | xl | 2xl | none"
+ * @see        sidebar.ts: one trigger for both modes, inert, focus, the rail's tooltip and keys
+ */
+
+@layer variables {
+  :root {
+    /* surface */
+    --ui-sidebar-bg: var(--color-sidebar);
+    --ui-sidebar-text: var(--color-sidebar-foreground);
+    --ui-sidebar-border-color: var(--color-sidebar-border);
+
+    /* column: its width, and how far a drag can take it */
+    --ui-sidebar-w: 16rem;
+    --ui-sidebar-min-w: 12rem;
+    --ui-sidebar-max-w: 24rem;
+    /* the column's height, and the least the layout takes */
+    --ui-sidebar-h: 100dvh;
+    /* room above the column, for a sticky header */
+    --ui-sidebar-inset-block-start: 0px;
+
+    /* sheet, and rail */
+    --ui-sidebar-sheet-w: 18rem;
+    --ui-sidebar-icon-w: 3rem;
+
+    /* around the header, the content, and the footer */
+    --ui-sidebar-p: calc(var(--spacing) * 2);
+    --ui-sidebar-group-gap: calc(var(--spacing) * 4);
+    --ui-sidebar-group-label-text: color-mix(
+      in oklch,
+      var(--color-sidebar-foreground) 70%,
+      transparent
+    );
+
+    /* floating, and the panel beside an inset sidebar. Rows and buttons in a floating sidebar take
+       their corners from this one, less the padding between */
+    --ui-sidebar-floating-m: calc(var(--spacing) * 2);
+    --ui-sidebar-floating-radius: var(--radius-lg);
+    --ui-sidebar-floating-corner-shape: var(--radius-corner-shape);
+    --ui-sidebar-floating-shadow: var(--shadow-sm);
+  }
+}
+
+/* The two inline borders of the column, together */
+@property --_sidebar-edge {
+  syntax: "*";
+  inherits: true;
+}
+
+/* The width of a row in the rail */
+@property --_sidebar-rail {
+  syntax: "*";
+  inherits: true;
+}
+
+/* The box an icon is centered in, at the start of a header or footer button */
+@property --_sidebar-lead {
+  syntax: "*";
+  inherits: true;
+}
+
+/* Where the sheet slides from */
+@property --_sidebar-from {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer ui.components {
+  /* ===========================================================================
+  LAYOUT: publishes the mode
+  =========================================================================== */
+
+  :where([data-ui~="sidebar-layout"]) {
+    --ui-sidebar-mode: column;
+
+    min-block-size: var(--ui-sidebar-h);
+  }
+
+  @container (width < 40rem) {
+    :where([data-ui~="sidebar-layout"][data-sidebar-breakpoint="sm"]) {
+      --ui-sidebar-mode: sheet;
+    }
+  }
+
+  @container (width < 48rem) {
+    :where(
+      [data-ui~="sidebar-layout"]:is(
+        :not([data-sidebar-breakpoint]),
+        [data-sidebar-breakpoint="md"]
+      )
+    ) {
+      --ui-sidebar-mode: sheet;
+    }
+  }
+
+  @container (width < 64rem) {
+    :where([data-ui~="sidebar-layout"][data-sidebar-breakpoint="lg"]) {
+      --ui-sidebar-mode: sheet;
+    }
+  }
+
+  @container (width < 80rem) {
+    :where([data-ui~="sidebar-layout"][data-sidebar-breakpoint="xl"]) {
+      --ui-sidebar-mode: sheet;
+    }
+  }
+
+  @container (width < 96rem) {
+    :where([data-ui~="sidebar-layout"][data-sidebar-breakpoint="2xl"]) {
+      --ui-sidebar-mode: sheet;
+    }
+  }
+
+  /* The page scrolls, not the panel, so a sticky header in it sticks to the window */
+  :where([data-ui~="sidebar-layout"])
+    > :where([data-resizable-slot~="panel"]:not([data-ui~="sidebar"])) {
+    overflow: clip visible;
+  }
+
+  /* ===========================================================================
+  SIDEBAR: the surface, in both modes
+  =========================================================================== */
+
+  :where([data-ui~="sidebar"]) {
+    --_sidebar-edge: 0px;
+    --_sidebar-rail: calc(
+      max(var(--ui-sidebar-icon-w), var(--_touch-min) + 2 * var(--ui-sidebar-p)) - 2 *
+        var(--ui-sidebar-p)
+    );
+    /* in line with the markers in the tree */
+    --_sidebar-lead: calc(2 * var(--ui-tree-row-px) + var(--ui-tree-marker-size));
+
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 0 solid var(--ui-sidebar-border-color);
+    border-radius: 0;
+    overflow: clip;
+    color: var(--_text-resolved, var(--ui-sidebar-text));
+    background-color: var(--_bg-resolved, var(--ui-sidebar-bg));
+    /* the script focuses it when the sheet opens; the ring is for what is in it */
+    outline: none;
+  }
+
+  /* ===========================================================================
+  SLOTS
+  =========================================================================== */
+
+  :where([data-ui~="sidebar"])
+    > :where([data-sidebar-slot~="header"], [data-sidebar-slot~="footer"]) {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-sidebar-p);
+    padding: var(--ui-sidebar-p);
+  }
+
+  :where([data-ui~="sidebar"]) > :where([data-sidebar-slot~="content"]) {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-sidebar-group-gap);
+    padding: var(--ui-sidebar-p);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  :where([data-ui~="sidebar"] [data-sidebar-slot~="group"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :where([data-ui~="sidebar"] [data-sidebar-slot~="group"]) > :where(*) {
+    grid-column: 1 / -1;
+  }
+
+  :where([data-ui~="sidebar"]) [data-sidebar-slot~="group-label"] {
+    grid-area: 1 / 1;
+    align-content: center;
+    min-block-size: var(--ui-tree-row-min-h);
+    padding-inline: var(--ui-tree-row-px);
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--_text-resolved, var(--ui-sidebar-group-label-text));
+  }
+
+  /* the size and the place of a button in a row's actions */
+  :where([data-ui~="sidebar"]) [data-sidebar-slot~="group-action"] {
+    --ui-button-min-h: var(--ui-tree-actions-min-h);
+
+    grid-area: 1 / 2;
+    align-self: center;
+    margin-inline-end: max(
+      0px,
+      (
+          max(var(--ui-tree-row-min-h), var(--_touch-min)) -
+            max(var(--ui-tree-actions-min-h), var(--_touch-min))
+        ) /
+        2
+    );
+  }
+
+  /* as in a row's actions (tree.css): Safari counts the borders of a max-content minimum twice */
+  :where([data-ui~="sidebar"]) [data-sidebar-slot~="group-action"][data-button-size="icon"] {
+    min-inline-size: 0;
+  }
+
+  /* ===========================================================================
+  BUTTONS AND BADGES
+  - Everything here skips a popover inside the sidebar: a menu keeps the menu's look.
+  - The variants read the color roles, not hooks, so the roles are set on each button.
+  =========================================================================== */
+
+  :where([data-ui~="sidebar"] :is([data-ui~="button"], [data-ui~="badge"])):where(
+    :not([data-ui~="sidebar"] [popover] *)
+  ) {
+    --color-foreground: var(--color-sidebar-foreground);
+    --color-muted: var(--color-sidebar-accent);
+    --color-primary: var(--color-sidebar-primary);
+    --color-primary-foreground: var(--color-sidebar-primary-foreground);
+    --ui-button-ring-color: var(--color-sidebar-ring);
+    --ui-badge-ring-color: var(--color-sidebar-ring);
+    --ui-badge-bg: var(--color-sidebar);
+    --ui-badge-text: var(--color-sidebar-foreground);
+    --ui-badge-border-color: var(--color-sidebar-border);
+  }
+
+  /* the sidebar is a popover, and popover.css gives a menu's corners to the buttons in one */
+  :where(
+    [data-ui~="sidebar"]
+      :is(
+        [data-sidebar-slot~="header"],
+        [data-sidebar-slot~="footer"],
+        [data-sidebar-slot~="group"]
+      )
+      [data-ui~="button"]:not([data-tree-slot~="actions"] *, [data-ui~="sidebar"] [popover] *)
+  ) {
+    --ui-button-radius: var(--ui-field-radius);
+    --ui-button-corner-shape: var(--ui-field-corner-shape);
+  }
+
+  :where([data-ui~="sidebar"] hr[data-ui~="separator"]:not([data-ui~="sidebar"] [popover] *)) {
+    --ui-separator-bg: var(--ui-sidebar-border-color);
+  }
+
+  /* A button with an icon and a label: the icon stays put while the rail opens and closes, and its
+     center is the markers' */
+  :where(
+    [data-ui~="sidebar"]
+      :is([data-sidebar-slot~="header"], [data-sidebar-slot~="footer"])
+      [data-ui~="button"]:has(> * + [data-sidebar-slot~="label"])
+  ) {
+    display: grid;
+    grid-template-columns: calc(var(--_sidebar-lead) - 2 * var(--ui-button-border-width)) minmax(
+        0,
+        1fr
+      );
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    column-gap: calc(var(--spacing) * 1.5);
+    /* in the rail the columns are wider than the button, and centered they would move the icon */
+    justify-content: start;
+    flex-shrink: 1;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline: 0 calc(var(--ui-tree-row-px) - var(--ui-button-border-width));
+    text-align: start;
+  }
+
+  :where(
+      [data-ui~="sidebar"]
+        :is([data-sidebar-slot~="header"], [data-sidebar-slot~="footer"])
+        [data-ui~="button"]:has(> * + [data-sidebar-slot~="label"])
+    )
+    > :where(:first-child) {
+    justify-self: center;
+  }
+
+  :where([data-ui~="sidebar"]) [data-sidebar-slot~="label"] {
+    min-inline-size: 0;
+    overflow: clip visible;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ===========================================================================
+  TREE
+  =========================================================================== */
+
+  :where([data-ui~="sidebar"] [data-ui~="tree"]) {
+    --ui-tree-row-text: var(--ui-sidebar-text);
+    --ui-tree-row-text--current: var(--color-sidebar-accent-foreground);
+    --ui-tree-row-bg--hover: var(--color-sidebar-accent);
+    --ui-tree-row-bg--current: var(--color-sidebar-accent);
+    --ui-tree-row-bg--checked: var(--color-sidebar-accent);
+    --ui-tree-marker-color: var(--ui-sidebar-group-label-text);
+    /* a row without an icon starts its label under the label of the row it is in */
+    --ui-tree-group-pl: max(
+      0px,
+      var(--ui-tree-icon-size) + var(--ui-tree-row-gap) - var(--ui-tree-row-px) -
+        var(--ui-tree-marker-size) / 2 - 0.5px
+    );
+  }
+
+  /* Nothing opens, so no row leaves room for a marker: the icons are in line with the header's */
+  :where([data-ui~="sidebar"]:not(:has([data-tree-slot~="item"] > details)) [data-ui~="tree"]) {
+    --ui-tree-leaf-pl: calc(
+      var(--ui-tree-row-px) + (var(--ui-tree-marker-size) - var(--ui-tree-icon-size)) / 2
+    );
+  }
+
+  /* on the rows, so a menu in their actions keeps the page's ring */
+  :where([data-ui~="sidebar"] [data-tree-slot~="item"] > :is(a, button, label, span)),
+  :where([data-ui~="sidebar"] [data-tree-slot~="item"] > details > summary) {
+    --color-ring: var(--color-sidebar-ring);
+  }
+
+  /* ===========================================================================
+  COLUMN
+  =========================================================================== */
+
+  @container style(--ui-sidebar-mode: column) {
+    :where([data-ui~="sidebar"]) {
+      flex: 0 1 var(--ui-sidebar-w);
+      align-self: flex-start;
+      position: sticky;
+      inset: var(--ui-sidebar-inset-block-start) auto auto;
+      position-area: none;
+      inline-size: auto;
+      block-size: calc(var(--ui-sidebar-h) - var(--ui-sidebar-inset-block-start));
+      min-inline-size: 0;
+      max-inline-size: none;
+
+      /* popover.css hides a popover that isn't open */
+      opacity: 1;
+      transform: none;
+      transition: none;
+      box-shadow: none;
+    }
+
+    :where([data-ui~="sidebar"][data-resizable-collapsible="true"]) {
+      min-inline-size: var(--ui-sidebar-min-w);
+      max-inline-size: var(--ui-sidebar-max-w);
+    }
+
+    /* Without the script, the trigger lifts the column over the page. It keeps its size */
+    :where([data-ui~="sidebar"]:popover-open) {
+      inline-size: var(--ui-sidebar-w);
+    }
+
+    :where([data-ui~="sidebar"]) [data-sidebar-slot~="close"] {
+      display: none;
+    }
+
+    /* The edge: the handle's line, or a border where there is no handle */
+    @media (forced-colors: none) {
+      :where([data-ui~="sidebar"]) + :where([data-resizable-slot~="handle"]),
+      :where([data-ui~="sidebar-layout"])
+        > :where([data-resizable-slot~="handle"]:has(+ [data-ui~="sidebar"])) {
+        --ui-resizable-handle-bg: var(--ui-sidebar-border-color);
+        --ui-resizable-handle-bg--hover: var(--color-sidebar-ring);
+        --ui-resizable-handle-bg--active: var(--color-sidebar-ring);
+        --ui-resizable-handle-bg--focus-visible: var(--color-sidebar-ring);
+        --color-ring: var(--color-sidebar-ring);
+      }
+    }
+
+    :where(
+      [data-ui~="sidebar"]:not(
+          [data-sidebar-variant="floating"],
+          [data-sidebar-variant="inset"]
+        ):not(:has(+ [data-resizable-slot~="handle"])):not([data-resizable-slot~="handle"] + *)
+    ) {
+      --_sidebar-edge: 1px;
+
+      border-inline-end-width: 1px;
+    }
+
+    :where(
+      [data-ui~="sidebar"][data-sidebar-side="right"]:not(
+          [data-sidebar-variant="floating"],
+          [data-sidebar-variant="inset"]
+        ):not([data-resizable-slot~="handle"] + *)
+    ) {
+      border-inline: 1px solid var(--ui-sidebar-border-color);
+      border-inline-end-width: 0;
+    }
+
+    /* =========================================================================
+    OFFCANVAS: what is in the column keeps its width and slides out with the edge
+    ========================================================================= */
+
+    :where(
+      [data-ui~="sidebar"][data-resizable-collapsed="true"]:not([data-sidebar-collapse="icon"])
+    ) {
+      --_sidebar-edge: 0px;
+
+      border-width: 0;
+      box-shadow: none;
+    }
+
+    /* pinned to the edge that moves. A right sidebar's is at its start already */
+    :where(
+      [data-ui~="sidebar"]:not([data-sidebar-collapse="icon"], [data-sidebar-side="right"]):is(
+          [data-resizable-collapsed="true"],
+          [data-resizable-state~="opening"]
+        )
+    ) {
+      align-items: flex-end;
+    }
+
+    :where(
+        [data-ui~="sidebar"]:is(
+          [data-resizable-collapsed="true"]:not([data-sidebar-collapse="icon"]),
+          [data-resizable-state~="opening"]
+        )
+      )
+      > :where([data-sidebar-slot]) {
+      min-inline-size: calc(
+        var(--ui-resizable-expanded-size, var(--ui-sidebar-w)) - var(--_sidebar-edge)
+      );
+    }
+
+    /* The line at the edge of the window separates nothing. It shows again to be dragged */
+    :where(
+        [data-ui~="sidebar"][data-resizable-collapsed="true"]:not([data-sidebar-collapse="icon"])
+      )
+      + :where([data-resizable-slot~="handle"]),
+    :where([data-ui~="sidebar-layout"])
+      > :where(
+        [data-resizable-slot~="handle"]:has(
+          + [data-ui~="sidebar"][data-resizable-collapsed="true"]:not(
+              [data-sidebar-collapse="icon"]
+            )
+        )
+      ) {
+      --ui-resizable-handle-bg: transparent;
+    }
+
+    /* =========================================================================
+    RAIL: data-sidebar-collapse="icon", collapsed
+    ========================================================================= */
+
+    :where([data-ui~="sidebar"][data-sidebar-collapse="icon"]) {
+      --ui-resizable-collapsed-size: calc(
+        var(--_sidebar-rail) + 2 * var(--ui-sidebar-p) + var(--_sidebar-edge)
+      );
+    }
+
+    :where([data-ui~="sidebar"][data-sidebar-collapse="icon"][data-resizable-collapsed="true"]) {
+      --_sidebar-lead: var(--_sidebar-rail);
+
+      & > :where([data-sidebar-slot~="content"]) {
+        /* a scrollbar that takes space would push the icons off center */
+        scrollbar-width: none;
+      }
+
+      & [data-sidebar-slot~="group-label"] {
+        block-size: 0;
+        min-block-size: 0;
+        opacity: 0;
+      }
+
+      & [data-ui~="badge"]:where(:not([data-ui~="sidebar"] [popover] *)) {
+        position: absolute;
+        inline-size: 1px;
+        min-inline-size: 0;
+        block-size: 1px;
+        min-block-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      & :is([data-tree-slot~="actions"], [data-sidebar-slot~="group-action"]) {
+        display: none;
+      }
+
+      /* header and footer buttons. They keep their gap, or the label would jump: it has no room left */
+      & [data-ui~="button"]:where(:has(> * + [data-sidebar-slot~="label"])) {
+        padding-inline: 0;
+      }
+
+      &
+        [data-ui~="button"]:where(:has(> * + [data-sidebar-slot~="label"]))
+        > :where(:not(:first-child, [data-sidebar-slot~="label"])) {
+        display: none;
+      }
+
+      /* rows: the icon in the middle, and the label with no room left */
+      & [data-tree-slot~="item"] > :where(a, button, label, span),
+      & [data-tree-slot~="item"] > details > summary {
+        position: relative;
+        padding-inline: calc((var(--_sidebar-rail) - var(--ui-tree-icon-size)) / 2) 0;
+      }
+
+      & [data-tree-slot~="marker"] {
+        inline-size: 0;
+        margin-inline-end: calc(-1 * var(--ui-tree-row-gap));
+        opacity: 0;
+      }
+
+      & [data-tree-slot~="label"] {
+        opacity: 0;
+      }
+
+      /* a split row is only its link */
+      & [data-tree-slot~="item"]:where(:has(> :is(a, button, label))) > details {
+        display: none;
+      }
+
+      & [data-tree-slot~="item"]:where(:has(> details)) > :where(a, button, label) {
+        grid-area: 1 / 1 / 2 / -1;
+      }
+
+      /* The look of a closed branch (accordion.css), whatever its open attribute says */
+      & details::details-content {
+        block-size: 0;
+        content-visibility: hidden;
+      }
+
+      @supports not (interpolate-size: allow-keywords) {
+        & details::details-content {
+          --_details-content-display-timing: step-start;
+
+          display: grid;
+          grid-template-rows: minmax(0, 0fr);
+          block-size: auto;
+        }
+      }
+
+      /* the page is in this branch */
+      & [data-tree-slot~="item"]:has(> details [aria-current]:not([aria-current="false"]))::before {
+        background-color: var(--ui-tree-row-bg--current);
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    /* =========================================================================
+    MOTION: with the resizable group's own transition, for as long as it runs
+    ========================================================================= */
+
+    [data-resizable-state~="settling"] > [data-ui~="sidebar"] {
+      transition-property:
+        flex-basis, flex-grow, min-inline-size, min-block-size, margin, border-width, box-shadow;
+    }
+
+    :where([data-resizable-state~="settling"] > [data-ui~="sidebar"][data-sidebar-collapse="icon"])
+      :is(
+        [data-tree-slot~="item"] > :is(a, button, label, span),
+        [data-tree-slot~="item"] > details > summary,
+        [data-tree-slot~="marker"],
+        [data-tree-slot~="label"],
+        [data-sidebar-slot~="group-label"],
+        [data-ui~="button"]:has(> * + [data-sidebar-slot~="label"])
+      ) {
+      transition-property:
+        padding, margin, inline-size, block-size, min-block-size, opacity, rotate, box-shadow,
+        grid-template-columns;
+      transition-duration: var(--default-transition-duration);
+      transition-timing-function: var(--default-transition-timing-function);
+    }
+
+    /* =========================================================================
+    VARIANTS
+    ========================================================================= */
+
+    :where([data-ui~="sidebar"][data-sidebar-variant="floating"]) {
+      --_sidebar-edge: 2px;
+      --ui-tree-row-radius: max(
+        var(--radius-xs),
+        var(--ui-sidebar-floating-radius) - var(--ui-sidebar-p) - 1px
+      );
+
+      inset-block-start: calc(var(--ui-sidebar-inset-block-start) + var(--ui-sidebar-floating-m));
+      block-size: calc(
+        var(--ui-sidebar-h) - var(--ui-sidebar-inset-block-start) - 2 * var(--ui-sidebar-floating-m)
+      );
+      margin: var(--ui-sidebar-floating-m);
+      border-width: 1px;
+      border-radius: var(--ui-sidebar-floating-radius);
+      corner-shape: var(--ui-sidebar-floating-corner-shape);
+      box-shadow: var(--_shadow-resolved, var(--ui-sidebar-floating-shadow));
+    }
+
+    :where(
+      [data-ui~="sidebar"][data-sidebar-variant="floating"]
+        :is(
+          [data-sidebar-slot~="header"],
+          [data-sidebar-slot~="footer"],
+          [data-sidebar-slot~="group"]
+        )
+        [data-ui~="button"]:not([data-tree-slot~="actions"] *, [data-ui~="sidebar"] [popover] *)
+    ) {
+      --ui-button-radius: var(--ui-tree-row-radius);
+      --ui-button-corner-shape: var(--ui-tree-row-corner-shape);
+    }
+
+    :where(
+      [data-ui~="sidebar"][data-sidebar-variant="floating"][data-resizable-collapsed="true"]:not(
+          [data-sidebar-collapse="icon"]
+        )
+    ) {
+      --_sidebar-edge: 0px;
+
+      margin-inline: 0;
+      border-width: 0;
+      box-shadow: none;
+    }
+
+    :where([data-ui~="sidebar"][data-sidebar-variant="inset"]) {
+      background-color: transparent;
+    }
+
+    :where([data-ui~="sidebar-layout"]:has(> [data-ui~="sidebar"][data-sidebar-variant="inset"]))
+      > :where([data-resizable-slot~="panel"]:not([data-ui~="sidebar"])) {
+      margin: var(--ui-sidebar-floating-m);
+      border-radius: var(--ui-sidebar-floating-radius);
+      corner-shape: var(--ui-sidebar-floating-corner-shape);
+      background-color: var(--_bg-resolved, var(--color-background));
+      box-shadow: var(--_shadow-resolved, var(--ui-sidebar-floating-shadow));
+      overflow: clip;
+    }
+
+    /* the sidebar's own padding is the gap, while it is there */
+    :where(
+        [data-ui~="sidebar"][data-sidebar-variant="inset"]:not(
+            [data-sidebar-side="right"],
+            [data-resizable-collapsed="true"]:not([data-sidebar-collapse="icon"])
+          )
+      )
+      ~ :where([data-resizable-slot~="panel"]:not([data-ui~="sidebar"])) {
+      margin-inline-start: 0;
+    }
+
+    :where([data-ui~="sidebar-layout"])
+      > :where(
+        [data-resizable-slot~="panel"]:not([data-ui~="sidebar"]):has(
+            ~ [data-ui~="sidebar"][data-sidebar-variant="inset"][data-sidebar-side="right"]:not(
+                [data-resizable-collapsed="true"]:not([data-sidebar-collapse="icon"])
+              )
+          )
+      ) {
+      margin-inline-end: 0;
+    }
+
+    [data-resizable-state~="settling"]:where(
+        :has(> [data-ui~="sidebar"][data-sidebar-variant="inset"])
+      )
+      > [data-resizable-slot~="panel"]:where(:not([data-ui~="sidebar"])) {
+      transition-property: flex-basis, flex-grow, min-inline-size, min-block-size, margin;
+    }
+
+    /* both have an edge of their own */
+    :where(
+        [data-ui~="sidebar"]:is([data-sidebar-variant="floating"], [data-sidebar-variant="inset"])
+      )
+      + :where([data-resizable-slot~="handle"]),
+    :where([data-ui~="sidebar-layout"])
+      > :where(
+        [data-resizable-slot~="handle"]:has(
+          + [data-ui~="sidebar"]:is(
+            [data-sidebar-variant="floating"],
+            [data-sidebar-variant="inset"]
+          )
+        )
+      ) {
+      --ui-resizable-handle-bg: transparent;
+    }
+
+    @media (forced-colors: active) {
+      :where([data-ui~="sidebar-layout"]:has(> [data-ui~="sidebar"][data-sidebar-variant="inset"]))
+        > :where([data-resizable-slot~="panel"]:not([data-ui~="sidebar"])) {
+        outline: 1px solid CanvasText;
+      }
+    }
+  }
+
+  /* on the layout itself, where a style query would ask its parent */
+  :where([data-ui~="sidebar-layout"]:has(> [data-ui~="sidebar"][data-sidebar-variant="inset"])) {
+    background-color: var(--_bg-resolved, var(--ui-sidebar-bg));
+  }
+
+  /* ===========================================================================
+  SHEET: the look of sheet.css, on a popover
+  =========================================================================== */
+
+  @container style(--ui-sidebar-mode: sheet) {
+    :where([data-ui~="sidebar"]) {
+      --_sidebar-from: -100%;
+
+      position: fixed;
+      inset: 0;
+      position-area: none;
+      margin-inline: 0 auto;
+      inline-size: var(--ui-sidebar-sheet-w);
+      block-size: 100dvh;
+      min-inline-size: 0;
+      max-inline-size: calc(100% - var(--ui-sheet-page-gap));
+      padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      border-inline-end-width: 1px;
+      box-shadow: var(--_shadow-resolved, var(--ui-sheet-shadow));
+
+      opacity: 1;
+      transform: translateX(var(--_sidebar-from));
+      transition:
+        transform var(--ui-sheet-transition-duration) var(--ui-sheet-transition-timing-function),
+        overlay var(--ui-sheet-transition-duration) allow-discrete,
+        display var(--ui-sheet-transition-duration) allow-discrete;
+    }
+
+    :where([data-ui~="sidebar"][data-sidebar-side="right"]) {
+      --_sidebar-from: 100%;
+
+      margin-inline: auto 0;
+      border-inline-width: 1px 0;
+      padding-inline: 0;
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    :where([data-ui~="sidebar"]:dir(rtl)) {
+      --_sidebar-from: 100%;
+
+      padding-inline: 0;
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    :where([data-ui~="sidebar"][data-sidebar-side="right"]:dir(rtl)) {
+      --_sidebar-from: -100%;
+
+      padding-inline: 0;
+      padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    :where([data-ui~="sidebar"]:not(:popover-open)) {
+      display: none;
+    }
+
+    :where([data-ui~="sidebar"]:popover-open) {
+      transform: none;
+
+      @starting-style {
+        transform: translateX(var(--_sidebar-from));
+      }
+    }
+
+    :where([data-ui~="sidebar"])::backdrop {
+      background-color: var(--ui-dialog-backdrop-color);
+      opacity: 0;
+      transition:
+        opacity var(--ui-sheet-transition-duration) var(--ui-sheet-transition-timing-function),
+        overlay var(--ui-sheet-transition-duration) allow-discrete,
+        display var(--ui-sheet-transition-duration) allow-discrete;
+    }
+
+    :where([data-ui~="sidebar"]:popover-open)::backdrop {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    :where([data-ui~="sidebar"]) + :where([data-resizable-slot~="handle"]),
+    :where([data-ui~="sidebar-layout"])
+      > :where([data-resizable-slot~="handle"]:has(+ [data-ui~="sidebar"])) {
+      display: none;
+    }
+  }
+
+  /* as under a dialog (dialog.css) */
+  :root:has([data-ui~="sidebar"]:popover-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* the rail's tooltip, which the script adds. It takes no part in the column */
+  :where([data-ui~="sidebar"]) > :where(ui-tooltip) {
+    position: absolute;
+  }
+
+  @media print {
+    :where([data-ui~="sidebar"]),
+    :where([data-ui~="sidebar"]) + :where([data-resizable-slot~="handle"]) {
+      display: none;
+    }
+  }
+}

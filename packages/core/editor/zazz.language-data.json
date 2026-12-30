@@ -192,6 +192,14 @@
       "primitive": "sheet",
       "file": "primitives/sheet/sheet.css"
     },
+    "sidebar": {
+      "primitive": "sidebar",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "sidebar-layout": {
+      "primitive": "sidebar",
+      "file": "primitives/sidebar/sidebar.css"
+    },
     "slider": {
       "primitive": "slider",
       "file": "primitives/slider/slider.css"
@@ -1306,6 +1314,41 @@
         ],
         "see": [
           "dialog.css: owns the slots, surface, and backdrop this composes, and the preview form (ADR-0020). Its phone sizing skips a sheet"
+        ]
+      }
+    },
+    "primitives/sidebar/sidebar.css": {
+      "summary": "sidebar.css: Sidebar ([data-ui~=\"sidebar\"] on an <aside popover>, in a <ui-resizable data-ui=\"sidebar-layout\">; slots header, content, footer, close, group, group-label, group-action, label) App navigation, written once. Where there is room it is a column beside the page: a panel of the resizable group, so it collapses, resizes, and saves the way any panel does. Below the layout's breakpoint the same element is a sheet, opened as a popover, so it works before the script runs. With data-sidebar-collapse=\"icon\" the column collapses to a rail of icons. The layout publishes which one it is in --ui-sidebar-mode, from a container query, and every other rule asks that variable. Read it anywhere in the layout with",
+      "tags": {
+        "container": [
+          "style(--ui-sidebar-mode: sheet)."
+        ],
+        "layer": [
+          "variables, components"
+        ],
+        "requires": [
+          "_layers.css, _variables.css (--color-sidebar-*), resizable.css (the layout and its handle), tree.css (--ui-tree-*, the rows), popover.css (the open state it undoes), button.css, badge.css, separator.css, sheet.css (--ui-sheet-*), dialog.css (--ui-dialog-backdrop-color)"
+        ],
+        "uses": [
+          "popover=\"auto\": top layer, light dismiss, and Escape for the sheet",
+          "@container style(): one mode, asked by every rule (Firefox 151+)",
+          "position: sticky: the page scrolls, and the column stays",
+          "@starting-style + allow-discrete: the sheet slides in and out. Without overlay in the transition (Firefox, Safari) it can drop under the page on its way out",
+          "::details-content: the rail closes branches without touching their open attribute",
+          ":dir(rtl): the sheet's transform is physical. The column follows the document",
+          "env(safe-area-inset-*): the sheet clears the notch and the home indicator",
+          "--_touch-min (touch screens): the rail grows with its rows",
+          "corner-shape: superellipse corners; unsupported browsers keep plain rounded corners",
+          "forced-colors: the inset panel's edge is a color and a shadow, so it takes an outline"
+        ],
+        "tokens": [
+          "--ui-sidebar-* (@layer variables). --ui-sidebar-mode is written here: read it only"
+        ],
+        "presets": [
+          "data-sidebar-variant=\"sidebar | floating | inset\", data-sidebar-side=\"left | right\", data-sidebar-collapse=\"offcanvas | icon\"; on the layout, data-sidebar-breakpoint=\"sm | md | lg | xl | 2xl | none\""
+        ],
+        "see": [
+          "sidebar.ts: one trigger for both modes, inert, focus, the rail's tooltip and keys"
         ]
       }
     },
@@ -4219,6 +4262,78 @@
       "value": "var(--article-xs)",
       "file": "primitives/sheet/sheet.css"
     },
+    "--ui-sidebar-bg": {
+      "value": "var(--color-sidebar)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-border-color": {
+      "value": "var(--color-sidebar-border)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-floating-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-floating-m": {
+      "value": "calc(var(--spacing) * 2)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-floating-radius": {
+      "value": "var(--radius-lg)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-floating-shadow": {
+      "value": "var(--shadow-sm)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-group-gap": {
+      "value": "calc(var(--spacing) * 4)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-group-label-text": {
+      "value": "color-mix( in oklch, var(--color-sidebar-foreground) 70%, transparent )",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-h": {
+      "value": "100dvh",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-icon-w": {
+      "value": "3rem",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-inset-block-start": {
+      "value": "0px",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-max-w": {
+      "value": "24rem",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-min-w": {
+      "value": "12rem",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-mode": {
+      "value": "column",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-p": {
+      "value": "calc(var(--spacing) * 2)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-sheet-w": {
+      "value": "18rem",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-text": {
+      "value": "var(--color-sidebar-foreground)",
+      "file": "primitives/sidebar/sidebar.css"
+    },
+    "--ui-sidebar-w": {
+      "value": "16rem",
+      "file": "primitives/sidebar/sidebar.css"
+    },
     "--ui-slider-fill-bg": {
       "value": "var(--ui-field-track-fill-bg)",
       "file": "primitives/slider/slider.css"
@@ -5744,6 +5859,54 @@
       "file": "base/_variables.css",
       "light": "oklch(0 0 0)",
       "dark": "oklch(0 0 0)"
+    },
+    "--color-sidebar": {
+      "value": "light-dark(var(--color-neutral-50), var(--color-neutral-950))",
+      "file": "base/_variables.css",
+      "light": "oklch(0.973 0.001 287.31)",
+      "dark": "oklch(0.198 0.008 285.68)"
+    },
+    "--color-sidebar-accent": {
+      "value": "var(--color-muted)",
+      "file": "base/_variables.css",
+      "light": "oklch(from oklch(0.198 0.008 285.68) l c h / 0.065)",
+      "dark": "oklch(from oklch(1 0 0) l c h / 0.085)"
+    },
+    "--color-sidebar-accent-foreground": {
+      "value": "var(--color-sidebar-foreground)",
+      "file": "base/_variables.css",
+      "light": "oklch(0.241 0.009 285.7)",
+      "dark": "oklch(1 0 0)"
+    },
+    "--color-sidebar-border": {
+      "value": "var(--color-border)",
+      "file": "base/_variables.css",
+      "light": "oklch(from oklch(0.198 0.008 285.68) l c h / 0.065)",
+      "dark": "oklch(from oklch(1 0 0) l c h / 0.17)"
+    },
+    "--color-sidebar-foreground": {
+      "value": "light-dark(var(--color-neutral-900), var(--color-white))",
+      "file": "base/_variables.css",
+      "light": "oklch(0.241 0.009 285.7)",
+      "dark": "oklch(1 0 0)"
+    },
+    "--color-sidebar-primary": {
+      "value": "var(--color-primary)",
+      "file": "base/_variables.css",
+      "light": "oklch(0.145 0 0)",
+      "dark": "oklch(0.985 0 0)"
+    },
+    "--color-sidebar-primary-foreground": {
+      "value": "var(--color-primary-foreground)",
+      "file": "base/_variables.css",
+      "light": "oklch(1 0 0)",
+      "dark": "oklch(0.145 0 0)"
+    },
+    "--color-sidebar-ring": {
+      "value": "var(--color-ring)",
+      "file": "base/_variables.css",
+      "light": "oklch(0.145 0 0)",
+      "dark": "oklch(0.985 0 0)"
     },
     "--color-success": {
       "value": "light-dark(oklch(0.955 0.03 164), oklch(0.33 0.055 164))",

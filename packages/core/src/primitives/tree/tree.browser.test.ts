@@ -321,6 +321,25 @@ describe("tree", () => {
     $("#panel").hidePopover();
   });
 
+  it("works in a popover: the arrows reach the actions, and their corners stay the row's", async () => {
+    const list = tree(leaf("in", { more: actions("in") }) + leaf("next"));
+    mount(list);
+    const radius = style($("#in-action-1"), "border-top-left-radius");
+    const popover = mount(`<div popover="auto">${list}</div>`);
+    popover.showPopover();
+    expect(style($("#in-action-1"), "border-top-left-radius")).toBe(radius);
+    $("#in > a").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe($("#in-action-1"));
+    await userEvent.keyboard("{ArrowRight}{ArrowLeft}{ArrowLeft}");
+    expect(document.activeElement).toBe($("#in > a"));
+    // an action that doesn't show is passed over
+    slot("in").style.setProperty("display", "none");
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe($("#in > a"));
+    popover.hidePopover();
+  });
+
   // Touch emulation is a CDP session: Chromium only.
   it.skipIf(server.browser !== "chromium")("always shows the actions on touch", async () => {
     await held.emulateTouch(true);
@@ -889,6 +908,26 @@ describe("selectable tree", () => {
     expect(highlight("two")).toBe(CLEAR);
     await userEvent.hover(row("two"));
     expect(highlight("two")).not.toBe(CLEAR);
+  });
+
+  it("on touch, only a tree with split rows sets its labels past a touch-sized marker", () => {
+    const leaf = `<li data-tree-slot="item"><a href="#"><span data-tree-slot="label">Leaf</span></a></li>`;
+    const marker = `<svg data-tree-slot="marker"></svg>`;
+    const start = (branch: string) => {
+      const root = mount(`<ul data-ui="tree" role="list">${branch}${leaf}</ul>`);
+      const label = [...root.querySelectorAll('[data-tree-slot="label"]')].at(-1)!;
+      return label.getBoundingClientRect().left - root.getBoundingClientRect().left;
+    };
+    const whole = `<li data-tree-slot="item"><details><summary>${marker}<span data-tree-slot="label">Branch</span></summary><ul role="list"></ul></details></li>`;
+    const split = `<li data-tree-slot="item"><a href="#"><span data-tree-slot="label">Branch</span></a><details><summary aria-label="Branch pages">${marker}</summary><ul role="list"></ul></details></li>`;
+    const resting = start(whole);
+    document.documentElement.style.setProperty("--_touch-min", "44px");
+    try {
+      expect(start(whole)).toBeCloseTo(resting, 1);
+      expect(start(split)).toBeGreaterThan(44);
+    } finally {
+      document.documentElement.style.removeProperty("--_touch-min");
+    }
   });
 
   it("the marker and the row each reach the touch floor, in both directions", () => {

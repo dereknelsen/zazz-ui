@@ -22,6 +22,7 @@ import {
   auditNode,
   auditPersistence,
   auditResizable,
+  auditSidebar,
   carriesIdentity,
   expandStyling,
   stateHooks,
@@ -140,12 +141,13 @@ export function audit(root: Element, options: AuditOptions = {}): Warning[] {
     for (const { message, rule } of auditNode(auditNodeOf(el), context))
       found.push({ el, message, rule });
   }
-  const resizable = auditResizable(elements, {
-    tagName: (el) => el.tagName,
-    attribute: (el, name) => el.getAttribute(name),
-    parent: (el) => el.parentElement,
-  });
-  for (const { el, message, rule } of resizable) found.push({ el, message, rule });
+  const reader = {
+    tagName: (el: Element) => el.tagName,
+    attribute: (el: Element, name: string) => el.getAttribute(name),
+    parent: (el: Element) => el.parentElement,
+  };
+  const groups = [...auditResizable(elements, reader), ...auditSidebar(elements, reader)];
+  for (const { el, message, rule } of groups) found.push({ el, message, rule });
   return found;
 }
 

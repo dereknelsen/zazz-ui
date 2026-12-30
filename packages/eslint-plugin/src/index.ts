@@ -21,6 +21,7 @@ import {
   auditTag,
   persistenceFindings,
   resizableFindings,
+  sidebarFindings,
   rangeOf,
   type Tag,
 } from "@zazz-ui/language-server/html";
@@ -158,6 +159,7 @@ const rules: Record<string, Rule.RuleModule> = {
   // needs the whole page; a fragment without `<html>` has none
   persist: pageRule("persist", persistenceFindings),
   resizable: pageRule("resizable", resizableFindings),
+  sidebar: pageRule("sidebar", sidebarFindings),
   "style-format": styleFormatRule,
 };
 

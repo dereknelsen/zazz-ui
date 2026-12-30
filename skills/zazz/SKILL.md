@@ -5,7 +5,7 @@ description: >-
   project uses Zazz (an `@zazz-ui/core` dependency, a vendored `zazz/` folder with `zazz.json`,
   a jsDelivr `@zazz-ui/core` link, `data-ui` attributes, or `style="--p: 4"` utilities) and you
   create or change a page, component, layout, or styling: buttons, cards, tables, dialogs, menus,
-  tooltips, tabs, accordions, trees, resizable panels, carousels, forms, navigation, heroes, sections. Also use for
+  tooltips, tabs, accordions, trees, resizable panels, sidebars, carousels, forms, navigation, heroes, sections. Also use for
   installing or updating Zazz (CDN, npm, or the zazz-ui CLI), setting up its VS Code extension,
   theming, dark mode, tokens, and spacing, type, or color decisions. Zazz needs no build step and
   no classes: reach for it instead of hand-rolling CSS or adding Tailwind or shadcn.
@@ -320,6 +320,7 @@ Dated items on a line (activity, order status, a roadmap) are `<ol role="list" d
 Stars are `data-ui="rating"`: a `<fieldset>` of radios to collect a score, a `<meter>` to show one.
 Nested rows that open and close (files, docs navigation) are `<ul role="list" data-ui="tree">` over
 native `<details>`. Panels a person can resize or collapse are `<ui-resizable>`, sized with `--flex`.
+App navigation is `data-ui="sidebar"`: a column that collapses, and a sheet on a phone, from one element.
 
 ## Modern APIs and JS behaviors
 

@@ -82,6 +82,47 @@ describe("resizable groups", () => {
   });
 });
 
+describe("sidebars", () => {
+  const CLOSE = `<button type="button" data-sidebar-slot="close" aria-label="Close"></button>`;
+  const ICON = `<svg></svg>`;
+  const LABEL = `<span data-tree-slot="label">Home</span>`;
+  const item = (inner: string) => `<li data-tree-slot="item">${inner}</li>`;
+  const page = (inner: string, aside = 'popover="auto" aria-label="Sidebar"', layout = "") =>
+    `<ui-resizable data-ui="sidebar-layout" ${layout}><aside data-ui="sidebar" ${aside}>${inner}</aside></ui-resizable>`;
+  const RAIL = 'popover="auto" aria-label="Sidebar" data-sidebar-collapse="icon"';
+
+  it("has nothing to say about a sound one", () => {
+    expect(warningsFor(page(CLOSE))).toEqual([]);
+    expect(warningsFor(page("", undefined, 'data-sidebar-breakpoint="none"'))).toEqual([]);
+  });
+
+  it("asks for a popover, a name, a layout, and a close button", () => {
+    expect(warningsFor(page(CLOSE, 'aria-label="a"')).join()).toContain("popover");
+    expect(warningsFor(page(CLOSE, 'popover="auto"')).join()).toContain("no name");
+    expect(
+      warningsFor(`<aside data-ui="sidebar" popover="auto" aria-label="a"></aside>`).join(),
+    ).toContain("sidebar-layout");
+    expect(warningsFor(page("")).join()).toContain("no close button");
+  });
+
+  it("asks for an icon in each row a rail shows, and in no other", () => {
+    const rail = (inner: string) =>
+      warningsFor(page(`${CLOSE}<ul data-ui="tree">${inner}</ul>`, RAIL));
+    const marker = `<svg data-tree-slot="marker"></svg>`;
+    const branch = (icon: string) =>
+      item(
+        `<details><summary>${marker}${icon}${LABEL}</summary><ul>${item(`<a href="#">${LABEL}</a>`)}</ul></details>`,
+      );
+    expect(rail(item(`<a href="#">${ICON}${LABEL}</a>`) + branch(ICON))).toEqual([]);
+    expect(rail(item(`<a href="#">${LABEL}</a>`))).toHaveLength(1);
+    expect(rail(branch(""))).toHaveLength(1);
+    const split = `<a href="#">${ICON}${LABEL}</a><details><summary aria-label="a">${marker}</summary></details>`;
+    expect(rail(item(split))).toEqual([]);
+    const plain = page(`${CLOSE}<ul data-ui="tree">${item(`<a href="#">${LABEL}</a>`)}</ul>`);
+    expect(warningsFor(plain)).toEqual([]);
+  });
+});
+
 describe("stateHooks", () => {
   const css = `:root {
     --ui-button-bg--hover: red;

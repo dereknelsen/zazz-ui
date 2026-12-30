@@ -215,6 +215,17 @@ over). Methods: `collapse(id)`, `expand(id)`, `resize(id, "20rem")`, `reset()`, 
 `--ui-resizable-<panel id>-size` is readable across the group, both in px and written by the script.
 Around a whole app, set `data-resizable-publish="off"` unless something reads the group's.
 
+### Sidebar: `sidebar.js`
+
+The column, the rail, and the sheet are CSS, and the trigger (`commandfor="<sidebar id>"
+command="toggle-popover"`) opens the sheet with no script. The script makes the same button
+collapse the column, keeps `aria-expanded` right, makes the page `inert` under the sheet, returns
+focus, closes the sheet on a link, and adds the rail's tooltips. Saving is resizable's:
+`data-resizable-persist` on the layout. Exports: `toggleSidebar(sidebar)` and
+`sidebarMode(sidebar)` (`"column"` or `"sheet"`). In CSS, ask
+`@container style(--ui-sidebar-mode: sheet)`. Events: `zazz:resizable-change` for the column, and
+the native `toggle` on the sidebar for the sheet.
+
 ### Helpers and app glue
 
 - **`utils.js` (`window.Utils`)** — `parseValue` and `parseDataAttributes(node, "data-carousel-")`

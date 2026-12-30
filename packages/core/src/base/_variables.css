@@ -81,6 +81,17 @@
     --color-faded: light-dark(var(--color-tint-400), var(--color-shade-100));
     --color-faded-foreground: light-dark(var(--color-tint-700), var(--color-shade-700));
 
+    /* sidebar: they follow the roles above until a theme sets them. -primary is for the main
+       button in a sidebar, -accent for a hovered or current row */
+    --color-sidebar: light-dark(var(--color-neutral-50), var(--color-neutral-950));
+    --color-sidebar-foreground: light-dark(var(--color-neutral-900), var(--color-white));
+    --color-sidebar-primary: var(--color-primary);
+    --color-sidebar-primary-foreground: var(--color-primary-foreground);
+    --color-sidebar-accent: var(--color-muted);
+    --color-sidebar-accent-foreground: var(--color-sidebar-foreground);
+    --color-sidebar-border: var(--color-border);
+    --color-sidebar-ring: var(--color-ring);
+
     /* brand */
     --color-primary: light-dark(var(--color-primary-950), var(--color-primary-50));
     --color-primary-foreground: light-dark(var(--color-white), var(--color-primary-950));

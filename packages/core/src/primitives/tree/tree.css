@@ -36,6 +36,12 @@
  * reporting a list as one when it has no markers.
  */
 
+/* The least a marker takes where it is its own button */
+@property --_tree-target {
+  syntax: "*";
+  inherits: true;
+}
+
 @layer variables {
   :root {
     /* between rows; dual-mode: a scale number or a length */
@@ -99,13 +105,22 @@
     border-inline-start: 1px solid var(--ui-tree-group-border-color);
   }
 
+  /* A marker that is its own button takes the touch floor, and every label in that tree lines up
+     past it. Elsewhere the whole row is the target, and the marker stays by its icon. */
+  :where([data-ui~="tree"]:has([data-tree-slot~="item"] > :is(a, button, label) + details)) {
+    --_tree-target: var(--_touch-min);
+  }
+
   /* ===========================================================================
   ITEM: toggle | row | actions, over the children
   =========================================================================== */
 
   :where([data-ui~="tree"] [data-tree-slot~="item"]) {
     /* the toggle of a split row, then where a label or icon starts in every kind of row */
-    --_toggle: max(calc(var(--ui-tree-row-px) + var(--ui-tree-marker-size)), var(--_touch-min));
+    --_toggle: max(
+      calc(var(--ui-tree-row-px) + var(--ui-tree-marker-size)),
+      var(--_tree-target, 0px)
+    );
     --_lead: calc(var(--_toggle) + var(--ui-tree-row-gap));
 
     /* the height of the row, of a button in it, and of a badge in it. The three pairs only read
@@ -323,13 +338,12 @@
     transition: opacity var(--default-transition-duration) var(--default-transition-timing-function);
   }
 
-  /* on the buttons, not the slot: a menu that opens from the slot keeps its own sizes */
-  :where(
-    [data-ui~="tree"]
-      [data-tree-slot~="item"]
-      > [data-tree-slot~="actions"]
-      [data-ui~="button"]:not([data-tree-slot~="actions"] [popover] *)
-  ) {
+  /* on the buttons, not the slot: a menu that opens from the slot keeps its own sizes. One step
+     of specificity, because popover.css sets the same hook on every button in a popover, and a
+     tree can be in one */
+  :where([data-ui~="tree"] [data-tree-slot~="item"])
+    > [data-tree-slot~="actions"]
+    :where([data-ui~="button"]:not([data-tree-slot~="actions"] [popover] *)) {
     --ui-button-min-h: var(--ui-tree-actions-min-h);
     --ui-button-radius: max(var(--_inner-radius), var(--ui-tree-row-radius) - var(--_action-inset));
   }

@@ -43,6 +43,7 @@ const MIGRATED = [
   "sheet",
   "drawer",
   "menu",
+  "sidebar",
   "navigation-menu",
   "mobile-menu",
   "input",
@@ -94,6 +95,10 @@ const IDENTITY: Record<string, { prefix: string; selectors: string[] }> = {
   fields: {
     prefix: "field",
     selectors: ['[data-ui~="field"]', '[data-ui~="field-group"]', '[data-ui~="radio-group"]'],
+  },
+  sidebar: {
+    prefix: "sidebar",
+    selectors: ['[data-ui~="sidebar"]', '[data-ui~="sidebar-layout"]'],
   },
   popover: { prefix: "popover", selectors: ["[popover]", '[data-ui~="popover"]'] },
   reveal: { prefix: "reveal", selectors: ["[data-reveal", "[data-reveal-each"] },

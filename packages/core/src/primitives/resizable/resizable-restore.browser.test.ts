@@ -153,6 +153,25 @@ describe("resizable across a swap", () => {
     expect(width("files")).toBe(300);
   });
 
+  it("a collapsed panel carried into a new group can be expanded there", async () => {
+    const page = () => group().replace('id="files"', 'id="files" data-navigation-persist="files"');
+    mount(page());
+    await frame();
+    const find = () =>
+      document.getElementById("group") as HTMLElement & {
+        collapse(id: string): void;
+        expand(id: string): void;
+      };
+    const panel = document.getElementById("files")!;
+    find().collapse("files");
+    expect(panel.inert).toBe(true);
+    swapBody(parse(page()));
+    await frame();
+    expect(document.getElementById("files")).toBe(panel);
+    find().expand("files");
+    expect(panel.inert).toBe(false);
+  });
+
   it("a group that is carried over keeps its size, saved or not", async () => {
     const root = 'data-navigation-persist="app"';
     mount(group({ root }).replace('data-resizable-persist="page"', ""));

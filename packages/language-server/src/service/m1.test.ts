@@ -70,6 +70,14 @@ describe("diagnostics", () => {
       ["resizable", `data-resizable-slot="handle"`],
     ]);
   });
+
+  it("checks sidebars", () => {
+    const text = `<ui-resizable data-ui="sidebar-layout"><aside data-ui="sidebar" popover="auto"></aside></ui-resizable>`;
+    expect(diagnose(parseHtml(text)).map((d) => [d.rule, slice(text, d.range)])).toEqual([
+      ["sidebar", `data-ui="sidebar"`],
+      ["sidebar", `data-ui="sidebar"`],
+    ]);
+  });
 });
 
 describe("format", () => {

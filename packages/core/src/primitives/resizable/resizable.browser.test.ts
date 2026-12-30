@@ -10,7 +10,7 @@ import { commands, page, server, userEvent } from "vite-plus/test/browser/contex
 import { frame, mount, parkPointer, style, useCss, useKit } from "../../../test/browser.ts";
 import { drag, pointerUp } from "../../../test/pointer.ts";
 import "./resizable.ts";
-import { type UiResizable, type ResizableDetail } from "./resizable.ts";
+import { onGroupReady, type UiResizable, type ResizableDetail } from "./resizable.ts";
 
 const chromium = server.browser === "chromium";
 const INSTANT = `*, *::before, *::after { transition: none !important; }`;
@@ -645,6 +645,17 @@ describe("resizable collapse", () => {
     expect(widths("files", "editor")).toEqual([200, 600]);
   });
 
+  it("focus never goes to a button in the panel that collapses", async () => {
+    mount(`<ui-resizable id="group" style="--w: 800px; --h: 200px">
+      <nav id="files" data-resizable-slot="panel" data-resizable-collapsible="true" style="--flex: 0 1 200px"><button id="inside" type="button" commandfor="files" command="--resizable-toggle">x</button></nav>
+      <main id="editor" data-resizable-slot="panel"><button id="outside" type="button" commandfor="files" command="--resizable-toggle">x</button></main>
+    </ui-resizable>`);
+    await frame();
+    at("inside").focus();
+    command("inside");
+    expect(document.activeElement).toBe(at("outside"));
+  });
+
   it("follows an attribute the page writes itself", async () => {
     await show(PAGE);
     at("files").setAttribute("data-resizable-collapsed", "true");
@@ -875,6 +886,15 @@ describe("resizable saving", () => {
   });
 });
 
+describe("resizable groups to come", () => {
+  it("onGroupReady hears of each one, once it is ready", async () => {
+    const heard: string[] = [];
+    onGroupReady((element) => heard.push(`${element.id} ${element.dataset.resizableState}`));
+    await show(PAGE);
+    expect(heard).toEqual(["group ready"]);
+  });
+});
+
 describe("resizable motion", () => {
   useKit();
   beforeEach(() => page.viewport(1100, 800));
@@ -906,6 +926,40 @@ describe("resizable motion", () => {
     expect(changes()[2].detail.pixels.files).toBe(0);
     expect(at("group").getAttribute("data-resizable-state")).toBe("ready");
     expect(at("h1").getAttribute("aria-valuenow")).toBe("0");
+  });
+
+  it("a second toggle turns the panel around where it is, and marks it while it opens", async () => {
+    await show(PAGE);
+    const slow = document.createElement("style");
+    slow.textContent = `#group[data-resizable-state~="settling"] > * { transition-duration: 1s !important; transition-timing-function: linear !important; }`;
+    document.head.append(slow);
+    const opening = () => at("files").matches('[data-resizable-state~="opening"]');
+    const { changes } = listen();
+    group().collapse("files");
+    expect(opening()).toBe(false);
+    await expect.poll(() => width("files"), { interval: 10 }).toBeLessThan(200);
+    const caught = width("files");
+    group().expand("files");
+    expect(opening()).toBe(true);
+    expect(Math.abs(width("files") - caught)).toBeLessThan(40);
+    expect(changes()).toHaveLength(0);
+    await expect.poll(opening, { timeout: 3000 }).toBe(false);
+    expect(width("files")).toBe(256);
+    expect(changes()).toHaveLength(1);
+
+    // and back, which must not remember a size from the way there
+    group().collapse("files");
+    await expect.poll(() => width("files"), { timeout: 3000 }).toBe(0);
+    await expect.poll(() => changes().length).toBe(2);
+    group().expand("files");
+    await expect.poll(() => width("files"), { interval: 10 }).toBeGreaterThan(40);
+    expect(width("files")).toBeLessThan(250);
+    group().collapse("files");
+    expect(opening()).toBe(false);
+    slow.remove();
+    await expect.poll(() => width("files")).toBe(0);
+    group().expand("files");
+    await expect.poll(() => width("files")).toBe(256);
   });
 
   it("a drag that catches a transition starts from the sizes on the screen", async () => {

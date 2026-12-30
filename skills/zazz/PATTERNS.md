@@ -281,6 +281,10 @@ will read across rows.
   `--flex: 0 1 16rem`, limit it with `--min-w` and `--max-w` in rem, and leave `--flex` off one
   panel so it takes the rest. Give a panel that collapses a minimum and a toggle button. Splits
   rarely work on a phone, so hide a panel there.
+- App navigation beside a page is `data-ui="sidebar"`, written once. Don't build a drawer or a second
+  menu for phones: below its breakpoint the same element is a sheet. Its rows are a tree, with
+  `aria-current="page"` on the current one. Give every row an icon or none, keep one trigger at the
+  start of the page's header, and always write the close button.
 
 ### Inline text
 

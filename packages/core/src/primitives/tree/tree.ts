@@ -215,13 +215,19 @@ function visibleItems(tree: Element): Element[] {
   );
 }
 
-/** @description The item's enabled actions, without the contents of a popover in the slot. */
+/**
+ * @description The item's enabled actions that show, without the contents of a popover in the slot.
+ * The tree itself can be in a popover.
+ */
 function actionsOf(item: Element): HTMLElement[] {
   return Array.from(
     item.querySelectorAll<HTMLElement>(
       ':scope > [data-tree-slot~="actions"] :is(a[href], button, input, select)',
     ),
-  ).filter((action) => !isDisabledItem(action) && !action.closest("[popover]"));
+  ).filter((action) => {
+    const layer = action.closest("[popover]");
+    return !isDisabledItem(action) && !(layer && item.contains(layer)) && action.checkVisibility();
+  });
 }
 
 /**

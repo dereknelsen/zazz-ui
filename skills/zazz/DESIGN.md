@@ -321,6 +321,9 @@ Markup reads `--color-<role>`, and a theme sets the same `--color-<role>` on `:r
 | `--color-muted-foreground`     | De-emphasized text, helper copy               | shade-600                    | tint-700                     |
 | `--color-faded`                | Subtle fade — always lighter than its surface | tint-400                     | shade-100                    |
 | `--color-faded-foreground`     | Text on faded surfaces                        | tint-700                     | shade-700                    |
+| `--color-sidebar`              | A sidebar's surface                           | neutral-50                   | neutral-950                  |
+| `--color-sidebar-foreground`   | Its text and icons                            | neutral-900                  | white                        |
+| `--color-sidebar-accent`       | Its current and hovered rows                  | Muted                        | Muted                        |
 
 ### Brand Colors
 

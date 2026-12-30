@@ -24,7 +24,9 @@
     "data-resizable-collapsed": [
       "true"
     ],
-    "data-resizable-collapsible": [],
+    "data-resizable-collapsible": [
+      "true"
+    ],
     "data-resizable-disabled": [],
     "data-resizable-orientation": [
       "vertical"
@@ -46,6 +48,7 @@
       "dragging",
       "filling",
       "measuring",
+      "opening",
       "settling"
     ]
   },

@@ -1,0 +1,376 @@
+<div
+  style="
+    --w: 100%;
+    --h: 30rem;
+    --bg: var(--color-background);
+    --border: 1;
+    --radius: 4.5;
+    --overflow: clip;
+    --container-type: inline-size;
+  "
+>
+  <ui-resizable
+    data-ui="sidebar-layout"
+    data-sidebar-breakpoint="sm"
+    data-resizable-publish="off"
+    style="
+      --h: 100%;
+      --ui-sidebar-h: 100%;
+    "
+    ><main id="inspector-main" data-resizable-slot="panel">
+      <header
+        style="
+          --display: flex;
+          --items: center;
+          --p: 2;
+          --pl: 4;
+          --gap: 2;
+        "
+      >
+        <h3 data-font="sm" style="--font-weight: strong">Quarterly report</h3>
+        <div style="--ml: auto">
+          <button
+            data-ui="button"
+            data-button-variant="ghost"
+            data-button-size="icon"
+            type="button"
+            commandfor="inspector-sidebar"
+            command="toggle-popover"
+            aria-label="Page details"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+              <rect width="256" height="256" fill="none" />
+              <rect
+                x="32"
+                y="48"
+                width="192"
+                height="160"
+                rx="8"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+              <line
+                x1="168"
+                y1="48"
+                x2="168"
+                y2="208"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div
+        style="
+          --display: grid;
+          --px: 4;
+          --pb: 4;
+          --gap: 3;
+          --max-w: 34rem;
+        "
+      >
+        <p>Notes about this page are in a sidebar on the right.</p>
+      </div>
+    </main>
+    <div data-resizable-slot="handle" role="separator" aria-label="Page details"></div>
+    <aside
+      id="inspector-sidebar"
+      data-ui="sidebar"
+      data-sidebar-side="right"
+      data-resizable-slot="panel"
+      data-resizable-collapsible="true"
+      popover="auto"
+      aria-label="Page details"
+    >
+      <header data-sidebar-slot="header">
+        <div
+          style="
+            --display: flex;
+            --items: center;
+            --pl: 2;
+            --gap: 2;
+            --min-h: 8;
+          "
+        >
+          <h2
+            data-font="sm"
+            style="
+              --flex: 1;
+              --font-weight: strong;
+            "
+          >
+            Page details
+          </h2>
+          <button
+            data-ui="button"
+            data-button-variant="ghost"
+            data-button-size="icon"
+            type="button"
+            data-sidebar-slot="close"
+            commandfor="inspector-sidebar"
+            command="hide-popover"
+            aria-label="Close page details"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+              <rect width="256" height="256" fill="none" />
+              <line
+                x1="200"
+                y1="56"
+                x2="56"
+                y2="200"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+              <line
+                x1="200"
+                y1="200"
+                x2="56"
+                y2="56"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <nav data-sidebar-slot="content" aria-label="Page details">
+        <section data-sidebar-slot="group" aria-labelledby="inspector-files">
+          <h2 id="inspector-files" data-sidebar-slot="group-label" data-font="xs">Files</h2>
+          <button
+            data-ui="button"
+            data-button-variant="ghost"
+            data-button-size="icon"
+            type="button"
+            data-sidebar-slot="group-action"
+            aria-label="Add a file"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+              <rect width="256" height="256" fill="none" />
+              <line
+                x1="40"
+                y1="128"
+                x2="216"
+                y2="128"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+              <line
+                x1="128"
+                y1="40"
+                x2="128"
+                y2="216"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="16"
+              />
+            </svg>
+          </button>
+          <ul data-ui="tree" role="list">
+            <li data-tree-slot="item">
+              <a href="#"
+                ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                  <rect width="256" height="256" fill="none" />
+                  <path
+                    d="M200,224H56a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96l56,56V216A8,8,0,0,1,200,224Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="152 32 152 88 208 88"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  /></svg
+                ><span data-tree-slot="label">Budget</span></a
+              >
+              <div data-tree-slot="actions">
+                <button
+                  data-ui="button"
+                  data-button-variant="ghost"
+                  data-button-size="icon"
+                  type="button"
+                  aria-label="Options for Budget"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                    <rect width="256" height="256" fill="none" />
+                    <circle cx="128" cy="128" r="12" fill="currentColor" />
+                    <circle cx="196" cy="128" r="12" fill="currentColor" />
+                    <circle cx="60" cy="128" r="12" fill="currentColor" />
+                  </svg>
+                </button>
+              </div>
+            </li>
+            <li data-tree-slot="item">
+              <a href="#"
+                ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                  <rect width="256" height="256" fill="none" />
+                  <polyline
+                    points="48 208 48 136 96 136"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <line
+                    x1="224"
+                    y1="208"
+                    x2="32"
+                    y2="208"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="96 208 96 88 152 88"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <polyline
+                    points="152 208 152 40 208 40 208 208"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  /></svg
+                ><span data-tree-slot="label">Forecast</span></a
+              >
+              <div data-tree-slot="actions">
+                <button
+                  data-ui="button"
+                  data-button-variant="ghost"
+                  data-button-size="icon"
+                  type="button"
+                  aria-label="Options for Forecast"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                    <rect width="256" height="256" fill="none" />
+                    <circle cx="128" cy="128" r="12" fill="currentColor" />
+                    <circle cx="196" cy="128" r="12" fill="currentColor" />
+                    <circle cx="60" cy="128" r="12" fill="currentColor" />
+                  </svg>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </section>
+        <section data-sidebar-slot="group" aria-labelledby="inspector-people">
+          <h2 id="inspector-people" data-sidebar-slot="group-label" data-font="xs">People</h2>
+          <ul data-ui="tree" role="list">
+            <li data-tree-slot="item">
+              <a href="#"
+                ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                  <rect width="256" height="256" fill="none" />
+                  <circle
+                    cx="84"
+                    cy="108"
+                    r="52"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <path
+                    d="M10.23,200a88,88,0,0,1,147.54,0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <path
+                    d="M172,160a87.93,87.93,0,0,1,73.77,40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <path
+                    d="M152.69,59.7A52,52,0,1,1,172,160"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  /></svg
+                ><span data-tree-slot="label">Finance</span></a
+              >
+            </li>
+            <li data-tree-slot="item">
+              <a href="#"
+                ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                  <rect width="256" height="256" fill="none" />
+                  <circle
+                    cx="84"
+                    cy="108"
+                    r="52"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <path
+                    d="M10.23,200a88,88,0,0,1,147.54,0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <path
+                    d="M172,160a87.93,87.93,0,0,1,73.77,40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  />
+                  <path
+                    d="M152.69,59.7A52,52,0,1,1,172,160"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="16"
+                  /></svg
+                ><span data-tree-slot="label">Leadership</span></a
+              >
+            </li>
+          </ul>
+        </section>
+      </nav>
+    </aside></ui-resizable
+  >
+</div>

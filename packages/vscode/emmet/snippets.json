@@ -30,6 +30,8 @@
       "ui-select": "select[data-ui=select]",
       "ui-separator": "hr[data-ui=separator]",
       "ui-sheet": "dialog[data-ui=sheet]",
+      "ui-sidebar": "aside[data-ui=sidebar]",
+      "ui-sidebar-layout": "ui-resizable[data-ui=sidebar-layout]",
       "ui-table": "table[data-ui=table]",
       "ui-textarea": "textarea[data-ui=textarea]",
       "ui-timeline": "ol[data-ui=timeline]",

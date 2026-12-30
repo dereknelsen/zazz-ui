@@ -235,6 +235,31 @@ describe.runIf(server.browser === "chromium")("forced colors", () => {
     expect(style(handle, "background-color")).toBe(system("Highlight"));
   });
 
+  it("a sidebar shows its edges, and in a rail the branch the page is in", () => {
+    const sidebar = (attributes: string, layout = "none") => {
+      const root = mount(
+        `<ui-resizable data-ui="sidebar-layout" data-sidebar-breakpoint="${layout}"><aside data-ui="sidebar" data-resizable-slot="panel" data-resizable-collapsible="true" popover="auto" ${attributes}><nav data-sidebar-slot="content"><ul data-ui="tree"><li data-tree-slot="item"><details><summary><svg></svg><span data-tree-slot="label">a</span></summary><ul><li data-tree-slot="item"><a href="#" aria-current="page">b</a></li></ul></details></li></ul></nav></aside><div data-resizable-slot="handle" role="separator" aria-label="a"></div><main data-resizable-slot="panel"></main></ui-resizable>`,
+      );
+      return { side: root.children[0]!, handle: root.children[1]!, main: root.children[2]! };
+    };
+    expect(style(sidebar("").handle, "background-color")).toBe(system("CanvasText"));
+    const { side } = sidebar('data-sidebar-variant="floating"');
+    expect(style(side, "border-left-width")).toBe("1px");
+    expect(style(side, "border-left-color")).toBe(system("CanvasText"));
+    const { main } = sidebar('data-sidebar-variant="inset"');
+    expect(style(main, "outline-style")).toBe("solid");
+    expect(style(main, "outline-color")).toBe(system("CanvasText"));
+    const rail = sidebar('data-sidebar-collapse="icon" data-resizable-collapsed="true"').side;
+    const item = rail.querySelector("li")!;
+    expect(style(item, "outline-width", "::before")).toBe("2px");
+    expect(style(item, "outline-color", "::before")).toBe(system("Highlight"));
+    const sheet = sidebar("", "2xl").side as HTMLElement;
+    sheet.showPopover();
+    expect(style(sheet, "border-right-width")).toBe("1px");
+    expect(style(sheet, "border-right-color")).toBe(system("CanvasText"));
+    sheet.hidePopover();
+  });
+
   it("a selectable tree outlines a checked row and its group, and the row with focus", async () => {
     const row = (id: string, on = "") =>
       `<label id="${id}"><input type="radio" name="t" ${on} />${id}</label>`;

@@ -52,7 +52,8 @@ export type RuleId =
   | "font-role"
   | "field-id-or-name"
   | "persist"
-  | "resizable";
+  | "resizable"
+  | "sidebar";
 
 export const RULE_IDS: readonly RuleId[] = [
   "unknown-utility",
@@ -77,6 +78,7 @@ export const RULE_IDS: readonly RuleId[] = [
   "field-id-or-name",
   "persist",
   "resizable",
+  "sidebar",
 ];
 
 /** `[start, end)` offsets into the `style` attribute's value. */
@@ -942,6 +944,101 @@ export function auditResizable<T>(
         "id",
       );
     }
+  }
+  return found;
+}
+
+/** How {@link auditSidebar} reads an element, in the DOM or in parsed source. */
+export type SidebarReader<T> = ResizableReader<T>;
+
+/**
+ * Checks the sidebars among `elements`, which are in document order: each is a named popover in a
+ * layout, has a button that closes its sheet, and has an icon in every row its rail shows.
+ */
+export function auditSidebar<T>(
+  elements: readonly T[],
+  { tagName, attribute, parent }: SidebarReader<T>,
+): (Finding & { el: T; rule: "sidebar" })[] {
+  const found: (Finding & { el: T; rule: "sidebar" })[] = [];
+  const warn = (el: T, message: string, on: string) =>
+    found.push({ el, rule: "sidebar", message, attribute: on });
+  const has = (el: T, name: string, token: string) =>
+    (attribute(el, name) ?? "").split(/\s+/).includes(token);
+  const isSidebar = (el: T) => has(el, "data-ui", "sidebar");
+  const isLayout = (el: T | null): el is T => el !== null && has(el, "data-ui", "sidebar-layout");
+
+  /** Each sidebar, with whether a close button turned up in it. */
+  const closable = new Map<T, boolean>();
+  /** The rows a rail shows, with whether an icon turned up in each. */
+  const rows = new Map<T, boolean>();
+  for (const el of elements) {
+    if (isSidebar(el)) {
+      closable.set(el, false);
+      if (attribute(el, "popover") === null) {
+        warn(
+          el,
+          'This sidebar has no `popover="auto"`, so nothing can open it on a small screen.',
+          "data-ui",
+        );
+      }
+      if (!["aria-label", "aria-labelledby"].some((name) => attribute(el, name))) {
+        warn(el, "This sidebar has no name. Give it an `aria-label`.", "data-ui");
+      }
+      // a file of its own holds only the sidebar
+      if (parent(el) !== null && !isLayout(parent(el))) {
+        warn(
+          el,
+          'This sidebar is not a child of `<ui-resizable data-ui="sidebar-layout">`, so it is neither a column nor a sheet.',
+          "data-ui",
+        );
+      }
+    }
+    let sidebar: T | null = null;
+    let items = 0;
+    const isRow = ["a", "button", "summary", "label", "span"].includes(tagName(el).toLowerCase());
+    let row: T | null = null;
+    for (let at = parent(el); at !== null && sidebar === null; at = parent(at)) {
+      if (rows.has(at)) row = at;
+      if (has(at, "data-tree-slot", "item")) items++;
+      if (isSidebar(at)) sidebar = at;
+    }
+    if (sidebar === null) continue;
+    if (has(el, "data-sidebar-slot", "close")) closable.set(sidebar, true);
+    if (row !== null) {
+      const tag = tagName(el).toLowerCase();
+      if (["svg", "img"].includes(tag) && attribute(el, "data-tree-slot") === null) {
+        rows.set(row, true);
+      }
+      continue;
+    }
+    if (attribute(sidebar, "data-sidebar-collapse") !== "icon" || items !== 1 || !isRow) continue;
+    const around = parent(el)!;
+    const isItemRow = has(around, "data-tree-slot", "item");
+    // the summary of a split row is only its marker
+    if (isItemRow || tagName(el).toLowerCase() === "summary") rows.set(el, false);
+  }
+
+  for (const [sidebar, closes] of closable) {
+    const layout = parent(sidebar);
+    if (closes || !isLayout(layout)) continue;
+    if (attribute(layout, "data-sidebar-breakpoint") === "none") continue;
+    warn(
+      sidebar,
+      'This sidebar has no close button. On a small screen a screen reader needs one: `<button data-sidebar-slot="close" command="hide-popover" commandfor="…">`.',
+      "data-ui",
+    );
+  }
+  // a row beside its <details>, whose summary then needs no icon
+  const linked = new Set<T | null>();
+  for (const row of rows.keys()) {
+    if (tagName(row).toLowerCase() !== "summary") linked.add(parent(row));
+  }
+  for (const [row, icon] of rows) {
+    if (icon) continue;
+    const details = parent(row)!;
+    if (tagName(row).toLowerCase() === "summary" && linked.has(parent(details))) continue;
+    const on = ["href", "type"].find((name) => attribute(row, name) !== null) ?? "id";
+    warn(row, "This row has no icon, so it is blank when the sidebar is collapsed to icons.", on);
   }
   return found;
 }

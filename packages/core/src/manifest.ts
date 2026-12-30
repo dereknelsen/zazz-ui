@@ -645,6 +645,35 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     examples: ["primitives/sheet/sheet.html", "primitives/sheet/sheet-sides.html"],
     data: "primitives/sheet/sheet.json",
   },
+  sidebar: {
+    css: ["primitives/sidebar/sidebar.css"],
+    js: ["primitives/sidebar/sidebar.js"],
+    base: ["behaviors/hotkeys.js"],
+    primitives: [
+      "resizable",
+      "tree",
+      "popover",
+      "tooltip",
+      "button",
+      "badge",
+      "menu",
+      "avatar",
+      "separator",
+      "dialog",
+      "sheet",
+      "font",
+    ],
+    bare: [],
+    examples: [
+      "primitives/sidebar/sidebar.html",
+      "primitives/sidebar/sidebar-icon.html",
+      "primitives/sidebar/sidebar-floating.html",
+      "primitives/sidebar/sidebar-inset.html",
+      "primitives/sidebar/sidebar-right.html",
+      "primitives/sidebar/sidebar-fixed.html",
+    ],
+    data: "primitives/sidebar/sidebar.json",
+  },
   slider: {
     tags: ["ui-slider"],
     css: ["primitives/slider/slider.css"],
@@ -1012,6 +1041,7 @@ export const CSS_CASCADE_ORDER: string[] = [
   "sheet",
   "drawer",
   "menu",
+  "sidebar",
   "navigation-menu",
   "mobile-menu",
   "input",
@@ -1097,6 +1127,7 @@ export type ExampleScript =
   | "multiselect"
   | "otp"
   | "password"
+  | "sidebar"
   | "slider"
   | "tabs"
   | "toaster"
@@ -1156,6 +1187,17 @@ export const WEB_COMPONENT_SCRIPT_FILES: Partial<Record<ExampleScript, string[]>
     "base/declarations.js",
     "primitives/resizable/resizable-layout.js",
     "primitives/resizable/resizable.js",
+  ],
+  sidebar: [
+    "behaviors/gesture.js",
+    "behaviors/hotkeys.js",
+    "behaviors/list-navigation.js",
+    "base/declarations.js",
+    "primitives/resizable/resizable-layout.js",
+    "primitives/resizable/resizable.js",
+    "primitives/tree/tree.js",
+    "primitives/menu/menu.js",
+    "primitives/sidebar/sidebar.js",
   ],
   slider: ["primitives/slider/slider.js"],
   tabs: ["behaviors/list-navigation.js", "primitives/tabs/tabs.js"],

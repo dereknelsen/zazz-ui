@@ -155,6 +155,43 @@ describe("touch targets", () => {
     expect(tapped(left + floor / 2 - 2, top + 20)).toBe(across);
   });
 
+  it("a sidebar's rows and buttons take the floor as a column, a rail, and a sheet", () => {
+    const floor = withTouchFloor();
+    const icon = `<svg viewBox="0 0 16 16"></svg>`;
+    const button = (attributes: string) =>
+      `<button type="button" data-ui="button" data-button-variant="ghost" ${attributes}>${icon}</button>`;
+    const show = (attributes: string, breakpoint = "none") =>
+      mount(`<ui-resizable data-ui="sidebar-layout" data-sidebar-breakpoint="${breakpoint}">
+        <aside data-ui="sidebar" data-resizable-slot="panel" data-resizable-collapsible="true" popover="auto" ${attributes}>
+          <header data-sidebar-slot="header"><a href="#" data-target data-ui="button" data-button-variant="ghost">${icon}<span data-sidebar-slot="label">a</span></a>${button('data-target data-button-size="icon" data-sidebar-slot="close"')}</header>
+          <nav data-sidebar-slot="content"><section data-sidebar-slot="group"><h2 data-sidebar-slot="group-label">a</h2>${button('data-target data-button-size="icon" data-sidebar-slot="group-action"')}
+            <ul data-ui="tree"><li data-tree-slot="item"><a href="#" data-target>${icon}<span data-tree-slot="label">a</span></a></li>
+            <li data-tree-slot="item"><details><summary data-target><svg data-tree-slot="marker"></svg>${icon}<span data-tree-slot="label">b</span></summary><ul></ul></details><div data-tree-slot="actions">${button('data-target data-button-size="icon"')}</div></li></ul></section></nav>
+        </aside><main data-resizable-slot="panel"></main></ui-resizable>`)
+        .firstElementChild as HTMLElement;
+    const check = (root: HTMLElement, count: number, name: string) => {
+      const targets = [...root.querySelectorAll("[data-target]")].filter((el) =>
+        el.checkVisibility(),
+      );
+      expect(targets.length, name).toBe(count);
+      for (const target of targets) {
+        expect(box(target).height, name).toBeGreaterThanOrEqual(floor - 0.1);
+        expect(box(target).width, name).toBeGreaterThanOrEqual(floor - 0.1);
+      }
+    };
+    check(show(""), 5, "column");
+    const rail = show('data-sidebar-collapse="icon" data-resizable-collapsed="true"');
+    check(rail, 3, "rail");
+    const center = (el: Element) => box(el).left + box(el).width / 2;
+    for (const mark of rail.querySelectorAll("[data-target] > svg:not([data-tree-slot])")) {
+      if (mark.checkVisibility()) expect(center(mark)).toBeCloseTo((box(rail).width - 1) / 2, 0);
+    }
+    const sheet = show("", "2xl");
+    sheet.showPopover();
+    check(sheet, 6, "sheet");
+    sheet.hidePopover();
+  });
+
   it("controls that grow to the floor add the growth to their inline padding", () => {
     const FIXTURE = `<div style="--display: grid; --gap: 12; --justify-items: start">
       <button data-ui="button" data-default>Save</button>

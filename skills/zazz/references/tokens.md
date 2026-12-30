@@ -47,6 +47,8 @@ Use the `--color-*` roles in utilities and CSS; they are also the **theme inputs
   `--color-input`/`--color-input-foreground`, `--color-border`, `--color-border-foreground`.
 - **Dim / fade (paired):** `--color-muted`/`--color-muted-foreground` (darker than its surface),
   `--color-faded`/`--color-faded-foreground` (lighter than its surface).
+- **Sidebar:** `--color-sidebar` `--color-sidebar-primary` `--color-sidebar-accent` (+ `-foreground`),
+  `--color-sidebar-border`, `--color-sidebar-ring`. Only what is in a `data-ui="sidebar"` reads them.
 - **Brand:** `--color-primary` `--color-secondary` `--color-tertiary` (+ `-foreground`).
   Hover and active fills for a custom opaque surface with near-white or near-black text:
   `lch(from var(--color-primary) var(--state-l-hover) c h)` (and `--state-l-active`); every state

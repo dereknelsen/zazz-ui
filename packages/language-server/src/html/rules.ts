@@ -37,6 +37,8 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   persist: "`data-navigation-persist` that cannot work as written.",
   resizable:
     "A `<ui-resizable>` with a handle that has no name or holds a button, a saved panel with no `id`, a persist id used twice, or no panel to take the space left over.",
+  sidebar:
+    "A sidebar that is no popover, has no name or no close button, is outside its layout, or has a row with no icon where it collapses to icons.",
 };
 
 export const STYLE_FORMAT_DESCRIPTION =

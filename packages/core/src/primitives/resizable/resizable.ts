@@ -196,6 +196,20 @@ function unmasked<T>(panels: readonly HTMLElement[], read: () => T): T {
 
 let nextId = 0;
 
+/** Panels the script made inert. Shared: a navigation can carry a panel into a new group. */
+const madeInert = new WeakSet<Element>();
+
+type GroupHook = (group: UiResizable) => void;
+const groupHooks: GroupHook[] = [];
+
+/**
+ * @description Runs `hook` for every group that starts from now on, once it is ready. For a
+ * primitive that builds on the group, so that it works for markup a framework adds later.
+ */
+function onGroupReady(hook: GroupHook): void {
+  groupHooks.push(hook);
+}
+
 /** @description The group: `<ui-resizable>`. */
 class UiResizable extends ZazzElement {
   #resizes: ResizeObserver | null = null;
@@ -222,7 +236,6 @@ class UiResizable extends ZazzElement {
   #source: HTMLElement | null = null;
   #published = new Set<string>();
   /** What the script stamped, so it never takes the author's own. */
-  #inert = new WeakSet<Element>();
   #controls = new WeakMap<Element, string>();
   #ids = new WeakSet<Element>();
   /** The size each panel had in its own unit at the last look, for reads during a transition. */
@@ -267,6 +280,7 @@ class UiResizable extends ZazzElement {
     });
     this.#refresh();
     setState(this, "ready", true);
+    for (const hook of groupHooks) hook(this);
   }
 
   protected teardown(): void {
@@ -283,6 +297,7 @@ class UiResizable extends ZazzElement {
     this.#measured = false;
     window.clearTimeout(this.#idle);
     for (const token of ["ready", "settling", "dragging"]) setState(this, token, false);
+    for (const panel of this.#panels()) setState(panel, "opening", false);
   }
 
   // --- Public methods ---
@@ -694,19 +709,21 @@ class UiResizable extends ZazzElement {
   /** Tab must not reach what can't be seen. Focus that was inside goes to what can bring it back. */
   #setInert(panel: HTMLElement, on: boolean): void {
     if (!on) {
-      if (this.#inert.delete(panel)) panel.inert = false;
+      if (madeInert.delete(panel)) panel.inert = false;
       return;
     }
     if (panel.inert) return;
     if (panel.contains(document.activeElement)) {
       const handle = [...this.#handles.keys()].find((own) => this.#beside(own)?.includes(panel));
+      // a button in the panel goes with it
+      const outside = (button: Element | null) => button !== null && !panel.contains(button);
       const target =
         handle ??
-        (this.#source?.isConnected ? this.#source : null) ??
-        this.#toggles(panel).find((button) => button.checkVisibility());
+        (this.#source?.isConnected && outside(this.#source) ? this.#source : null) ??
+        this.#toggles(panel).find((button) => outside(button) && button.checkVisibility());
       target?.focus({ preventScroll: true });
     }
-    this.#inert.add(panel);
+    madeInert.add(panel);
     panel.inert = true;
   }
 
@@ -726,7 +743,16 @@ class UiResizable extends ZazzElement {
     const apply = () => {
       if (collapse) panel.setAttribute(COLLAPSED, "true");
       else panel.removeAttribute(COLLAPSED);
+      // until it is there, what is in it can keep the width it is opening to
+      setState(panel, "opening", !collapse);
     };
+    // on its way to the other state: it turns around where it is, and one change is announced
+    const turning = hasState(this, "settling") && (!collapse || hasState(panel, "opening"));
+    if (turning) {
+      this.#settle(apply);
+      if (!handle) this.#commit(null);
+      return true;
+    }
     this.#interrupt();
     if (collapse) this.#rememberSize(panel, this.#pixels(panel));
     // a key's change is over when the key is up
@@ -764,6 +790,7 @@ class UiResizable extends ZazzElement {
     if (!hasState(this, "settling")) return;
     this.#turn++;
     setState(this, "settling", false);
+    for (const panel of this.#panels()) setState(panel, "opening", false);
     // one whose end value still holds would otherwise run on
     for (const transition of this.#transitions()) transition.cancel();
     const due = this.#due;
@@ -1312,5 +1339,5 @@ class UiResizable extends ZazzElement {
 
 defineZazzElement("ui-resizable", UiResizable);
 
-export { UiResizable };
+export { UiResizable, onGroupReady };
 export type { ResizableDetail, ResizableLayout, ResizableSize };
