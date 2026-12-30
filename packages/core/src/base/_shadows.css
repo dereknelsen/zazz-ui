@@ -7,6 +7,10 @@
     --_shadow-x: calc(-1 * sin(var(--_shadow-angle-resolved, var(--default-shadow-angle))));
     --_shadow-y: cos(var(--_shadow-angle-resolved, var(--default-shadow-angle)));
     --_shadow-color: var(--shadow-tint, var(--color-shadow));
+  }
+
+  :root,
+  :where([style*="--shadow-tint:"], [style*="--shadow-angle"], [style*="--shadow-intensity:"], [style*="--shadow-blur:"], [style*="--shadow-distance:"]) {
     --shadow-2xs:
       calc(var(--spacing) * 0.25 * var(--default-shadow-distance) * var(--_shadow-x)) calc(var(--spacing) * 0.25 * var(--default-shadow-distance) * var(--_shadow-y)) max(1px, calc(var(--spacing) * 0.25 * var(--default-shadow-blur))) calc(max(1px, calc(var(--spacing) * 0.25 * var(--default-shadow-blur))) * -0.5) oklch(from var(--_shadow-color) l c h / calc(0.04 * var(--default-shadow-intensity))),
       calc(var(--spacing) * 1 * var(--default-shadow-distance) * var(--_shadow-x)) calc(var(--spacing) * 1 * var(--default-shadow-distance) * var(--_shadow-y)) max(1px, calc(var(--spacing) * 0.8 * var(--default-shadow-blur))) calc(max(1px, calc(var(--spacing) * 0.8 * var(--default-shadow-blur))) * -0.5) oklch(from var(--_shadow-color) l c h / calc(0.01 * var(--default-shadow-intensity))),

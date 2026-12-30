@@ -513,6 +513,7 @@ describe("audit warnings", () => {
     ["--border-style: solid; --border-style--md: dashed", "--border-style--md"],
     ["--container-name: a; --container-name--md: b", "--container-name--md"],
     ["--shadow-angle: 0deg; --shadow-angle--hover: 90deg", "--shadow-angle--hover"],
+    ["--shadow-blur: 1; --shadow-blur--hover: 2", "--shadow-blur--hover"],
     ["--z: 1; --z--starting: 2", "--z--starting"],
     ["--transition: opacity 1s; --transition--starting: none", "--transition--starting"],
     ["--animation: none; --animation--starting: var(--spin)", "--animation--starting"],

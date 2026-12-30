@@ -27,8 +27,8 @@
       "--ui-checkbox-radius": "var(--radius-xs)"
     },
     "Visual Effects": {
-      "--ui-checkbox-checkmark-mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' fill='none' stroke='currentColor' stroke-linecap='square' stroke-linejoin='square' stroke-width='3' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\") center / contain no-repeat",
-      "--ui-checkbox-indeterminate-mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' fill='none' stroke='currentColor' stroke-linecap='square' stroke-linejoin='square' stroke-width='3' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E\") center / contain no-repeat"
+      "--ui-checkbox-checkmark-mask": "var(--icon-check) center / contain no-repeat",
+      "--ui-checkbox-indeterminate-mask": "var(--icon-indeterminate) center / contain no-repeat"
     }
   },
   "attributes": {

@@ -9,9 +9,10 @@
  *             ::-moz-meter-bar + :-moz-meter-* state classes); never combine
  *             the two vendors in one selector list
  * @uses       attr(<attr> type(<number>)): where typed attr() exists
- *             (Chromium 133+) the fill is painted on the element from the
- *             meter's own attributes, because Blink locks the shadow parts'
- *             geometry (backgrounds apply, heights do not); @supports gated
+ *             (Chromium 133+, Firefox 155+, Safari 27.3+) the fill is
+ *             painted on the element from the meter's own attributes,
+ *             because Blink locks the shadow parts' geometry (backgrounds
+ *             apply, heights do not); @supports gated
  * @uses       Engines without typed attr() keep the vendor-pseudo fill;
  *             recorded degradation in Blink pre-133: themed track + thin
  *             centered fill (browser policy exception)

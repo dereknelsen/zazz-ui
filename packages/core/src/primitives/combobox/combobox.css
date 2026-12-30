@@ -2,7 +2,7 @@
  * combobox.css: Combobox (ui-combobox | [data-ui~="combobox"], [data-combobox-slot~="control"])
  *
  * @layer      variables, components
- * @requires   _layers.css, _variables.css, popover.css, button.css, fields.css,
+ * @requires   _layers.css, _variables.css, _icons.css, popover.css, button.css, fields.css,
  *             badge.css (--ui-badge-* for the default tag template [data-ui~="badge"]),
  *             select.css (--ui-option-*, --ui-select-picker-icon-*),
  *             menu.css (--ui-menu-shadow)
@@ -63,7 +63,7 @@
     --ui-combobox-tag-gap: var(--spacing);
     --ui-combobox-tag-py: var(--spacing);
     --ui-combobox-tag-max-w: 100%;
-    --ui-combobox-tag-remove-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Cline x1='200' y1='56' x2='56' y2='200' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cline x1='200' y1='200' x2='56' y2='56' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E");
+    --ui-combobox-tag-remove-mask: var(--icon-close);
     --ui-combobox-tag-remove-size: var(--ui-badge-icon-size);
     --ui-combobox-tag-remove-color: currentColor;
     --ui-combobox-tag-remove-radius: var(--radius-sm);

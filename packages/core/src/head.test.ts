@@ -245,6 +245,7 @@ describe("buildHead cdn mode", () => {
       "_layers.css",
       "_variables.css",
       "_shadows.css",
+      "_icons.css",
       "_breakpoints.css",
       "_reset.css",
       "_typography.css",

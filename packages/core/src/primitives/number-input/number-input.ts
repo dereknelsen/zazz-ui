@@ -641,7 +641,7 @@ class UiNumberInput extends ZazzElement {
 
   /** As if typed: it can be undone, and the browser fires `input`. */
   #insert(text: string): void {
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- nothing else keeps undo
+    // oxlint-disable-next-line @typescript-eslint/no-deprecated -- nothing else keeps undo
     document.execCommand("insertText", false, text);
   }
 

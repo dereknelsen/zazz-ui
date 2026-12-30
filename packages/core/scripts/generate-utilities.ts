@@ -72,6 +72,7 @@ export function breakpointQuery(bp: Breakpoint): string {
 export function registrations(utility: Utility): string {
   if (utility.emit === "direct") return "";
   const n = utility.name;
+  if (utility.emit === "knob") return register(n);
   let out = register(n) + register(`_${n}`) + register(`_${n}-resolved`);
   if (utility.mode === "dual") {
     out += register(`_${n}-len`, '"<length-percentage>"', "0px");
@@ -146,6 +147,10 @@ function dualScale(utility: Utility): string {
 export function baseRule(utility: Utility, tiers: readonly string[]): string {
   if (utility.emit === "direct" || utility.emit === "divide") return "";
   const n = utility.name;
+  if (utility.emit === "knob") {
+    const lines = utility.properties.map((property) => `  ${property}: var(--${n});`);
+    return [`:where([style*="--${n}:"]) {`, ...lines, `}`, ``].join("\n");
+  }
   const stateTiers = tiers.some(isState);
   // Precedence: the starting state (highest: it only exists in the starting style),
   // own pseudo states, their group forms, the stuck state, then breakpoints descending
@@ -1916,14 +1921,19 @@ export function elevationLayers(
 
 /**
  * `_shadows.css`: the `--shadow-<size>` tokens, drawn with the elevation formula
- * so `var(--shadow-md)` and `--elevation: 4` look alike. The block re-declares
- * them wherever `--shadow-tint` or `--shadow-angle` is set: a token's `var()`
- * resolves where it is declared, so that element and its subtree get shadows
- * tinted and cast that way. The light comes from `--default-shadow-angle`
- * (`0deg` casts down, clockwise); `--default-shadow-intensity`, `-blur`, and
- * `-distance` scale it, and like the angle they reach the tokens only where the
- * block is declared (`:root`, or an element that sets the tint or angle);
- * `--elevation` reads them on its own element, so it follows them anywhere.
+ * so `var(--shadow-md)` and `--elevation: 4` look alike. The tokens are
+ * re-declared wherever a shadow utility (`--shadow-tint`, `-angle`, `-intensity`,
+ * `-blur`, `-distance`) is set: a token's `var()` resolves where it is declared,
+ * so that element and its subtree get shadows drawn that way. The light comes
+ * from `--default-shadow-angle` (`0deg` casts down, clockwise);
+ * `--default-shadow-intensity`, `-blur`, and `-distance` scale it, and like the
+ * angle they reach the tokens only where those are declared (`:root`, or an
+ * element with one of the utilities); `--elevation` reads them on its own
+ * element, so it follows them anywhere.
+ *
+ * The light (direction and color) is its own rule, on the tint and angle only:
+ * those two do not inherit, so re-declaring it for a nested `--shadow-blur`
+ * would reset an ancestor's tint and angle.
  */
 function shadowsFile(): string {
   const angle = "var(--_shadow-angle-resolved, var(--default-shadow-angle))";
@@ -1938,6 +1948,10 @@ function shadowsFile(): string {
     --_shadow-x: calc(-1 * sin(${angle}));
     --_shadow-y: cos(${angle});
     --_shadow-color: var(--shadow-tint, var(--color-shadow));
+  }
+
+  :root,
+  :where([style*="--shadow-tint:"], [style*="--shadow-angle"], [style*="--shadow-intensity:"], [style*="--shadow-blur:"], [style*="--shadow-distance:"]) {
 ${tokens}
   }
 }

@@ -479,6 +479,9 @@
 @property --shadow-angle { syntax: "*"; inherits: false; }
 @property --_shadow-angle { syntax: "*"; inherits: false; }
 @property --_shadow-angle-resolved { syntax: "*"; inherits: false; }
+@property --shadow-intensity { syntax: "*"; inherits: false; }
+@property --shadow-blur { syntax: "*"; inherits: false; }
+@property --shadow-distance { syntax: "*"; inherits: false; }
 @property --ring { syntax: "*"; inherits: false; }
 @property --_ring { syntax: "*"; inherits: false; }
 @property --_ring-resolved { syntax: "*"; inherits: false; }

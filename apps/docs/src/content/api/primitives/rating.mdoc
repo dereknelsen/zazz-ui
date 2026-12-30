@@ -71,7 +71,7 @@ On paper, unfilled stars are solid gray too. In a PDF made by Chrome and opened 
 
 ## Icons, color, and size
 
-Swap the star with `--ui-rating-fill-mask` and `--ui-rating-outline-mask`. Set both, to the same shape solid and outlined, as SVGs with a `viewBox` and no `width` or `height`. Use data URIs or absolute URLs.
+The star is Lucide's. Swap it with `--ui-rating-fill-mask` and `--ui-rating-outline-mask`, or for the whole site with `--icon-star-filled` and `--icon-star` on `:root`. Set both, to the same shape solid and outlined, as SVGs with a `viewBox` and no `width` or `height`. Use data URIs or absolute URLs.
 
 The default star's line is 1px at every size, because its path has `vector-effect="non-scaling-stroke"`. For another width, copy both masks and change `stroke-width` in each.
 

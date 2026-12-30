@@ -251,12 +251,12 @@ without editing a single rule.
 Global tokens live in [`_variables.css`](./src/base/_variables.css) under `@layer variables`,
 organized in tiers (literal scales → semantic roles → component primitives):
 
-| Tier                 | Example                                                                                                                                      | Where               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Brand/literal scales | `--color-primary-600`, `--color-neutral-100`, `--color-shade-50`                                                                             | `_variables.css`    |
-| Semantic roles       | `--color-background`, `--color-foreground`, `--color-primary`, `--color-border`                                                              | `_variables.css`    |
-| Metrics & systems    | `--spacing`, `--space-*`, `--radius-*`, `--font-family-*`, `--font-size-*`, `--font-weight-*` (`--shadow-*` in the generated `_shadows.css`) | `_variables.css`    |
-| **Component tokens** | `--ui-button-bg`, `--ui-field-border-color`, `--ui-dialog-radius`                                                                            | each component file |
+| Tier                 | Example                                                                                                                                                                  | Where               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Brand/literal scales | `--color-primary-600`, `--color-neutral-100`, `--color-shade-50`                                                                                                         | `_variables.css`    |
+| Semantic roles       | `--color-background`, `--color-foreground`, `--color-primary`, `--color-border`                                                                                          | `_variables.css`    |
+| Metrics & systems    | `--spacing`, `--space-*`, `--radius-*`, `--font-family-*`, `--font-size-*`, `--font-weight-*` (`--shadow-*` in the generated `_shadows.css`, `--icon-*` in `_icons.css`) | `_variables.css`    |
+| **Component tokens** | `--ui-button-bg`, `--ui-field-border-color`, `--ui-dialog-radius`                                                                                                        | each component file |
 
 Selected tokens are also **registered as typed `@property`**, inline in
 [`_variables.css`](./src/base/_variables.css), so they can be read by container `style()`
@@ -685,11 +685,10 @@ These deviate from the canonical shape on purpose: document the reason in-file:
   [`tabs.css`](./src/primitives/tabs/tabs.css), and [`select.css`](./src/primitives/select/select.css) gate anchor positioning
   / `base-select` behind `@supports` with a documented fallback. Always describe the
   fallback in the `@uses` note.
-- **Per-sibling value math**: `sibling-index()` / `sibling-count()` (Baseline 2026;
-  no Firefox yet, so `@supports (order: sibling-index())`-gate them with a fallback) fit
+- **Per-sibling value math**: `sibling-index()` / `sibling-count()` (Chrome 138,
+  Firefox 154, Safari 26.2; inside the browser floor, so no `@supports` gate) fit
   calculations that vary by position among siblings: staggered `animation-delay`/
-  `transition-delay` (implemented: the [`reveal.css`](./src/primitives/reveal/reveal.css) stagger,
-  with `reveal.js` writing per-child delays as the unsupported-engine fallback), equal
+  `transition-delay` (implemented: the [`reveal.css`](./src/primitives/reveal/reveal.css) stagger), equal
   widths (`calc(100% / sibling-count())`), hue spreads. They are
   **value functions only, not selector logic**: they cannot replace enumerated
   `:nth-child()`/`:nth-of-type()` chains that correlate one element's index with
@@ -813,3 +812,15 @@ Fragments ship as plain HTML, so their icons are raw SVG, drawn by a script from
 - `scripts/icons.test.ts` fails on an SVG that isn't a current Lucide icon with this markup. A
   drawing that belongs in a fragment anyway goes in `EXCEPTIONS` in `scripts/icons.ts`.
 - `.astro` files import the icon from `@lucide/astro`: `<Check stroke-width={1} nonScalingStroke />`.
+
+### Masked icons
+
+An icon drawn from CSS is a mask over a `background-color`, so it takes the control's color. Its
+drawing comes from an `--icon-<role>` token in the generated `_icons.css`; never put a data URI in a
+primitive.
+
+- **Swap:** change the Lucide name in `MASK_ICONS` in `scripts/icons.ts`, then run `vp run icons`.
+- **Add:** add a role to `MASK_ICONS`, named for its job and not its drawing (`close`, not `x`), and
+  run the same command. `solid: true` fills the shape.
+- **Use:** give the primitive its own hook, `--ui-<component>-<part>-mask: var(--icon-<role>)`, and
+  paint it with `mask: var(--ui-…-mask) center / contain no-repeat`. Add a forced-colors rule.

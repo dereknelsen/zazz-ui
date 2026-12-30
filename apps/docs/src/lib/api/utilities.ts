@@ -39,7 +39,7 @@ const VALUE_BY_MODE: Record<Utility["mode"], string> = {
   integer: "integer",
 };
 
-/** Emission targets for utilities that write no property of their own. */
+/** Emission targets for utilities that write no CSS property of their own. */
 const FEEDS: Record<string, string> = {
   "bg-alpha": "alpha of --bg",
   "bg-linear": "background-image (linear-gradient)",
@@ -56,6 +56,9 @@ const FEEDS: Record<string, string> = {
   elevation: "box-shadow (four layers, after the rings; an explicit --shadow wins)",
   "shadow-tint": "the color of the --shadow-* tokens and --elevation on this subtree",
   "shadow-angle": "the light direction of the --shadow-* tokens and --elevation on this subtree",
+  "shadow-intensity": "the alpha of the --shadow-* tokens and --elevation on this subtree",
+  "shadow-blur": "the blur of the --shadow-* tokens and --elevation on this subtree",
+  "shadow-distance": "the offset of the --shadow-* tokens and --elevation on this subtree",
   "focus-ring": "a primitive's focus ring and the focus outline (width, inside or out)",
   divide: "a border between direct children, on both axes",
   "divide-x": "a border between direct children, on the inline axis",
@@ -109,6 +112,9 @@ const VALUE_NOTES: Record<string, string> = {
   "focus-ring": "number (px) or length; negative draws it inset (default --ring-width)",
   "shadow-angle":
     "angle the light casts at: 0deg down, 90deg left, 180deg up (default --default-shadow-angle)",
+  "shadow-intensity": "multiplier: 2 doubles the alpha (default --default-shadow-intensity)",
+  "shadow-blur": "multiplier: 2 doubles the blur (default --default-shadow-blur)",
+  "shadow-distance": "multiplier: 2 doubles the offset (default --default-shadow-distance)",
   bg: "color, or none (clears the color and any gradient)",
   "bg-alpha": "0 to 1, multiplied into --bg's alpha",
   "bg-linear": "gradient prelude: direction, in <color-space>",
@@ -141,7 +147,7 @@ export function utilityRow(u: Utility): UtilityRow {
   const composesWithDefault = u.emit === "none" && u.family === "effects";
   return {
     name: u.name,
-    properties: u.properties.length > 0 ? u.properties.join(", ") : (FEEDS[u.name] ?? "—"),
+    properties: FEEDS[u.name] ?? (u.properties.join(", ") || "—"),
     value: VALUE_NOTES[u.name] ?? VALUE_BY_MODE[u.mode],
     tiers,
     keywords,

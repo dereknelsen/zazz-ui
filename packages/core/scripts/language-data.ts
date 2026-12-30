@@ -381,7 +381,9 @@ export function languageData(files: readonly string[], src: string): LanguageDat
       basename(file).startsWith("_variables") ||
       basename(file) === "_breakpoints.css" ||
       // the --shadow-* tokens are generated into _shadows.css
-      basename(file) === "_shadows.css"
+      basename(file) === "_shadows.css" ||
+      // the --icon-* tokens are generated into _icons.css
+      basename(file) === "_icons.css"
     ) {
       tokens[name] = { value, file, ...resolveToken(value, defs) };
     }

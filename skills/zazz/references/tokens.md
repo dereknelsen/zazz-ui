@@ -139,7 +139,8 @@ set the color and direction of every shadow; `--shadow-tint: var(--color-primary
 change them for an element and its subtree (`0deg` down, `90deg` left, `180deg` up; the angle takes
 breakpoints, so a bottom sheet can cast up on mobile). `--default-shadow-intensity`, `--default-shadow-blur`,
 and `--default-shadow-distance` on `:root` (all `1`) scale every shadow's alpha, blur, and offset for
-a theme. A shadow utility never removes a primitive's focus ring.
+a theme; `--shadow-intensity`, `--shadow-blur`, and `--shadow-distance` replace them for an element and
+its subtree (no tiers). Keep blur ÷ distance at 2 or under, or the shadow shows above the element. A shadow utility never removes a primitive's focus ring.
 
 ## 7. Layout & breakpoints
 

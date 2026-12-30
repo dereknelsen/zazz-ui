@@ -61,15 +61,6 @@ function getRootCssVar(name: string): string {
 }
 
 /**
- * @description Whether the engine computes stagger delays natively: reveal.css
- * derives each child's `--ui-reveal-wait` from `sibling-index()`. Where
- * unsupported (Firefox), `#configureStaggerGroup` falls back to writing a
- * per-child `--ui-reveal-wait` inline.
- */
-const supportsSiblingIndex =
-  typeof CSS !== "undefined" && CSS.supports("top", "calc(sibling-index() * 1px)");
-
-/**
  * @description Parses a CSS time value into milliseconds.
  * @param value - CSS time string (e.g. "300ms", "0.5s") or bare number string.
  * @returns Duration in milliseconds.
@@ -220,15 +211,12 @@ class Reveal {
   /**
    * @description Configures stagger animation properties and observes child elements.
    *
-   * The stagger delay (`base + step × position`) is computed natively where
-   * possible: each child derives its own `--ui-reveal-wait` via `sibling-index()`
-   * in reveal.css (reversed groups count from the end via `sibling-count()`),
+   * The stagger delay (`base + step × position`) is computed in CSS: each child
+   * derives its own `--ui-reveal-wait` via `sibling-index()` in reveal.css (reversed groups count from the end via `sibling-count()`),
    * reading `--ui-reveal-stagger-base`/`--ui-reveal-stagger-step` from the
    * cascade. Those are written inline only for `data-reveal-wait`/`data-reveal-step`,
    * so CSS can set the step on the group or any ancestor (directly, or by
-   * overriding `--ui-reveal-global-stagger-step`). Where unsupported (Firefox),
-   * the same values are resolved from computed style and the math lands as a
-   * per-child inline `--ui-reveal-wait`.
+   * overriding `--ui-reveal-global-stagger-step`).
    *
    * @param groupElement - The parent stagger container.
    */
@@ -246,11 +234,7 @@ class Reveal {
         : this.config.duration,
       ease: dataset.revealEase || this.config.ease,
       distance: dataset.revealDistance || this.config.distance,
-      order: dataset.revealOrder,
     };
-
-    const childrenArray = Array.from(groupElement.children);
-    const sequence = groupConfig.order === "reversed" ? childrenArray.reverse() : childrenArray;
 
     // Attributes win; otherwise the cascade (inline style, CSS, globals) decides.
     this.#setRevealProperties(groupElement, {
@@ -258,28 +242,12 @@ class Reveal {
       "--ui-reveal-stagger-step": stepAttr !== null ? `${stepAttr}ms` : null,
     });
 
-    // Fallback only: resolve the same cascade reveal.css uses natively.
-    let baseWait = 0;
-    let step = 0;
-    if (!supportsSiblingIndex) {
-      const computed = getComputedStyle(groupElement);
-      const cssTime = (local: string, global: string) =>
-        Math.max(
-          0,
-          parseCssTimeMs(computed.getPropertyValue(local) || computed.getPropertyValue(global)),
-        );
-      baseWait = cssTime("--ui-reveal-stagger-base", "--ui-reveal-global-wait");
-      step = cssTime("--ui-reveal-stagger-step", "--ui-reveal-global-stagger-step");
-    }
-
-    sequence.forEach((child, i) => {
+    Array.from(groupElement.children).forEach((child) => {
       if (!(child instanceof HTMLElement)) return;
 
       this.#setRevealProperties(child, {
         "--ui-reveal-duration": this.#formatTime(groupConfig.duration),
         "--ui-reveal-ease": groupConfig.ease,
-        // Fallback only: natively each child computes this in reveal.css.
-        "--ui-reveal-wait": supportsSiblingIndex ? null : `${baseWait + step * i}ms`,
         "--ui-reveal-distance": groupConfig.distance,
         "--ui-reveal-scale": dataset.revealScale || null,
       });

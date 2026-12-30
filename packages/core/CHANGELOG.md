@@ -16,6 +16,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - **BREAKING**: hooks no longer take scale numbers; only style utilities do. A number on a hook that holds a length (`--ui-button-px: 2`, `--ui-card-radius: 2.5`) is now dropped. Some hooks already dropped it: `--ui-table-cell-py: 4` removed the padding. Migration: run `npx zazz-ui codemod hook-lengths`, or write `var(--space-xs)` or `calc(var(--spacing) * 3)` by hand. Hooks that are plain numbers, such as `--ui-carousel-slides`, are unchanged.
 
+- New `--icon-*` tokens, in the new `base/_icons.css`, for the icons primitives draw from CSS: `--icon-check`, `--icon-indeterminate`, `--icon-close`, `--icon-picker`, `--icon-calendar`, `--icon-star`, and `--icon-star-filled`. Set one on `:root` to swap that icon in every primitive. The `--ui-*-mask` hooks still work and default to these. If you link the base files one by one, add `_icons.css` after `_shadows.css`; without it these icons are solid squares.
+- These icons are Lucide's, with a 1px stroke at every size. The select, multiselect, and combobox arrows, the option checkmark, the tag remove and search clear buttons, and the date picker's calendar change slightly. The checkbox's check and dash, and the check on a finished step, are thinner: they were about 2px with square ends.
+- New `--shadow-intensity`, `--shadow-blur`, and `--shadow-distance` utilities: multipliers on the alpha, blur, and offset of every `--shadow-*` token and `--elevation`, for an element and its subtree (`--shadow: var(--shadow-lg); --shadow-intensity: 2`). Each replaces the page's `--default-shadow-*` value there, and none takes tiers. A box-shadow you write out in `--shadow` is not scaled.
+
 ### base/colors
 
 - New roles for sidebars: `--color-sidebar`, `--color-sidebar-foreground`, `--color-sidebar-primary`, `--color-sidebar-primary-foreground`, `--color-sidebar-accent`, `--color-sidebar-accent-foreground`, `--color-sidebar-border`, and `--color-sidebar-ring`.
@@ -33,6 +37,7 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Fix: a mouse drag past the last slide could leave the carousel resting between slides, where the next drags did nothing. The pull past the end now shows, and springs back.
 - Fix: a looped carousel could jump to another slide after a drag, and quick drags in a row ran out of slides. A looped track now has no end to drag into.
 - Fix: a drag that caught the track on its way to a slide counted from the slide it had left, so quick drags could get lost. Each flick now moves on from the slide the track was going to.
+- Fix: a resize could select the neighbor of the current slide, or leave a looped carousel on another slide without a `zazz:carousel-select`. A resize now keeps the current slide.
 - Fix: in Firefox, a dialog's carousel or a lightbox that reopened at its first slide moved to the slide it last showed.
 
 ### color-picker
@@ -146,6 +151,10 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
 - `<meter data-ui="rating" max="5" value="4.2">` shows a score, at any fraction. Safari before 27.3 draws unfilled stars solid instead of outlined.
 - `--ui-rating-fill-mask` and `--ui-rating-outline-mask` swap the star for another icon in both; `--ui-rating-size`, `--ui-rating-gap`, `--ui-rating-fill-color`, `--ui-rating-outline-color`, and `--ui-rating-clear-mask` set the rest.
+
+### reveal
+
+- Stagger delays come from `sibling-index()` alone, now that every supported browser has it (Chrome 138, Firefox 154, Safari 26.2). `reveal.js` no longer writes a `--ui-reveal-wait` on each child for older ones; there, a group's children reveal together.
 
 ### sidebar
 

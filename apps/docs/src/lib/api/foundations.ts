@@ -96,6 +96,7 @@ const GROUPS: { id: string; title: string; test: RegExp }[] = [
     title: "Shadows, ring, and outline",
     test: /^--shadow-|^--ring-|^--outline-|^--default-shadow-/,
   },
+  { id: "icons", title: "Icons drawn from CSS", test: /^--icon-/ },
   { id: "font", title: "Type: families, sizes, weights", test: /^--font-|^--typeset-/ },
   {
     id: "leading-tracking",

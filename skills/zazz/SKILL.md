@@ -143,7 +143,8 @@ Zazz markup needs no classes. Every styling decision is one of four channels:
   spacing, sizing, typography, and color utilities, plus `--radius`, `--elevation`, and the
   rings; state tiers (`--bg--hover: …`) on color and effects utilities and `--radius`
   (`--checked-hover` and `--checked-active` on color and effects only). `--isolation`,
-  `--font-family`, `--font-style`, and `--container-name` take no tiers; `--border-style` takes
+  `--font-family`, `--font-style`, `--container-name`, `--shadow-intensity`, `--shadow-blur`,
+  and `--shadow-distance` take no tiers; `--border-style` takes
   states only and `--shadow-angle` breakpoints only. A tier
   needs a base unless the utility is on the tier-only list (AUTHORING.md, "Rules that bite").
   Utilities need the `style` attribute. A strict CSP must allow `style-src-attr 'unsafe-inline'`

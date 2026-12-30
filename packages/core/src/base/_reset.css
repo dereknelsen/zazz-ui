@@ -2,7 +2,7 @@
  * _reset.css — Native element baselines and shared control primitives.
  *
  * @layer      reset
- * @requires   _layers.css, _properties.css, _variables.css
+ * @requires   _layers.css, _properties.css, _variables.css, _icons.css
  * @uses       appearance: none — select chevron reset
  * @uses       ::details-content — accordion open/close (see accordion.css for :where(ui-accordion, [data-ui~="accordion"]))
  * @uses       container-type — html is the page's inline-size container, the one breakpoint
@@ -345,7 +345,7 @@
   ::-webkit-search-cancel-button {
     --search-cancel-display: block;
     --search-cancel-color: currentColor;
-    --search-cancel-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Cline x1='200' y1='56' x2='56' y2='200' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cline x1='200' y1='200' x2='56' y2='56' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E");
+    --search-cancel-mask: var(--icon-close);
     --search-cancel-icon-size: calc(var(--spacing) * 4);
     --search-cancel-size: calc(var(--spacing) * 6);
     --search-cancel-radius: var(--radius-sm);

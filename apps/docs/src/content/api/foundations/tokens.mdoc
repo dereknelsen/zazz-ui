@@ -81,3 +81,28 @@ Band and component widths in rem, and the article reading measures in ch.
 The spring easing, its duration, the default transition bundle, and the looping animations for [`--animation`](/api/utilities/transitions/). `prefers-reduced-motion: reduce` zeroes the transition duration globally and stops every `--animation`.
 
 {% tokens group="motion" /%}
+
+## Icons
+
+These are the icons primitives draw from CSS. They are [Lucide](https://lucide.dev/icons/)'s, with a 1px stroke at every size. To swap one everywhere, set it on `:root`:
+
+```css
+:root {
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+```
+
+| Token                  | Lucide icon        | Used for                                              |
+| ---------------------- | ------------------ | ----------------------------------------------------- |
+| `--icon-check`         | `check`            | checked options and checkboxes, a finished step       |
+| `--icon-indeterminate` | `minus`            | an indeterminate checkbox                             |
+| `--icon-close`         | `x`                | removing a combobox tag, clearing a search or rating  |
+| `--icon-picker`        | `chevrons-up-down` | the select, multiselect, and combobox arrows          |
+| `--icon-calendar`      | `calendar`         | the date and time picker button (Chrome and Safari)   |
+| `--icon-star`          | `star`             | an empty rating star                                  |
+| `--icon-star-filled`   | `star`, filled     | a filled rating star                                  |
+
+- Write the SVG with a `viewBox` and no `width` or `height`, and encode `<`, `>`, and `#` as `%3C`, `%3E`, and `%23`.
+- Its colors don't matter. It is a mask, so the icon takes the control's own color.
+- Set `--icon-star` and `--icon-star-filled` together, to the same shape.
+- To change the icon in one primitive, or in one part of a page, set its hook instead, such as `--ui-select-picker-icon-mask`. An `--icon-*` token only takes effect on `:root`.

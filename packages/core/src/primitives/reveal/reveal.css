@@ -5,9 +5,7 @@
  * @layer      variables, utilities
  * @requires   _layers.css, _variables.css
  * @uses       prefers-reduced-motion — native media feature
- * @uses       sibling-index(), sibling-count() — native stagger delays (@supports
- *             gated; where unsupported, reveal.js writes a per-child
- *             --ui-reveal-wait instead)
+ * @uses       sibling-index(), sibling-count() — stagger delays
  * @uses       Behaviour requires zazz/scripts/reveal.js (IntersectionObserver)
  * @tokens     --ui-reveal-global-* (@layer variables);
  *             per-instance --ui-reveal-* set from data-* attributes by reveal.js;
@@ -85,26 +83,23 @@
       transition-property: opacity, transform;
     }
 
-    /* Native stagger: wait = base + step × (index − 1); reversed groups count
+    /* Stagger: wait = base + step × (index − 1); reversed groups count
        from the end. Base/step come from the group (data-reveal-wait/-step via
-       reveal.js, or CSS) or the inherited globals; reveal.js skips its per-child
-       --ui-reveal-wait fallback here. */
-    @supports (top: calc(sibling-index() * 1px)) {
-      [data-reveal-each] > * {
-        --ui-reveal-wait: calc(
-          var(--ui-reveal-stagger-base, var(--ui-reveal-global-wait)) +
-            var(--ui-reveal-stagger-step, var(--ui-reveal-global-stagger-step)) *
-            (sibling-index() - 1)
-        );
-      }
+       reveal.js, or CSS) or the inherited globals. */
+    [data-reveal-each] > * {
+      --ui-reveal-wait: calc(
+        var(--ui-reveal-stagger-base, var(--ui-reveal-global-wait)) +
+          var(--ui-reveal-stagger-step, var(--ui-reveal-global-stagger-step)) *
+          (sibling-index() - 1)
+      );
+    }
 
-      [data-reveal-each][data-reveal-order="reversed"] > * {
-        --ui-reveal-wait: calc(
-          var(--ui-reveal-stagger-base, var(--ui-reveal-global-wait)) +
-            var(--ui-reveal-stagger-step, var(--ui-reveal-global-stagger-step)) *
-            (sibling-count() - sibling-index())
-        );
-      }
+    [data-reveal-each][data-reveal-order="reversed"] > * {
+      --ui-reveal-wait: calc(
+        var(--ui-reveal-stagger-base, var(--ui-reveal-global-wait)) +
+          var(--ui-reveal-stagger-step, var(--ui-reveal-global-stagger-step)) *
+          (sibling-count() - sibling-index())
+      );
     }
 
     [data-reveal="slide-up"]:not(:where([data-reveal-state~="in-view"], [data-gjs-type])),

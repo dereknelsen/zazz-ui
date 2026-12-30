@@ -126474,6 +126474,18 @@
       "description": "--shadow-angle at the 2xl breakpoint and up."
     },
     {
+      "name": "--shadow-intensity",
+      "description": "--default-shadow-intensity — any value; effects family."
+    },
+    {
+      "name": "--shadow-blur",
+      "description": "--default-shadow-blur — any value; effects family."
+    },
+    {
+      "name": "--shadow-distance",
+      "description": "--default-shadow-distance — any value; effects family."
+    },
+    {
       "name": "--ring",
       "description": " — any value; effects family."
     },

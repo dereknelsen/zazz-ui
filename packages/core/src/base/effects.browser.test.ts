@@ -341,6 +341,75 @@ describe("shadow angle", () => {
   });
 });
 
+describe("shadow multipliers", () => {
+  useKit();
+
+  /** The nearest layer that is drawn: its color, offsets, blur, and alpha. */
+  const near = (el: Element) => {
+    const layer =
+      style(el, "box-shadow")
+        .split(/,(?![^(]*\))/)
+        .map((part) => part.trim())
+        .find((part) => !/ 0px 0px 0px 0px(?: inset)?$/.test(part)) ?? "";
+    const end = layer.lastIndexOf(")") + 1;
+    const [x, y, blur] = layer.slice(end).trim().split(" ").map(parseFloat);
+    const color = layer.slice(0, end);
+    return { color, x: x!, y: y!, blur: blur!, alpha: Number(/\/ ([\d.e-]+)\)/.exec(color)?.[1]) };
+  };
+  const TOKEN = "--shadow: var(--shadow-lg)";
+  const HEIGHT = "--elevation: 7";
+
+  it.each([
+    ["a token", TOKEN],
+    ["--elevation", HEIGHT],
+  ])("each scales its own channel of %s, on the element and its subtree", (_, shadow) => {
+    const root = mount(`<div>
+      <div data-base style="${shadow}">x</div>
+      ${["intensity", "blur", "distance"]
+        .map(
+          (knob) => `<div data-own="${knob}" style="${shadow}; --shadow-${knob}: 2">x</div>
+      <div style="--shadow-${knob}: 2"><div data-child="${knob}" style="${shadow}">x</div></div>`,
+        )
+        .join("")}
+      <div data-after style="${shadow}">x</div>
+    </div>`);
+    const base = near(root.querySelector("[data-base]")!);
+    expect(base.y).toBeGreaterThan(1);
+    expect(near(root.querySelector("[data-after]")!)).toEqual(base);
+    for (const place of ["own", "child"]) {
+      for (const knob of ["intensity", "blur", "distance"]) {
+        const got = near(root.querySelector(`[data-${place}="${knob}"]`)!);
+        const label = `${place} ${knob}`;
+        expect(got.alpha, label).toBeCloseTo(base.alpha * (knob === "intensity" ? 2 : 1), 3);
+        expect(got.blur, label).toBeCloseTo(base.blur * (knob === "blur" ? 2 : 1), 1);
+        expect(got.y, label).toBeCloseTo(base.y * (knob === "distance" ? 2 : 1), 1);
+      }
+    }
+  });
+
+  it("a nested value replaces the outer one", () => {
+    const root = mount(`<div style="--shadow-blur: 3">
+      <div data-outer style="${TOKEN}">x</div>
+      <div data-inner style="${TOKEN}; --shadow-blur: 1">x</div>
+    </div>`);
+    const outer = near(root.querySelector("[data-outer]")!).blur;
+    expect(outer).toBeCloseTo(near(root.querySelector("[data-inner]")!).blur * 3, 1);
+  });
+
+  it.each([TOKEN, HEIGHT])("keeps an ancestor's tint and angle (%s)", (shadow) => {
+    const root = mount(`<div style="--shadow-tint: rgb(255, 0, 0); --shadow-angle: 180deg">
+      <div data-plain style="${shadow}">x</div>
+      <div data-blur style="${shadow}; --shadow-blur: 2">x</div>
+    </div>`);
+    const plain = near(root.querySelector("[data-plain]")!);
+    const blurred = near(root.querySelector("[data-blur]")!);
+    expect(plain.y).toBeLessThan(-1);
+    expect(blurred.y).toBeCloseTo(plain.y, 1);
+    expect(blurred.color).toBe(plain.color);
+    expect(blurred.blur).toBeCloseTo(plain.blur * 2, 1);
+  });
+});
+
 describe("elevation", () => {
   useKit();
 

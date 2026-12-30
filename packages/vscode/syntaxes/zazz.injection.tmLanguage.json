@@ -195,7 +195,7 @@
           }
         },
         {
-          "match": "(--)(group-)?(before-|after-)?(transition-duration|ring-offset-color|transition-delay|backdrop-filter|shadow-angle|mask-linear|ring-offset|focus-ring|mask-stops|ring-color|transition|animation|elevation|mix-blend|translate|opacity|filter|rotate|shadow|scale|ring)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
+          "match": "(--)(group-)?(before-|after-)?(transition-duration|ring-offset-color|shadow-intensity|transition-delay|backdrop-filter|shadow-distance|shadow-angle|mask-linear|ring-offset|shadow-blur|focus-ring|mask-stops|ring-color|transition|animation|elevation|mix-blend|translate|opacity|filter|rotate|shadow|scale|ring)(?:(--)(checked-active|checked-hover|focus-visible|focus-within|disabled|starting|checked|current|active|hover|stuck|open|2xl|lg|md|sm|xl))?(?=\\s*:)",
           "captures": {
             "1": {
               "name": "punctuation.definition.custom-property.css.zazz"

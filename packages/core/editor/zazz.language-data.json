@@ -520,7 +520,7 @@
           "variables, reset"
         ],
         "requires": [
-          "_layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow), fields.css (--ui-field-* background/border)"
+          "_layers.css, _variables.css, _icons.css, _properties.css (--_*-resolved, --_focus-shadow), fields.css (--ui-field-* background/border)"
         ],
         "uses": [
           "appearance: none — redraws the native control from theme tokens",
@@ -595,7 +595,7 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, popover.css, button.css, fields.css, badge.css (--ui-badge-* for the default tag template [data-ui~=\"badge\"]), select.css (--ui-option-*, --ui-select-picker-icon-*), menu.css (--ui-menu-shadow)"
+          "_layers.css, _variables.css, _icons.css, popover.css, button.css, fields.css, badge.css (--ui-badge-* for the default tag template [data-ui~=\"badge\"]), select.css (--ui-option-*, --ui-select-picker-icon-*), menu.css (--ui-menu-shadow)"
         ],
         "uses": [
           "[popover=\"manual\"]: panel opened/closed by combobox.ts",
@@ -836,7 +836,7 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, _properties.css (--_*-resolved, --_focus-shadow), fields.css, _reset.css"
+          "_layers.css, _variables.css, _icons.css, _properties.css (--_*-resolved, --_focus-shadow), fields.css, _reset.css"
         ],
         "uses": [
           "::-webkit-calendar-picker-indicator — date/time picker chrome (WebKit)",
@@ -998,7 +998,7 @@
         ],
         "uses": [
           "appearance: none: element box becomes the track; only the fill needs vendor pseudo-elements (::-webkit-meter-*-value, ::-moz-meter-bar + :-moz-meter-* state classes); never combine the two vendors in one selector list",
-          "attr(<attr> type(<number>)): where typed attr() exists (Chromium 133+) the fill is painted on the element from the meter's own attributes, because Blink locks the shadow parts' geometry (backgrounds apply, heights do not); @supports gated",
+          "attr(<attr> type(<number>)): where typed attr() exists (Chromium 133+, Firefox 155+, Safari 27.3+) the fill is painted on the element from the meter's own attributes, because Blink locks the shadow parts' geometry (backgrounds apply, heights do not); @supports gated",
           "Engines without typed attr() keep the vendor-pseudo fill; recorded degradation in Blink pre-133: themed track + thin centered fill (browser policy exception)",
           "corner-shape — the track's shape, round at a full radius so circles stay circles. A concave shape at a full radius can empty the bar, and CSS can't read the number in superellipse(), so the hook keeps a convex shape from this list (round, squircle, square, superellipse(1 | 1.3 | 2 | infinity)) and draws anything else round; the check is an if(). Only Chromium and Safari draw corner-shape, and both support if(); where if() is missing the private is invalid and its round fallback draws. The --corner-shape utility still sets any shape, and the fill inherits the track's.",
           "forced-colors — opts out and uses system colors: the mode drops the backgrounds that draw the track and the fill"
@@ -1222,7 +1222,7 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, _properties.css (--_size-*, --_gap-*, --_focus-shadow), fields.css (--ui-field-label-text)"
+          "_layers.css, _variables.css, _icons.css, _properties.css (--_size-*, --_gap-*, --_focus-shadow), fields.css (--ui-field-label-text)"
         ],
         "uses": [
           ":has(~ input:checked): fills every star before the checked or hovered one",
@@ -1278,7 +1278,7 @@
         ],
         "uses": [
           "prefers-reduced-motion — native media feature",
-          "sibling-index(), sibling-count() — native stagger delays (@supports gated; where unsupported, reveal.js writes a per-child --ui-reveal-wait instead)",
+          "sibling-index(), sibling-count() — stagger delays",
           "Behaviour requires zazz/scripts/reveal.js (IntersectionObserver)"
         ],
         "tokens": [
@@ -1362,7 +1362,7 @@
           "variables, reset, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, fields.css, _reset.css, popover.css (--ui-popover-*), button.css (--ui-button-*), menu.css (--ui-menu-*)"
+          "_layers.css, _variables.css, _icons.css, fields.css, _reset.css, popover.css (--ui-popover-*), button.css (--ui-button-*), menu.css (--ui-menu-*)"
         ],
         "uses": [
           "appearance: base-select: customizable select",
@@ -2384,7 +2384,7 @@
       "file": "primitives/checkbox/checkbox.css"
     },
     "--ui-checkbox-checkmark-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' fill='none' stroke='currentColor' stroke-linecap='square' stroke-linejoin='square' stroke-width='3' viewBox='0 0 24 24'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\") center / contain no-repeat",
+      "value": "var(--icon-check) center / contain no-repeat",
       "file": "primitives/checkbox/checkbox.css"
     },
     "--ui-checkbox-corner-shape": {
@@ -2400,7 +2400,7 @@
       "file": "primitives/checkbox/checkbox.css"
     },
     "--ui-checkbox-indeterminate-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' fill='none' stroke='currentColor' stroke-linecap='square' stroke-linejoin='square' stroke-width='3' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E\") center / contain no-repeat",
+      "value": "var(--icon-indeterminate) center / contain no-repeat",
       "file": "primitives/checkbox/checkbox.css"
     },
     "--ui-checkbox-radius": {
@@ -2668,7 +2668,7 @@
       "file": "primitives/combobox/combobox.css"
     },
     "--ui-combobox-tag-remove-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Cline x1='200' y1='56' x2='56' y2='200' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cline x1='200' y1='200' x2='56' y2='56' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-close)",
       "file": "primitives/combobox/combobox.css"
     },
     "--ui-combobox-tag-remove-opacity": {
@@ -3224,7 +3224,7 @@
       "file": "primitives/input/input.css"
     },
     "--ui-input-calendar-picker-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Crect x='40' y='40' width='176' height='176' rx='8' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cline x1='176' y1='24' x2='176' y2='56' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cline x1='80' y1='24' x2='80' y2='56' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cline x1='40' y1='88' x2='216' y2='88' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-calendar)",
       "file": "primitives/input/input.css"
     },
     "--ui-input-calendar-picker-radius": {
@@ -3724,7 +3724,7 @@
       "file": "primitives/select/select.css"
     },
     "--ui-option-checkmark-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Cpolyline points='40 144 96 200 224 72' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-check)",
       "file": "primitives/select/select.css"
     },
     "--ui-option-checkmark-size": {
@@ -4100,7 +4100,7 @@
       "file": "primitives/radio/radio.css"
     },
     "--ui-rating-clear-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M200 56 56 200M200 200 56 56' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-close)",
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-fill-color": {
@@ -4108,7 +4108,7 @@
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-fill-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 24'%3E%3Cpath d='M12.5 1 16 8l7.8 1.4-5.6 5.4 1.2 8-7-3.7-7.1 3.7 1.2-8L1 9.4l7.8-1.5z' fill='currentColor' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-star-filled)",
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-gap": {
@@ -4120,7 +4120,7 @@
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-outline-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 24'%3E%3Cpath d='M12.5 1 16 8l7.8 1.4-5.6 5.4 1.2 8-7-3.7-7.1 3.7 1.2-8L1 9.4l7.8-1.5z' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-star)",
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-size": {
@@ -4448,7 +4448,7 @@
       "file": "primitives/select/select.css"
     },
     "--ui-select-picker-icon-mask": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='none'/%3E%3Cpolyline points='80 176 128 224 176 176' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3Cpolyline points='80 80 128 32 176 80' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='16'/%3E%3C/svg%3E\")",
+      "value": "var(--icon-picker)",
       "file": "primitives/select/select.css"
     },
     "--ui-select-picker-icon-size": {
@@ -6868,6 +6868,48 @@
       "file": "base/_variables.css",
       "min": "0.9rem",
       "max": "1rem"
+    },
+    "--icon-calendar": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M8 2v3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M16 2v3'/%3E%3Crect vector-effect='non-scaling-stroke' x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 9h18'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M8 2v3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M16 2v3'/%3E%3Crect vector-effect='non-scaling-stroke' x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 9h18'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M8 2v3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M16 2v3'/%3E%3Crect vector-effect='non-scaling-stroke' x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 9h18'/%3E%3C/svg%3E\")"
+    },
+    "--icon-check": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\")"
+    },
+    "--icon-close": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M18 6 6 18'/%3E%3Cpath vector-effect='non-scaling-stroke' d='m6 6 12 12'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M18 6 6 18'/%3E%3Cpath vector-effect='non-scaling-stroke' d='m6 6 12 12'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M18 6 6 18'/%3E%3Cpath vector-effect='non-scaling-stroke' d='m6 6 12 12'/%3E%3C/svg%3E\")"
+    },
+    "--icon-indeterminate": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M5 12h14'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M5 12h14'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M5 12h14'/%3E%3C/svg%3E\")"
+    },
+    "--icon-picker": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='m7 15 5 5 5-5'/%3E%3Cpath vector-effect='non-scaling-stroke' d='m7 9 5-5 5 5'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='m7 15 5 5 5-5'/%3E%3Cpath vector-effect='non-scaling-stroke' d='m7 9 5-5 5 5'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='m7 15 5 5 5-5'/%3E%3Cpath vector-effect='non-scaling-stroke' d='m7 9 5-5 5 5'/%3E%3C/svg%3E\")"
+    },
+    "--icon-star": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E\")"
+    },
+    "--icon-star-filled": {
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E\")",
+      "file": "base/_icons.css",
+      "light": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E\")",
+      "dark": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E\")"
     },
     "--layout-2xl": {
       "value": "96rem",

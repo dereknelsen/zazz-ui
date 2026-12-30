@@ -21,8 +21,8 @@
  * No `detail` payload: the dialog is the event target.
  *
  * It also fills in light dismiss where the browser lacks it. `closedby="any"`
- * (Chrome 134, Firefox 141) lets a tap on the backdrop close a modal dialog;
- * Safari 26 knows `closedby` but only its `none` and `closerequest` values, so
+ * (Chrome 134, Firefox 141, Safari 27.3) lets a tap on the backdrop close a modal dialog;
+ * earlier Safari knows `closedby` but only its `none` and `closerequest` values, so
  * `any` falls back to `closerequest` and the backdrop does nothing there. Where
  * `any` is not supported, a backdrop tap on a `closedby="any"` dialog closes it
  * here, with native semantics: the press and the release both land on the
@@ -37,7 +37,7 @@ function emit(dialog: HTMLDialogElement, type: "zazz:dialog-open" | "zazz:dialog
 
 /**
  * @description True when the browser dismisses `closedby="any"` dialogs itself.
- * The property alone is not proof: Safari 26 has `closedBy` with `none` and
+ * The property alone is not proof: Safari before 27.3 has `closedBy` with `none` and
  * `closerequest` but not `any`, so `any` must round-trip through the reflected
  * property, which keeps only the keywords the engine knows.
  */

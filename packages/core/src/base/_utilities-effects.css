@@ -65,6 +65,18 @@
     --_shadow-angle: var(--shadow-angle);
   }
 
+  :where([style*="--shadow-intensity:"]) {
+    --default-shadow-intensity: var(--shadow-intensity);
+  }
+
+  :where([style*="--shadow-blur:"]) {
+    --default-shadow-blur: var(--shadow-blur);
+  }
+
+  :where([style*="--shadow-distance:"]) {
+    --default-shadow-distance: var(--shadow-distance);
+  }
+
   :where([style*="--ring:"], [style*="--ring--"], [style*="--group-ring--"]) {
     --_ring-resolved: var(--_ring-starting, var(--_ring-disabled, var(--_ring-checked-active, var(--_ring-active, var(--_ring-focus-visible, var(--_ring-focus-within, var(--_ring-checked-hover, var(--_ring-hover, var(--_ring-checked, var(--_ring-current, var(--_ring-open, var(--_ring-g-disabled, var(--_ring-g-active, var(--_ring-g-focus-visible, var(--_ring-g-focus-within, var(--_ring-g-hover, var(--_ring-g-checked, var(--_ring-g-current, var(--_ring-g-open, var(--_ring-stuck, var(--_ring-2xl, var(--_ring-xl, var(--_ring-lg, var(--_ring-md, var(--_ring-sm, var(--_ring))))))))))))))))))))))))));
     --_ring-len: var(--_ring-resolved);

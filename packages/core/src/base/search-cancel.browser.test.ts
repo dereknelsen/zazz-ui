@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser/context";
-import { frame, mount, useKit } from "../../test/browser.ts";
+import { frame, mount, style, useKit } from "../../test/browser.ts";
 
 // Firefox's clear button can't be styled, so the kit draws none there.
 const drawn = CSS.supports("selector(::-webkit-search-cancel-button)");
@@ -42,5 +42,23 @@ describe.runIf(drawn)("search clear button", () => {
     ) as HTMLInputElement;
     el.focus();
     expect(await redAtEnd(el)).toBe(true);
+  });
+
+  it("shares --icon-close with the combobox's tags, so one override swaps both", async () => {
+    const empty = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' id='swapped'/%3E")`;
+    const root = mount(`<div>
+      <input type="search" value="x" style="color: rgb(255 0 0); inline-size: 300px; padding-inline: 8px" />
+      <div data-ui="combobox"><button type="button" data-combobox-slot="tag-remove"></button></div>
+    </div>`);
+    const input = root.querySelector("input")!;
+    input.focus();
+    document.documentElement.style.setProperty("--icon-close", empty);
+    try {
+      expect(style(root.querySelector("button")!, "mask-image", "::before")).toContain("swapped");
+      expect(await redAtEnd(input)).toBe(false);
+    } finally {
+      document.documentElement.style.removeProperty("--icon-close");
+    }
+    expect(await redAtEnd(input)).toBe(true);
   });
 });

@@ -222,6 +222,55 @@ describe("carousel engine", () => {
     }
   });
 
+  it.each([
+    ["shrinks", "looped", [1280, 480]],
+    ["shrinks", "plain", [1280, 480]],
+    ["grows", "looped", [480, 1280]],
+    ["grows", "plain", [480, 1280]],
+    ["shrinks a little at a time", "looped", [1280, 1100, 900, 700, 480]],
+  ])("keeps its slide when it %s (%s)", async (_how, kind, widths) => {
+    const loop = kind === "looped";
+    for (let start = 0; start < 3; start++) {
+      const root = mount(
+        `<div><div data-ui="carousel" style="width: ${widths[0]}px"
+          data-carousel-loop="${loop}">
+          <div data-carousel-slot="viewport"><div data-carousel-slot="container">${[0, 1, 2]
+            .map((i) => `<div data-carousel-slot="slide" style="height: 100px">${i}</div>`)
+            .join("")}</div></div></div></div>`,
+      );
+      Carousel.init(root);
+      const carousel = root.querySelector<HTMLElement>("[data-ui='carousel']")!;
+      const viewport = carousel.querySelector("[data-carousel-slot='viewport']")!;
+      const slide = carousel.querySelectorAll("[data-carousel-slot='slide']")[start]!;
+      const api = carousel._carousel!;
+      const settled = () => new Promise((resolve) => setTimeout(resolve, 200));
+      await settled();
+      // away and back, so a loop's track is rotated as it is in use
+      api.goToSlide((start + 1) % 3, true);
+      await settled();
+      api.goToSlide(start, true);
+      await settled();
+      expect(api.selectedSlide(), `slide ${start} before`).toBe(start);
+
+      const events: number[] = [];
+      carousel.addEventListener("zazz:carousel-select", (event) =>
+        events.push((event as CustomEvent<{ index: number }>).detail.index),
+      );
+      for (const width of widths.slice(1)) {
+        carousel.style.width = `${width}px`;
+        await frame();
+      }
+      await settled();
+      expect(events, `slide ${start}: no select`).toEqual([]);
+      expect(api.selectedSlide(), `slide ${start} after`).toBe(start);
+      expect(
+        Math.abs(slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left),
+        `slide ${start} is in place`,
+      ).toBeLessThan(1.5);
+      root.remove();
+    }
+  });
+
   it("a click during a loop's rotation still lands (WebKit drops scrolls under the lock)", async () => {
     const { root, viewport, slides, api } = setup('data-carousel-loop="true"');
     const prev = root.querySelector<HTMLElement>("[data-carousel-slot='prev']")!;
@@ -389,8 +438,9 @@ describe("carousel engine", () => {
     expect(root.getAttribute("data-carousel-state") ?? "").not.toContain("playing");
     // autoplay may have stepped once more before the click; either way it stops
     await new Promise((resolve) => setTimeout(resolve, 600));
+    // Firefox's smooth scroll takes longer over its last pixel
+    await until(() => viewport.scrollLeft % 300 === 0);
     const at = viewport.scrollLeft;
-    expect(at % 300).toBe(0);
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(viewport.scrollLeft).toBe(at);
   });

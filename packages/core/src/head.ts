@@ -117,8 +117,8 @@ const ESM_DEPENDENCIES: readonly CdnDependency[] = [
  * and **Invoker Commands** `command`/`commandfor` (Chrome 135, Firefox 144,
  * Safari 26.2). CSS anchor positioning is below the floor but has no polyfill
  * here — the components gate it behind `@supports` instead. Dialog light
- * dismiss (`closedby="any"`: Chrome 134, Firefox 141; Safari 26 has only `none`
- * and `closerequest`) is filled in by `base/dialog-lifecycle.ts` where `any`
+ * dismiss (`closedby="any"`: Chrome 134, Firefox 141, Safari 27.3; Safari
+ * before that has only `none` and `closerequest`) is filled in by `base/dialog-lifecycle.ts` where `any`
  * is not supported.
  */
 const POLYFILLS: readonly CdnDependency[] = [

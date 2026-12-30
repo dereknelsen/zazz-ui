@@ -3,12 +3,17 @@
  * `icons.ts` draws it, or is listed in `EXCEPTIONS`. If this fails, run `vp run icons`.
  */
 
+import { globSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import {
   EXCEPTIONS,
   LUCIDE_ICONS,
+  MASK_ICONS_FILE,
   fillIcons,
   iconFiles,
+  maskIconsCss,
   readRecord,
   readRepo,
   recordOf,
@@ -51,6 +56,35 @@ describe("icons in the repo", () => {
     for (const { file, match } of EXCEPTIONS) {
       expect(readRepo(file), file).toContain(match ?? "<svg");
     }
+  });
+});
+
+describe("mask icons", () => {
+  it("are in _icons.css as this script writes them", () => {
+    expect(readRepo(MASK_ICONS_FILE)).toBe(maskIconsCss());
+  });
+
+  it("are the only drawings in the kit's CSS", () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+    const sheets = globSync("packages/core/src/**/*.css", { cwd: root });
+    expect(sheets).toContain(MASK_ICONS_FILE);
+    const drawn = sheets.filter((file) => readRepo(file).includes("data:image/svg+xml"));
+    expect(drawn).toEqual([MASK_ICONS_FILE]);
+  });
+
+  it("have a non-scaling 1px stroke on every shape and no size of their own", () => {
+    const css = maskIconsCss({ box: { icon: "calendar" }, full: { icon: "star", solid: true } });
+    const [box, full] = [...css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map(([, uri]) =>
+      decodeURIComponent(uri!),
+    );
+    expect(box!.match(/<(path|rect) vector-effect='non-scaling-stroke'/g)).toHaveLength(4);
+    expect(box).toContain("viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1'");
+    expect(/<svg [^>]*>/.exec(box!)![0]).not.toMatch(/ (width|height)=/);
+    expect(full).toContain("fill='currentColor'");
+  });
+
+  it("fail on a name Lucide doesn't have", () => {
+    expect(() => maskIconsCss({ close: { icon: "no-such-icon" } })).toThrow(/MASK_ICONS\.close/);
   });
 });
 

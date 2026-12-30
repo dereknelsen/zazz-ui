@@ -184,6 +184,8 @@ export interface Utility {
    * `corner-shape` reads its value with a `round` fallback: WebKit drops a registered
    * property substituted into `corner-shape` without one (Safari 27.2), and `round` is
    * the initial value an invalid one would give anyway.
+   * `knob` writes an inherited theme variable straight from the utility: with no tiers
+   * and no property of its own, it needs no resolver.
    */
   emit?:
     | "plain"
@@ -200,7 +202,8 @@ export interface Utility {
     | "text-wrap"
     | "animation"
     | "divide"
-    | "corner-shape";
+    | "corner-shape"
+    | "knob";
   /**
    * What the precedence chain ends in when neither the base nor an active tier
    * sets the utility: a `px` utility that stands in for a token (`--focus-ring`
@@ -1090,6 +1093,18 @@ export const UTILITIES: readonly Utility[] = [
     emit: "none",
     tiers: "breakpoints",
   },
+  // multipliers on the shadow's alpha, blur, and offset (1 = unchanged) for an element
+  // and its subtree. Each writes the inherited theme knob, so --elevation follows, and
+  // _shadows.css re-declares the --shadow-* tokens where one is set. Base only:
+  // `--shadow--hover` or `--elevation--hover` moves one element's shadow per state
+  ...["intensity", "blur", "distance"].map((knob): Utility => ({
+    name: `shadow-${knob}`,
+    properties: [`--default-shadow-${knob}`],
+    mode: "raw",
+    family: "effects",
+    emit: "knob",
+    tiers: "none",
+  })),
   // ring widths are signed: a number is pixels, and a negative ring is inset
   { name: "ring", properties: [], mode: "raw", family: "effects", emit: "px", tiers: "both" },
   {

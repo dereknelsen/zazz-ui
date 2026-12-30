@@ -347,6 +347,8 @@ function createCarousel(
 
   let snapsCache: Snap[] | null = null;
   let perViewCache = 1;
+  /** The viewport's size on the scroll axis when the snaps were measured. */
+  let measuredSize = 0;
   /** Slides a resting snap shows before and after its own slide (from alignment). */
   let reach = { back: 0, ahead: 0 };
   let selected = -1;
@@ -441,6 +443,7 @@ function createCarousel(
       0;
     const max = maxScroll();
     const client = clientSize();
+    measuredSize = client;
     const at = getPos();
     let firstSize = 0;
     let firstAlign = "start";
@@ -490,6 +493,11 @@ function createCarousel(
   const invalidate = () => {
     snapsCache = null;
   };
+  /**
+   * The viewport has a new size that the resize observer hasn't handled yet:
+   * the scroll position no longer says which slide is current.
+   */
+  const outdated = () => snapsCache != null && measuredSize !== clientSize();
   /** Slides in view at once, from the first slide's size. */
   const perView = () => {
     snaps();
@@ -550,8 +558,12 @@ function createCarousel(
   };
 
   const select = (snapIndex: number) => {
-    if (snapIndex === selected) return;
+    // a loop's rotation gives the same slide another snap index
+    const same =
+      selected !== -1 &&
+      (options.loop ? publicIndex(snapIndex) === currentSlide : snapIndex === selected);
     selected = snapIndex;
+    if (same) return;
     render(snapIndex);
     root.dispatchEvent(
       new CustomEvent("zazz:carousel-select", { detail: { index: publicIndex(snapIndex) } }),
@@ -667,7 +679,7 @@ function createCarousel(
     frame = requestAnimationFrame(() => {
       frame = 0;
       // hiding a viewport (its dialog closed) scrolls it to 0, which selects nothing
-      if (collapsed()) return;
+      if (collapsed() || outdated()) return;
       if (pending == null && heading == null && !dragging) select(nearestSnap(snaps(), getPos()));
     });
   };
@@ -680,6 +692,8 @@ function createCarousel(
       heading = null;
       return;
     }
+    // the browser re-snapping after a resize; the resize observer places the track
+    if (outdated()) return;
     // a scrollend from an earlier scroll can land after the next one started
     // (WebKit); acting on it would rotate the track under the new scroll
     const target = pending == null ? null : snaps()[pending];
@@ -696,8 +710,9 @@ function createCarousel(
     setGliding(false);
     select(nearest);
     if (options.loop) {
-      rotate(snaps()[selected]?.slides[0] ?? 0);
-      selected = nearestSnap(snaps(), getPos());
+      const slide = currentSlide;
+      rotate(slide);
+      select(snapOfSlide(slide));
       syncInert();
     }
     afterSettle();
@@ -1232,18 +1247,44 @@ function createCarousel(
     : null;
   screenObserver?.observe(root);
 
+  /**
+   * Puts the current slide back in place after a resize moved the snap points.
+   * The scroll position still belongs to the old sizes, so the snap nearest to
+   * it can be another slide's.
+   */
+  const keepSlide = () => {
+    if (pending != null) {
+      scrollToSnap(snapOfSlide(pendingSlide ?? currentSlide), false, pendingSlide);
+      return;
+    }
+    const slide = currentSlide;
+    // another number of slides in view needs others beside it
+    if (options.loop) rotate(slide);
+    const snap = snapOfSlide(slide);
+    const pos = snaps()[snap]?.pos ?? 0;
+    if (Math.abs(getPos() - pos) >= 1) jump(pos);
+    select(snap);
+    syncInert();
+  };
+
   // Fires once on observe too; only a real change of snap emits a select.
   const resizeObserver = new ResizeObserver(() => {
+    const before = snapsCache;
     invalidate();
     // gaining a box resizes it, and this runs then
     if (collapsed()) return;
+    const after = snaps();
+    const moved =
+      before?.length !== after.length || after.some((snap, i) => snap.pos !== before[i]!.pos);
     if (!placed) {
       placed = true;
-      if (pending == null) jump(snaps()[snapOfSlide(currentSlide)]?.pos ?? 0);
+      if (pending == null) jump(after[snapOfSlide(currentSlide)]?.pos ?? 0);
     }
     buildDots();
-    if (pending == null && heading == null && !dragging && !autoScrolling)
-      select(nearestSnap(snaps(), getPos()));
+    if (heading == null && !dragging && !autoScrolling && !springing) {
+      if (moved && !options.dragFree) keepSlide();
+      else if (pending == null) select(nearestSnap(snaps(), getPos()));
+    }
     // rebuilt dots and regrouped snaps need the current state redrawn
     render(selected);
     reconcile();

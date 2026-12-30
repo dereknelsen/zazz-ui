@@ -338,12 +338,17 @@ describe("checked-hover and checked-active", () => {
 describe("trimmed tiers", () => {
   const tiers = (name: string) => tiersOf(UTILITIES.find((utility) => utility.name === name)!);
 
-  it.each(["isolation", "font-family", "font-style", "container-name"])(
-    "--%s takes no tiers",
-    (name) => {
-      expect(tiers(name)).toEqual([]);
-    },
-  );
+  it.each([
+    "isolation",
+    "font-family",
+    "font-style",
+    "container-name",
+    "shadow-intensity",
+    "shadow-blur",
+    "shadow-distance",
+  ])("--%s takes no tiers", (name) => {
+    expect(tiers(name)).toEqual([]);
+  });
 
   it("--border-style takes states only, --shadow-angle breakpoints only", () => {
     expect(tiers("border-style")).toEqual(STATES.filter((state) => state !== "starting"));
@@ -1066,6 +1071,21 @@ describe("generated stylesheets", () => {
       if (committed !== text) stale.push(file);
     }
     expect(stale, "run `vp run generate`").toEqual([]);
+  });
+});
+
+describe("shadow tokens", () => {
+  it("a multiplier re-declares the tokens, not the light, which would drop an ancestor's tint", () => {
+    const css = generate().get("_shadows.css")!;
+    const [light, tokens] = [...css.matchAll(/:root,\s*:where\((.*)\) \{([^}]*)\}/g)];
+    expect(light![2]).toContain("--_shadow-color:");
+    expect(light![2]).not.toContain("--shadow-md:");
+    expect(tokens![2]).toContain("--shadow-md:");
+    expect(tokens![2]).not.toContain("--_shadow-color:");
+    for (const knob of ["intensity", "blur", "distance"]) {
+      expect(light![1]).not.toContain(`--shadow-${knob}:`);
+      expect(tokens![1]).toContain(`[style*="--shadow-${knob}:"]`);
+    }
   });
 });
 
