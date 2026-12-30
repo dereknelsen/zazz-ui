@@ -11,9 +11,9 @@
       "--ui-timeline-marker-gap": "var(--space-sm)"
     },
     "Box Model & Sizing": {
-      "--ui-timeline-item-min-w": "40",
-      "--ui-timeline-marker-dot-size": "2.5",
-      "--ui-timeline-marker-size": "6"
+      "--ui-timeline-item-min-w": "calc(var(--spacing) * 40)",
+      "--ui-timeline-marker-dot-size": "calc(var(--spacing) * 2.5)",
+      "--ui-timeline-marker-size": "calc(var(--spacing) * 6)"
     },
     "Color & Backgrounds": {
       "--ui-timeline-marker-bg": "var(--color-background)",

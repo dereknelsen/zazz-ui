@@ -1187,8 +1187,8 @@ describe("corners and badges", () => {
   it.each([
     ["the defaults", "", ""],
     ["a rounder row", "--ui-tree-row-radius: 14px", ""],
-    ["a taller row, as a scale number", "--ui-tree-row-min-h: 9", ""],
-    ["smaller buttons", "--ui-tree-actions-min-h: 5", ""],
+    ["a taller row", "--ui-tree-row-min-h: calc(var(--spacing) * 9)", ""],
+    ["smaller buttons", "--ui-tree-actions-min-h: calc(var(--spacing) * 5)", ""],
     ["a denser page", "", "--spacing: 3px"],
     ["a touch screen", "", "--_touch-min: 44px"],
   ])("buttons and badges are concentric with the row: %s", (_, hooks, root) => {

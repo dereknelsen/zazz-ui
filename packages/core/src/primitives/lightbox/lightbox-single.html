@@ -1,0 +1,66 @@
+<ui-lightbox
+  style="
+    --mx: auto;
+    --max-w: var(--article-sm);
+  "
+>
+  <button type="button" data-lightbox-slot="trigger">
+    <img
+      src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop"
+      srcset="
+        https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop    800w,
+        https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&h=1200&fit=crop 1600w
+      "
+      sizes="(max-width: 40rem) 100vw, 40rem"
+      width="800"
+      height="600"
+      alt="Mountain landscape"
+    />
+  </button>
+
+  <dialog
+    id="lightbox-single"
+    data-ui="dialog"
+    data-theme="dark"
+    data-lightbox-slot="stage"
+    data-dialog-size="bleed"
+    closedby="any"
+    aria-label="Mountain landscape"
+  >
+    <div data-dialog-slot="content"></div>
+    <button
+      data-ui="button"
+      data-lightbox-slot="close"
+      data-button-size="icon"
+      data-button-variant="ghost"
+      type="button"
+      commandfor="lightbox-single"
+      command="close"
+      aria-label="Close lightbox"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+        <rect width="256" height="256" fill="none" />
+        <line
+          x1="200"
+          y1="56"
+          x2="56"
+          y2="200"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="16"
+        />
+        <line
+          x1="200"
+          y1="200"
+          x2="56"
+          y2="56"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="16"
+        />
+      </svg>
+    </button>
+  </dialog>
+</ui-lightbox>

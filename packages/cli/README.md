@@ -54,13 +54,36 @@ The list covers the common ways a role is set, not every one; search for `text-`
 
 Fields never had a small size and are not touched. `--dry-run` writes nothing.
 
+### lightbox
+
+`codemod lightbox [@version] [paths...]` moves a lightbox to the markup `@zazz-ui/core` 0.18 uses: triggers in the page, targets in a stage, and thumbnails as a variant of the carousel's dots. It renames the slots, the `data-carousel-thumbs-*` options, quoted selectors, and the `--ui-lightbox-thumb-*` and `--ui-lightbox-slide-*` hooks. It connects each slide in the page to the one in the dialog with an `id`.
+
+In a vendored project whose lightbox or carousel is older than 0.18 it runs `update` first, to latest or to the `@version` you pass. If that kit still has no stage, it stops and rewrites nothing.
+
+It converts a lightbox whole or leaves it exactly as written. It lists these and exits with code 2:
+
+- slides written by a loop or a template block, or a computed slot or id
+- a page and a dialog with different numbers of slides
+- a dialog with no `id`, or a lightbox split across files
+- a slot set from script, an unquoted selector, and the hooks with no replacement (`--ui-lightbox-aspect`, `--ui-lightbox-object-fit`)
+
+It also lists what now looks different and needs a check by eye: images that were cropped to 3:2, and a stage with no name. Those don't change the exit code. `--dry-run` writes nothing, and a second run changes nothing. The full guide is [Upgrading a lightbox](https://zazz.sh/docs/concepts/upgrading-lightbox/).
+
+### hook-lengths
+
+`codemod hook-lengths [paths...]` moves scale numbers off the kit's hooks. From `@zazz-ui/core` 0.18, only style utilities take a number (`--px: 2`); a `--ui-*` hook that holds a length drops one. A number on the space or radius scale becomes its token (`--ui-button-px: 2` becomes `var(--space-xs)`), and any other becomes a multiple (`calc(var(--spacing) * 3)`). `0` stays, because it is a length too.
+
+It rewrites `style` attributes, stylesheets, quoted object keys (`{ "--ui-button-px": 2 }`), and `setProperty()` calls. It also rewrites your edits inside a vendored kit, which the other codemods leave alone. Hooks that hold a plain number (`--ui-carousel-slides`, a `-leading` or `-opacity`) and your own `--ui-*` properties are not touched. A value built by a template or a script is listed for review, and the command exits with code 2.
+
+The rewritten values work on older kits as well, so you can run it before you update. It does not update the kit. `--dry-run` writes nothing.
+
 ## Owning the code
 
 There is no runtime dependency on `@zazz-ui/core`. The files in `zazz/` are yours: edit them, delete what you don't want, commit them like any other source. `zazz.json` is what makes that safe, and `update` is what makes it cheap.
 
 ## Requirements
 
-Node 22.22+ (or 24.15+). Works with `@zazz-ui/core` 0.1 through 0.17 (manifest v1–v2); given a newer kit, the CLI tells you to upgrade it. Works offline once a kit version is cached; respects your `.npmrc` (registries, proxies, auth). `--registry`, `--offline`, and `--prefer-offline` are available on every command.
+Node 22.22+ (or 24.15+). Works with `@zazz-ui/core` 0.1 through 0.18 (manifest v1–v2); given a newer kit, the CLI tells you to upgrade it. Works offline once a kit version is cached; respects your `.npmrc` (registries, proxies, auth). `--registry`, `--offline`, and `--prefer-offline` are available on every command.
 
 ## License
 

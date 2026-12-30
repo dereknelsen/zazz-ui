@@ -158,11 +158,11 @@
     display: var(--_display-resolved, var(--ui-field-display));
     grid-template-columns: var(--_template-cols-resolved, var(--ui-field-template-cols));
     --_gap-len: var(--_gap-resolved, var(--ui-field-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-field-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     align-self: var(--_self-resolved, var(--ui-field-self));
     --_w-len: var(--_w-resolved, var(--ui-field-w));
-    --_w-num: var(--_w-resolved, var(--ui-field-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
   }
 
@@ -331,20 +331,20 @@
     display: var(--_display-resolved, var(--ui-field-group-display));
     background-color: var(--_bg-resolved, var(--ui-field-group-bg));
     --_gap-len: var(--_gap-resolved, var(--ui-field-group-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-field-group-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     border: var(--ui-field-group-border);
     --_radius-len: var(--_radius-resolved, var(--ui-field-group-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-field-group-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
     corner-shape: var(--_corner-shape-resolved, var(--ui-field-group-corner-shape));
     --_p-len: var(--_p-resolved, var(--ui-field-group-p));
-    --_p-num: var(--_p-resolved, var(--ui-field-group-p));
+    --_p-num: var(--_p-resolved, 0);
     padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
     --_m-len: var(--_m-resolved, var(--ui-field-group-m));
-    --_m-num: var(--_m-resolved, var(--ui-field-group-m));
+    --_m-num: var(--_m-resolved, 0);
     margin: calc(var(--_m-len) + var(--_m-num) * var(--spacing));
   }
 
@@ -373,7 +373,7 @@
     align-items: var(--_items-resolved, var(--ui-field-horizontal-items));
     justify-content: var(--_justify-resolved, var(--ui-field-horizontal-justify));
     --_gap-len: var(--_gap-resolved, var(--ui-field-horizontal-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-field-horizontal-gap));
+    --_gap-num: var(--_gap-resolved, 0);
   }
 
   :where([data-ui~="field"][data-field-orientation="horizontal"])

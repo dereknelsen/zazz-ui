@@ -1,415 +1,147 @@
 <ui-lightbox
   style="
     --mx: auto;
-    --max-w: var(--article-sm);
+    --max-w: var(--article-md);
   "
 >
-  <div data-lightbox-slot="gallery">
-    <ui-carousel data-lightbox-slot="stage" data-carousel-loop="true">
-      <div data-carousel-slot="viewport">
-        <div data-carousel-slot="container">
-          <button
-            data-lightbox-slot="slide"
-            data-carousel-slot="slide"
-            type="button"
-            command="show-modal"
-            commandfor="lightbox-example-1"
-          >
-            <figure data-lightbox-slot="content">
-              <img
-                sizes="(max-width: 40rem) 100vw, 800px"
-                src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop"
-                srcset="
-                  https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=456&h=342&fit=crop 456w,
-                  https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop 800w
-                "
-                alt="Mountain landscape"
-              />
-            </figure>
-          </button>
-          <button
-            data-lightbox-slot="slide"
-            data-carousel-slot="slide"
-            type="button"
-            command="show-modal"
-            commandfor="lightbox-example-1"
-          >
-            <figure data-lightbox-slot="content">
-              <img
-                sizes="(max-width: 40rem) 100vw, 800px"
-                src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop"
-                srcset="
-                  https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=456&h=342&fit=crop 456w,
-                  https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop 800w
-                "
-                alt="Valley with sunlight"
-              />
-            </figure>
-          </button>
-          <button
-            data-lightbox-slot="slide"
-            data-carousel-slot="slide"
-            type="button"
-            command="show-modal"
-            commandfor="lightbox-example-1"
-          >
-            <figure data-lightbox-slot="content">
-              <img
-                sizes="(max-width: 40rem) 100vw, 800px"
-                src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&h=600&fit=crop"
-                srcset="
-                  https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=456&h=342&fit=crop 456w,
-                  https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&h=600&fit=crop 800w
-                "
-                alt="Forest path"
-              />
-            </figure>
-          </button>
-          <button
-            data-lightbox-slot="slide"
-            data-carousel-slot="slide"
-            type="button"
-            command="show-modal"
-            commandfor="lightbox-example-1"
-          >
-            <figure data-lightbox-slot="content">
-              <img
-                sizes="(max-width: 40rem) 100vw, 800px"
-                src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=800&h=600&fit=crop"
-                srcset="
-                  https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=456&h=342&fit=crop 456w,
-                  https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=800&h=600&fit=crop 800w
-                "
-                alt="Waterfall in forest"
-              />
-            </figure>
-          </button>
-          <button
-            data-lightbox-slot="slide"
-            data-carousel-slot="slide"
-            type="button"
-            command="show-modal"
-            commandfor="lightbox-example-1"
-          >
-            <figure data-lightbox-slot="content">
-              <img
-                sizes="(max-width: 40rem) 100vw, 800px"
-                src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&h=600&fit=crop"
-                srcset="
-                  https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=456&h=342&fit=crop 456w,
-                  https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&h=600&fit=crop 800w
-                "
-                alt="Lake at sunset"
-              />
-            </figure>
-          </button>
-          <button
-            data-lightbox-slot="slide"
-            data-carousel-slot="slide"
-            type="button"
-            command="show-modal"
-            commandfor="lightbox-example-1"
-          >
-            <figure data-lightbox-slot="content">
-              <img
-                sizes="(max-width: 40rem) 100vw, 800px"
-                src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=600&fit=crop"
-                srcset="
-                  https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=456&h=342&fit=crop 456w,
-                  https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=600&fit=crop 800w
-                "
-                alt="Foggy forest"
-              />
-            </figure>
-          </button>
-        </div>
-      </div>
-      <div data-lightbox-slot="thumbs" data-carousel-slot="thumbs" data-carousel-loop="true">
-        <button
-          data-ui="button"
-          data-lightbox-slot="thumbs-prev"
-          data-carousel-slot="prev"
-          data-button-size="icon"
-          data-button-variant="ghost"
-          type="button"
-          aria-label="Previous image"
-          style="
-            --text: var(--color-muted-foreground);
-            --text--hover: var(--color-foreground);
+  <ul
+    role="list"
+    style="
+      --display: grid;
+      --grid-cols: 2;
+      --grid-cols--sm: 3;
+      --gap: 2;
+    "
+  >
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img
+          src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=456&h=342&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=456&h=342&fit=crop    456w,
+            https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&h=1200&fit=crop 1600w
           "
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-            style="--size: 4"
-          >
-            <rect width="256" height="256" fill="none" />
-            <polyline
-              points="160 208 80 128 160 48"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="14"
-            />
-          </svg>
-        </button>
-        <div data-carousel-slot="viewport">
-          <div data-carousel-slot="container">
-            <button
-              type="button"
-              data-lightbox-slot="thumb"
-              data-carousel-slot="slide"
-              aria-label="Show image 1"
-            >
-              <figure data-lightbox-slot="thumb-content">
-                <img
-                  sizes="auto"
-                  loading="lazy"
-                  width="228"
-                  height="171"
-                  src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=228&h=171&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=228&h=171&fit=crop 228w,
-                    https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=456&h=342&fit=crop 456w
-                  "
-                  alt="Mountain landscape"
-                />
-              </figure>
-            </button>
-            <button
-              type="button"
-              data-lightbox-slot="thumb"
-              data-carousel-slot="slide"
-              aria-label="Show image 2"
-            >
-              <figure data-lightbox-slot="thumb-content">
-                <img
-                  sizes="auto"
-                  loading="lazy"
-                  width="228"
-                  height="171"
-                  src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=228&h=171&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=228&h=171&fit=crop 228w,
-                    https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=456&h=342&fit=crop 456w
-                  "
-                  alt="Valley with sunlight"
-                />
-              </figure>
-            </button>
-            <button
-              type="button"
-              data-lightbox-slot="thumb"
-              data-carousel-slot="slide"
-              aria-label="Show image 3"
-            >
-              <figure data-lightbox-slot="thumb-content">
-                <img
-                  sizes="auto"
-                  loading="lazy"
-                  width="228"
-                  height="171"
-                  src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=228&h=171&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=228&h=171&fit=crop 228w,
-                    https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=456&h=342&fit=crop 456w
-                  "
-                  alt="Forest path"
-                />
-              </figure>
-            </button>
-            <button
-              type="button"
-              data-lightbox-slot="thumb"
-              data-carousel-slot="slide"
-              aria-label="Show image 4"
-            >
-              <figure data-lightbox-slot="thumb-content">
-                <img
-                  sizes="auto"
-                  loading="lazy"
-                  width="228"
-                  height="171"
-                  src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=228&h=171&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=228&h=171&fit=crop 228w,
-                    https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=456&h=342&fit=crop 456w
-                  "
-                  alt="Waterfall in forest"
-                />
-              </figure>
-            </button>
-            <button
-              type="button"
-              data-lightbox-slot="thumb"
-              data-carousel-slot="slide"
-              aria-label="Show image 5"
-            >
-              <figure data-lightbox-slot="thumb-content">
-                <img
-                  sizes="auto"
-                  loading="lazy"
-                  width="228"
-                  height="171"
-                  src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=228&h=171&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=228&h=171&fit=crop 228w,
-                    https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=456&h=342&fit=crop 456w
-                  "
-                  alt="Lake at sunset"
-                />
-              </figure>
-            </button>
-            <button
-              type="button"
-              data-lightbox-slot="thumb"
-              data-carousel-slot="slide"
-              aria-label="Show image 6"
-            >
-              <figure data-lightbox-slot="thumb-content">
-                <img
-                  sizes="auto"
-                  loading="lazy"
-                  width="228"
-                  height="171"
-                  src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=228&h=171&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=228&h=171&fit=crop 228w,
-                    https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=456&h=342&fit=crop 456w
-                  "
-                  alt="Foggy forest"
-                />
-              </figure>
-            </button>
-          </div>
-        </div>
-        <button
-          data-ui="button"
-          data-lightbox-slot="thumbs-next"
-          data-carousel-slot="next"
-          data-button-size="icon"
-          data-button-variant="ghost"
-          type="button"
-          aria-label="Next image"
+          sizes="(max-width: 40rem) 50vw, 20rem"
+          width="456"
+          height="342"
+          alt="Mountain landscape"
           style="
-            --text: var(--color-muted-foreground);
-            --text--hover: var(--color-foreground);
+            --aspect: 1;
+            --object-fit: cover;
           "
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-            style="--size: 4"
-          >
-            <rect width="256" height="256" fill="none" />
-            <polyline
-              points="96 48 176 128 96 208"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="14"
-            />
-          </svg>
-        </button>
-      </div>
-    </ui-carousel>
-  </div>
+        />
+      </button>
+    </li>
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img
+          src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=456&h=342&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=456&h=342&fit=crop    456w,
+            https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1600&h=1200&fit=crop 1600w
+          "
+          sizes="(max-width: 40rem) 50vw, 20rem"
+          width="456"
+          height="342"
+          alt="Valley with sunlight"
+          style="
+            --aspect: 1;
+            --object-fit: cover;
+          "
+        />
+      </button>
+    </li>
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img
+          src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=456&h=342&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=456&h=342&fit=crop    456w,
+            https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=1600&h=1200&fit=crop 1600w
+          "
+          sizes="(max-width: 40rem) 50vw, 20rem"
+          width="456"
+          height="342"
+          alt="Forest path"
+          style="
+            --aspect: 1;
+            --object-fit: cover;
+          "
+        />
+      </button>
+    </li>
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img
+          src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=456&h=342&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=456&h=342&fit=crop    456w,
+            https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=1600&h=1200&fit=crop 1600w
+          "
+          sizes="(max-width: 40rem) 50vw, 20rem"
+          width="456"
+          height="342"
+          alt="Waterfall in forest"
+          style="
+            --aspect: 1;
+            --object-fit: cover;
+          "
+        />
+      </button>
+    </li>
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img
+          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=456&h=342&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=456&h=342&fit=crop    456w,
+            https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600&h=1200&fit=crop 1600w
+          "
+          sizes="(max-width: 40rem) 50vw, 20rem"
+          width="456"
+          height="342"
+          alt="Lake at sunset"
+          style="
+            --aspect: 1;
+            --object-fit: cover;
+          "
+        />
+      </button>
+    </li>
+    <li>
+      <button type="button" data-lightbox-slot="trigger">
+        <img
+          src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=456&h=342&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=456&h=342&fit=crop    456w,
+            https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1600&h=1200&fit=crop 1600w
+          "
+          sizes="(max-width: 40rem) 50vw, 20rem"
+          width="456"
+          height="342"
+          alt="Foggy forest"
+          style="
+            --aspect: 1;
+            --object-fit: cover;
+          "
+        />
+      </button>
+    </li>
+  </ul>
 
   <dialog
-    id="lightbox-example-1"
+    id="lightbox-example"
     data-ui="dialog"
     data-theme="dark"
-    data-lightbox-slot="dialog"
+    data-lightbox-slot="stage"
     data-dialog-size="bleed"
     closedby="any"
+    aria-label="Landscapes"
   >
     <div data-dialog-slot="content">
       <ui-carousel data-carousel-loop="true">
         <div data-carousel-slot="viewport">
-          <div data-carousel-slot="container">
-            <div data-lightbox-slot="slide" data-carousel-slot="slide">
-              <figure data-lightbox-slot="content">
-                <img
-                  sizes="(max-width: 40rem) 100vw, 800px"
-                  src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=456&h=342&fit=crop 456w,
-                    https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop 800w
-                  "
-                  alt="Mountain landscape"
-                />
-              </figure>
-            </div>
-            <div data-lightbox-slot="slide" data-carousel-slot="slide">
-              <figure data-lightbox-slot="content">
-                <img
-                  sizes="(max-width: 40rem) 100vw, 800px"
-                  src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=456&h=342&fit=crop 456w,
-                    https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop 800w
-                  "
-                  alt="Valley with sunlight"
-                />
-              </figure>
-            </div>
-            <div data-lightbox-slot="slide" data-carousel-slot="slide">
-              <figure data-lightbox-slot="content">
-                <img
-                  sizes="(max-width: 40rem) 100vw, 800px"
-                  src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&h=600&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=456&h=342&fit=crop 456w,
-                    https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&h=600&fit=crop 800w
-                  "
-                  alt="Forest path"
-                />
-              </figure>
-            </div>
-            <div data-lightbox-slot="slide" data-carousel-slot="slide">
-              <figure data-lightbox-slot="content">
-                <img
-                  sizes="(max-width: 40rem) 100vw, 800px"
-                  src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=800&h=600&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=456&h=342&fit=crop 456w,
-                    https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=800&h=600&fit=crop 800w
-                  "
-                  alt="Waterfall in forest"
-                />
-              </figure>
-            </div>
-            <div data-lightbox-slot="slide" data-carousel-slot="slide">
-              <figure data-lightbox-slot="content">
-                <img
-                  sizes="(max-width: 40rem) 100vw, 800px"
-                  src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&h=600&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=456&h=342&fit=crop 456w,
-                    https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&h=600&fit=crop 800w
-                  "
-                  alt="Lake at sunset"
-                />
-              </figure>
-            </div>
-            <div data-lightbox-slot="slide" data-carousel-slot="slide">
-              <figure data-lightbox-slot="content">
-                <img
-                  sizes="(max-width: 40rem) 100vw, 800px"
-                  src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=600&fit=crop"
-                  srcset="
-                    https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=456&h=342&fit=crop 456w,
-                    https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=600&fit=crop 800w
-                  "
-                  alt="Foggy forest"
-                />
-              </figure>
-            </div>
-          </div>
+          <div data-carousel-slot="container"></div>
         </div>
         <button
           data-ui="button"
@@ -465,135 +197,14 @@
             />
           </svg>
         </button>
-        <div data-lightbox-slot="thumbs" data-carousel-slot="thumbs">
+        <div
+          data-lightbox-slot="thumbnails"
+          data-carousel-slot="dots"
+          data-carousel-dots-variant="thumbnails"
+        >
           <div data-carousel-slot="viewport">
             <div data-carousel-slot="container">
-              <button
-                type="button"
-                data-lightbox-slot="thumb"
-                data-carousel-slot="slide"
-                aria-label="Show image 1"
-              >
-                <figure data-lightbox-slot="thumb-content">
-                  <img
-                    sizes="auto"
-                    loading="lazy"
-                    width="228"
-                    height="171"
-                    src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=228&h=171&fit=crop"
-                    srcset="
-                      https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=228&h=171&fit=crop 228w,
-                      https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=456&h=342&fit=crop 456w
-                    "
-                    alt="Mountain landscape"
-                  />
-                </figure>
-              </button>
-              <button
-                type="button"
-                data-lightbox-slot="thumb"
-                data-carousel-slot="slide"
-                aria-label="Show image 2"
-              >
-                <figure data-lightbox-slot="thumb-content">
-                  <img
-                    sizes="auto"
-                    loading="lazy"
-                    width="228"
-                    height="171"
-                    src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=228&h=171&fit=crop"
-                    srcset="
-                      https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=228&h=171&fit=crop 228w,
-                      https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=456&h=342&fit=crop 456w
-                    "
-                    alt="Valley with sunlight"
-                  />
-                </figure>
-              </button>
-              <button
-                type="button"
-                data-lightbox-slot="thumb"
-                data-carousel-slot="slide"
-                aria-label="Show image 3"
-              >
-                <figure data-lightbox-slot="thumb-content">
-                  <img
-                    sizes="auto"
-                    loading="lazy"
-                    width="228"
-                    height="171"
-                    src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=228&h=171&fit=crop"
-                    srcset="
-                      https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=228&h=171&fit=crop 228w,
-                      https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=456&h=342&fit=crop 456w
-                    "
-                    alt="Forest path"
-                  />
-                </figure>
-              </button>
-              <button
-                type="button"
-                data-lightbox-slot="thumb"
-                data-carousel-slot="slide"
-                aria-label="Show image 4"
-              >
-                <figure data-lightbox-slot="thumb-content">
-                  <img
-                    sizes="auto"
-                    loading="lazy"
-                    width="228"
-                    height="171"
-                    src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=228&h=171&fit=crop"
-                    srcset="
-                      https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=228&h=171&fit=crop 228w,
-                      https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=456&h=342&fit=crop 456w
-                    "
-                    alt="Waterfall in forest"
-                  />
-                </figure>
-              </button>
-              <button
-                type="button"
-                data-lightbox-slot="thumb"
-                data-carousel-slot="slide"
-                aria-label="Show image 5"
-              >
-                <figure data-lightbox-slot="thumb-content">
-                  <img
-                    sizes="auto"
-                    loading="lazy"
-                    width="228"
-                    height="171"
-                    src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=228&h=171&fit=crop"
-                    srcset="
-                      https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=228&h=171&fit=crop 228w,
-                      https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=456&h=342&fit=crop 456w
-                    "
-                    alt="Lake at sunset"
-                  />
-                </figure>
-              </button>
-              <button
-                type="button"
-                data-lightbox-slot="thumb"
-                data-carousel-slot="slide"
-                aria-label="Show image 6"
-              >
-                <figure data-lightbox-slot="thumb-content">
-                  <img
-                    sizes="auto"
-                    loading="lazy"
-                    width="228"
-                    height="171"
-                    src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=228&h=171&fit=crop"
-                    srcset="
-                      https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=228&h=171&fit=crop 228w,
-                      https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=456&h=342&fit=crop 456w
-                    "
-                    alt="Foggy forest"
-                  />
-                </figure>
-              </button>
+              <button type="button" data-carousel-slot="dot" aria-label="Show item"></button>
             </div>
           </div>
         </div>
@@ -605,11 +216,11 @@
       data-button-size="icon"
       data-button-variant="ghost"
       type="button"
-      commandfor="lightbox-example-1"
+      commandfor="lightbox-example"
       command="close"
       aria-label="Close lightbox"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
         <rect width="256" height="256" fill="none" />
         <line
           x1="200"

@@ -28,7 +28,7 @@
     --ui-accordion-display: flex;
     --ui-accordion-flex-direction: column;
     --ui-accordion-flex: 1;
-    /* dual-mode: a scale number or a length */
+    /* a length */
     --ui-accordion-w: 100%;
 
     /* item: each <details> */
@@ -41,7 +41,7 @@
     --ui-accordion-summary-display: flex;
     --ui-accordion-summary-items: center;
     --ui-accordion-summary-justify: space-between;
-    /* dual-mode: a scale number or a length; the touch floor is applied on top */
+    /* a length; the touch floor is applied on top */
     --ui-accordion-summary-min-h: 0;
 
     /* marker: the summary icon */
@@ -115,7 +115,7 @@
     flex-direction: var(--_flex-direction-resolved, var(--ui-accordion-flex-direction));
     flex: var(--_flex-resolved, var(--ui-accordion-flex));
     --_w-len: var(--_w-resolved, var(--ui-accordion-w));
-    --_w-num: var(--_w-resolved, var(--ui-accordion-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
   }
 
@@ -161,7 +161,7 @@
     > details
     > summary:where(:not([data-ui~="button"])) {
     --_min-h-len: var(--_min-h-resolved, var(--ui-accordion-summary-min-h));
-    --_min-h-num: var(--_min-h-resolved, var(--ui-accordion-summary-min-h));
+    --_min-h-num: var(--_min-h-resolved, 0);
     /* the touch floor (0 on a mouse) sits under whatever the hook or utility asks for */
     min-block-size: max(
       calc(var(--_min-h-len) + var(--_min-h-num) * var(--spacing)),

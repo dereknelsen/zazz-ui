@@ -33,6 +33,10 @@ pnpm dlx zazz-ui add button card dialog
 
 `codemod small-sizes` deals with the small control sizes the kit removed (`data-button-size` and `data-toggle-size` `"sm"` and `"icon-sm"`). It asks what to do, and removing them is the default: `"sm"` is dropped and `"icon-sm"` becomes `"icon"` in the markup. To keep them instead, pick that at the prompt or pass `--restore`. In a vendored project the removed rules go back into the vendored `button.css` and `toggle.css`. Without a `zazz.json` they go in `zazz-small-sizes.css`, which you load after the kit's stylesheet. Fields never had a small size, so they are left alone. A selector or a size set from script is listed for you to change by hand, with exit code 2.
 
+`codemod lightbox` moves a lightbox and a carousel's thumbnails to the markup 0.18 uses. It updates a vendored kit first if yours is older. It converts a lightbox whole or leaves it as it was, and lists the ones it left, such as slides written by a loop. See [Upgrading a lightbox](/docs/concepts/upgrading-lightbox/).
+
+`codemod hook-lengths` moves scale numbers off the `--ui-*` hooks, which take only lengths from 0.18. `--ui-button-px: 2` becomes `var(--space-xs)`, and a number between steps becomes `calc(var(--spacing) * 3)`. It covers markup, stylesheets, scripts, and your edits to vendored files. The new values work on older kits too, so you can run it before you update. A value built by a template or a script is listed for review, with exit code 2.
+
 There is no runtime dependency on the package. Edit the files, delete what you do not need, commit them.
 
 ## CDN

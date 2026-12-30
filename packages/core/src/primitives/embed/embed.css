@@ -2,19 +2,31 @@
  * embed.css: Embed (ui-embed | [data-ui~="embed"])
  *
  * @layer      variables, components
- * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved)
- * @uses       embed.js — loads the iframe when its cover is pressed
+ * @requires   _layers.css, _variables.css, _properties.css (--_*-resolved), and for the video
+ *             controls fields.css, button.css, toggle.css, and slider.css
+ * @uses       embed.js — loads the iframe when its cover is pressed, and runs the video controls
  * @uses       aspect-ratio — holds the space before the iframe loads
+ * @uses       backdrop-filter — frosts the controls and the cover's icon; without it they are
+ *             the same translucent dark
+ * @uses       @container — a narrow frame drops the time left and picture in picture
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @tokens     --ui-embed-* (@layer variables)
  *
- * A frame that keeps its ratio around an iframe (a video, a map, a form). Around an ordinary
- * iframe with a src it is only the frame.
+ * A frame that keeps its ratio around an iframe (a video, a map, a form) or a <video>. Around
+ * an ordinary iframe with a src it is only the frame.
  *
  * With a cover, nothing from the other site loads until it is pressed: write the address in
  * the iframe's data-embed-src instead of src, and put data-embed-slot="cover" on a link to the
  * same content. Without JavaScript, and in the attribute form, the cover is that link.
+ *
+ * Inside the cover, an img fills the frame, data-embed-slot="icon" is a round badge in the
+ * middle, and data-embed-slot="caption" sits at the bottom, over a shade when there is an image.
+ *
+ * Around a <video controls>, data-embed-slot="controls" is a bar of your own controls (slots:
+ * play, pip, and fullscreen on icon buttons; mute and captions on icon toggles; time, seek,
+ * remaining). The script swaps it in for the
+ * browser's controls, so without JavaScript the browser's stay.
  *
  * The iframe needs a title either way.
  */
@@ -25,6 +37,24 @@
     --ui-embed-bg: var(--color-muted);
     --ui-embed-radius: var(--radius-lg);
     --ui-embed-corner-shape: var(--radius-corner-shape);
+
+    /* the dark glass of the cover's icon and the controls: they sit on a picture, so they
+       look the same in light and dark */
+    --ui-embed-overlay-bg: var(--color-shade-600);
+    --ui-embed-overlay-text: var(--color-white);
+    --ui-embed-overlay-filter: blur(16px) saturate(1.5);
+
+    /* cover */
+    --ui-embed-icon-size: calc(var(--spacing) * 16);
+    --ui-embed-caption-p: calc(var(--spacing) * 5);
+    --ui-embed-caption-gap: calc(var(--spacing) * 0.5);
+
+    /* controls */
+    --ui-embed-controls-inset: calc(var(--spacing) * 3);
+    --ui-embed-controls-p: calc(var(--spacing) * 1);
+    --ui-embed-controls-gap: calc(var(--spacing) * 1);
+    /* the controls inside follow it, less the padding */
+    --ui-embed-controls-radius: var(--ui-field-radius);
   }
 }
 
@@ -37,7 +67,7 @@
     aspect-ratio: var(--_aspect-resolved, var(--ui-embed-aspect));
     background-color: var(--_bg-resolved, var(--ui-embed-bg));
     --_radius-len: var(--_radius-resolved, var(--ui-embed-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-embed-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
@@ -45,8 +75,8 @@
     overflow: clip;
   }
 
-  /* the iframe and its cover share the one cell */
-  :where(ui-embed, [data-ui~="embed"]) > :is(iframe, [data-embed-slot~="cover"]) {
+  /* the media and its cover share the one cell */
+  :where(ui-embed, [data-ui~="embed"]) > :is(iframe, video, [data-embed-slot~="cover"]) {
     grid-area: 1 / 1;
     inline-size: 100%;
     block-size: 100%;
@@ -106,7 +136,196 @@
     outline-width: var(--outline-width);
   }
 
+  :where(ui-embed, [data-ui~="embed"]) [data-embed-slot~="icon"] {
+    display: grid;
+    place-items: center;
+    /* a share of a narrow frame, so it stays clear of the caption */
+    inline-size: min(var(--ui-embed-icon-size), 14%);
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    color: var(--ui-embed-overlay-text);
+    background-color: var(--ui-embed-overlay-bg);
+    -webkit-backdrop-filter: var(--ui-embed-overlay-filter);
+    backdrop-filter: var(--ui-embed-overlay-filter);
+    transition: scale var(--default-transition-duration) var(--default-transition-timing-function);
+
+    > svg {
+      inline-size: 40%;
+      block-size: 40%;
+    }
+  }
+
+  @media (hover: hover) {
+    :where(ui-embed, [data-ui~="embed"])
+      > [data-embed-slot~="cover"]:hover
+      > [data-embed-slot~="icon"] {
+      scale: 1.06;
+    }
+  }
+
+  :where(ui-embed, [data-ui~="embed"]) [data-embed-slot~="caption"] {
+    align-self: end;
+    justify-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-embed-caption-gap);
+    padding: var(--ui-embed-caption-p);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-sm);
+  }
+
+  :where(ui-embed, [data-ui~="embed"])
+    > [data-embed-slot~="cover"]
+    > :is(img, picture)
+    ~ [data-embed-slot~="caption"] {
+    padding-block-start: calc(var(--ui-embed-caption-p) * 3);
+    color: var(--ui-embed-overlay-text);
+    background-image: linear-gradient(to top, var(--color-shade-800), transparent);
+  }
+
   :where(ui-embed, [data-ui~="embed"])[data-embed-state~="loaded"] > [data-embed-slot~="cover"] {
     display: none !important;
+  }
+
+  /* ===========================================================================
+  VIDEO
+  =========================================================================== */
+
+  :where(ui-embed, [data-ui~="embed"]) > video {
+    display: block;
+    object-fit: contain;
+    background-color: var(--color-black);
+
+    /* a poster fills the frame as the cover's image does */
+    &[poster] {
+      object-fit: cover;
+    }
+  }
+
+  :where(ui-embed, [data-ui~="embed"]):fullscreen {
+    block-size: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+
+    > video {
+      object-fit: contain;
+    }
+  }
+
+  /* The browser's own controls stay until the script has taken over */
+  :where(ui-embed, [data-ui~="embed"]) > [data-embed-slot~="controls"] {
+    display: none;
+  }
+
+  :where(ui-embed, [data-ui~="embed"]):is(
+      [data-embed-state~="paused"],
+      [data-embed-state~="playing"]
+    )
+    > [data-embed-slot~="controls"] {
+    /* light text and dark surfaces for the kit's own controls, whatever the page's theme */
+    color-scheme: dark;
+    /* time runs left to right in every language's players */
+    direction: ltr;
+    container-type: inline-size;
+    grid-area: 1 / 1;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-embed-controls-gap);
+    min-inline-size: 0;
+    margin: var(--ui-embed-controls-inset);
+    padding: var(--ui-embed-controls-p);
+    border-radius: var(--ui-embed-controls-radius);
+    corner-shape: var(--ui-field-corner-shape);
+    color: var(--ui-embed-overlay-text);
+    background-color: var(--ui-embed-overlay-bg);
+    -webkit-backdrop-filter: var(--ui-embed-overlay-filter);
+    backdrop-filter: var(--ui-embed-overlay-filter);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: opacity var(--default-transition-duration) var(--default-transition-timing-function);
+
+    /* concentric with the bar; worked out here, so an override of the bar's radius or padding
+       on one embed reaches them */
+    --_control-radius: max(0px, var(--ui-embed-controls-radius) - var(--ui-embed-controls-p));
+    --ui-button-radius: var(--_control-radius);
+    --ui-toggle-radius: var(--_control-radius);
+    /* an "on" toggle is a tint of the glass, not the page's primary */
+    --ui-toggle-bg--checked: var(--color-tint-300);
+    --ui-toggle-bg--checked-hover: var(--color-tint-400);
+    --ui-toggle-bg--checked-active: var(--color-tint-500);
+    --ui-toggle-text--checked: var(--ui-embed-overlay-text);
+    --ui-toggle-text--checked-hover: var(--ui-embed-overlay-text);
+    --ui-toggle-text--checked-active: var(--ui-embed-overlay-text);
+    --ui-toggle-border-color--checked: transparent;
+    --ui-toggle-border-color--checked-hover: transparent;
+    --ui-toggle-border-color--checked-active: transparent;
+    --ui-slider-track-h: calc(var(--spacing) * 1);
+    --ui-slider-track-bg: var(--color-tint-400);
+    --ui-slider-fill-bg: var(--ui-embed-overlay-text);
+    --ui-slider-thumb-size: calc(var(--spacing) * 3);
+    --ui-slider-thumb-bg: var(--ui-embed-overlay-text);
+    --ui-slider-thumb-border-color: var(--ui-embed-overlay-text);
+    --ui-slider-thumb-border-color--hover: var(--ui-embed-overlay-text);
+    --ui-slider-thumb-border-color--active: var(--ui-embed-overlay-text);
+    --ui-slider-ring-color: var(--ui-embed-overlay-text);
+
+    > * {
+      flex: none;
+    }
+
+    > [hidden] {
+      display: none;
+    }
+
+    /* clear of the fill of an "on" toggle beside them */
+    > [data-embed-slot~="time"] {
+      margin-inline-start: calc(var(--spacing) * 1.5);
+    }
+
+    > [data-embed-slot~="remaining"] {
+      margin-inline-end: calc(var(--spacing) * 1.5);
+    }
+
+    > [data-embed-slot~="seek"] {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      margin-inline: calc(var(--spacing) * 1.5);
+    }
+  }
+
+  /* the play button shows what a press would do */
+  :where(ui-embed, [data-ui~="embed"]):not([data-embed-state~="playing"])
+    [data-embed-slot~="playing"],
+  :where(ui-embed, [data-ui~="embed"])[data-embed-state~="playing"] [data-embed-slot~="paused"] {
+    display: none !important;
+  }
+
+  @container (inline-size < 26rem) {
+    :where(ui-embed, [data-ui~="embed"])
+      [data-embed-slot~="controls"]
+      > :is([data-embed-slot~="remaining"], [data-embed-slot~="pip"]) {
+      display: none;
+    }
+  }
+
+  /* playing with the pointer at rest; a control in keyboard focus keeps the bar */
+  :where(ui-embed, [data-ui~="embed"])[data-embed-state~="idle"] {
+    cursor: none;
+
+    > [data-embed-slot~="controls"]:not(:has(:focus-visible)) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(ui-embed, [data-ui~="embed"])
+      :is([data-embed-slot~="controls"], [data-embed-slot~="icon"]) {
+      border: 1px solid CanvasText;
+    }
   }
 }

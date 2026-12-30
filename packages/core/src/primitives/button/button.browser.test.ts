@@ -27,8 +27,8 @@ const background = (el: Element) => style(el, "background-color");
 describe("button chain (claim 10)", () => {
   useKit();
   useCss(`
-    :root { --ui-button-px: 5; }
-    .sidebar { --ui-button-px: 2; }
+    :root { --ui-button-px: calc(var(--spacing) * 5); }
+    .sidebar { --ui-button-px: var(--space-xs); }
     .from-sheet { --px: 4; }
   `);
 
@@ -37,9 +37,9 @@ describe("button chain (claim 10)", () => {
     const root = mount(`<div>
       <button data-ui="button" data-utility style="--px: 4">a</button>
       <button data-ui="button" data-utility-over-variant data-button-variant="link" style="--px: 4">b</button>
-      <button data-ui="button" data-variant-over-hook data-button-variant="link" style="--ui-button-px: 3">c</button>
+      <button data-ui="button" data-variant-over-hook data-button-variant="link" style="--ui-button-px: calc(var(--spacing) * 3)">c</button>
       <div class="sidebar">
-        <button data-ui="button" data-inline-hook style="--ui-button-px: 3">d</button>
+        <button data-ui="button" data-inline-hook style="--ui-button-px: calc(var(--spacing) * 3)">d</button>
         <button data-ui="button" data-subtree-hook>e</button>
       </div>
       <button data-ui="button" data-root-hook>f</button>
@@ -53,6 +53,17 @@ describe("button chain (claim 10)", () => {
     expect(paddingInline(at("[data-subtree-hook]"))).toBeCloseTo(scale(2), 1);
     expect(paddingInline(at("[data-root-hook]"))).toBeCloseTo(scale(5), 1);
     expect(paddingInline(at("[data-sheet-utility]"))).toBeCloseTo(scale(5), 1);
+  });
+
+  it("drops a scale number on a hook and keeps it on a utility", () => {
+    const root = mount(`<div>
+      <button data-ui="button" data-hook style="--ui-button-px: 4; --ui-button-radius: 4">a</button>
+      <button data-ui="button" data-utility style="--ui-button-px: 4; --px: 4">b</button>
+    </div>`);
+    const hook = root.querySelector("[data-hook]")!;
+    expect(paddingInline(hook)).toBe(0);
+    expect(style(hook, "border-start-start-radius")).toBe("0px");
+    expect(paddingInline(root.querySelector("[data-utility]")!)).toBeCloseTo(scale(4), 1);
   });
 
   it("--px--md: 6 alone applies at md and the hook applies below", async () => {

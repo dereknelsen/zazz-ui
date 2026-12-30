@@ -226,7 +226,7 @@ They group related hooks; they do **not** document individual tokens (the names 
   --ui-button-bg: var(--color-card);
   --ui-button-bg--hover: var(--color-muted);
   /* metrics */
-  --ui-button-min-h: 8;
+  --ui-button-min-h: calc(var(--spacing) * 8);
 }
 ```
 
@@ -276,7 +276,7 @@ token **defaults to a global token**:
   :root {
     --ui-button-bg: var(--color-card);
     --ui-button-bg--hover: var(--color-muted);
-    --ui-button-min-h: calc(var(--spacing) * 8); /* dual-mode: a scale number or a length */
+    --ui-button-min-h: calc(var(--spacing) * 8); /* a length, never a scale number */
     --ui-button-radius: var(--radius-md);
   }
 }
@@ -301,7 +301,7 @@ this?" decides between the first two kinds; a role word never appears outside `-
   `--ui-button-px`, `--ui-button-min-h`, `--ui-button-radius`, `--ui-field-horizontal-items`,
   `--ui-layout-template-cols`. A hook that backs no utility takes the full property name
   (`--ui-button-background-clip`) or, for a value no property owns, a descriptive one
-  (`--ui-button-icon-size`, `--ui-tooltip-arrow-size`, `--ui-lightbox-thumb-cols`). The name
+  (`--ui-button-icon-size`, `--ui-tooltip-arrow-size`, `--ui-carousel-thumbnail-cols`). The name
   follows the utility; the value is whatever the property accepts, so `--ui-mobile-menu-header-px`
   holds a two-value `padding-inline` where the `--px` utility takes one.
 - `--ui-{component}-{part}-{utility}`: **parts come before the property**, and the part may be
@@ -425,9 +425,10 @@ rule:
   :where([data-ui~="button"]) {
     background-color: var(--_bg-resolved, var(--_button-bg, var(--ui-button-bg)));
 
-    /* dual-mode metrics go through the registered typed pair */
+    /* dual-mode metrics go through the registered typed pair; the number half reads the
+       utility only, because hooks and privates never hold a scale number */
     --_px-len: var(--_px-resolved, var(--_button-px, var(--ui-button-px)));
-    --_px-num: var(--_px-resolved, var(--_button-px, var(--ui-button-px)));
+    --_px-num: var(--_px-resolved, 0);
     padding-inline: calc(var(--_px-len) + var(--_px-num) * var(--spacing));
   }
 
@@ -587,7 +588,7 @@ use case exists in an example fragment or docs page.
   `data-input-group-slot="addon"`), a token list matched with `~=`, and every slot selector
   is compounded with its owner's identity
   (`:where([data-ui~="dialog"]) [data-dialog-slot~="header"]`). An element that serves two
-  primitives carries both attributes (`data-lightbox-slot="slide" data-carousel-slot="slide"`).
+  primitives carries both attributes (`data-lightbox-slot="target" data-carousel-slot="slide"`).
 - **Presets and everything else a primitive owns** are `data-{primitive}-{key}`:
   `data-button-variant="primary"`, `data-button-size="icon"`, `data-tabs-orientation="vertical"`,
   `data-popover-side="top"`; JS config is the same shape (`data-carousel-loop="true"`,
@@ -773,7 +774,8 @@ These deviate from the canonical shape on purpose: document the reason in-file:
 
 5. Write the rules in `@layer ui.components`, reading each utility-backed hook through the
    chain `var(--_<utility>-resolved, var(--_<component>-<utility>, var(--ui-<component>-<utility>)))`
-   (dual-mode utilities through the `--_<utility>-len` / `--_<utility>-num` pair, §5). Spell the root
+   (dual-mode utilities through the `--_<utility>-len` / `--_<utility>-num` pair, §5: the chain goes in `-len`,
+   and `-num` reads `var(--_<utility>-resolved, 0)`, never the hook). Spell the root
    `:where([data-ui~="<component>"])`, or `:where(ui-<component>, [data-ui~="<component>"])`
    for a tag-form component, and give the root rule an explicit `display` (an unregistered
    custom tag is `display: inline` by default; skip the declaration only when something

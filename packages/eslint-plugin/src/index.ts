@@ -20,6 +20,7 @@ import {
   attributeOf,
   auditTag,
   persistenceFindings,
+  lightboxFindings,
   resizableFindings,
   sidebarFindings,
   rangeOf,
@@ -49,14 +50,15 @@ function locOf(context: Rule.RuleContext, [start, end]: [number, number]) {
 }
 
 function auditRule(id: RuleId): Rule.RuleModule {
-  // a retired text-* token rewrites to `data-font`, so `eslint --fix` migrates a page
-  const fixable = id.startsWith("whitespace-") || id === "retired-token";
+  // these two rewrite to the new form, so `eslint --fix` migrates a page
+  const migrates = id === "retired-token" || id === "hook-number";
+  const fixable = id.startsWith("whitespace-") || migrates;
   return {
     meta: {
       type: "problem",
       docs: { description: RULE_DESCRIPTIONS[id] },
       ...(fixable
-        ? { fixable: id === "retired-token" ? ("code" as const) : ("whitespace" as const) }
+        ? { fixable: migrates ? ("code" as const) : ("whitespace" as const) }
         : { hasSuggestions: true }),
       schema: [],
     },
@@ -160,6 +162,7 @@ const rules: Record<string, Rule.RuleModule> = {
   persist: pageRule("persist", persistenceFindings),
   resizable: pageRule("resizable", resizableFindings),
   sidebar: pageRule("sidebar", sidebarFindings),
+  lightbox: pageRule("lightbox", lightboxFindings),
   "style-format": styleFormatRule,
 };
 
@@ -171,8 +174,8 @@ const plugin = {
 
 /**
  * A finding that means a declaration does nothing at all is an error: the
- * utility is unknown, its tier is one the utility does not take or has no base, or its spelling misses
- * the gate. The rest flag likely mistakes and stay warnings; the layout is
+ * utility is unknown, its tier is one the utility does not take or has no base, its spelling misses
+ * the gate, or a hook drops the number it is set to. The rest flag likely mistakes and stay warnings; the layout is
  * fixed on save.
  */
 const ERRORS: ReadonlySet<RuleId> = new Set<RuleId>([
@@ -182,6 +185,7 @@ const ERRORS: ReadonlySet<RuleId> = new Set<RuleId>([
   "tier-unsupported",
   "tier-without-base",
   "retired-token",
+  "hook-number",
   "whitespace-before-colon",
   "whitespace-after-colon",
 ]);

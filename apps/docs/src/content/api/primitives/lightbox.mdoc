@@ -1,6 +1,6 @@
 ---
 title: "Lightbox"
-description: "A fullscreen gallery dialog built on the carousel."
+description: "Open images, videos, or any content from the page in a fullscreen stage."
 section: Primitives
 sectionOrder: 5
 order: 0
@@ -15,7 +15,24 @@ primitive: lightbox
 
 {% examples primitive="lightbox" /%}
 
-A hovered or pressed stage image doesn't change. To dim it on hover, put `data-ui="group"` on each slide and `--group-filter--hover: brightness(0.8)` on its image.
+## Triggers and targets
+
+Wrap any layout in `<ui-lightbox>`. Every `data-lightbox-slot="trigger"` inside, a button or a link, opens its target in the stage. Everything else is left alone.
+
+| The trigger has | The stage shows |
+| --- | --- |
+| `data-lightbox-target-id="peak"` | The `data-lightbox-slot="target"` with that `id`, already in the stage. Use it for a caption or other content. |
+| `data-lightbox-target-src="/tour.mp4"` | That image or video. The file extension says which. For a URL without one, add `data-lightbox-target-type="video"`. |
+| An `<img>` or a `<picture>` | The same image at full size. A `srcset` lets the browser load a larger file. |
+| None of these | A copy of the trigger, with no links, buttons, or scripts in it. |
+
+The first one that applies is used. The image's `alt` names the target, so write one.
+
+To open one image on its own, leave the carousel out of the stage. To keep a picture reachable before the script loads, make its trigger an `<a href>` to the file.
+
+The page's images keep the size and crop you give them, with `--aspect` and `--object-fit`.
+
+Coming from 0.17? See [Upgrading a lightbox](/docs/concepts/upgrading-lightbox/).
 
 ## Behavior
 

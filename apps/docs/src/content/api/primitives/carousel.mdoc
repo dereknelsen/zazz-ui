@@ -21,7 +21,7 @@ primitive: carousel
 
 ## Slides in view
 
-`--ui-carousel-slides` on the root sets how many slides show at once. The gap is subtracted for you. A fraction shows part of the next slide, which tells people there is more.
+`--ui-carousel-slides` on the root sets how many slides show at once. The gap between slides is subtracted for you. It is `--ui-carousel-gap`, or `--gap` on the container. A fraction shows part of the next slide, which tells people there is more.
 
 ```html
 <ui-carousel
@@ -43,6 +43,24 @@ primitive: carousel
 The `--sm` to `--2xl` tiers use the same [breakpoints](/api/foundations/breakpoints/) as the utilities, and a tier you leave out keeps the next lower one. They read the nearest container around the carousel. Left unset, one slide fills the viewport.
 
 For slides of a fixed size, set `--ui-carousel-slide-basis`, which wins over the count. A slide's own `--basis` wins over both.
+
+## Thumbnails
+
+Thumbnails are a variant of the dots, with one per slide. Write one empty `dot`, and it is cloned for each slide and filled with the slide's image:
+
+```html
+<div data-carousel-slot="dots" data-carousel-dots-variant="thumbnails">
+  <div data-carousel-slot="viewport">
+    <div data-carousel-slot="container">
+      <button type="button" data-carousel-slot="dot" aria-label="Go to slide"></button>
+    </div>
+  </div>
+</div>
+```
+
+The inner `viewport` and `container` make a strip that scrolls on its own and follows the slides. Leave them out for a plain row. The strip takes the carousel's options as `data-carousel-dots-*`, such as `data-carousel-dots-axis="y"`.
+
+For a smaller file, set `data-carousel-thumbnail-src` on the slide. To write the thumbnails yourself, write one `dot` per slide, each with its own `aria-label`.
 
 ## Pausing
 

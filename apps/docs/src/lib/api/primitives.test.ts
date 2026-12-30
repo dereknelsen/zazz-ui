@@ -28,6 +28,12 @@ describe("primitiveApi", () => {
     expect(hook).toEqual({ name: "--ui-button-bg--current", state: "current" });
   });
 
+  it("lists data-font as a preset, with its roles in scale order", () => {
+    const font = primitiveApi("font").attributes.find((a) => a.name === "data-font");
+    expect(font?.kind).toBe("preset");
+    expect(font?.values.slice(0, 3)).toEqual(["display", "h1", "h2"]);
+  });
+
   it("includes tag forms, slots, states, config, behavior, and events for a scripted primitive", () => {
     const api = primitiveApi("command");
     expect(api.tags).toEqual(["ui-command"]);

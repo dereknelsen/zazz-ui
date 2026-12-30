@@ -36,8 +36,16 @@ The page wrapper (`<ui-drawer-indent>`, `data-ui="drawer-indent"`) that scales b
 _Avoid_: scale background, background scaling
 
 **Slot**:
-An interior part of a primitive, identified by `data-<primitive>-slot="<part>"` (`data-dialog-slot="header"`). A part that serves two primitives carries two attributes (`data-lightbox-slot="slide" data-carousel-slot="slide"`). Slots replace BEM element classes.
+An interior part of a primitive, identified by `data-<primitive>-slot="<part>"` (`data-dialog-slot="header"`). A part that serves two primitives carries two attributes (`data-lightbox-slot="target" data-carousel-slot="slide"`). Slots replace BEM element classes.
 _Avoid_: part, fragment, segment, sub-component, BEM element, `data-slot`, `data-ui-slot`
+
+**Trigger, target, stage**:
+The lightbox's three parts. A trigger is a button or a link anywhere inside `<ui-lightbox>`; its target is what it opens; the stage is the dialog that shows the targets, one at a time.
+_Avoid_: gallery, lightbox slide, lightbox dialog, thumb
+
+**Thumbnails**:
+A variant of the carousel's dots (`data-carousel-dots-variant="thumbnails"`): one dot per slide with a picture in it, optionally in a strip that scrolls on its own.
+_Avoid_: thumbs, thumb strip
 
 **Variant**:
 An enumerated preset on a primitive, chosen with `data-<primitive>-variant` or `data-<primitive>-size` (`data-button-variant="primary"`, `data-button-size="icon"`). A variant is a named bundle of values private to that element: it never cascades into a nested primitive of the same kind, never adds behavior, and never applies outside its primitive.
@@ -62,7 +70,7 @@ The suffixes and leading words that scope a utility: `--[group-][before-|after-]
 _Avoid_: variant, prefix, breakpoint class, state class
 
 **Hook**:
-A public, inheritable theming token for one primitive, `--ui-{primitive}-{utility}` with the utility's modifier grammar (`--ui-button-bg--hover`), declared in the primitive's own file on `:root`. Set on `:root`, on a subtree, or inline on a primitive, a hook themes that subtree, nested primitives included. A primitive reads its hook last, after utilities and its variant.
+A public, inheritable theming token for one primitive, `--ui-{primitive}-{utility}` with the utility's modifier grammar (`--ui-button-bg--hover`), declared in the primitive's own file on `:root`. Set on `:root`, on a subtree, or inline on a primitive, a hook themes that subtree, nested primitives included. A primitive reads its hook last, after utilities and its variant. A hook holds a CSS value or a token, never a scale number.
 _Avoid_: component token, private variable, `--_*`, `--ui-button-background`
 
 ### Layout
@@ -86,5 +94,5 @@ The CLI's distribution model: copying kit files into a consumer's project so the
 _Avoid_: eject, copy-paste install, scaffold
 
 **HTML web component**:
-A light-DOM custom element that augments existing, already-styled markup with behavior. The JS-carrying subset of primitives (today: carousel, lightbox, password-group, tabs, toaster; planned: debug). It never uses shadow DOM and never renders its own content; without JS its markup must still render sensibly.
+A light-DOM custom element that augments existing, already-styled markup with behavior. The JS-carrying subset of primitives (today: carousel, lightbox, password-group, tabs, toaster; planned: debug). It never uses shadow DOM and never renders its own content, except the lightbox, whose stage may show a larger view of what is already on the page (ADR-0021); without JS its markup must still render sensibly.
 _Avoid_: shadow-DOM component, "web component" as a catch-all for every primitive

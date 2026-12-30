@@ -1,12 +1,15 @@
 /**
- * lightbox.css — Lightbox gallery (ui-lightbox | [data-ui~="lightbox"])
+ * lightbox.css — Lightbox (ui-lightbox | [data-ui~="lightbox"]): triggers in any layout
+ *             that open their targets in a fullscreen stage
  *
  * @layer      variables, components
  * @requires   _layers.css, _variables.css, dialog.css, carousel.css, button.css
- * @uses       command="show-modal" — Invoker Commands open fullscreen dialog (no JS)
- * @uses       @container — thumb column count at narrow widths
- * @uses       @starting-style — dialog slide scale/opacity on snap
- * @uses       carousel sync — requires base/carousel.js for carousel behaviour
+ * @uses       data-lightbox-target-id / -src / -type on a trigger, read by lightbox.js, which
+ *             opens the stage and makes the targets that aren't in the markup
+ * @uses       data-lightbox-state — single | active | generated, written by lightbox.js
+ * @uses       data-carousel-state on a target — a slide's picture fades in once it is snapped;
+ *             without a running carousel it shows at once
+ * @uses       @starting-style — target media scale/opacity as the stage opens
  * @uses       corner-shape — superellipse corners; unsupported browsers keep plain
  *             rounded corners
  * @tokens     --ui-lightbox-* (@layer variables)
@@ -14,24 +17,17 @@
 
 @layer variables {
   :root {
-    --ui-lightbox-aspect: 3 / 2;
-    --ui-lightbox-object-fit: cover;
-    --ui-lightbox-slide-radius: var(--radius-lg);
-    --ui-lightbox-slide-corner-shape: var(--radius-corner-shape);
-    --ui-lightbox-thumb-radius: var(--radius-md);
-    --ui-lightbox-thumb-corner-shape: var(--radius-corner-shape);
-    --ui-lightbox-thumb-size: calc(var(--spacing) * 16);
-    --ui-lightbox-thumb-opacity: 0.5;
-    --ui-lightbox-thumb-opacity--active: 1;
-    --ui-lightbox-thumb-cols: 6;
-    --ui-lightbox-thumb-gap: calc(var(--spacing) * 1.5);
+    --ui-lightbox-trigger-radius: var(--radius-lg);
+    --ui-lightbox-trigger-corner-shape: var(--radius-corner-shape);
+    --ui-lightbox-target-radius: var(--radius-lg);
+    --ui-lightbox-target-corner-shape: var(--radius-corner-shape);
     --ui-lightbox-img-border: 1px solid var(--color-faded);
 
     /* Reveal transitions/animations */
-    --ui-lightbox-slide-opacity--start: 0;
-    --ui-lightbox-slide-opacity--end: 1;
-    --ui-lightbox-slide-scale--start: 0.9;
-    --ui-lightbox-slide-scale--end: 1;
+    --ui-lightbox-target-opacity--start: 0;
+    --ui-lightbox-target-opacity--end: 1;
+    --ui-lightbox-target-scale--start: 0.9;
+    --ui-lightbox-target-scale--end: 1;
     --ui-lightbox-img-scale: 1;
     --ui-lightbox-img-opacity: 1;
     --ui-lightbox-img-scale--hover: 1.03;
@@ -44,140 +40,73 @@
 }
 
 @layer ui.components {
-  /* ===========================================================================
-  LIGHTBOX — image gallery with fullscreen dialog slideshow
-  - Inline gallery: main carousel + linked thumb strip.
-  - Gallery slides are <button command="show-modal"> — opens dialog at current index.
-  - Dialog repeats main carousel + thumbs with prev/next navigation.
-  - No JavaScript required for open/close — uses Invoker Commands API.
-  =========================================================================== */
-
-  /* ---------------------------------------------------------------------------
-  GALLERY — :where(ui-lightbox, [data-ui~="lightbox"])
-  --------------------------------------------------------------------------- */
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  @container (width <= 40rem) {
-    :where(ui-lightbox, [data-ui~="lightbox"]) {
-      --ui-lightbox-thumb-cols: 4;
-    }
+  /* custom elements are inline by default; the layout inside is the page's own */
+  ui-lightbox {
+    display: block;
   }
 
   /* ---------------------------------------------------------------------------
-  INLINE GALLERY — [data-lightbox-slot~="gallery"] / [data-lightbox-slot~="stage"]
+  TRIGGER: a button or a link around anything. One that is a primitive of its
+  own (a text button, a card) keeps that look.
   --------------------------------------------------------------------------- */
 
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="gallery"] {
-    inline-size: 100%;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="stage"] {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--ui-lightbox-thumb-gap) * 2);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    > [data-carousel-slot~="viewport"] {
-    border-radius: var(--ui-lightbox-slide-radius);
-    corner-shape: var(--ui-lightbox-slide-corner-shape);
-    background: var(--color-card);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    > [data-carousel-slot~="viewport"]
-    > [data-carousel-slot~="container"] {
-    border-radius: var(--ui-lightbox-slide-radius);
-    corner-shape: var(--ui-lightbox-slide-corner-shape);
-    margin-inline-start: calc(var(--space-sm) * -1);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="slide"] {
-    appearance: none;
-    border: none;
-    background: none;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    block-size: 100%;
+  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="trigger"] {
     cursor: zoom-in;
-    overflow: clip;
-    padding-inline-start: var(--space-sm);
   }
 
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="content"] {
+    [data-lightbox-slot~="trigger"]:where(
+      :not([data-ui~="button"], [data-ui~="link"], [data-ui~="card"])
+    ) {
     --_ring-width: 0px;
 
-    aspect-ratio: var(--ui-lightbox-aspect);
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: clip;
+    appearance: none;
     position: relative;
-    border-radius: var(--ui-lightbox-slide-radius);
-    corner-shape: var(--ui-lightbox-slide-corner-shape);
-    border: var(--ui-lightbox-img-border);
+    display: block;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: var(--ui-lightbox-trigger-radius);
+    corner-shape: var(--ui-lightbox-trigger-corner-shape);
 
     /* transparent twin of the inset ring for forced-colors / high-contrast modes */
     outline: 0 var(--outline-style) transparent;
     outline-offset: calc(var(--outline-width) * -1);
+
+    /* The inset ring paints on an overlay so it sits above the picture (an inset
+       box-shadow on the trigger itself would hide behind the img); the width
+       animates from 0 so the ring grows in on focus. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      corner-shape: inherit;
+      box-shadow: inset 0 0 0 var(--_ring-width) var(--color-ring);
+      transition: box-shadow var(--default-transition-duration)
+        var(--default-transition-timing-function);
+    }
+
+    &:focus-visible {
+      --_ring-width: var(--ring-width);
+
+      outline-width: var(--outline-width);
+    }
   }
 
-  /* The inset ring paints on an overlay so it sits above the slide image (an
-     inset box-shadow on the figure itself would hide behind the img); the
-     ring width animates from 0 so the ring grows in smoothly on focus. */
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="content"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow: inset 0 0 0 var(--_ring-width) var(--color-ring);
-    transition: box-shadow var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="slide"]:focus-visible {
-    outline: none;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="slide"]:focus-visible
-    [data-lightbox-slot~="content"] {
-    --_ring-width: var(--ring-width);
-
-    outline-width: var(--outline-width);
-    outline-color: transparent;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="slide"]
-    img {
-    aspect-ratio: var(--ui-lightbox-aspect);
+  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="trigger"] img {
+    display: block;
     inline-size: 100%;
-    block-size: 100%;
-    object-fit: var(--ui-lightbox-object-fit);
     user-select: none;
     -webkit-user-drag: none;
-    pointer-events: none;
     transition-property: var(--ui-lightbox-img-transition-property);
     transition-duration: var(--ui-lightbox-img-transition-duration);
     transition-timing-function: var(--ui-lightbox-img-transition-timing-function);
@@ -187,153 +116,21 @@
   }
 
   @media (hover: hover) {
-    :where(ui-lightbox, [data-ui~="lightbox"])
-      [data-lightbox-slot~="stage"]
-      [data-lightbox-slot~="slide"]:hover
-      img {
+    :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="trigger"]:hover img {
       transform: scale(var(--ui-lightbox-img-scale--hover));
     }
   }
 
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="slide"]:active
-    img {
+  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="trigger"]:active img {
     transform: scale(var(--ui-lightbox-img-scale--active));
   }
 
   /* ---------------------------------------------------------------------------
-  thumbs — [data-lightbox-slot~="thumbs"] / [data-lightbox-slot~="thumb"]
+  STAGE: the fullscreen dialog. It takes no pointer events itself, so a press
+  beside a target reaches the backdrop and closes it.
   --------------------------------------------------------------------------- */
 
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumbs"] {
-    position: relative;
-    z-index: 2;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="thumbs"] {
-    display: flex;
-    align-items: center;
-    gap: var(--ui-lightbox-thumb-gap);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="thumbs"]
-    [data-carousel-slot~="viewport"] {
-    flex: 1;
-    min-inline-size: 0;
-    border-radius: var(--ui-lightbox-thumb-radius);
-    corner-shape: var(--ui-lightbox-thumb-corner-shape);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumbs-prev"],
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumbs-next"] {
-    flex-shrink: 0;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="thumbs"]
-    [data-carousel-slot~="container"] {
-    gap: var(--ui-lightbox-thumb-gap);
-  }
-
-  /* Gallery thumbs: fill track evenly, centered, max 6 columns */
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="thumbs"]
-    [data-carousel-slot~="container"] {
-    justify-content: start;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="stage"]
-    [data-lightbox-slot~="thumb"] {
-    max-inline-size: calc(
-      (100% - (var(--ui-lightbox-thumb-gap) * (var(--ui-lightbox-thumb-cols) - 1))) /
-        var(--ui-lightbox-thumb-cols)
-    );
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumb-content"] {
-    --_ring-width: 0px;
-    --_ring-fill: var(--color-ring);
-
-    appearance: none;
-    cursor: pointer;
-    position: relative;
-    border: var(--ui-lightbox-img-border);
-    border-radius: var(--ui-lightbox-thumb-radius);
-    corner-shape: var(--ui-lightbox-thumb-corner-shape);
-    overflow: clip;
-
-    /* transparent twin of the inset ring for forced-colors / high-contrast modes */
-    outline: 0 var(--outline-style) transparent;
-    outline-offset: calc(var(--outline-width) * -1);
-  }
-
-  /* The inset ring paints on an overlay so it sits above the thumb image (an
-     inset box-shadow on the button itself would hide behind the img). */
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumb-content"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow: inset 0 0 0 var(--_ring-width) var(--_ring-fill);
-    transition: box-shadow var(--default-transition-duration)
-      var(--default-transition-timing-function);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumb"] img {
-    opacity: var(--ui-lightbox-thumb-opacity);
-    transition:
-      opacity var(--default-transition-duration) var(--default-transition-timing-function),
-      transform var(--default-transition-duration) var(--default-transition-timing-function);
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-
-  @media (hover: hover) {
-    :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumb"]:hover img {
-      opacity: var(--ui-lightbox-thumb-opacity--active);
-    }
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="thumb"][data-carousel-state~="active"]
-    img {
-    transform: scale(1.1);
-    opacity: var(--ui-lightbox-thumb-opacity--active);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumb"]:focus-visible {
-    outline: none;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="thumb"]:focus-visible
-    [data-lightbox-slot~="thumb-content"] {
-    --_ring-width: var(--ring-width);
-
-    outline-width: var(--outline-width);
-    outline-color: transparent;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumb"]:focus-visible img {
-    transform: scale(1);
-  }
-
-  /* ---------------------------------------------------------------------------
-  DIALOG — [data-lightbox-slot~="dialog"] (fullscreen dark overlay)
-  --------------------------------------------------------------------------- */
-
-  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="dialog"] {
-    --ui-lightbox-thumb-radius: var(--radius-sm);
+  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="stage"] {
     --ui-dialog-bg: transparent;
     --ui-dialog-border-width: 0;
 
@@ -343,148 +140,184 @@
   }
 
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="thumb"]
-    img {
-    border-radius: var(--ui-lightbox-thumb-radius);
-    corner-shape: var(--ui-lightbox-thumb-corner-shape);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
+    [data-lightbox-slot~="stage"]
     [data-dialog-slot~="content"] {
-    grid-template-rows: 1fr;
+    /* a zero minimum, so a large picture shrinks instead of pushing the thumbnails out */
+    grid-template-rows: minmax(0, 1fr);
     max-block-size: 100%;
     block-size: 100%;
     overflow: clip;
   }
 
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    :where(ui-carousel, [data-ui~="carousel"]) {
+    [data-lightbox-slot~="stage"]
+    [data-dialog-slot~="content"]
+    > :where(ui-carousel, [data-ui~="carousel"]) {
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-block-size: 0;
     block-size: 100%;
     max-block-size: 100%;
   }
 
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-carousel-slot~="container"] {
-    block-size: 100%;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-carousel-slot~="viewport"] {
-    outline: none;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    :where(ui-carousel, [data-ui~="carousel"])
-    > [data-carousel-slot~="viewport"]:first-of-type {
+    [data-lightbox-slot~="stage"]
+    [data-dialog-slot~="content"]
+    > :where(ui-carousel, [data-ui~="carousel"])
+    > [data-carousel-slot~="viewport"] {
     min-block-size: 0;
+    outline: none;
+
+    > [data-carousel-slot~="container"] {
+      block-size: 100%;
+    }
   }
 
+  /* While a drag moves the track, the space between two targets passes under the
+     pointer; a press there is the next drag, not one on the backdrop. */
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="thumbs"] {
-    padding-block: var(--space-sm);
+    [data-lightbox-slot~="stage"]
+    [data-carousel-slot~="viewport"][data-carousel-state~="gliding"] {
     pointer-events: auto;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="thumbs"]
-    [data-carousel-slot~="container"] {
-    justify-content: center;
-    padding-block: var(--space-xs);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="thumb"] {
-    flex: 0 0 var(--ui-lightbox-thumb-size);
-    inline-size: var(--ui-lightbox-thumb-size);
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="thumb"]:focus-visible
-    [data-lightbox-slot~="thumb-content"] {
-    --_ring-fill: var(--color-foreground);
   }
 
   /* ---------------------------------------------------------------------------
-  SLIDE — [data-lightbox-slot~="slide"] (dialog full-size slides)
+  TARGET: one at a time, centered in the stage
   --------------------------------------------------------------------------- */
 
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="slide"] {
+    [data-lightbox-slot~="stage"]
+    [data-lightbox-slot~="target"] {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
+    gap: var(--space-sm);
     min-block-size: 0;
     min-inline-size: 0;
+    margin: 0;
     padding: clamp(var(--space-sm), 4vi, var(--space-lg));
+    overflow: auto;
+
+    > * {
+      max-inline-size: 100%;
+      pointer-events: auto;
+    }
   }
 
+  /* Without a carousel only the pressed trigger's target shows. A lone one needs no
+     script to say so. */
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
+    [data-lightbox-slot~="stage"]
+    [data-lightbox-slot~="target"]:not(
+      [data-carousel-slot~="slide"],
+      [data-lightbox-state~="active"],
+      :only-child
+    ) {
+    display: none;
+  }
+
+  /* a box for the media beside other content */
+  :where(ui-lightbox, [data-ui~="lightbox"])
+    [data-lightbox-slot~="stage"]
     [data-lightbox-slot~="content"] {
     display: flex;
+    flex: 0 1 100%;
     align-items: center;
     justify-content: center;
-    block-size: 100%;
     inline-size: 100%;
     min-block-size: 0;
     min-inline-size: 0;
-    max-block-size: 100%;
-    max-inline-size: 100%;
+    margin: 0;
+    pointer-events: none;
   }
 
   :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="slide"]
-    img {
-    --ui-lightbox-thumb-radius: var(--radius-xs);
+    [data-lightbox-slot~="stage"]
+    :is([data-lightbox-slot~="target"], [data-lightbox-slot~="content"])
+    > picture {
+    display: contents;
+  }
 
-    border-radius: var(--ui-lightbox-slide-radius);
-    corner-shape: var(--ui-lightbox-slide-corner-shape);
-    border: var(--ui-lightbox-img-border);
-    overflow: clip;
+  :where(ui-lightbox, [data-ui~="lightbox"])
+    [data-lightbox-slot~="stage"]
+    :is(
+      [data-lightbox-slot~="target"],
+      [data-lightbox-slot~="content"],
+      [data-lightbox-slot] > picture
+    )
+    > :is(img, video) {
+    flex: 0 1 auto;
     inline-size: 100%;
     block-size: 100%;
+    min-block-size: 0;
     max-block-size: fit-content;
     max-inline-size: fit-content;
     object-fit: contain;
+    overflow: clip;
+    border: var(--ui-lightbox-img-border);
+    border-radius: var(--ui-lightbox-target-radius);
+    corner-shape: var(--ui-lightbox-target-corner-shape);
     user-select: none;
     -webkit-user-drag: none;
+    pointer-events: auto;
+    opacity: var(--ui-lightbox-target-opacity--end);
+    transform: scale(var(--ui-lightbox-target-scale--end));
     transition:
       opacity var(--default-transition-duration) var(--default-transition-timing-function),
       transform var(--default-transition-duration) var(--default-transition-timing-function);
-    opacity: var(--ui-lightbox-slide-opacity--start);
-    transform: scale(var(--ui-lightbox-slide-scale--start));
-    pointer-events: auto;
-  }
-
-  :where(ui-lightbox, [data-ui~="lightbox"])
-    [data-lightbox-slot~="dialog"]
-    [data-lightbox-slot~="slide"][data-carousel-state~="in-view"][data-carousel-state~="snapped"]
-    img {
-    opacity: var(--ui-lightbox-slide-opacity--end);
-    transform: scale(var(--ui-lightbox-slide-scale--end));
 
     @starting-style {
-      opacity: 0;
-      transform: scale(var(--ui-lightbox-slide-scale--start));
+      opacity: var(--ui-lightbox-target-opacity--start);
+      transform: scale(var(--ui-lightbox-target-scale--start));
+    }
+  }
+
+  /* While a carousel runs, only the slide it rests on is in full view. Keyed on the
+     carousel's own flag, so without its script every target still shows. */
+  :where(ui-lightbox, [data-ui~="lightbox"])
+    [data-lightbox-slot~="stage"]
+    [data-carousel-init]
+    [data-carousel-slot~="slide"]:not(
+      [data-carousel-state~="in-view"][data-carousel-state~="snapped"]
+    )
+    :is(img, video):where(
+      [data-lightbox-slot~="target"] > *,
+      [data-lightbox-slot~="content"] > *,
+      [data-lightbox-slot] > picture > *
+    ) {
+    opacity: var(--ui-lightbox-target-opacity--start);
+    transform: scale(var(--ui-lightbox-target-scale--start));
+  }
+
+  /* ---------------------------------------------------------------------------
+  THUMBNAILS: the carousel's, small and centered under the target
+  --------------------------------------------------------------------------- */
+
+  :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="thumbnails"] {
+    --ui-carousel-thumbnail-cols: initial;
+    --ui-carousel-thumbnail-radius: var(--radius-sm);
+
+    position: relative;
+    z-index: 2;
+    /* `safe`: a row wider than the stage scrolls from its first thumbnail */
+    justify-content: safe center;
+    min-inline-size: 0;
+    padding-block: calc(var(--space-sm) + var(--space-xs));
+    pointer-events: auto;
+
+    [data-carousel-slot~="container"] {
+      justify-content: safe center;
+    }
+
+    [data-carousel-slot~="dot"] {
+      --_ring-fill: var(--color-foreground);
     }
   }
 
   /* ---------------------------------------------------------------------------
-  NAV BUTTONS — [data-lightbox-slot~="prev"] / [data-lightbox-slot~="next"] (icon-size [data-ui~="button"])
+  CONTROLS: prev and next (icon-size [data-ui~="button"]), close, and the
+  optional slide counter
   --------------------------------------------------------------------------- */
 
   :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="prev"],
@@ -507,10 +340,6 @@
     inset-inline-end: var(--space-md);
   }
 
-  /* ---------------------------------------------------------------------------
-  CLOSE BUTTON — top-right
-  --------------------------------------------------------------------------- */
-
   :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="close"] {
     pointer-events: auto;
     position: absolute;
@@ -518,10 +347,6 @@
     inset-inline-end: var(--space-sm);
     z-index: 10;
   }
-
-  /* ---------------------------------------------------------------------------
-  COUNTER — slide count indicator (optional)
-  --------------------------------------------------------------------------- */
 
   :where(ui-lightbox, [data-ui~="lightbox"]) [data-lightbox-slot~="counter"] {
     position: absolute;
@@ -534,5 +359,17 @@
     font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
+  }
+
+  /* one target: nothing to move between */
+  :where(ui-lightbox, [data-ui~="lightbox"])
+    [data-lightbox-slot~="stage"][data-lightbox-state~="single"]
+    :is(
+      [data-lightbox-slot~="prev"],
+      [data-lightbox-slot~="next"],
+      [data-lightbox-slot~="thumbnails"],
+      [data-lightbox-slot~="counter"]
+    ) {
+    display: none;
   }
 }

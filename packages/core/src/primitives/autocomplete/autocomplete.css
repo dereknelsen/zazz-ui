@@ -44,7 +44,7 @@
     /* ungated so the close fade keeps the column layout */
     flex-direction: column;
     --_max-h-len: var(--_max-h-resolved, var(--ui-autocomplete-panel-max-h));
-    --_max-h-num: var(--_max-h-resolved, var(--ui-autocomplete-panel-max-h));
+    --_max-h-num: var(--_max-h-resolved, 0);
     max-block-size: calc(var(--_max-h-len) + var(--_max-h-num) * var(--spacing));
     overflow: auto;
     box-shadow: var(--_shadow-resolved, var(--ui-autocomplete-shadow));

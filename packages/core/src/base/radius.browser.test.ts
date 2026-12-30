@@ -4,7 +4,7 @@
  * @fileoverview `--radius`: a number is that many `--spacing` steps times
  * `--radius-coefficient`, a length passes through, `full` is a pill; it takes
  * states and breakpoints, works tier-only, and a primitive's radius hook takes
- * a number too.
+ * a length.
  */
 
 import { describe, expect, it } from "vite-plus/test";
@@ -60,9 +60,9 @@ describe("--radius", () => {
     expect(radius(md)).toBeGreaterThan(1000);
   });
 
-  it("a primitive's radius hook takes a number, and the utility overrides it", () => {
+  it("a primitive's radius hook takes a length, and the utility overrides it", () => {
     const root = mount(
-      `<div><button data-ui="button" data-hook style="--ui-button-radius: 4">a</button><button data-ui="button" data-utility style="--radius: 1">b</button></div>`,
+      `<div><button data-ui="button" data-hook style="--ui-button-radius: calc(var(--spacing) * 4)">a</button><button data-ui="button" data-utility style="--radius: 1">b</button></div>`,
     );
     expect(radius(root.querySelector("[data-hook]")!)).toBeCloseTo(scale(4), 1);
     expect(radius(root.querySelector("[data-utility]")!)).toBeCloseTo(scale(1), 1);
@@ -108,10 +108,10 @@ describe("--radius", () => {
     );
   });
 
-  it("a number in the OTP cell and tabs track hooks rounds the parts that read them", () => {
+  it("a length in the OTP cell and tabs track hooks rounds the parts that read them", () => {
     const root = mount(`<div>
-      <div data-ui="otp" style="--ui-otp-cell-radius: 3"><span data-otp-slot="cell" style="display: block; inline-size: 2rem; block-size: 2rem"></span></div>
-      <div data-ui="tabs" style="--ui-tabs-track-radius: 3"><div data-tabs-slot="list"></div></div>
+      <div data-ui="otp" style="--ui-otp-cell-radius: calc(var(--spacing) * 3)"><span data-otp-slot="cell" style="display: block; inline-size: 2rem; block-size: 2rem"></span></div>
+      <div data-ui="tabs" style="--ui-tabs-track-radius: calc(var(--spacing) * 3)"><div data-tabs-slot="list"></div></div>
     </div>`);
     expect(radius(root.querySelector("[data-tabs-slot~='list']")!)).toBeCloseTo(scale(3), 0);
     expect(radius(root.querySelector("[data-otp-slot~='cell']")!)).toBeCloseTo(scale(3), 0);
@@ -235,8 +235,8 @@ describe("corner shape", () => {
     ["input-group", `<div data-ui="input-group"></div>`],
     ["kbd", `<kbd>a</kbd>`],
     [
-      "lightbox thumb",
-      `<div data-ui="lightbox"><button data-lightbox-slot="thumb-content"></button></div>`,
+      "lightbox trigger",
+      `<div data-ui="lightbox"><button data-lightbox-slot="trigger"></button></div>`,
       "[data-lightbox-slot]",
     ],
     ["otp cell", `<div data-ui="otp"><span data-otp-slot="cell"></span></div>`, "[data-otp-slot]"],

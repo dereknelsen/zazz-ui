@@ -1,5 +1,5 @@
-<!-- Gallery: a grid of images. For click-to-enlarge, wrap them in a
-     lightbox: https://zazz.sh/api/primitives/lightbox/ · Grid utilities:
+<!-- Gallery: a grid of images that open at full size in a lightbox. Lightbox:
+     https://zazz.sh/api/primitives/lightbox/ · Grid utilities:
      https://zazz.sh/api/utilities/flexbox-grid/ -->
 <style>
   /* Theming: redefine tokens in the `variables` layer and every primitive
@@ -18,95 +18,223 @@
     <h2 id="gallery-title">Gallery</h2>
     <!-- The first image spans two columns and two rows from md up; add a
          <figcaption> in a <figure> where an image needs one -->
-    <ul
-      style="
-        --display: grid;
-        --grid-cols: 2;
-        --grid-cols--md: 4;
-        --gap: 4;
-        --mt: 11;
-      "
-    >
-      <li
+    <ui-lightbox
+      ><ul
         style="
-          --col-span: 2;
-          --row-span--md: 2;
+          --display: grid;
+          --grid-cols: 2;
+          --grid-cols--md: 4;
+          --gap: 4;
+          --mt: 11;
         "
       >
-        <img
-          src="/placeholders/image-1x1-light.webp"
-          width="2048"
-          height="2048"
-          alt="Placeholder image"
-          loading="lazy"
+        <li
           style="
-            --size: 100%;
-            --aspect: 1;
-            --radius: 2.5;
-            --object-fit: cover;
+            --col-span: 2;
+            --row-span--md: 2;
           "
-        />
-      </li>
-      <li>
-        <img
-          src="/placeholders/image-1x1-light.webp"
-          width="2048"
-          height="2048"
-          alt="Placeholder image"
-          loading="lazy"
-          style="
-            --w: 100%;
-            --aspect: 1;
-            --radius: 2.5;
-            --object-fit: cover;
-          "
-        />
-      </li>
-      <li>
-        <img
-          src="/placeholders/image-1x1-light.webp"
-          width="2048"
-          height="2048"
-          alt="Placeholder image"
-          loading="lazy"
-          style="
-            --w: 100%;
-            --aspect: 1;
-            --radius: 2.5;
-            --object-fit: cover;
-          "
-        />
-      </li>
-      <li>
-        <img
-          src="/placeholders/image-1x1-light.webp"
-          width="2048"
-          height="2048"
-          alt="Placeholder image"
-          loading="lazy"
-          style="
-            --w: 100%;
-            --aspect: 1;
-            --radius: 2.5;
-            --object-fit: cover;
-          "
-        />
-      </li>
-      <li>
-        <img
-          src="/placeholders/image-1x1-light.webp"
-          width="2048"
-          height="2048"
-          alt="Placeholder image"
-          loading="lazy"
-          style="
-            --w: 100%;
-            --aspect: 1;
-            --radius: 2.5;
-            --object-fit: cover;
-          "
-        />
-      </li>
-    </ul>
+        >
+          <button type="button" data-lightbox-slot="trigger">
+            <img
+              src="/placeholders/image-1x1-light.webp"
+              width="2048"
+              height="2048"
+              alt="Placeholder image"
+              loading="lazy"
+              style="
+                --size: 100%;
+                --aspect: 1;
+                --radius: 2.5;
+                --object-fit: cover;
+              "
+            />
+          </button>
+        </li>
+        <li>
+          <button type="button" data-lightbox-slot="trigger">
+            <img
+              src="/placeholders/image-1x1-light.webp"
+              width="2048"
+              height="2048"
+              alt="Placeholder image"
+              loading="lazy"
+              style="
+                --w: 100%;
+                --aspect: 1;
+                --radius: 2.5;
+                --object-fit: cover;
+              "
+            />
+          </button>
+        </li>
+        <li>
+          <button type="button" data-lightbox-slot="trigger">
+            <img
+              src="/placeholders/image-1x1-light.webp"
+              width="2048"
+              height="2048"
+              alt="Placeholder image"
+              loading="lazy"
+              style="
+                --w: 100%;
+                --aspect: 1;
+                --radius: 2.5;
+                --object-fit: cover;
+              "
+            />
+          </button>
+        </li>
+        <li>
+          <button type="button" data-lightbox-slot="trigger">
+            <img
+              src="/placeholders/image-1x1-light.webp"
+              width="2048"
+              height="2048"
+              alt="Placeholder image"
+              loading="lazy"
+              style="
+                --w: 100%;
+                --aspect: 1;
+                --radius: 2.5;
+                --object-fit: cover;
+              "
+            />
+          </button>
+        </li>
+        <li>
+          <button type="button" data-lightbox-slot="trigger">
+            <img
+              src="/placeholders/image-1x1-light.webp"
+              width="2048"
+              height="2048"
+              alt="Placeholder image"
+              loading="lazy"
+              style="
+                --w: 100%;
+                --aspect: 1;
+                --radius: 2.5;
+                --object-fit: cover;
+              "
+            />
+          </button>
+        </li>
+      </ul>
+      <!-- The script fills the stage with each trigger's image -->
+      <dialog
+        id="gallery-stage"
+        data-ui="dialog"
+        data-theme="dark"
+        data-lightbox-slot="stage"
+        data-dialog-size="bleed"
+        closedby="any"
+        aria-label="Gallery"
+      >
+        <div data-dialog-slot="content">
+          <ui-carousel data-carousel-loop="true">
+            <div data-carousel-slot="viewport">
+              <div data-carousel-slot="container"></div>
+            </div>
+            <button
+              data-ui="button"
+              data-lightbox-slot="prev"
+              data-carousel-slot="prev"
+              data-button-size="icon"
+              data-button-variant="ghost"
+              type="button"
+              aria-label="Previous image"
+              style="
+                --w: auto;
+                --h: auto;
+                --text: var(--color-muted-foreground);
+                --text--hover: var(--color-foreground);
+              "
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="--size: 6">
+                <rect width="256" height="256" fill="none" />
+                <polyline
+                  points="160 208 80 128 160 48"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="14"
+                />
+              </svg>
+            </button>
+            <button
+              data-ui="button"
+              data-lightbox-slot="next"
+              data-carousel-slot="next"
+              data-button-size="icon"
+              data-button-variant="ghost"
+              type="button"
+              aria-label="Next image"
+              style="
+                --w: auto;
+                --h: auto;
+                --text: var(--color-muted-foreground);
+                --text--hover: var(--color-foreground);
+              "
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="--size: 6">
+                <rect width="256" height="256" fill="none" />
+                <polyline
+                  points="96 48 176 128 96 208"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="14"
+                />
+              </svg>
+            </button>
+            <div
+              data-lightbox-slot="thumbnails"
+              data-carousel-slot="dots"
+              data-carousel-dots-variant="thumbnails"
+            >
+              <div data-carousel-slot="viewport">
+                <div data-carousel-slot="container">
+                  <button type="button" data-carousel-slot="dot" aria-label="Show item"></button>
+                </div>
+              </div>
+            </div>
+          </ui-carousel>
+        </div>
+        <button
+          data-ui="button"
+          data-lightbox-slot="close"
+          data-button-size="icon"
+          data-button-variant="ghost"
+          type="button"
+          commandfor="gallery-stage"
+          command="close"
+          aria-label="Close lightbox"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+            <rect width="256" height="256" fill="none" />
+            <line
+              x1="200"
+              y1="56"
+              x2="56"
+              y2="200"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+            <line
+              x1="200"
+              y1="200"
+              x2="56"
+              y2="56"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="16"
+            />
+          </svg>
+        </button></dialog
+    ></ui-lightbox>
   </ui-layout>
 </section>

@@ -48,7 +48,7 @@
 
   :where(ui-command, [data-ui~="command"]) [data-command-slot~="panel"] {
     --_min-w-len: var(--_min-w-resolved, var(--ui-command-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-command-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
     box-shadow: var(--ui-command-shadow);
   }

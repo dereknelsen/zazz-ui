@@ -23,8 +23,9 @@
  * - **Axis and direction**: every position is logical (px from the track's
  *   start edge), so a vertical track (`data-carousel-axis="y"`) and a
  *   right-to-left one (`dir="rtl"` anywhere above it) run the same code.
- * - **Thumbs** (`linkThumbs`): a second engine on the thumb strip, free-scrolling
- *   by default, that keeps the selected thumb in view.
+ * - **Thumbnails** (`linkThumbnails`): the dots with a picture in each, one per slide.
+ *   In a strip of their own they run a second engine, free-scrolling by default,
+ *   that keeps the current one in view.
  * - **Autoplay / auto-scroll** (`data-carousel-plugins="autoplay"` or
  *   `"auto-scroll"`), with the kit's interaction rules (see `readAutoOptions`).
  *   Both pause while the carousel is off screen or the tab is hidden.
@@ -34,8 +35,8 @@
  * Supported options (on the root): `data-carousel-loop`, `-align`
  * (`start` | `center` | `end`), `-axis` (`x` | `y`), `-draggable="false"`,
  * `-snap` (`slide` | `free`), `-skip-snaps` (a flick may pass several snaps; default one),
- * `-start-snap`. Thumb strips read the same names under
- * `data-carousel-thumbs-*` on the thumbs slot.
+ * `-start-snap`. A thumbnail strip reads the same names under
+ * `data-carousel-dots-*` on the dots slot.
  */
 
 import { rubberBand, trackDrag } from "../behaviors/gesture.ts";
@@ -47,10 +48,14 @@ import { Utils } from "./utils.ts";
 interface CarouselApi {
   /** Scrolls to a snap (or, with loop, a slide) by index. */
   goTo(index: number, instant?: boolean): void;
+  /** Scrolls to the snap a slide rests at, by the slide's index in the markup. */
+  goToSlide(index: number, instant?: boolean): void;
   goToNext(): void;
   goToPrev(): void;
   /** The current snap (or, with loop, slide) index. */
   selectedSnap(): number;
+  /** The first slide at the current snap, by its index in the markup. */
+  selectedSlide(): number;
   /** Snap scroll positions in px from the track's start edge, in track order. */
   snapList(): number[];
   /** Scrolls the least distance that brings a slide fully into view. */
@@ -60,7 +65,7 @@ interface CarouselApi {
   stop(): void;
   isPlaying(): boolean;
   /**
-   * Reports a manual step (Prev/Next, a dot, a thumb, an arrow key) to
+   * Reports a manual step (Prev/Next, a dot, an arrow key) to
    * autoplay / auto-scroll: stops it, or with `…-stop-on-interaction="false"`
    * restarts its delay. Call before the step.
    */
@@ -87,8 +92,10 @@ interface EngineConfig {
   prefix?: string;
   /** Defaults for options the attributes leave out. */
   defaults?: Partial<Pick<NativeOptions, "loop" | "dragFree">>;
-  /** Wire the root's prev / next / dots slots and its autoplay (false for a thumb strip). */
+  /** Wire the root's prev / next / dots slots and its autoplay (false for a thumbnail strip). */
   controls?: boolean;
+  /** The slot of the items on the track (default `slide`; a thumbnail strip's are its dots). */
+  item?: "slide" | "dot";
 }
 
 /** Autoplay / auto-scroll settings (see `readAutoOptions`). */
@@ -285,9 +292,12 @@ function readAutoOptions(root: Element): AutoOptions | null {
 /** Carousel roots, in tag and attribute form. */
 const ROOT = 'ui-carousel, [data-ui~="carousel"]';
 
+/** Dots with a picture in each, one per slide. */
+const THUMBNAILS = '[data-carousel-slot~="dots"][data-carousel-dots-variant="thumbnails"]';
+
 /**
  * @description A carousel's own parts, leaving out those of a carousel nested in it. A
- * thumb strip can be a root itself; it belongs to the carousel around it.
+ * thumbnail strip can be a root itself; it belongs to the carousel around it.
  *
  * @param root - The carousel root.
  * @param selector - The parts to find.
@@ -295,7 +305,7 @@ const ROOT = 'ui-carousel, [data-ui~="carousel"]';
  */
 function ownParts(root: Element, selector: string): HTMLElement[] {
   const owner = (node: Element) =>
-    (node.matches('[data-carousel-slot~="thumbs"]') ? node.parentElement : node)?.closest(ROOT);
+    (node.matches('[data-carousel-slot~="dots"]') ? node.parentElement : node)?.closest(ROOT);
   return [...root.querySelectorAll<HTMLElement>(selector)].filter((node) => owner(node) === root);
 }
 
@@ -303,7 +313,7 @@ function ownParts(root: Element, selector: string): HTMLElement[] {
  * @description Starts the engine on a carousel root.
  *
  * @param root - The carousel root (`<ui-carousel>` or `[data-ui~="carousel"]`),
- * or a thumbs slot.
+ * or a dots slot that holds a strip.
  * @param viewport - Its viewport slot.
  * @param signal - Aborting it tears everything down.
  * @param config - Where options come from and which controls to wire.
@@ -317,10 +327,10 @@ function createCarousel(
 ): CarouselApi | null {
   const container = viewport.querySelector<HTMLElement>('[data-carousel-slot~="container"]');
   if (!container) return null;
+  const { prefix = "data-carousel-", defaults = {}, controls = true, item = "slide" } = config;
   const slides = [
-    ...container.querySelectorAll<HTMLElement>(':scope > [data-carousel-slot~="slide"]'),
+    ...container.querySelectorAll<HTMLElement>(`:scope > [data-carousel-slot~="${item}"]`),
   ];
-  const { prefix = "data-carousel-", defaults = {}, controls = true } = config;
 
   const raw = Utils.parseDataAttributes(root, prefix);
   const flag = (value: unknown, fallback: boolean) =>
@@ -344,6 +354,8 @@ function createCarousel(
   let pending: number | null = null;
   /** With loop, the slide `pending` stands for (end snaps merge several slides). */
   let pendingSlide: number | null = null;
+  /** Where a scroll was going when a mouse press took it over (a slide), until it settles. */
+  let heading: number | null = null;
   let inView = new Set<number>();
   let orders: number[] = slides.map(() => 0);
   /** Mirrors the `gliding` token: snapping is off while the script moves the track. */
@@ -353,6 +365,8 @@ function createCarousel(
   /** A scroll asked for while settling; run once the lock lifts. */
   let queued: (() => void) | null = null;
   let dragging = false;
+  /** True while the track springs back from a drag past an end. */
+  let springing = false;
   /** True while the auto-scroll loop is writing the scroll position. */
   let autoScrolling = false;
 
@@ -376,6 +390,11 @@ function createCarousel(
   const scrollToPos = (pos: number, how: ScrollBehavior) =>
     viewport.scrollTo(vertical ? { top: pos, behavior: how } : { left: pos * sign, behavior: how });
   const clientSize = () => (vertical ? viewport.clientHeight : viewport.clientWidth);
+  /**
+   * No box to scroll: hidden, as in a closed dialog, or no height until the
+   * images load. Browsers leave zero-height slides out of the scroll range.
+   */
+  const collapsed = () => viewport.clientWidth === 0 || viewport.clientHeight === 0;
   const maxScroll = () =>
     Math.max(0, (vertical ? viewport.scrollHeight : viewport.scrollWidth) - clientSize());
   const clampPos = (pos: number) => Math.min(maxScroll(), Math.max(0, pos));
@@ -461,7 +480,13 @@ function createCarousel(
     }
     return snaps;
   };
-  const snaps = () => (snapsCache ??= measure());
+  /** Cached, except while collapsed: zero sizes would outlive it. */
+  const snaps = () => {
+    if (snapsCache) return snapsCache;
+    const measured = measure();
+    if (!collapsed()) snapsCache = measured;
+    return measured;
+  };
   const invalidate = () => {
     snapsCache = null;
   };
@@ -483,7 +508,10 @@ function createCarousel(
   // --- Output ---
 
   let dots: HTMLElement[] = [];
-  const dotsNode = controls ? ownParts(root, '[data-carousel-slot~="dots"]')[0] : null;
+  // thumbnails are `linkThumbnails`' to build: one per slide, not one per snap
+  const dotsNode = controls
+    ? ownParts(root, '[data-carousel-slot~="dots"]').find((node) => !node.matches(THUMBNAILS))
+    : null;
   const templateDot = dotsNode?.querySelector('[data-carousel-slot~="dot"]')?.cloneNode(true);
 
   const buildDots = () => {
@@ -494,7 +522,7 @@ function createCarousel(
     dots = [];
     if (count <= 1) return;
     for (let i = 0; i < count; i++) {
-      const dot = templateDot.cloneNode(true) as HTMLElement;
+      const dot = cloneDot(templateDot, i);
       dot.addEventListener(
         "click",
         () => {
@@ -508,11 +536,17 @@ function createCarousel(
     dotsNode.append(...dots);
   };
 
+  /** The first slide at the selected snap, kept so it can be read while hidden. */
+  let currentSlide = 0;
+  /** Whether the start position has been applied, which takes a box to scroll. */
+  let placed = !collapsed();
+
   const render = (snapIndex: number) => {
     const index = publicIndex(snapIndex);
+    currentSlide = snaps()[snapIndex]?.slides[0] ?? 0;
     const snapped = new Set(snaps()[snapIndex]?.slides ?? []);
     slides.forEach((slide, i) => setCarouselState(slide, "snapped", snapped.has(i)));
-    dots.forEach((dot, i) => setCarouselState(dot, "active", i === index));
+    dots.forEach((dot, i) => setCurrentDot(dot, i === index));
   };
 
   const select = (snapIndex: number) => {
@@ -589,6 +623,25 @@ function createCarousel(
       lock,
     );
 
+  /**
+   * Moves every slide `shift` places along the looped track, around the ones in
+   * view (`first` is the first of their positions), and returns how far the
+   * scroll position moved with them.
+   */
+  const turn = (shift: number, first: number, lock = true): number => {
+    const count = slides.length;
+    const current = publicIndex(Math.max(0, selected));
+    const before = getPos();
+    applyOrders(
+      orders.map((order) => (((order + shift) % count) + count) % count),
+      Math.max(0, orders.indexOf(first)),
+      lock,
+    );
+    selected = snapOfSlide(current);
+    syncInert();
+    return getPos() - before;
+  };
+
   /** Track positions (`order`) of the first and last slide in view right now. */
   const viewRange = () => {
     const box = viewport.getBoundingClientRect();
@@ -613,17 +666,26 @@ function createCarousel(
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (pending == null && !dragging) select(nearestSnap(snaps(), getPos()));
+      // hiding a viewport (its dialog closed) scrolls it to 0, which selects nothing
+      if (collapsed()) return;
+      if (pending == null && heading == null && !dragging) select(nearestSnap(snaps(), getPos()));
     });
   };
 
   const settle = () => {
-    if (dragging || autoScrolling || coastFrame) return;
+    // the spring settles when it is done: until then the slides are off their places
+    if (dragging || autoScrolling || coastFrame || springing) return;
+    if (collapsed()) {
+      pending = null;
+      heading = null;
+      return;
+    }
     // a scrollend from an earlier scroll can land after the next one started
     // (WebKit); acting on it would rotate the track under the new scroll
     const target = pending == null ? null : snaps()[pending];
     if (target && Math.abs(getPos() - target.pos) > 1) return;
     pending = null;
+    heading = null;
     const nearest = nearestSnap(snaps(), getPos());
     // a glide that stopped between snaps (auto-scroll paused) lands on the
     // nearest one before snapping resumes, or the browser would jump there
@@ -660,6 +722,7 @@ function createCarousel(
   /** Scrolls to a snap; settles at once when there is nowhere to go (no scrollend follows). */
   const scrollToSnap = (snapIndex: number, instant?: boolean, slide: number | null = null) => {
     stopCoast();
+    heading = null;
     const list = snaps();
     const target = Math.min(list.length - 1, Math.max(0, snapIndex));
     if (settling) {
@@ -673,6 +736,8 @@ function createCarousel(
     }
     const pos = list[target]?.pos ?? 0;
     if (Math.abs(getPos() - pos) < 1) {
+      // said now: a track springing back from past its end settles later
+      select(target);
       settle();
       return;
     }
@@ -707,14 +772,8 @@ function createCarousel(
     // every slide is already in play between the view and the target
     if (shift == null) return;
     if (shift) {
-      const current = publicIndex(Math.max(0, selected));
       pending = null;
-      applyOrders(
-        orders.map((order) => (((order + shift) % count) + count) % count),
-        Math.max(0, orders.indexOf(view.first)),
-      );
-      selected = snapOfSlide(current);
-      syncInert();
+      turn(shift, view.first);
     }
     scrollToSnap(snapOfSlide(slide), false, slide);
   };
@@ -901,6 +960,10 @@ function createCarousel(
     if (event instanceof KeyboardEvent && event.key.startsWith("Arrow") && !keyboardOff) return;
     if (event instanceof MouseEvent && event.button !== 0) return;
     holdFor("pointer");
+    // a mouse may start a drag, which counts from the slide the track was going to
+    const mouse = event instanceof PointerEvent && event.pointerType === "mouse";
+    if (!mouse || !options.draggable) heading = null;
+    else if (pending != null) heading = pendingSlide ?? snaps()[pending]?.slides[0] ?? null;
     pending = null;
     // catching the track mid-coast stops it where it is
     if (stopCoast()) settle();
@@ -946,6 +1009,12 @@ function createCarousel(
 
   let dragFrom = 0;
   let dragSnap = 0;
+  /** With loop, the place in the track of the slide the drag counts from; turned past an end, outside it. */
+  let dragOrder = 0;
+  /** How far the track still had to go to that slide when it was caught (logical px). */
+  let dragLag = 0;
+  /** Mirrors the `pulled` token: the slides are off their places, past an end. */
+  let pulled = false;
 
   // No page-wide drag flag: trackDrag captures the pointer on the viewport, so
   // its own `dragging` cursor holds wherever the pointer goes. Flagging :root
@@ -995,21 +1064,71 @@ function createCarousel(
     coastFrame = requestAnimationFrame(frame);
   };
 
-  const endDrag = (velocity: number) => {
-    setDragging(false);
-    // The rubber band's translate shrinks the scrollable width while it
-    // springs back, so a release past the end rests short of it: once the
-    // spring is done, finish the last few px.
-    if (container.style.translate && getPos() >= maxScroll() - 1) {
-      container.addEventListener(
-        "transitionend",
-        () => {
-          if (!dragging && !coastFrame && pending == null) jump(maxScroll());
-        },
-        { once: true, signal },
+  /**
+   * A pull past the end moves the slides with `translate`, which would shorten
+   * the scroll range by as much: the browser would scroll back and undo the
+   * pull, then rest short of the last slide. While `pulled`, CSS holds the range
+   * open at the extent measured here, before the pull.
+   */
+  const setPulled = (on: boolean) => {
+    if (on === pulled) return;
+    pulled = on;
+    if (on) {
+      viewport.style.setProperty(
+        "--_carousel-extent-x",
+        `${vertical ? 1 : viewport.scrollWidth}px`,
       );
+      viewport.style.setProperty(
+        "--_carousel-extent-y",
+        `${vertical ? viewport.scrollHeight : 1}px`,
+      );
+    } else {
+      viewport.style.removeProperty("--_carousel-extent-x");
+      viewport.style.removeProperty("--_carousel-extent-y");
     }
-    container.style.translate = "";
+    setCarouselState(viewport, "pulled", on);
+  };
+
+  const onSpringEnd = (event: TransitionEvent) => {
+    if (!springing || event.target !== container || event.propertyName !== "translate") return;
+    springing = false;
+    setPulled(false);
+    // a resize during the pull measured the slides out of place
+    invalidate();
+    settle();
+  };
+
+  const endDrag = (velocity: number) => {
+    const direction = velocity > 0 ? -1 : 1;
+    setDragging(false);
+    if (container.style.translate) {
+      container.style.translate = "";
+      springing = container
+        .getAnimations()
+        .some((it) => it instanceof CSSTransition && it.transitionProperty === "translate");
+      if (!springing) setPulled(false);
+    }
+    if (options.loop) {
+      // room for the release to land on either side of the slide the drag counts
+      // from; a track too short for that makes room where the flick is going
+      const count = slides.length;
+      const view = viewRange();
+      const room = (back: number, ahead: number) =>
+        loopShift(count, view, {
+          first: dragOrder - back - reach.back,
+          last: dragOrder + ahead + reach.ahead,
+        });
+      const shift =
+        room(1, 1) ??
+        (direction < 0 ? room(1, 0) : room(0, 1)) ??
+        Math.floor((count - (view.last - view.first + 1)) / 2) - view.first;
+      if (shift && Number.isFinite(shift)) {
+        turn(shift, view.first, false);
+        dragOrder += shift;
+      }
+      const slide = orders.indexOf(dragOrder);
+      dragSnap = slide < 0 ? nearestSnap(snaps(), getPos()) : snapOfSlide(slide);
+    }
     const projected = getPos() - projectRelease(velocity);
     if (options.dragFree) {
       coast(velocity);
@@ -1017,7 +1136,12 @@ function createCarousel(
     }
     // snapping stays off ("gliding") until the scroll ends on the snap,
     // or re-enabling it mid-scroll would re-snap from where the glide is
-    scrollToSnap(releaseTarget(snaps(), dragSnap, projected, velocity, options.skipSnaps));
+    let target = releaseTarget(snaps(), dragSnap, projected, velocity, options.skipSnaps);
+    // flicks in a row outrun the track: each one still moves a slide on
+    if (Math.abs(velocity) > STEP_VELOCITY && dragLag * direction > 1) {
+      target = direction * Math.max(direction * target, direction * (dragSnap + direction));
+    }
+    scrollToSnap(target);
   };
 
   if (options.draggable) {
@@ -1027,18 +1151,41 @@ function createCarousel(
       canStart: ({ pointerType }) => pointerType === "mouse" && maxScroll() > 0,
       onStart: () => {
         pending = null;
+        // the drag takes over from a scroll still waiting for a rotation's lock
+        queued = null;
         stopCoast();
+        springing = false;
+        container.style.translate = "";
+        setPulled(false);
         dragFrom = getPos();
-        dragSnap = nearestSnap(snaps(), dragFrom);
+        dragSnap = heading == null ? nearestSnap(snaps(), dragFrom) : snapOfSlide(heading);
+        dragLag = heading == null ? 0 : (snaps()[dragSnap]?.pos ?? dragFrom) - dragFrom;
+        dragOrder = orders[heading ?? snaps()[dragSnap]?.slides[0] ?? 0] ?? 0;
+        heading = null;
         setGliding(true);
         setDragging(true);
       },
       onMove: ({ offset }) => {
-        const wanted = dragFrom - logical(offset);
+        let wanted = dragFrom - logical(offset);
+        // a loop has no end to reach: turn the slides that left the view on one
+        // side over to the other, as often as this move needs
+        for (let turns = 0; options.loop && turns < slides.length; turns++) {
+          const ahead = wanted > maxScroll();
+          if (!ahead && wanted >= 0) break;
+          jump(clampPos(wanted));
+          const { first, last } = viewRange();
+          const shift = ahead ? -first : slides.length - 1 - last;
+          if (!shift || !Number.isFinite(shift)) break;
+          const moved = turn(shift, first, false);
+          dragOrder += shift;
+          dragFrom += moved;
+          wanted += moved;
+        }
         const clamped = clampPos(wanted);
         jump(clamped);
         // logical overshoot: positive pushes the content away from the start edge
         const overshoot = rubberBand(clamped - wanted, clientSize() / 4);
+        if (overshoot < 0) setPulled(true);
         container.style.translate = !overshoot
           ? ""
           : vertical
@@ -1048,6 +1195,8 @@ function createCarousel(
       onEnd: ({ velocity }) => endDrag(logical(velocity)),
       onCancel: () => endDrag(0),
     });
+    container.addEventListener("transitionend", onSpringEnd, { signal });
+    container.addEventListener("transitioncancel", onSpringEnd, { signal });
     // a dragged image or link would start a native drag-and-drop instead
     viewport.addEventListener("dragstart", (event) => event.preventDefault(), { signal });
   }
@@ -1083,8 +1232,15 @@ function createCarousel(
   // Fires once on observe too; only a real change of snap emits a select.
   const resizeObserver = new ResizeObserver(() => {
     invalidate();
+    // gaining a box resizes it, and this runs then
+    if (collapsed()) return;
+    if (!placed) {
+      placed = true;
+      if (pending == null) jump(snaps()[snapOfSlide(currentSlide)]?.pos ?? 0);
+    }
     buildDots();
-    if (pending == null && !dragging && !autoScrolling) select(nearestSnap(snaps(), getPos()));
+    if (pending == null && heading == null && !dragging && !autoScrolling)
+      select(nearestSnap(snaps(), getPos()));
     // rebuilt dots and regrouped snaps need the current state redrawn
     render(selected);
     reconcile();
@@ -1098,9 +1254,13 @@ function createCarousel(
     goTo(index, instant) {
       scrollToSnap(options.loop ? snapOfSlide(index) : index, instant, options.loop ? index : null);
     },
+    goToSlide(index, instant) {
+      scrollToSnap(snapOfSlide(index), instant, options.loop ? index : null);
+    },
     goToNext: () => step(1),
     goToPrev: () => step(-1),
-    selectedSnap: () => publicIndex(Math.max(0, selected)),
+    selectedSnap: () => (options.loop ? currentSlide : Math.max(0, selected)),
+    selectedSlide: () => currentSlide,
     snapList: () => snaps().map((snap) => snap.pos),
     revealSlide(index, instant) {
       const slide = slides[index];
@@ -1183,6 +1343,8 @@ function createCarousel(
   const start = options.loop ? snapOfSlide(options.startSnap) : options.startSnap;
   jump(snaps()[start]?.pos ?? 0);
   select(nearestSnap(snaps(), getPos()));
+  // nowhere to scroll yet: the resize observer goes there
+  if (!placed) currentSlide = options.startSnap % slides.length;
   syncInert();
   if (auto) {
     // continuous motion never starts on its own for reduced-motion users
@@ -1201,6 +1363,7 @@ function createCarousel(
       screenObserver?.disconnect();
       resizeObserver.disconnect();
       if (dragging) setDragging(false);
+      setPulled(false);
       for (const token of ["gliding", "settling", "free"]) {
         setCarouselState(viewport, token, false);
       }
@@ -1227,81 +1390,160 @@ function createCarousel(
   return api;
 }
 
-// --- Thumbs ---
+// --- Dots ---
 
 /**
- * @description Runs a thumb strip on its own engine (options from
- * `data-carousel-thumbs-*` on the thumbs slot; `snap="free"` by default) and links
- * it to the main carousel: a thumb click steps the main carousel there, and
- * each main selection marks its thumb (`active` token and `aria-current`) and
- * scrolls the strip just enough to show it.
+ * @description Marks a dot as the current one, for CSS and for screen readers.
+ * @private
+ */
+function setCurrentDot(dot: Element, on: boolean): void {
+  setCarouselState(dot, "active", on);
+  if (on) dot.setAttribute("aria-current", "true");
+  else dot.removeAttribute("aria-current");
+}
+
+/**
+ * @description Copies the template dot. Its `aria-label` gets the dot's number,
+ * so each copy has a name of its own ("Go to slide 3").
+ * @private
+ */
+function cloneDot(template: HTMLElement, index: number): HTMLElement {
+  const dot = template.cloneNode(true) as HTMLElement;
+  const label = dot.getAttribute("aria-label");
+  if (label) dot.setAttribute("aria-label", `${label} ${index + 1}`);
+  return dot;
+}
+
+/**
+ * @description Puts a slide's picture in an empty thumbnail: the slide's
+ * `data-carousel-thumbnail-src`, else its first image, else a video's poster,
+ * else the slide's number. The picture has an empty `alt`, since the button is
+ * already named.
+ * @private
+ */
+function fillThumbnail(dot: HTMLElement, slide: Element, index: number): void {
+  if (dot.childElementCount || dot.textContent?.trim()) return;
+  const image = slide.querySelector("img");
+  const own = slide.getAttribute("data-carousel-thumbnail-src");
+  const src =
+    own ??
+    image?.getAttribute("src") ??
+    slide.querySelector("video[poster]")?.getAttribute("poster");
+  if (!src) {
+    dot.textContent = String(index + 1);
+    return;
+  }
+  const picture = document.createElement("img");
+  picture.alt = "";
+  picture.decoding = "async";
+  const srcset = own ? null : image?.getAttribute("srcset");
+  if (srcset) {
+    picture.sizes = "8rem";
+    picture.srcset = srcset;
+  }
+  picture.src = src;
+  dot.replaceChildren(picture);
+}
+
+/**
+ * @description Wires `data-carousel-dots-variant="thumbnails"`: one dot per
+ * slide, where plain dots are one per snap. Several dots in the markup are used
+ * as written; a single one is a template, copied for each slide and filled from
+ * it. A press goes to that slide, and each selection marks its thumbnail.
+ *
+ * With a viewport and a container of its own, the row is a strip that scrolls:
+ * a second engine (options from `data-carousel-dots-*` on the dots slot;
+ * `snap="free"` by default) that moves just enough to show the current one.
  *
  * @param main - The main carousel's API.
- * @param root - The main carousel root (its `zazz:carousel-select` drives the strip).
- * @param thumbsNode - The thumbs slot.
- * @param signal - Aborting it tears the strip down.
- * @returns The strip's API, or null when it has no viewport or container.
+ * @param root - The main carousel root (its `zazz:carousel-select` moves the mark).
+ * @param mainViewport - Its viewport, for the slides.
+ * @param dotsNode - The dots slot.
+ * @param signal - Aborting it restores the markup.
  */
-function linkThumbs(
+function linkThumbnails(
   main: CarouselApi,
   root: Element,
-  thumbsNode: Element,
+  mainViewport: Element,
+  dotsNode: Element,
   signal: AbortSignal,
-): CarouselApi | null {
-  const viewport = thumbsNode.querySelector<HTMLElement>('[data-carousel-slot~="viewport"]');
-  if (!viewport) return null;
-  const strip = createCarousel(thumbsNode, viewport, signal, {
-    prefix: "data-carousel-thumbs-",
-    defaults: { dragFree: true },
-    controls: false,
-  });
-  if (!strip) return null;
-  const thumbs = [
-    ...viewport.querySelectorAll<HTMLElement>(
-      '[data-carousel-slot~="container"] > [data-carousel-slot~="slide"]',
-    ),
-  ];
-  thumbs.forEach((thumb, index) =>
-    thumb.addEventListener(
+): void {
+  const slides = mainViewport.querySelectorAll(
+    '[data-carousel-slot~="container"] > [data-carousel-slot~="slide"]',
+  );
+  const viewport = dotsNode.querySelector<HTMLElement>('[data-carousel-slot~="viewport"]');
+  const host = viewport?.querySelector('[data-carousel-slot~="container"]') ?? dotsNode;
+  let thumbnails = [...host.querySelectorAll<HTMLElement>(':scope > [data-carousel-slot~="dot"]')];
+  const [template] = thumbnails;
+  if (!template) return;
+
+  if (thumbnails.length === 1) {
+    thumbnails =
+      slides.length > 1
+        ? [...slides].map((slide, index) => {
+            const dot = cloneDot(template, index);
+            fillThumbnail(dot, slide, index);
+            return dot;
+          })
+        : [];
+    template.replaceWith(...thumbnails);
+    signal.addEventListener(
+      "abort",
+      () => {
+        // the template goes back where the copies were, so a restart can use it again
+        if (thumbnails[0]?.parentNode) thumbnails[0].before(template);
+        else host.append(template);
+        for (const dot of thumbnails) dot.remove();
+      },
+      { once: true },
+    );
+  }
+
+  const strip = viewport
+    ? createCarousel(dotsNode, viewport, signal, {
+        prefix: "data-carousel-dots-",
+        defaults: { dragFree: true },
+        controls: false,
+        item: "dot",
+      })
+    : null;
+
+  thumbnails.forEach((thumbnail, index) =>
+    thumbnail.addEventListener(
       "click",
       () => {
         main.interact();
-        main.goTo(index);
+        main.goToSlide(index);
       },
       { signal },
     ),
   );
-  const mark = (index: number, instant?: boolean) => {
-    thumbs.forEach((thumb, i) => {
-      setCarouselState(thumb, "active", i === index);
-      if (i === index) thumb.setAttribute("aria-current", "true");
-      else thumb.removeAttribute("aria-current");
-    });
-    strip.revealSlide(index, instant);
+  const mark = (instant?: boolean) => {
+    const index = main.selectedSlide();
+    thumbnails.forEach((thumbnail, i) => setCurrentDot(thumbnail, i === index));
+    strip?.revealSlide(index, instant);
   };
   root.addEventListener(
     "zazz:carousel-select",
-    (event) => mark((event as CustomEvent<{ index: number }>).detail.index),
+    (event) => {
+      if (event.target === root) mark();
+    },
     { signal },
   );
-  mark(main.selectedSnap(), true);
+  mark(true);
   signal.addEventListener(
     "abort",
     () => {
-      for (const thumb of thumbs) {
-        setCarouselState(thumb, "active", false);
-        thumb.removeAttribute("aria-current");
-      }
+      for (const thumbnail of thumbnails) setCurrentDot(thumbnail, false);
     },
     { once: true },
   );
-  return strip;
 }
 
 export {
   ownParts,
   createCarousel,
-  linkThumbs,
+  linkThumbnails,
   loopLead,
   loopShift,
   loopOrders,
@@ -1309,5 +1551,6 @@ export {
   readAutoOptions,
   releaseTarget,
   setCarouselState,
+  THUMBNAILS,
 };
 export type { CarouselApi };

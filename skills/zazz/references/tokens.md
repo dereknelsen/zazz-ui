@@ -23,7 +23,7 @@ Two rules govern every choice:
 - **The space scale, as numbers (use first):** the `--space-*` tokens are steps of `--spacing`,
   so write the number and skip the `var()`: `2xs` = 1, `xs` = 2, `sm` = 4, `md` = 6, `lg` = 11,
   `xl` = 24, `2xl` = 40 (`style="--p: 6; --gap: 4"` is `--space-md` / `--space-sm`).
-  The tokens stay for CSS and hooks.
+  In CSS and in `--ui-*` hooks, use the token or `calc(var(--spacing) * n)`: hooks don't take numbers.
 - **Scale numbers:** spacing, margin, and sizing utilities take a bare number as `n × --spacing`
   (`--px: 6`). `--spacing` is fluid: it grows from `--spacing-min` to `--spacing-max` across the fluid range (`--fluid-min` to `--fluid-max`).
 - **Touch targets are built in.** `--spacing-touch-min` (44px) floors every interactive primitive on touch screens (`not (hover: hover)`): buttons, fields and tabs grow to it; checkbox, radio, switch, the slider thumb, and clickable badges keep their size and gain an invisible hit area; buttons inside an input or password group grow with the group and keep their inset from its border; and a grown control adds half the extra height to each side's inline padding, so the label sits evenly in the taller box. Don't pad controls by hand for mobile; set the token to `0px` to opt out. `--spacing-control-min` (1rem) is the smallest a checkbox, radio, switch, slider thumb or tag remove button gets, so a small `--spacing` can't shrink them past it.

@@ -31,7 +31,7 @@
     --ui-kbd-radius: var(--radius-xs);
     --ui-kbd-corner-shape: var(--radius-corner-shape);
 
-    /* metrics (dual-mode: a scale number or a length) */
+    /* metrics: lengths */
     --ui-kbd-px: var(--spacing);
     --ui-kbd-py: 0;
     --ui-kbd-min-w: calc(var(--spacing) * 5);
@@ -54,7 +54,7 @@
     align-items: center;
     justify-content: center;
     --_gap-len: var(--_gap-resolved, var(--ui-kbd-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-kbd-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     font-family: var(--_font-family-resolved, var(--ui-kbd-font-family));
     font-size: var(--_font-size-resolved, var(--ui-kbd-font-size));
@@ -62,24 +62,24 @@
     background-color: var(--_bg-resolved, var(--ui-kbd-bg));
     color: var(--_text-resolved, var(--ui-kbd-text));
     --_px-len: var(--_px-resolved, var(--ui-kbd-px));
-    --_px-num: var(--_px-resolved, var(--ui-kbd-px));
+    --_px-num: var(--_px-resolved, 0);
     padding-inline: calc(var(--_px-len) + var(--_px-num) * var(--spacing));
     --_py-len: var(--_py-resolved, var(--ui-kbd-py));
-    --_py-num: var(--_py-resolved, var(--ui-kbd-py));
+    --_py-num: var(--_py-resolved, 0);
     padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
     border: var(--ui-kbd-border);
     --_radius-len: var(--_radius-resolved, var(--ui-kbd-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-kbd-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
     corner-shape: var(--_corner-shape-resolved, var(--ui-kbd-corner-shape));
     overflow: hidden;
     --_min-w-len: var(--_min-w-resolved, var(--ui-kbd-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-kbd-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
     --_min-h-len: var(--_min-h-resolved, var(--ui-kbd-min-h));
-    --_min-h-num: var(--_min-h-resolved, var(--ui-kbd-min-h));
+    --_min-h-num: var(--_min-h-resolved, 0);
     min-block-size: calc(var(--_min-h-len) + var(--_min-h-num) * var(--spacing));
     inline-size: fit-content;
     text-box: trim-both ex alphabetic;
@@ -102,7 +102,7 @@
     display: inline-flex;
     align-items: center;
     --_gap-len: var(--_gap-resolved, var(--ui-kbd-group-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-kbd-group-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
   }
 }

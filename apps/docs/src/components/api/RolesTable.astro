@@ -1,14 +1,72 @@
 ---
+/**
+ * `{% roles /%}`: every `data-font` role with a one-line specimen, grouped by what the
+ * role sets. The specimens are a prose `end` slot: prose gives each role its paragraph
+ * spacing, which would push them off their labels. The heading specimen is short so
+ * `display` fits on one line.
+ */
 import { typographyRoles } from "../../lib/api/foundations.ts";
+
+const roles = typographyRoles();
+const isHeading = (role: string) => /^(display|h[1-6])$/.test(role);
+const groups = [
+  {
+    title: "Headings",
+    note: "Size, leading, tracking, heading family, and heading weight",
+    specimen: "Quick fox",
+    roles: roles.filter(isHeading),
+  },
+  {
+    title: "Body",
+    note: "Size, leading, and tracking",
+    specimen: "The quick brown fox",
+    roles: roles.filter((role) => !isHeading(role) && role !== "eyebrow"),
+  },
+  {
+    title: "Label",
+    note: "Size, leading, tracking, weight, and uppercase",
+    specimen: "The quick brown fox",
+    roles: roles.filter((role) => role === "eyebrow"),
+  },
+];
 ---
 
-<ui-card style="--p: 6; --display: flex-col; --gap: 4; --my: 4">
-  {
-    typographyRoles().map((role) => (
-      <div style="--display: flex; --items: baseline; --gap: 4; --flex-wrap: wrap">
-        <code style="--min-w: 20ch">{`data-font="${role}"`}</code>
-        <span data-font={role}>The quick brown fox</span>
-      </div>
-    ))
-  }
-</ui-card>
+<div data-prose-slot="end" style="--overflow-x: auto; --my: 6">
+  <table
+    data-ui="table"
+    style="
+      --ui-table-cell-py: var(--space-sm);
+      --ui-table-head-font-weight: var(--font-weight-body);
+      --ui-table-row-bg--hover: transparent;
+    "
+  >
+    <caption style="--sr: only">Typography roles, with a specimen of each</caption>
+    <thead style="--sr: only">
+      <tr><th scope="col">Role</th><th scope="col">Specimen</th></tr>
+    </thead>
+    {
+      groups.map((group, i) => (
+        <tbody>
+          <tr>
+            <th scope="rowgroup" colspan="2" style={i > 0 ? "--pt: 11; --pb: 3" : "--pb: 3"}>
+              <span style="--display: flex; --flex-wrap: wrap; --items: baseline; --gap-x: 3">
+                <b data-font="md">{group.title}</b>
+                <span data-font="sm" style="--text: var(--color-muted-foreground)">{group.note}</span>
+              </span>
+            </th>
+          </tr>
+          {group.roles.map((role) => (
+            <tr>
+              <th scope="row" style="--w: 28">
+                <code>{role}</code>
+              </th>
+              <td style="--whitespace: nowrap">
+                <span data-font={role}>{group.specimen}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      ))
+    }
+  </table>
+</div>

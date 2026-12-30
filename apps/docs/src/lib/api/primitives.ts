@@ -9,6 +9,7 @@ import { PRIMITIVES } from "@zazz-ui/core/manifest.ts";
 import htmlData from "@zazz-ui/core/editor/zazz.html-data.json";
 import languageData from "@zazz-ui/core/editor/zazz.language-data.json";
 import { readKitFile } from "../kit.ts";
+import { typographyRoles } from "./foundations.ts";
 
 export type AttributeKind = "identity" | "tag" | "preset" | "slot" | "state" | "config";
 
@@ -108,6 +109,8 @@ function hookOwnerOf(hook: string): string | undefined {
 function kindOf(a: HtmlAttribute): AttributeKind {
   if (a.name.endsWith("-slot")) return "slot";
   if (a.name.endsWith("-state")) return "state";
+  // the one preset not named data-<identity>-<key>; no script reads it
+  if (a.name === "data-font") return "preset";
   if (a.description.startsWith("Preset") && a.values.length > 0) return "preset";
   return "config";
 }
@@ -180,7 +183,8 @@ export function primitiveApi(name: string): PrimitiveApi {
         return {
           name: a.name,
           kind,
-          values: a.values.map((v) => v.name),
+          // the roles read largest to smallest, not alphabetically
+          values: a.name === "data-font" ? typographyRoles() : a.values.map((v) => v.name),
           description: KIND_DESCRIPTION[kind],
         };
       }),

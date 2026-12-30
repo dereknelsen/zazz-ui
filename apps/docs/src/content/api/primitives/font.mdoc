@@ -17,19 +17,27 @@ primitive: font
 
 ## Roles
 
-`data-font` takes one role. Each sets the size, leading, and tracking of its step in the type scale. The heading roles (`display`, `h1`–`h6`) also set the heading family and weight, and match the native headings. The body sizes leave family and weight alone, so `<h3 data-font="lg">` is a smaller heading and not body text. The eyebrow sets its own weight.
+`data-font` takes one role, on any element. Each role sets the size, leading, and tracking of its step in the type scale.
 
 {% roles /%}
 
-A role beats the font of the primitive or slot it sits on: `<span data-ui="badge" data-font="sm">` is a badge with larger text. A utility still overrides one property of a role (`--font-size`, `--leading`, `--font-weight`).
+Heading roles match the native headings. Body roles leave family and weight alone, so `<h3 data-font="lg">` is a smaller heading, not body text.
+
+The values behind each role are tokens. Tune them on the [typography](/api/foundations/typography/) page.
+
+## Overrides
+
+A role beats the font of the primitive or slot it sits on, so this badge has larger text:
 
 ```html
-<span data-font="eyebrow">Release notes</span>
-<h2 data-font="h4">A second-level heading at the h4 size</h2>
-<p data-font="sm" style="--text: var(--color-muted-foreground)">Supporting text.</p>
+<span data-ui="badge" data-font="sm">New</span>
 ```
 
-The sizes, leading, and tracking behind each role are tokens. Tune them on the [typography](/api/foundations/typography/) page.
+A utility beats the role, one property at a time: `--font-size`, `--leading`, or `--font-weight`.
+
+```html
+<p data-font="lg" style="--font-weight: strong">Large text at the strong weight.</p>
+```
 
 ## Attributes
 

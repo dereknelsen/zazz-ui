@@ -694,6 +694,24 @@
       ]
     },
     {
+      "name": "data-carousel-dots-axis",
+      "description": "Preset or config of the carousel primitive.",
+      "values": [
+        {
+          "name": "y"
+        }
+      ]
+    },
+    {
+      "name": "data-carousel-dots-variant",
+      "description": "Preset or config of the carousel primitive.",
+      "values": [
+        {
+          "name": "thumbnails"
+        }
+      ]
+    },
+    {
       "name": "data-carousel-draggable",
       "description": "Preset or config of the carousel primitive.",
       "values": [
@@ -754,9 +772,6 @@
           "name": "slide"
         },
         {
-          "name": "thumbs"
-        },
-        {
           "name": "viewport"
         }
       ]
@@ -797,6 +812,9 @@
           "name": "playing"
         },
         {
+          "name": "pulled"
+        },
+        {
           "name": "settling"
         },
         {
@@ -805,13 +823,9 @@
       ]
     },
     {
-      "name": "data-carousel-thumbs-axis",
+      "name": "data-carousel-thumbnail-src",
       "description": "Preset or config of the carousel primitive.",
-      "values": [
-        {
-          "name": "y"
-        }
-      ]
+      "values": []
     },
     {
       "name": "data-checkbox-controls",
@@ -1198,7 +1212,46 @@
       "description": "Slot: a part inside the primitive.",
       "values": [
         {
+          "name": "caption"
+        },
+        {
+          "name": "captions"
+        },
+        {
+          "name": "controls"
+        },
+        {
           "name": "cover"
+        },
+        {
+          "name": "fullscreen"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "mute"
+        },
+        {
+          "name": "paused"
+        },
+        {
+          "name": "pip"
+        },
+        {
+          "name": "play"
+        },
+        {
+          "name": "playing"
+        },
+        {
+          "name": "remaining"
+        },
+        {
+          "name": "seek"
+        },
+        {
+          "name": "time"
         }
       ]
     },
@@ -1212,7 +1265,16 @@
       "description": "State: tokens the primitive's script writes.",
       "values": [
         {
+          "name": "idle"
+        },
+        {
           "name": "loaded"
+        },
+        {
+          "name": "paused"
+        },
+        {
+          "name": "playing"
         }
       ]
     },
@@ -1368,39 +1430,51 @@
           "name": "counter"
         },
         {
-          "name": "dialog"
-        },
-        {
-          "name": "gallery"
-        },
-        {
           "name": "next"
         },
         {
           "name": "prev"
         },
         {
-          "name": "slide"
-        },
-        {
           "name": "stage"
         },
         {
-          "name": "thumb"
+          "name": "target"
         },
         {
-          "name": "thumb-content"
+          "name": "thumbnails"
         },
         {
-          "name": "thumbs"
-        },
-        {
-          "name": "thumbs-next"
-        },
-        {
-          "name": "thumbs-prev"
+          "name": "trigger"
         }
       ]
+    },
+    {
+      "name": "data-lightbox-state",
+      "description": "State: tokens the primitive's script writes.",
+      "values": [
+        {
+          "name": "active"
+        },
+        {
+          "name": "single"
+        }
+      ]
+    },
+    {
+      "name": "data-lightbox-target-id",
+      "description": "Preset or config of the lightbox primitive.",
+      "values": []
+    },
+    {
+      "name": "data-lightbox-target-src",
+      "description": "Preset or config of the lightbox primitive.",
+      "values": []
+    },
+    {
+      "name": "data-lightbox-target-type",
+      "description": "Preset or config of the lightbox primitive.",
+      "values": []
     },
     {
       "name": "data-list-marker",

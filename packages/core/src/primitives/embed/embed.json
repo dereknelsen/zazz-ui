@@ -8,15 +8,29 @@
     "ui-embed"
   ],
   "hooks": {
+    "Layout & Positioning": {
+      "--ui-embed-caption-gap": "calc(var(--spacing) * 0.5)",
+      "--ui-embed-controls-gap": "calc(var(--spacing) * 1)",
+      "--ui-embed-controls-inset": "calc(var(--spacing) * 3)"
+    },
     "Box Model & Sizing": {
-      "--ui-embed-aspect": "16 / 9"
+      "--ui-embed-aspect": "16 / 9",
+      "--ui-embed-caption-p": "calc(var(--spacing) * 5)",
+      "--ui-embed-controls-p": "calc(var(--spacing) * 1)",
+      "--ui-embed-icon-size": "calc(var(--spacing) * 16)"
     },
     "Color & Backgrounds": {
-      "--ui-embed-bg": "var(--color-muted)"
+      "--ui-embed-bg": "var(--color-muted)",
+      "--ui-embed-overlay-bg": "var(--color-shade-600)",
+      "--ui-embed-overlay-text": "var(--color-white)"
     },
     "Borders & Outlines": {
+      "--ui-embed-controls-radius": "var(--ui-field-radius)",
       "--ui-embed-corner-shape": "var(--radius-corner-shape)",
       "--ui-embed-radius": "var(--radius-lg)"
+    },
+    "Visual Effects": {
+      "--ui-embed-overlay-filter": "blur(16px) saturate(1.5)"
     }
   },
   "attributes": {
@@ -24,15 +38,37 @@
   },
   "slots": {
     "data-embed-slot": [
-      "cover"
+      "caption",
+      "captions",
+      "controls",
+      "cover",
+      "fullscreen",
+      "icon",
+      "mute",
+      "paused",
+      "pip",
+      "play",
+      "playing",
+      "remaining",
+      "seek",
+      "time"
     ]
   },
   "states": {
     "data-embed-state": [
-      "loaded"
+      "idle",
+      "loaded",
+      "paused",
+      "playing"
     ]
   },
-  "requires": [],
+  "requires": [
+    "button",
+    "fields",
+    "slider",
+    "toggle",
+    "toolbar"
+  ],
   "files": {
     "css": [
       "primitives/embed/embed.css"
@@ -42,7 +78,8 @@
     ],
     "base": [],
     "examples": [
-      "primitives/embed/embed.html"
+      "primitives/embed/embed.html",
+      "primitives/embed/embed-video.html"
     ]
   }
 }

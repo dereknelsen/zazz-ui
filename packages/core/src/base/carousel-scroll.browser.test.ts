@@ -4,19 +4,20 @@
  * @fileoverview The carousel engine in a real browser engine: the viewport
  * scrolls natively, the controls and a mouse
  * drag move one snap, a touch press is left to native scrolling, a loop
- * wraps without clones, RTL and vertical tracks run the same paths, thumbs
+ * wraps without clones, RTL and vertical tracks run the same paths, thumbnails
  * follow the main carousel, and autoplay / auto-scroll move it on their own.
  */
 
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { Carousel } from "./carousel.ts";
 import { frame, mount, style, useKit } from "../../test/browser.ts";
-import { drag } from "../../test/pointer.ts";
+import { drag, pointerUp } from "../../test/pointer.ts";
 
 const SLIDES = 5;
 
+/** No gap, so positions are multiples of the slide's size. */
 const carouselHtml = (attrs = "") => `<div data-ui="carousel" ${attrs}
-    style="width: 300px">
+    style="width: 300px; --ui-carousel-gap: 0px">
   <div data-carousel-slot="viewport">
     <div data-carousel-slot="container">${Array.from(
       { length: SLIDES },
@@ -46,12 +47,12 @@ async function until(
   await frame();
 }
 
-const thumbsHtml = `<div data-carousel-slot="thumbs">
+const thumbnailsHtml = `<div data-carousel-slot="dots" data-carousel-dots-variant="thumbnails">
   <div data-carousel-slot="viewport" style="width: 200px">
     <div data-carousel-slot="container">${Array.from(
       { length: SLIDES },
       (_, i) =>
-        `<button type="button" data-carousel-slot="slide" style="width: 80px">${i}</button>`,
+        `<button type="button" data-carousel-slot="dot" style="--basis: 80px">${i}</button>`,
     ).join("")}</div>
   </div>
 </div>`;
@@ -181,6 +182,45 @@ describe("carousel engine", () => {
     expect(slides.filter((slide) => slide.inert).length).toBeGreaterThan(0);
   });
 
+  it("lands on every slide with the default gap, looping both ways", async () => {
+    const { root, viewport, slides, api } = setup('data-carousel-loop="true"');
+    root.style.removeProperty("--ui-carousel-gap");
+    await frame();
+    await frame();
+    const offset = (i: number) =>
+      slides[i]!.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+    expect(offset(1) - slides[0]!.getBoundingClientRect().width).toBeGreaterThan(5);
+    for (const index of [1, 2, 3, 4, 0, 1]) {
+      api.goToNext();
+      await until(
+        () => api.selectedSlide() === index && Math.abs(offset(index)) <= 1,
+        3000,
+        () => [api.selectedSlide(), offset(index)],
+      );
+    }
+    api.goToPrev();
+    await until(() => api.selectedSlide() === 0 && Math.abs(offset(0)) <= 1);
+  });
+
+  it("starts at its slide once the pictures give it a height, looped or not", async () => {
+    for (const loop of ["true", "false"]) {
+      const html = carouselHtml(`data-carousel-loop="${loop}" data-carousel-start-snap="2"`);
+      // images with no width and height take no room until they load
+      const root = mount(html.replace(/height: 100px">\d/g, 'height: 0">'));
+      Carousel.init(root.parentElement!);
+      const viewport = root.querySelector<HTMLElement>("[data-carousel-slot='viewport']")!;
+      const slides = [...root.querySelectorAll<HTMLElement>("[data-carousel-slot='slide']")];
+      await frame();
+      await frame();
+      expect(root._carousel!.selectedSlide(), loop).toBe(2);
+      for (const slide of slides) slide.style.height = "100px";
+      const offset = () =>
+        slides[2]!.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+      await until(() => Math.abs(offset()) < 1, 1500, offset);
+      expect(root._carousel!.selectedSlide(), loop).toBe(2);
+    }
+  });
+
   it("a click during a loop's rotation still lands (WebKit drops scrolls under the lock)", async () => {
     const { root, viewport, slides, api } = setup('data-carousel-loop="true"');
     const prev = root.querySelector<HTMLElement>("[data-carousel-slot='prev']")!;
@@ -300,12 +340,12 @@ describe("carousel engine", () => {
     expect(api.selectedSnap()).toBe(3);
   });
 
-  it("thumbs: a click steps the main carousel; the selected thumb is marked and kept in view", async () => {
-    const { root, viewport, api } = setup("", thumbsHtml);
+  it("thumbnails: a click steps the main carousel; the selected one is marked and kept in view", async () => {
+    const { root, viewport, api } = setup("", thumbnailsHtml);
     const strip = root.querySelector<HTMLElement>(
-      "[data-carousel-slot='thumbs'] [data-carousel-slot='viewport']",
+      "[data-carousel-slot='dots'] [data-carousel-slot='viewport']",
     )!;
-    const thumbs = [...strip.querySelectorAll<HTMLElement>("[data-carousel-slot='slide']")];
+    const thumbs = [...strip.querySelectorAll<HTMLElement>("[data-carousel-slot='dot']")];
     // the main engine ignores the strip's slides
     expect(api.snapList()).toHaveLength(SLIDES);
     expect(strip.getAttribute("data-carousel-state")).toContain("free");
@@ -471,19 +511,111 @@ describe("carousel engine", () => {
     expect(slides).toHaveLength(SLIDES);
   });
 
-  it('data-carousel-snap: "free" turns snapping off; a thumb strip is free unless it sets "slide"', () => {
+  const template = (dot = "") =>
+    `<div data-carousel-slot="dots" data-carousel-dots-variant="thumbnails"><button type="button"
+      data-carousel-slot="dot" aria-label="Show item">${dot}</button></div>`;
+  const dotsOf = (root: Element) => [
+    ...root.querySelectorAll<HTMLElement>("[data-carousel-slot~='dot']"),
+  ];
+
+  it("fills a single thumbnail from each slide, numbers its name, and restores it on teardown", () => {
+    const gif = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+    const root = mount(`<div data-ui="carousel" style="width: 300px">
+      <div data-carousel-slot="viewport"><div data-carousel-slot="container">
+        <div data-carousel-slot="slide" data-carousel-thumbnail-src="${gif}#own"><img alt="a" src="${gif}#slide" /></div>
+        <div data-carousel-slot="slide"><img alt="b" src="${gif}#image" srcset="${gif} 1w" /></div>
+        <div data-carousel-slot="slide"><video poster="${gif}#poster"></video></div>
+        <div data-carousel-slot="slide">Text</div>
+      </div></div>${template()}</div>`);
+    Carousel.init(root.parentElement!);
+    const dots = dotsOf(root);
+    expect(dots.map((dot) => dot.querySelector("img")?.getAttribute("src")?.split("#")[1])).toEqual(
+      ["own", "image", "poster", undefined],
+    );
+    expect(dots[1]!.querySelector("img")!.hasAttribute("srcset")).toBe(true);
+    expect(dots.slice(0, 3).every((dot) => dot.querySelector("img")!.alt === "")).toBe(true);
+    expect(dots[3]!.textContent).toBe("4");
+    expect(dots.map((dot) => dot.getAttribute("aria-label"))).toEqual([
+      "Show item 1",
+      "Show item 2",
+      "Show item 3",
+      "Show item 4",
+    ]);
+    Carousel.destroyRoot(root);
+    expect(dotsOf(root)).toHaveLength(1);
+    expect(dotsOf(root)[0]!.childNodes).toHaveLength(0);
+    expect(dotsOf(root)[0]!.getAttribute("aria-label")).toBe("Show item");
+    Carousel.initRoot(root);
+    expect(dotsOf(root)).toHaveLength(4);
+  });
+
+  it("keeps a template's own content, and draws no thumbnail for a single slide", () => {
+    const { root } = setup("", template("<b>x</b>"));
+    expect(dotsOf(root).filter((dot) => dot.querySelector("b"))).toHaveLength(SLIDES);
+    root._carouselController?.abort();
+    const one = mount(`<div data-ui="carousel"><div data-carousel-slot="viewport">
+      <div data-carousel-slot="container"><div data-carousel-slot="slide">1</div></div></div>${template()}</div>`);
+    Carousel.init(one.parentElement!);
+    expect(dotsOf(one)).toHaveLength(0);
+    Carousel.destroyRoot(one);
+    expect(dotsOf(one)).toHaveLength(1);
+  });
+
+  it("has one thumbnail per slide and one dot per snap when several slides are in view", async () => {
+    const root = mount(carouselHtml().replace(/<\/div>$/, `${template()}</div>`));
+    root.style.setProperty("--ui-carousel-slides", "2");
+    Carousel.init(root.parentElement!);
+    const thumbnails = [
+      ...root.querySelectorAll<HTMLElement>("[data-carousel-dots-variant] > button"),
+    ];
+    const plain = root.querySelectorAll(
+      "[data-carousel-slot='dots']:not([data-carousel-dots-variant]) > *",
+    );
+    expect(thumbnails).toHaveLength(SLIDES);
+    expect(plain).toHaveLength(SLIDES - 1);
+    thumbnails[2]!.click();
+    await until(() => root._carousel!.selectedSnap() === 2);
+    expect(thumbnails[2]!.getAttribute("aria-current")).toBe("true");
+    // the last slide shares the last snap with the one before it
+    thumbnails[4]!.click();
+    await until(() => root._carousel!.selectedSnap() === 3);
+    expect(thumbnails[3]!.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("thumbnails follow a looped and a right-to-left track", async () => {
+    const root = mount(
+      `<div dir="rtl">${carouselHtml('data-carousel-loop="true"').replace(/<\/div>$/, `${template()}</div>`)}</div>`,
+    );
+    Carousel.init(root);
+    const carousel = root.querySelector("[data-ui]")!;
+    const thumbnails = [
+      ...root.querySelectorAll<HTMLElement>("[data-carousel-dots-variant] > button"),
+    ];
+    thumbnails[4]!.click();
+    await until(() => carousel._carousel!.selectedSlide() === 4);
+    expect(thumbnails[4]!.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("plain dots mark the current one and get a name each", () => {
+    const { root } = setup();
+    const dots = dotsOf(root);
+    expect(dots[0]!.getAttribute("aria-current")).toBe("true");
+    expect(dots.filter((dot) => dot.hasAttribute("aria-current"))).toHaveLength(1);
+  });
+
+  it('data-carousel-snap: "free" turns snapping off; a thumbnail strip is free unless it sets "slide"', () => {
     const free = (el: Element) => (el.getAttribute("data-carousel-state") ?? "").includes("free");
     const strip = (root: Element) =>
-      root.querySelector("[data-carousel-slot='thumbs'] [data-carousel-slot='viewport']")!;
+      root.querySelector("[data-carousel-slot='dots'] [data-carousel-slot='viewport']")!;
 
-    const plain = setup("", thumbsHtml);
+    const plain = setup("", thumbnailsHtml);
     expect(free(plain.viewport)).toBe(false);
     expect(free(strip(plain.root))).toBe(true);
     plain.root._carouselController?.abort();
 
     const swapped = setup(
       'data-carousel-snap="free"',
-      thumbsHtml.replace("<div", '<div data-carousel-thumbs-snap="slide"'),
+      thumbnailsHtml.replace("<div", '<div data-carousel-dots-snap="slide"'),
     );
     expect(free(swapped.viewport)).toBe(true);
     expect(style(swapped.viewport, "scroll-snap-type")).toBe("none");
@@ -528,6 +660,116 @@ describe("carousel engine", () => {
     expect(at).toBeLessThan(max - 20);
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(viewport.scrollLeft).toBe(at);
+  });
+
+  /** Where a slide sits against the viewport's start edge; 0 is the slide at rest. */
+  const offsetOf = (slide: Element, viewport: Element) =>
+    Math.round(slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left);
+  const quiet = (viewport: Element) =>
+    !/gliding|settling|dragging/.test(viewport.getAttribute("data-carousel-state") ?? "");
+  const spring = "--ui-carousel-settle-duration: 400ms; --ui-carousel-settle-ease: linear;";
+
+  it("loop: a drag past the end of the track still rests on a slide", async () => {
+    const { root, viewport, slides, api } = setup('data-carousel-loop="true"');
+    root.querySelector<HTMLElement>("[data-carousel-slot='container']")!.style.cssText += spring;
+    // the pull the track gives past its last slide springs back while the loop re-centres
+    await drag(viewport, { dx: -1100, steps: 6, interval: 12 });
+    const landing = api.selectedSlide();
+    await until(
+      () => quiet(viewport) && viewport.getAnimations({ subtree: true }).length === 0,
+      4000,
+      () => [viewport.scrollLeft, viewport.getAttribute("data-carousel-state"), api.snapList()],
+    );
+    expect(api.snapList()).toEqual([0, 300, 600, 900, 1200]);
+    expect(api.selectedSlide()).toBe(landing);
+    expect(offsetOf(slides[api.selectedSlide()]!, viewport)).toBe(0);
+
+    // and the next drag moves on from there
+    const from = api.selectedSlide();
+    await drag(viewport, { dx: -80, steps: 4, interval: 8 });
+    await until(() => quiet(viewport) && api.selectedSlide() === (from + 1) % SLIDES);
+    expect(offsetOf(slides[api.selectedSlide()]!, viewport)).toBe(0);
+  });
+
+  for (const [name, attrs, dir, travel] of [
+    ["the end", "", "ltr", { dx: -200 }],
+    ["the end, right to left", "", "rtl", { dx: 200 }],
+    ["the end, vertical", 'data-carousel-axis="y"', "ltr", { dy: -90 }],
+  ] as const) {
+    it(`a drag past ${name} gives, springs back, and rests on the last slide`, async () => {
+      const wrapper = mount(`<div dir="${dir}">${carouselHtml(attrs)}</div>`);
+      const viewport = wrapper.querySelector<HTMLElement>("[data-carousel-slot='viewport']")!;
+      const container = viewport.firstElementChild as HTMLElement;
+      if (attrs) viewport.style.blockSize = "100px";
+      container.style.cssText += spring;
+      Carousel.init(wrapper);
+      const api = wrapper.querySelector("[data-ui]")!._carousel!;
+      const last = container.lastElementChild!;
+      const gap = () => {
+        const box = viewport.getBoundingClientRect();
+        const slide = last.getBoundingClientRect();
+        return Math.round(Math.max(Math.abs(slide.left - box.left), Math.abs(slide.top - box.top)));
+      };
+      api.goTo(SLIDES - 1, true);
+      await until(() => gap() === 0);
+
+      const at = await drag(viewport, { ...travel, steps: 4, interval: 8, keepDown: true });
+      expect(gap()).toBeGreaterThan(8);
+      pointerUp(at);
+      expect(api.selectedSlide()).toBe(SLIDES - 1);
+
+      // caught again on its way back, then let go
+      await frame();
+      await drag(viewport, { ...travel, steps: 4, interval: 8 });
+      await until(
+        () => quiet(viewport),
+        3000,
+        () => viewport.getAttribute("data-carousel-state"),
+      );
+      expect(gap()).toBe(0);
+      expect(viewport.getAttribute("data-carousel-state") ?? "").not.toContain("pulled");
+
+      // and it still goes back
+      api.goToPrev();
+      await until(() => quiet(viewport) && api.selectedSlide() === SLIDES - 2 && gap() >= 100);
+    });
+  }
+
+  for (const [name, dx, by] of [
+    ["next", -80, 1],
+    ["previous", 80, -1],
+  ] as const) {
+    it(`loop: drags in quick succession each move to the ${name} slide`, async () => {
+      const { root, viewport, slides, api } = setup('data-carousel-loop="true"');
+      root.querySelector<HTMLElement>("[data-carousel-slot='container']")!.style.cssText += spring;
+      const count = 8;
+      for (let i = 1; i <= count; i++) {
+        await drag(viewport, { dx, steps: 4, interval: 8 });
+        const wanted = (((i * by) % SLIDES) + SLIDES) % SLIDES;
+        expect(api.selectedSlide(), `drag ${i}`).toBe(wanted);
+        // the next one catches the track early or late in its scroll
+        for (let wait = 0; wait < 3 + (i % 4) * 3; wait++) await frame();
+      }
+      const last = (((count * by) % SLIDES) + SLIDES) % SLIDES;
+      await until(() => quiet(viewport));
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      expect(api.selectedSlide()).toBe(last);
+      expect(offsetOf(slides[last]!, viewport)).toBe(0);
+    });
+  }
+
+  it("a flick back while the track moves on returns to the slide it left", async () => {
+    for (const attrs of ["", 'data-carousel-loop="true"']) {
+      const { viewport, slides, api } = setup(attrs);
+      api.goTo(1, true);
+      await until(() => quiet(viewport) && offsetOf(slides[1]!, viewport) === 0);
+      await drag(viewport, { dx: -80, steps: 4, interval: 8 });
+      expect(api.selectedSlide()).toBe(2);
+      await frame();
+      await drag(viewport, { dx: 80, steps: 4, interval: 8 });
+      expect(api.selectedSlide()).toBe(1);
+      await until(() => quiet(viewport) && offsetOf(slides[1]!, viewport) === 0);
+    }
   });
 
   it("teardown restores the markup", () => {

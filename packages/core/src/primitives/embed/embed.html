@@ -1,47 +1,37 @@
 <ui-embed>
-  <a data-embed-slot="cover" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ">
-    <span
-      style="
-        --display: flex-col;
-        --items: center;
-        --p: 6;
-        --gap: 4;
-        --text-align: center;
-      "
-    >
-      <span
-        aria-hidden="true"
-        style="
-          --display: grid;
-          --place-items: center;
-          --size: 16;
-          --text: var(--color-primary-foreground);
-          --bg: var(--color-primary);
-          --radius: full;
-        "
+  <a data-embed-slot="cover" href="https://www.youtube.com/watch?v=YE7VzlLtp-4">
+    <img src="https://media.w3.org/2010/05/bunny/poster.png" alt="" loading="lazy" />
+    <span data-embed-slot="icon" aria-hidden="true">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="--size: 6">
-          <path
-            d="M72,39.88V216.12a8,8,0,0,0,12.15,6.69l144.08-88.12a7.82,7.82,0,0,0,0-13.38L84.15,33.19A8,8,0,0,0,72,39.88Z"
-            fill="currentColor"
-          />
-        </svg>
-      </span>
-      <span style="--font-weight: strong">Play Big Buck Bunny</span>
+        <path
+          d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+        />
+      </svg>
+    </span>
+    <span data-embed-slot="caption">
       <span
         style="
-          --font-size: var(--font-size-sm);
-          --leading: var(--leading-sm);
-          --text: var(--color-muted-foreground);
+          --font-size: var(--font-size-lg);
+          --font-weight: strong;
+          --leading: var(--leading-lg);
         "
-        >Loads a video from YouTube</span
+        >Play Big Buck Bunny</span
       >
+      <span>Loads a video from YouTube</span>
     </span>
   </a>
   <iframe
-    data-embed-src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"
+    data-embed-src="https://www.youtube-nocookie.com/embed/YE7VzlLtp-4?autoplay=1&amp;rel=0"
     title="Big Buck Bunny on YouTube"
-    allow="encrypted-media; picture-in-picture; fullscreen"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
     referrerpolicy="strict-origin-when-cross-origin"
     allowfullscreen
   ></iframe>

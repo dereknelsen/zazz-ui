@@ -14,6 +14,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const all = await getCollection("api");
+// only the current page's anchors show, so list the ones it has a heading for
+const slugs = new Set(headings.map((h) => h.slug));
 const sidebar = buildSidebar(
   all.map((e) => ({
     id: e.id,
@@ -24,7 +26,7 @@ const sidebar = buildSidebar(
           { label: "Examples", slug: "examples" },
           { label: "Attributes", slug: "attributes" },
           { label: "Hooks", slug: "hooks" },
-        ]
+        ].filter((a) => slugs.has(a.slug))
       : undefined,
   })),
   "/api",

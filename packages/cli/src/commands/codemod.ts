@@ -3,7 +3,9 @@
 /**
  * @fileoverview `zazz-ui codemod` — rewrite a project's markup for a breaking
  * kit change.
- * @description Two codemods. `small-sizes`: the kit removed the small control
+ * @description Three codemods. `hook-lengths`: primitive hooks stopped taking
+ * scale numbers, so `--ui-button-px: 2` becomes `var(--space-xs)`
+ * (`runHookLengths` below, `codemods/hook-lengths.ts`). `small-sizes`: the kit removed the small control
  * sizes (`data-button-size` and `data-toggle-size` lost `"sm"` and
  * `"icon-sm"`); it asks whether to remove them from the markup (the default)
  * or keep them by adding their rules back (`runSmallSizes` below).
@@ -21,18 +23,20 @@
 import { existsSync } from "node:fs";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { MENTIONS as LIGHTBOX_MENTIONS, rewriteLightboxes } from "../codemods/lightbox.ts";
 import { primitivesUsed, rewriteDataFont, type Review } from "../codemods/data-font.ts";
+import { rewriteHookLengths } from "../codemods/hook-lengths.ts";
 import {
   hasRestoredSmallSizes,
   removeSmallSizes,
   smallSizesCss,
   type SizedPrimitive,
 } from "../codemods/small-sizes.ts";
-import { CONFIG_NAME, loadConfig } from "../config.ts";
+import { CONFIG_NAME, loadConfig, type ZazzConfig } from "../config.ts";
 import { ZazzError } from "../errors.ts";
-import { kitSpec, resolveKit } from "../kit.ts";
+import { kitSpec, resolveKit, type ResolvedKit } from "../kit.ts";
 import { loadFetchOptions } from "../npmrc.ts";
-import { createUi } from "../ui.ts";
+import { createUi, type Ui } from "../ui.ts";
 import { runAdd } from "./add.ts";
 import type { GlobalFlags } from "./init.ts";
 import { runUpdate } from "./update.ts";
@@ -49,8 +53,12 @@ export interface CodemodFlags {
 
 export const CODEMODS: Readonly<Record<string, string>> = {
   "data-font": 'data-ui="text-sm" → data-font="sm"; data-ui="text-link" → data-ui="link"',
+  lightbox:
+    'lightbox slots → trigger, stage, target; data-carousel-slot="thumbs" → dots with data-carousel-dots-variant="thumbnails"',
   "small-sizes":
     'removes data-button-size / data-toggle-size "sm" ("icon-sm" → "icon"), or keeps them with --restore',
+  "hook-lengths":
+    "--ui-button-px: 2 → --ui-button-px: var(--space-xs), on every hook that holds a length",
 };
 
 /** The stylesheet a project without zazz.json gets when it keeps the small sizes. */
@@ -140,43 +148,24 @@ export async function runCodemod(
     });
   }
   if (name === "small-sizes") return runSmallSizes(args, flags, global);
+  if (name === "lightbox") return runLightbox(args, flags, global);
+  if (name === "hook-lengths") return runHookLengths(args, flags, global);
   const cwd = path.resolve(global.cwd);
   const ui = createUi({ silent: global.silent === true, yes: global.yes === true });
   const dryRun = flags.dryRun === true;
-  // an @-prefixed argument is the kit version to update to, as in `update`, unless
-  // it names something on disk (`@app/`); the rest are paths
-  const isVersion = (arg: string) => arg.startsWith("@") && !existsSync(path.resolve(cwd, arg));
-  const target = args.filter(isVersion);
-  const paths = args.filter((arg) => !isVersion(arg));
+  const { versions, paths } = splitArgs(cwd, args);
   const loaded = await loadConfig(cwd);
   const root = loaded?.root ?? cwd;
 
   ui.intro(`zazz-ui codemod ${name}`);
 
   // The rewrite, in memory: nothing is written until the kit side has succeeded.
-  const kits = new Set(loaded ? [path.resolve(root, loaded.config.dir)] : []);
-  const starts = paths.length ? paths.map((given) => path.resolve(cwd, given)) : [root];
-  const walked = (await Promise.all(starts.map((start) => sourceFiles(start, kits)))).flat();
-  const files = [...new Set(walked)].filter((file) => ![...kits].some((kit) => within(file, kit)));
-  const changed: { file: string; output: string; count: number }[] = [];
-  const review: (Review & { file: string })[] = [];
-  const unread: string[] = [];
   const used = new Set<string>();
-  for (const file of files) {
-    const bytes = await readFile(file);
-    const source = bytes.toString("utf8");
-    // too large to be authored, or not UTF-8: writing it back would damage it
-    if (bytes.length > MAX_BYTES || !Buffer.from(source, "utf8").equals(bytes)) {
-      if (/data-ui/.test(bytes.toString("latin1"))) unread.push(file);
-      continue;
-    }
+  const found = await scan({ root, cwd, paths, kit: loaded?.config.dir }, /data-ui/, (source) => {
     const result = rewriteDataFont(source);
-    if (result.output !== source) changed.push({ file, ...result });
-    for (const item of result.review) review.push({ file, ...item });
     for (const primitive of primitivesUsed(result.output)) used.add(primitive);
-  }
-  const total = changed.reduce((sum, { count }) => sum + count, 0);
-  const relative = (file: string) => path.relative(root, file) || path.basename(file);
+    return result;
+  });
 
   if (loaded) {
     const fetch = await loadFetchOptions({
@@ -191,7 +180,7 @@ export async function runCodemod(
       ui.step(
         `@zazz-ui/core@${kit.version} predates data-font: updating the kit first (base, _variables.css, _typography.css, and what you have vendored).`,
       );
-      await runUpdate(target, flags, global);
+      await runUpdate(versions, flags, global);
       if (dryRun) {
         ui.step("After that update, the codemod vendors font (and link, prose where used).");
       } else {
@@ -223,6 +212,79 @@ export async function runCodemod(
     );
   }
 
+  await report(ui, found, {
+    root,
+    dryRun,
+    subject: "data-ui",
+    needsHand:
+      "still set a text-* token through data-ui and need a hand (two roles on one element, a value with template syntax or built in script, an unquoted selector)",
+  });
+}
+
+/** What a codemod's transform gives back for one file. */
+interface Transformed {
+  output: string;
+  count: number;
+  review: { line: number; text: string }[];
+  notes?: { line: number; text: string }[];
+}
+
+interface Scan {
+  changed: { file: string; output: string; count: number }[];
+  review: { file: string; line: number; text: string }[];
+  notes: { file: string; line: number; text: string }[];
+  /** Files that mention the subject but can't be written back safely. */
+  unread: string[];
+}
+
+/**
+ * Runs a transform over the source files under the given paths (or the project
+ * root), outside any vendored kit. In memory: `report` writes the result.
+ *
+ * @param mentions - What a file the codemod can't read must hold to be listed.
+ */
+async function scan(
+  { root, cwd, paths, kit }: { root: string; cwd: string; paths: string[]; kit?: string },
+  mentions: RegExp,
+  transform: (source: string) => Transformed,
+): Promise<Scan> {
+  const kits = new Set(kit === undefined ? [] : [path.resolve(root, kit)]);
+  const starts = paths.length ? paths.map((given) => path.resolve(cwd, given)) : [root];
+  const walked = (await Promise.all(starts.map((start) => sourceFiles(start, kits)))).flat();
+  const files = [...new Set(walked)].filter((file) => ![...kits].some((dir) => within(file, dir)));
+  const found: Scan = { changed: [], review: [], notes: [], unread: [] };
+  for (const file of files) {
+    const bytes = await readFile(file);
+    const source = bytes.toString("utf8");
+    // too large to be authored, or not UTF-8: writing it back would damage it
+    if (bytes.length > MAX_BYTES || !Buffer.from(source, "utf8").equals(bytes)) {
+      if (mentions.test(bytes.toString("latin1"))) found.unread.push(file);
+      continue;
+    }
+    const { output, count, review, notes = [] } = transform(source);
+    if (output !== source) found.changed.push({ file, output, count });
+    for (const item of review) found.review.push({ file, ...item });
+    for (const item of notes) found.notes.push({ file, ...item });
+  }
+  return found;
+}
+
+/**
+ * Writes what `scan` found (not under `dryRun`) and lists it. Anything left for
+ * the author sets exit code 2; a note does not.
+ */
+async function report(
+  ui: Ui,
+  { changed, review, notes, unread }: Scan,
+  options: { root: string; dryRun: boolean; subject: string; needsHand: string },
+): Promise<void> {
+  const { root, dryRun, subject, needsHand } = options;
+  const relative = (file: string) => path.relative(root, file) || path.basename(file);
+  const total = changed.reduce((sum, { count }) => sum + count, 0);
+  const listed = (items: Scan["review"], width: number) =>
+    items
+      .map(({ file, line, text }) => `  ${relative(file)}:${line}  ${text.slice(0, width)}`)
+      .join("\n");
   if (changed.length) {
     ui.step(
       `${dryRun ? "Would rewrite" : "Rewriting"} ${total} place(s) in ${changed.length} file(s):\n${changed
@@ -233,20 +295,17 @@ export async function runCodemod(
   if (!dryRun) {
     await Promise.all(changed.map(({ file, output }) => writeFile(file, output)));
   }
+  if (notes.length) ui.step(`Check by eye:\n${listed(notes, 400)}`);
   if (unread.length) {
     ui.warn(
-      `Skipped ${unread.length} file(s) that mention data-ui but are not UTF-8 or are over 2 MB; check them by hand:\n${unread
+      `Skipped ${unread.length} file(s) that mention ${subject} but are not UTF-8 or are over 2 MB; check them by hand:\n${unread
         .map((file) => `  ${relative(file)}`)
         .join("\n")}`,
     );
     process.exitCode = 2;
   }
   if (review.length) {
-    ui.warn(
-      `${review.length} place(s) still set a text-* token through data-ui and need a hand (two roles on one element, a value with template syntax or built in script, an unquoted selector):\n${review
-        .map(({ file, line, text }) => `  ${relative(file)}:${line}  ${text.slice(0, 100)}`)
-        .join("\n")}`,
-    );
+    ui.warn(`${review.length} place(s) ${needsHand}:\n${listed(review, 160)}`);
     process.exitCode = 2;
   }
   ui.outro(
@@ -258,11 +317,82 @@ export async function runCodemod(
   );
 }
 
-/** Source files under the given paths (or the project root), outside any vendored kit. */
-async function projectFiles(root: string, cwd: string, paths: string[], kits: Set<string>) {
-  const starts = paths.length ? paths.map((given) => path.resolve(cwd, given)) : [root];
-  const walked = (await Promise.all(starts.map((start) => sourceFiles(start, kits)))).flat();
-  return [...new Set(walked)].filter((file) => ![...kits].some((kit) => within(file, kit)));
+/** Splits `[args...]` into the kit version to update to (`@`-prefixed, unless it is on disk: `@app/`) and paths. */
+function splitArgs(cwd: string, args: string[]): { versions: string[]; paths: string[] } {
+  const isVersion = (arg: string) => arg.startsWith("@") && !existsSync(path.resolve(cwd, arg));
+  return { versions: args.filter(isVersion), paths: args.filter((arg) => !isVersion(arg)) };
+}
+
+/** Whether a kit has the stage and the thumbnails variant (0.18.0 and later). */
+async function hasStage(kit: ResolvedKit): Promise<boolean> {
+  const file = "primitives/carousel/carousel.css";
+  return kit.has(file) && (await kit.readFile(file)).includes("data-carousel-dots-variant");
+}
+
+/**
+ * `zazz-ui codemod lightbox`. A vendored lightbox or carousel from before the
+ * stage is updated first, since the new markup does nothing on it. A lightbox
+ * that can't be converted for certain is left as written and listed.
+ */
+async function runLightbox(
+  args: string[],
+  flags: CodemodFlags,
+  global: GlobalFlags,
+): Promise<void> {
+  const cwd = path.resolve(global.cwd);
+  const ui = createUi({ silent: global.silent === true, yes: global.yes === true });
+  const dryRun = flags.dryRun === true;
+  const { versions, paths } = splitArgs(cwd, args);
+  const loaded = await loadConfig(cwd);
+  const root = loaded?.root ?? cwd;
+
+  ui.intro("zazz-ui codemod lightbox");
+  // in memory: nothing is written until the kit side has succeeded
+  const found = await scan(
+    { root, cwd, paths, kit: loaded?.config.dir },
+    LIGHTBOX_MENTIONS,
+    rewriteLightboxes,
+  );
+
+  if (loaded) {
+    const fetch = await loadFetchOptions({
+      cwd,
+      registry: global.registry,
+      offline: global.offline,
+      preferOffline: global.preferOffline,
+    });
+    /** The first vendored version that predates the stage. */
+    const behind = async (config: ZazzConfig): Promise<string | null> => {
+      const vendored = ["carousel", "lightbox"].flatMap(
+        (name) => config.primitives[name]?.version ?? [],
+      );
+      for (const version of new Set(vendored.length ? vendored : [config.kit.version])) {
+        if (!(await hasStage(await resolveKit(kitSpec(version), fetch)))) return version;
+      }
+      return null;
+    };
+    const old = await behind(loaded.config);
+    if (old) {
+      ui.step(`@zazz-ui/core@${old} predates the lightbox stage: updating the kit first.`);
+      await runUpdate(versions, flags, global);
+      const still = dryRun ? null : await behind((await loadConfig(cwd))!.config);
+      if (still) {
+        throw new ZazzError(`@zazz-ui/core@${still} has no lightbox stage`, {
+          hint: "no markup was rewritten; pass a version that has it (`zazz-ui codemod lightbox @<version>`), 0.18.0 or later",
+        });
+      }
+    }
+  } else {
+    ui.step(
+      "No zazz.json here, so only the markup is rewritten. The page needs a kit with the lightbox stage, 0.18.0 or later.",
+    );
+  }
+  await report(ui, found, {
+    root,
+    dryRun,
+    subject: "a lightbox or carousel slot",
+    needsHand: "still use the old lightbox and need a hand",
+  });
 }
 
 /**
@@ -287,9 +417,7 @@ async function runSmallSizes(
   const root = loaded?.root ?? cwd;
   const relative = (file: string) => path.relative(root, file) || path.basename(file);
   // this codemod never updates the kit, so an @version argument has nothing to do
-  const isVersion = (arg: string) => arg.startsWith("@") && !existsSync(path.resolve(cwd, arg));
-  const versions = args.filter(isVersion);
-  const paths = args.filter((arg) => !isVersion(arg));
+  const { versions, paths } = splitArgs(cwd, args);
 
   ui.intro("zazz-ui codemod small-sizes");
   if (versions.length) {
@@ -375,23 +503,73 @@ async function runSmallSizes(
     return;
   }
 
-  const kits = new Set(loaded ? [path.resolve(root, loaded.config.dir)] : []);
-  const files = await projectFiles(root, cwd, paths, kits);
+  const found = await scan(
+    { root, cwd, paths, kit: loaded?.config.dir },
+    /data-(?:button|toggle)-size/i,
+    removeSmallSizes,
+  );
+  await report(ui, found, {
+    root,
+    dryRun,
+    subject: "a size",
+    needsHand:
+      "still set a small size and need a hand (a selector, a value built in script or a template)",
+  });
+}
+
+/**
+ * `zazz-ui codemod hook-lengths`: scale numbers on `--ui-*` hooks become the
+ * lengths they stood for. Unlike the other two it also reads the vendored kit:
+ * no released stylesheet sets a hook to a scale number, so one found there is
+ * the project's own edit, and the update that drops numbers would keep the
+ * edit and lose its effect. Lengths work on every kit version, so it never
+ * updates the kit; it says when that is still to do.
+ */
+async function runHookLengths(
+  args: string[],
+  flags: CodemodFlags,
+  global: GlobalFlags,
+): Promise<void> {
+  const cwd = path.resolve(global.cwd);
+  const ui = createUi({ silent: global.silent === true, yes: global.yes === true });
+  const dryRun = flags.dryRun === true;
+  const loaded = await loadConfig(cwd);
+  const root = loaded?.root ?? cwd;
+  const relative = (file: string) => path.relative(root, file) || path.basename(file);
+  const isVersion = (arg: string) => arg.startsWith("@") && !existsSync(path.resolve(cwd, arg));
+  const ignored = args.filter(isVersion);
+  const paths = args.filter((arg) => !isVersion(arg));
+
+  ui.intro("zazz-ui codemod hook-lengths");
+  if (ignored.length) {
+    ui.warn(`hook-lengths does not update the kit; ignoring ${ignored.join(", ")}.`);
+  }
+
+  const kit = loaded ? path.resolve(root, loaded.config.dir) : undefined;
+  const starts = paths.length
+    ? paths.map((given) => path.resolve(cwd, given))
+    : // the kit by name too: its directory may be one the walk skips (`vendor/zazz`)
+      [root, ...(kit && existsSync(kit) ? [kit] : [])];
+  const walked = await Promise.all(starts.map((start) => sourceFiles(start, new Set())));
   const changed: { file: string; output: string; count: number }[] = [];
-  const review: { file: string; line: number; text: string }[] = [];
+  const review: (Review & { file: string })[] = [];
   const unread: string[] = [];
-  for (const file of files) {
+  for (const file of new Set(walked.flat())) {
     const bytes = await readFile(file);
     const source = bytes.toString("utf8");
     // too large to be authored, or not UTF-8: writing it back would damage it
     if (bytes.length > MAX_BYTES || !Buffer.from(source, "utf8").equals(bytes)) {
-      if (/data-(?:button|toggle)-size/i.test(bytes.toString("latin1"))) unread.push(file);
+      if (rewriteHookLengths(bytes.toString("latin1")).count) unread.push(file);
       continue;
     }
-    const result = removeSmallSizes(source);
-    if (result.output !== source)
+    const result = rewriteHookLengths(source);
+    if (result.output !== source) {
       changed.push({ file, output: result.output, count: result.count });
-    for (const item of result.review) review.push({ file, ...item });
+    }
+    // the kit's own scripts build hook values, in units; only the project's need a look
+    if (!kit || !within(file, kit)) {
+      for (const item of result.review) review.push({ file, ...item });
+    }
   }
   const total = changed.reduce((sum, { count }) => sum + count, 0);
   if (changed.length) {
@@ -404,7 +582,7 @@ async function runSmallSizes(
   if (!dryRun) await Promise.all(changed.map(({ file, output }) => writeFile(file, output)));
   if (unread.length) {
     ui.warn(
-      `Skipped ${unread.length} file(s) that mention a size but are not UTF-8 or are over 2 MB; check them by hand:\n${unread
+      `Skipped ${unread.length} file(s) that set a hook to a number but are not UTF-8 or are over 2 MB; check them by hand:\n${unread
         .map((file) => `  ${relative(file)}`)
         .join("\n")}`,
     );
@@ -412,11 +590,16 @@ async function runSmallSizes(
   }
   if (review.length) {
     ui.warn(
-      `${review.length} place(s) still set a small size and need a hand (a selector, a value built in script or a template):\n${review
+      `${review.length} place(s) build a hook's value in a template or script; make sure each one comes out as a length, not a number:\n${review
         .map(({ file, line, text }) => `  ${relative(file)}:${line}  ${text.slice(0, 100)}`)
         .join("\n")}`,
     );
     process.exitCode = 2;
+  }
+  if (loaded && /^0\.(?:\d|1[0-7])\./.test(loaded.config.kit.version)) {
+    ui.step(
+      `Your kit is ${loaded.config.kit.version}, whose hooks still take numbers. Run \`zazz-ui update\` when you're ready; lengths work before and after.`,
+    );
   }
   ui.outro(
     dryRun

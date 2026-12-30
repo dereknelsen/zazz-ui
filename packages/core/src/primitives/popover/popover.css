@@ -78,7 +78,7 @@
     --_origin-inline-end: right;
     transform-origin: var(--ui-popover-origin);
     --_radius-len: var(--_radius-resolved, var(--ui-popover-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-popover-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
@@ -113,10 +113,10 @@
       position: fixed;
       inset: auto;
       --_my-len: var(--_my-resolved, var(--ui-popover-my));
-      --_my-num: var(--_my-resolved, var(--ui-popover-my));
+      --_my-num: var(--_my-resolved, 0);
       margin-block: calc(var(--_my-len) + var(--_my-num) * var(--spacing));
       --_mx-len: var(--_mx-resolved, var(--ui-popover-mx));
-      --_mx-num: var(--_mx-resolved, var(--ui-popover-mx));
+      --_mx-num: var(--_mx-resolved, 0);
       margin-inline: calc(var(--_mx-len) + var(--_mx-num) * var(--spacing));
       position-area: var(--ui-popover-position-area);
       position-try-fallbacks: var(--ui-popover-position-try-fallbacks);
@@ -132,10 +132,10 @@
     block-size: fit-content;
     overflow: auto;
     --_my-len: var(--_my-resolved, var(--ui-popover-my));
-    --_my-num: var(--_my-resolved, var(--ui-popover-my));
+    --_my-num: var(--_my-resolved, 0);
     margin-block: calc(var(--_my-len) + var(--_my-num) * var(--spacing));
     --_mx-len: var(--_mx-resolved, var(--ui-popover-mx));
-    --_mx-num: var(--_mx-resolved, var(--ui-popover-mx));
+    --_mx-num: var(--_mx-resolved, 0);
     margin-inline: calc(var(--_mx-len) + var(--_mx-num) * var(--spacing));
   }
 
@@ -165,13 +165,13 @@
   :where([data-ui~="popover"]) {
     border: 1px solid var(--_border-color-resolved, var(--ui-popover-border-color));
     --_p-len: var(--_p-resolved, var(--ui-popover-p));
-    --_p-num: var(--_p-resolved, var(--ui-popover-p));
+    --_p-num: var(--_p-resolved, 0);
     padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
     --_min-w-len: var(--_min-w-resolved, var(--ui-popover-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-popover-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
     --_max-w-len: var(--_max-w-resolved, var(--ui-popover-max-w));
-    --_max-w-num: var(--_max-w-resolved, var(--ui-popover-max-w));
+    --_max-w-num: var(--_max-w-resolved, 0);
     max-inline-size: calc(var(--_max-w-len) + var(--_max-w-num) * var(--spacing));
   }
 

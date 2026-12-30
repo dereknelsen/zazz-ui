@@ -94,20 +94,20 @@
     flex-wrap: var(--_flex-wrap-resolved, var(--ui-combobox-control-flex-wrap));
     align-items: var(--_items-resolved, var(--ui-combobox-control-items));
     --_gap-len: var(--_gap-resolved, var(--ui-combobox-control-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-combobox-control-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
 
     --_w-len: var(--_w-resolved, var(--ui-combobox-w));
-    --_w-num: var(--_w-resolved, var(--ui-combobox-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
     --_min-w-len: var(--_min-w-resolved, var(--ui-combobox-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-combobox-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
     --_h-len: var(--_h-resolved, var(--ui-combobox-control-h));
-    --_h-num: var(--_h-resolved, var(--ui-combobox-control-h));
+    --_h-num: var(--_h-resolved, 0);
     block-size: calc(var(--_h-len) + var(--_h-num) * var(--spacing));
     --_min-h-len: var(--_min-h-resolved, var(--ui-combobox-control-min-h));
-    --_min-h-num: var(--_min-h-resolved, var(--ui-combobox-control-min-h));
+    --_min-h-num: var(--_min-h-resolved, 0);
     /* the last term keeps one line plus --ui-field-py and the border above and below at a small
        --spacing (see input.css) */
     min-block-size: max(
@@ -133,13 +133,13 @@
         2
     );
     --_py-len: var(--_py-resolved, var(--ui-combobox-control-py));
-    --_py-num: var(--_py-resolved, var(--ui-combobox-control-py));
+    --_py-num: var(--_py-resolved, 0);
     padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
     --_pl-len: var(--_pl-resolved, var(--ui-combobox-pl));
-    --_pl-num: var(--_pl-resolved, var(--ui-combobox-pl));
+    --_pl-num: var(--_pl-resolved, 0);
     padding-inline-start: calc(var(--_pl-len) + var(--_pl-num) * var(--spacing) + var(--_touch-px));
     --_pr-len: var(--_pr-resolved, var(--ui-combobox-pr));
-    --_pr-num: var(--_pr-resolved, var(--ui-combobox-pr));
+    --_pr-num: var(--_pr-resolved, 0);
     padding-inline-end: calc(var(--_pr-len) + var(--_pr-num) * var(--spacing) + var(--_touch-px));
 
     font-size: var(--_font-size-resolved, var(--ui-field-font-size));
@@ -151,7 +151,7 @@
     border-style: var(--_border-style-resolved, var(--ui-combobox-border-style));
     border-color: var(--_border-color-resolved, var(--ui-combobox-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-combobox-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-combobox-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

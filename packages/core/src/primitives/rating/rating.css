@@ -29,10 +29,10 @@
 
 @layer variables {
   :root {
-    /* scale numbers or lengths; data-rating-step="0.5" sets larger ones */
-    --ui-rating-size: 6;
+    /* data-rating-step="0.5" sets larger ones */
+    --ui-rating-size: calc(var(--spacing) * 6);
     /* part of each star's hit area, so the preview never drops out between two stars */
-    --ui-rating-gap: 1;
+    --ui-rating-gap: var(--spacing);
     --ui-rating-fill-color: var(--color-primary);
     --ui-rating-outline-color: var(--color-muted-foreground);
     /* Set the pair together: the same silhouette, solid and outlined, as SVGs with a viewBox and
@@ -62,8 +62,8 @@
 
   :where(fieldset[data-ui~="rating"][data-rating-step="0.5"]) {
     --_parts: 2;
-    --ui-rating-size: 10;
-    --ui-rating-gap: 2;
+    --ui-rating-size: calc(var(--spacing) * 10);
+    --ui-rating-gap: calc(var(--spacing) * 2);
   }
 
   :where(fieldset[data-ui~="rating"]) > legend {
@@ -92,18 +92,12 @@
     print-color-adjust: exact;
 
     --_size-len: var(--ui-rating-size);
-    --_size-num: var(--ui-rating-size);
     --_gap-len: var(--ui-rating-gap);
-    --_gap-num: var(--ui-rating-gap);
     inline-size: calc(
-      max(
-          var(--_size-len) + var(--_gap-len) + (var(--_size-num) + var(--_gap-num)) * var(--spacing),
-          var(--_touch-min),
-          24px * var(--_parts)
-        ) /
+      max(var(--_size-len) + var(--_gap-len), var(--_touch-min), 24px * var(--_parts)) /
         var(--_parts)
     );
-    block-size: max(var(--_size-len) + var(--_size-num) * var(--spacing), var(--_touch-min), 24px);
+    block-size: max(var(--_size-len), var(--_touch-min), 24px);
     /* a long row shrinks to this and no further */
     min-inline-size: 24px;
 
@@ -147,10 +141,9 @@
     inset: 0;
     pointer-events: none;
     --_size-len: var(--ui-rating-size);
-    --_size-num: var(--ui-rating-size);
     background-color: var(--ui-rating-outline-color);
     mask: var(--ui-rating-outline-mask) var(--_pos, 50%) 50% / calc(100% * var(--_parts))
-      calc(var(--_size-len) + var(--_size-num) * var(--spacing)) no-repeat;
+      var(--_size-len) no-repeat;
   }
 
   :where(fieldset[data-ui~="rating"] > input[type="radio"])::after {
@@ -297,11 +290,9 @@
     print-color-adjust: exact;
 
     --_size-len: var(--ui-rating-size);
-    --_size-num: var(--ui-rating-size);
     --_gap-len: var(--ui-rating-gap);
-    --_gap-num: var(--ui-rating-gap);
-    --_icon: calc(var(--_size-len) + var(--_size-num) * var(--spacing));
-    --_space: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
+    --_icon: var(--_size-len);
+    --_space: var(--_gap-len);
     --_tile: calc(var(--_icon) + var(--_space));
     inline-size: calc(var(--_max) * var(--_tile));
     block-size: var(--_icon);

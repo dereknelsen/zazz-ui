@@ -120,10 +120,10 @@
     max-inline-size: 100%;
 
     --_gap-len: var(--_gap-resolved, var(--ui-segmented-control-track-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-segmented-control-track-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     --_p-len: var(--_p-resolved, var(--ui-segmented-control-track-p));
-    --_p-num: var(--_p-resolved, var(--ui-segmented-control-track-p));
+    --_p-num: var(--_p-resolved, 0);
     padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
 
     background-color: var(--_bg-resolved, var(--ui-segmented-control-track-bg));
@@ -131,7 +131,7 @@
     border-style: var(--_border-style-resolved, var(--ui-segmented-control-track-border-style));
     border-color: var(--_border-color-resolved, var(--ui-segmented-control-track-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-segmented-control-track-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-segmented-control-track-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

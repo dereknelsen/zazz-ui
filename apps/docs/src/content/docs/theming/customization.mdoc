@@ -37,10 +37,12 @@ The text-selection highlight is the `--color-selection` / `--color-selection-for
 Every primitive reads `--ui-<primitive>-<utility>` hooks that inherit, so a hook set on a region themes every instance inside it while each keeps its own states. Where a primitive has a state, it also reads a state hook.
 
 ```html
-<nav style="--ui-button-px: 2; --ui-button-radius: var(--radius-full); --ui-button-corner-shape: round; --ui-button-bg--hover: var(--color-muted)">
+<nav style="--ui-button-px: var(--space-xs); --ui-button-radius: var(--radius-full); --ui-button-corner-shape: round; --ui-button-bg--hover: var(--color-muted)">
   …every button in here…
 </nav>
 ```
+
+Hooks take CSS values, never a scale number: a token (`var(--space-xs)`) or a multiple (`calc(var(--spacing) * 2.5)`), with zero as `0px`. Only utilities take numbers.
 
 A pill radius set through a hook needs `--ui-button-corner-shape: round` next to it, or the buttons keep the theme's superellipse corners. On one element, `--radius: full` or `--radius: var(--radius-full)` switches the corner shape by itself.
 

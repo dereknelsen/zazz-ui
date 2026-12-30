@@ -208,7 +208,11 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     base: CAROUSEL_BASE,
     primitives: [],
     bare: [],
-    examples: ["primitives/carousel/carousel.html", "primitives/carousel/carousel-autoplay.html"],
+    examples: [
+      "primitives/carousel/carousel.html",
+      "primitives/carousel/carousel-thumbnails.html",
+      "primitives/carousel/carousel-autoplay.html",
+    ],
     data: "primitives/carousel/carousel.json",
   },
   checkbox: {
@@ -307,9 +311,9 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     css: ["primitives/embed/embed.css"],
     js: ["primitives/embed/embed.js"],
     base: [],
-    primitives: [],
+    primitives: ["button", "fields", "slider", "toggle", "toolbar"],
     bare: [],
-    examples: ["primitives/embed/embed.html"],
+    examples: ["primitives/embed/embed.html", "primitives/embed/embed-video.html"],
     data: "primitives/embed/embed.json",
   },
   fields: {
@@ -392,7 +396,12 @@ export const PRIMITIVES: Record<string, PrimitiveEntry> = {
     base: CAROUSEL_BASE,
     primitives: ["dialog", "carousel", "button"],
     bare: [],
-    examples: ["primitives/lightbox/lightbox.html"],
+    examples: [
+      "primitives/lightbox/lightbox.html",
+      "primitives/lightbox/lightbox-article.html",
+      "primitives/lightbox/lightbox-single.html",
+      "primitives/lightbox/lightbox-carousel.html",
+    ],
     data: "primitives/lightbox/lightbox.json",
   },
   link: {

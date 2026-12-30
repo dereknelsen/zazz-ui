@@ -1,0 +1,238 @@
+<ui-lightbox
+  style="
+    --mx: auto;
+    --max-w: var(--article-sm);
+  "
+>
+  <article
+    style="
+      --display: flex-col;
+      --gap: 6;
+    "
+  >
+    <p>
+      The valley fills with light just after nine. Press the picture to see it at full size, with
+      notes on how it was taken.
+    </p>
+    <figure>
+      <button
+        type="button"
+        data-lightbox-slot="trigger"
+        data-lightbox-target-id="lightbox-article-valley"
+      >
+        <img
+          src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900&h=600&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900&h=600&fit=crop    900w,
+            https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1800&h=1200&fit=crop 1800w
+          "
+          sizes="(max-width: 40rem) 100vw, 40rem"
+          width="900"
+          height="600"
+          alt="Valley with sunlight"
+          style="--aspect: 3 / 2"
+        />
+      </button>
+      <figcaption
+        style="
+          --mt: 2;
+          --text: muted-foreground;
+        "
+      >
+        The valley, looking east.
+      </figcaption>
+    </figure>
+    <p>The second figure is a still, and its full size is a video.</p>
+    <figure>
+      <button
+        type="button"
+        data-lightbox-slot="trigger"
+        data-lightbox-target-src="https://media.w3.org/2010/05/bunny/trailer.mp4"
+      >
+        <img
+          src="https://media.w3.org/2010/05/bunny/poster.png"
+          width="854"
+          height="480"
+          alt="Big Buck Bunny trailer"
+        />
+      </button>
+      <figcaption
+        style="
+          --mt: 2;
+          --text: muted-foreground;
+        "
+      >
+        A trailer, 33 seconds.
+      </figcaption>
+    </figure>
+    <p>
+      The last one is a link, so it still opens the picture when the script doesn’t run.
+      <a href="https://unsplash.com/" style="--text-decoration: underline">Other links</a> in the
+      article work as usual.
+    </p>
+    <figure>
+      <a
+        href="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600&fit=crop"
+        data-lightbox-slot="trigger"
+        data-lightbox-target-src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600&fit=crop"
+      >
+        <img
+          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&h=600&fit=crop"
+          srcset="
+            https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&h=600&fit=crop 900w
+          "
+          sizes="(max-width: 40rem) 100vw, 40rem"
+          width="900"
+          height="600"
+          alt="Lake at sunset"
+          style="--aspect: 3 / 2"
+        />
+      </a>
+      <figcaption
+        style="
+          --mt: 2;
+          --text: muted-foreground;
+        "
+      >
+        The lake, an hour before dark.
+      </figcaption>
+    </figure>
+  </article>
+
+  <dialog
+    id="lightbox-article"
+    data-ui="dialog"
+    data-theme="dark"
+    data-lightbox-slot="stage"
+    data-dialog-size="bleed"
+    closedby="any"
+    aria-label="Figures"
+  >
+    <div data-dialog-slot="content">
+      <ui-carousel data-carousel-loop="true">
+        <div data-carousel-slot="viewport">
+          <div data-carousel-slot="container">
+            <figure
+              id="lightbox-article-valley"
+              data-lightbox-slot="target"
+              data-carousel-slot="slide"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1600&fit=crop"
+                loading="lazy"
+                alt="Valley with sunlight"
+              />
+              <figcaption
+                style="
+                  --mt: 2;
+                  --text: muted-foreground;
+                "
+              >
+                Taken from the ridge at 9:12. 35mm, f/8, 1/250s.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <button
+          data-ui="button"
+          data-lightbox-slot="prev"
+          data-carousel-slot="prev"
+          data-button-size="icon"
+          data-button-variant="ghost"
+          type="button"
+          aria-label="Previous image"
+          style="
+            --w: auto;
+            --h: auto;
+            --text: var(--color-muted-foreground);
+            --text--hover: var(--color-foreground);
+          "
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="--size: 6">
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="160 208 80 128 160 48"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="14"
+            />
+          </svg>
+        </button>
+        <button
+          data-ui="button"
+          data-lightbox-slot="next"
+          data-carousel-slot="next"
+          data-button-size="icon"
+          data-button-variant="ghost"
+          type="button"
+          aria-label="Next image"
+          style="
+            --w: auto;
+            --h: auto;
+            --text: var(--color-muted-foreground);
+            --text--hover: var(--color-foreground);
+          "
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" style="--size: 6">
+            <rect width="256" height="256" fill="none" />
+            <polyline
+              points="96 48 176 128 96 208"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="14"
+            />
+          </svg>
+        </button>
+        <div
+          data-lightbox-slot="thumbnails"
+          data-carousel-slot="dots"
+          data-carousel-dots-variant="thumbnails"
+        >
+          <div data-carousel-slot="viewport">
+            <div data-carousel-slot="container">
+              <button type="button" data-carousel-slot="dot" aria-label="Show item"></button>
+            </div>
+          </div>
+        </div>
+      </ui-carousel>
+    </div>
+    <button
+      data-ui="button"
+      data-lightbox-slot="close"
+      data-button-size="icon"
+      data-button-variant="ghost"
+      type="button"
+      commandfor="lightbox-article"
+      command="close"
+      aria-label="Close lightbox"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+        <rect width="256" height="256" fill="none" />
+        <line
+          x1="200"
+          y1="56"
+          x2="56"
+          y2="200"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="16"
+        />
+        <line
+          x1="200"
+          y1="200"
+          x2="56"
+          y2="56"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="16"
+        />
+      </svg>
+    </button>
+  </dialog>
+</ui-lightbox>

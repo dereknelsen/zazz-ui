@@ -51,9 +51,9 @@ describe("switch", () => {
     });
   });
 
-  it("takes a scale number or a length on the track and thumb radius hooks", () => {
+  it("takes a length on the track and thumb radius hooks", () => {
     const root = mount(
-      `<label style="--ui-switch-track-radius: 4px; --ui-switch-thumb-radius: 2"><input type="checkbox" role="switch" /></label>`,
+      `<label style="--ui-switch-track-radius: 4px; --ui-switch-thumb-radius: calc(var(--spacing) * 2)"><input type="checkbox" role="switch" /></label>`,
     );
     expect(style(root.querySelector("input")!, "border-start-start-radius")).toBe("4px");
     expect(Number.parseFloat(thumb(root, "border-start-start-radius"))).toBeCloseTo(scale(2), 1);

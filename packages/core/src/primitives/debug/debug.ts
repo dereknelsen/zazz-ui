@@ -6,7 +6,7 @@
  * element once, and again on mutation, and warns about the mistakes the
  * generated gates cannot report: an unknown utility, a wrong mode, a tier without
  * a base, a modifier the family lacks, a base utility that flattens a state a
- * primitive's hook covers, a raw property shadowing a utility, a
+ * primitive's hook covers, a scale number on a hook (in a stylesheet too), a raw property shadowing a utility, a
  * whitespace form the gates cannot match, and a `data-<name>-*` attribute
  * outside its identity. On an unlisted domain it removes itself and logs
  * {@link DEBUG_WARNING} once. Identities and hooks are read from the page's
@@ -21,10 +21,12 @@ import { ZazzElement, defineZazzElement } from "../../base/zazz-element.ts";
 import {
   auditNode,
   auditPersistence,
+  auditLightbox,
   auditResizable,
   auditSidebar,
   carriesIdentity,
   expandStyling,
+  hookNumber,
   stateHooks,
   type AuditNode,
   type RuleId,
@@ -75,6 +77,8 @@ function fromStylesheets(): {
   identities: string[];
   roles: string[];
   hooks: Record<string, string[]>;
+  /** Messages for hooks a rule sets to a scale number. */
+  numbers: string[];
   complete: boolean;
 } {
   const identities = new Set<string>();
@@ -105,10 +109,17 @@ function fromStylesheets(): {
     }
   };
   for (const sheet of document.styleSheets) read(sheet);
+  const css = texts.join("\n");
+  const numbers = new Set<string>();
+  for (const [, hook, value] of css.matchAll(/(--ui-[\w-]+)\s*:\s*([^;{}]*)/g)) {
+    const number = hookNumber(hook!, value!.replace(/!\s*important\s*$/i, "").trim());
+    if (number) numbers.add(`In a stylesheet: ${number.message}`);
+  }
   return {
     identities: [...identities],
     roles: [...roles],
-    hooks: stateHooks(texts.join("\n")),
+    hooks: stateHooks(css),
+    numbers: [...numbers],
     complete,
   };
 }
@@ -134,7 +145,11 @@ export function audit(root: Element, options: AuditOptions = {}): Warning[] {
     blocks: BLOCKS,
     isColor: (value: string) => CSS.supports("color", value),
   };
-  const found: Warning[] = [];
+  const found: Warning[] = (sheets?.numbers ?? []).map((message) => ({
+    el: root,
+    message,
+    rule: "hook-number",
+  }));
   const elements = [root, ...root.querySelectorAll("*")];
   for (const el of elements) {
     if (el.tagName === "UI-DEBUG") continue;
@@ -146,7 +161,11 @@ export function audit(root: Element, options: AuditOptions = {}): Warning[] {
     attribute: (el: Element, name: string) => el.getAttribute(name),
     parent: (el: Element) => el.parentElement,
   };
-  const groups = [...auditResizable(elements, reader), ...auditSidebar(elements, reader)];
+  const groups = [
+    ...auditResizable(elements, reader),
+    ...auditSidebar(elements, reader),
+    ...auditLightbox(elements, reader, true),
+  ];
   for (const { el, message, rule } of groups) found.push({ el, message, rule });
   return found;
 }

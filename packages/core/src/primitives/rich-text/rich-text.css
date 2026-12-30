@@ -25,12 +25,12 @@
  * contenteditable="false"). :user-invalid never matches a contenteditable.
  *
  * For a field one line high, set --ui-rich-text-min-h: var(--ui-field-h) and
- * --ui-rich-text-py: 1.
+ * --ui-rich-text-py: var(--space-2xs).
  */
 
 @layer variables {
   :root {
-    /* the content's height, borders included; dual-mode: a scale number or a length */
+    /* the content's height, borders included */
     --ui-rich-text-min-h: 5lh;
     /* a length, or none; past it the content scrolls */
     --ui-rich-text-max-h: none;
@@ -61,7 +61,7 @@
     border-style: var(--_border-style-resolved, var(--ui-field-border-style));
     border-color: var(--_border-color-resolved, var(--ui-field-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-field-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-field-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
@@ -116,7 +116,7 @@
     flex: 1 1 auto;
     min-inline-size: 0;
     --_min-h-len: var(--_min-h-resolved, var(--ui-rich-text-min-h));
-    --_min-h-num: var(--_min-h-resolved, var(--ui-rich-text-min-h));
+    --_min-h-num: var(--_min-h-resolved, 0);
     min-block-size: calc(
       max(var(--_min-h-len) + var(--_min-h-num) * var(--spacing), var(--_touch-min)) - 2 *
         var(--ui-field-border-width)
@@ -125,10 +125,10 @@
     overflow: auto;
     overflow-wrap: anywhere;
     --_px-len: var(--_px-resolved, var(--ui-rich-text-px));
-    --_px-num: var(--_px-resolved, var(--ui-rich-text-px));
+    --_px-num: var(--_px-resolved, 0);
     padding-inline: calc(var(--_px-len) + var(--_px-num) * var(--spacing));
     --_py-len: var(--_py-resolved, var(--ui-rich-text-py));
-    --_py-num: var(--_py-resolved, var(--ui-rich-text-py));
+    --_py-num: var(--_py-resolved, 0);
     padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
     /* carries the 16px floor that stops iOS zooming to a focused field (fields.css) */
     font-size: var(--_font-size-resolved, var(--ui-field-font-size));

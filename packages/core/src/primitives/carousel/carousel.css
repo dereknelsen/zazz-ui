@@ -4,10 +4,12 @@
  * @layer      variables, components
  * @requires   _layers.css, _variables.css
  * @uses       data-carousel attributes — the viewport is a native scroll-snap container; base/carousel.js adds mouse drag, loop, controls, and state
- * @uses       data-carousel-state on the viewport — free | gliding | settling | jumping | dragging, written by base/carousel-scroll.js
+ * @uses       data-carousel-state on the viewport — free | gliding | settling | jumping | dragging | pulled, written by base/carousel-scroll.js
  * @uses       @container (width >= 40rem …) on the slide — the --ui-carousel-slides--sm … --2xl
  *             tiers. No part of the carousel is a container, so they follow the nearest one
  *             around it (the page, a layout band), like the slide's own --basis--md
+ * @uses       corner-shape — superellipse corners on thumbnails; unsupported browsers keep plain
+ *             rounded corners
  * @uses       round() — a fractional --ui-carousel-slides counts every gap in view
  * @tokens     --ui-carousel-* (@layer variables)
  * @consumedby lightbox.css
@@ -17,7 +19,13 @@
  * left out keeps the next lower one, and a fraction (1.2) shows part of the next slide.
  * It is unset by default, and it follows a gap set by --gap on the container or by
  * --ui-carousel-gap. --ui-carousel-slide-basis wins over it, and a slide's own --basis over
- * both. A thumb strip's slides keep their own size.
+ * both.
+ *
+ * Thumbnails: data-carousel-dots-variant="thumbnails" on the dots slot is one dot per slide with
+ * a picture in it. Each is wide enough for --ui-carousel-thumbnail-cols of them to fill the row,
+ * at most four in a container under 40rem; set the count to `initial` and each takes
+ * --ui-carousel-thumbnail-size instead, as a vertical strip always does. Put the dots in a
+ * viewport and a container inside the slot and the row scrolls.
  */
 
 /* The gap between slides, resolved on the container and inherited by its slides. Every
@@ -26,6 +34,17 @@
   syntax: "<length-percentage>";
   inherits: true;
   initial-value: 0px;
+}
+
+/* The scroll range before a pull past the end, written by the script while `pulled` */
+@property --_carousel-extent-x {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_carousel-extent-y {
+  syntax: "*";
+  inherits: false;
 }
 
 @property --_carousel-slides {
@@ -38,16 +57,21 @@
   inherits: false;
 }
 
-/* The basis of a slide with nothing set, inherited from :root */
-@property --_carousel-rest-basis {
+/* A thumbnail's share of the row; invalid while the count is unset */
+@property --_carousel-thumbnail-cols {
   syntax: "*";
-  inherits: true;
+  inherits: false;
+}
+
+@property --_carousel-thumbnail-share {
+  syntax: "*";
+  inherits: false;
 }
 
 @layer variables {
   :root {
     /* the gap between slides; a --gap utility on the container wins (dual-mode) */
-    --ui-carousel-gap: 0px;
+    --ui-carousel-gap: var(--space-sm);
     /* how many slides are in view, gap included; unset, a slide fills the viewport */
     --ui-carousel-slides: initial;
     --ui-carousel-slides--sm: initial;
@@ -55,7 +79,7 @@
     --ui-carousel-slides--lg: initial;
     --ui-carousel-slides--xl: initial;
     --ui-carousel-slides--2xl: initial;
-    /* an explicit basis, which wins over the count; unset, 100% less the :root gap */
+    /* an explicit basis, which wins over the count; unset, 100% */
     --ui-carousel-slide-basis: initial;
     --ui-carousel-slide-min-w: 0;
     --ui-carousel-cursor--grabbing: grabbing;
@@ -64,15 +88,22 @@
     --ui-carousel-snap-align: start;
     --ui-carousel-settle-duration: calc(var(--default-transition-duration) * 2);
     --ui-carousel-settle-ease: var(--default-transition-timing-function);
+
+    --ui-carousel-thumbnail-cols: 6;
+    --ui-carousel-thumbnail-size: calc(var(--spacing) * 16);
+    --ui-carousel-thumbnail-gap: calc(var(--spacing) * 1.5);
+    --ui-carousel-thumbnail-aspect: 4 / 3;
+    --ui-carousel-thumbnail-radius: var(--radius-md);
+    --ui-carousel-thumbnail-corner-shape: var(--radius-corner-shape);
+    --ui-carousel-thumbnail-border: 1px solid var(--color-faded);
+    --ui-carousel-thumbnail-opacity: 0.5;
+    --ui-carousel-thumbnail-opacity--hover: 1;
+    --ui-carousel-thumbnail-opacity--current: 1;
+    --ui-carousel-thumbnail-scale--current: 1.1;
   }
 }
 
 @layer ui.components {
-  /* On :root, not the slide: a gap hook set on one carousel must not shrink its slides */
-  :where(:root) {
-    --_carousel-rest-basis: calc(100% - var(--ui-carousel-gap));
-  }
-
   /* custom elements are inline by default */
   ui-carousel {
     display: block;
@@ -96,13 +127,12 @@
     scrollbar-width: none;
   }
 
-  /* vertical: data-carousel-axis="y" on the root (data-carousel-thumbs-axis="y"
-     on a thumbs slot). Give the viewport a block size; slides fill it by basis. */
+  /* vertical: data-carousel-axis="y" on the root (data-carousel-dots-axis="y"
+     on a dots slot with a strip). Give the viewport a block size; slides fill it by basis. */
   :where(ui-carousel, [data-ui~="carousel"])
     :is(
-      [data-carousel-axis="y"]
-        [data-carousel-slot~="viewport"]:not([data-carousel-slot~="thumbs"] *),
-      [data-carousel-thumbs-axis="y"] [data-carousel-slot~="viewport"]
+      [data-carousel-axis="y"] [data-carousel-slot~="viewport"]:not([data-carousel-slot~="dots"] *),
+      [data-carousel-dots-axis="y"] [data-carousel-slot~="viewport"]
     ) {
     --_snap-axis: y;
     overflow-x: hidden;
@@ -111,7 +141,7 @@
     overscroll-behavior-y: contain;
   }
 
-  /* free: `data-carousel-snap="free"` (thumb strips by default), no snapping at all.
+  /* free: `data-carousel-snap="free"` (thumbnail strips by default), no snapping at all.
      gliding: a mouse drag, its release scroll, or auto-scroll; snapping off
      until it lands. settling: a loop rotation's compensating scroll, with the
      axis locked too (iOS Safari otherwise paints the reordered frame before
@@ -137,6 +167,26 @@
     overflow: hidden;
   }
 
+  /* pulled: a mouse drag past the end, until it has sprung back. The slides move by
+     `translate`, which shortens the scroll range; an empty box at the range's old end
+     (set by the script) holds it open. */
+  :where(ui-carousel, [data-ui~="carousel"])
+    [data-carousel-slot~="viewport"][data-carousel-state~="pulled"] {
+    position: relative;
+
+    &::after {
+      --_carousel-extent-x: inherit;
+      --_carousel-extent-y: inherit;
+      content: "";
+      position: absolute;
+      inset-block-start: calc(var(--_carousel-extent-y, 1px) - 1px);
+      inset-inline-start: calc(var(--_carousel-extent-x, 1px) - 1px);
+      block-size: 1px;
+      inline-size: 1px;
+      pointer-events: none;
+    }
+  }
+
   /* a mouse drag would otherwise select the slides' text before the slop */
   :where(ui-carousel, [data-ui~="carousel"]):not([data-carousel-draggable="false"])
     [data-carousel-slot~="viewport"] {
@@ -153,11 +203,11 @@
   :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-slot~="container"] {
     display: flex;
     --_gap-len: var(--_gap-resolved, var(--ui-carousel-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-carousel-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     /* the gap on the scroll axis, for the slides' basis */
     --_gap-x-len: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
-    --_gap-x-num: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
+    --_gap-x-num: var(--_gap-x-resolved, var(--_gap-resolved, 0));
     --_carousel-gap: calc(var(--_gap-x-len) + var(--_gap-x-num) * var(--spacing));
     column-gap: var(--_carousel-gap);
     /* the rubber band past an end, springing back on release */
@@ -173,13 +223,13 @@
   :where(ui-carousel, [data-ui~="carousel"])
     :is(
       [data-carousel-axis="y"]
-        [data-carousel-slot~="container"]:not([data-carousel-slot~="thumbs"] *),
-      [data-carousel-thumbs-axis="y"] [data-carousel-slot~="container"]
+        [data-carousel-slot~="container"]:not([data-carousel-slot~="dots"] *),
+      [data-carousel-dots-axis="y"] [data-carousel-slot~="container"]
     ) {
     flex-direction: column;
     block-size: 100%;
     --_gap-y-len: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
-    --_gap-y-num: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-carousel-gap)));
+    --_gap-y-num: var(--_gap-y-resolved, var(--_gap-resolved, 0));
     --_carousel-gap: calc(var(--_gap-y-len) + var(--_gap-y-num) * var(--spacing));
     row-gap: var(--_carousel-gap);
   }
@@ -192,8 +242,7 @@
       (100% - (round(up, var(--_carousel-slides), 1) - 1) * var(--_carousel-gap)) /
         var(--_carousel-slides)
     );
-    flex: 0 0
-      var(--ui-carousel-slide-basis, var(--_carousel-slides-basis, var(--_carousel-rest-basis)));
+    flex: 0 0 var(--ui-carousel-slide-basis, var(--_carousel-slides-basis, 100%));
     min-inline-size: var(--ui-carousel-slide-min-w);
     scroll-snap-align: var(--ui-carousel-snap-align);
   }
@@ -250,10 +299,140 @@
     }
   }
 
+  /* THUMBNAILS: the dots with a picture in each */
+  :where(ui-carousel, [data-ui~="carousel"]) [data-carousel-dots-variant="thumbnails"] {
+    --ui-carousel-gap: var(--ui-carousel-thumbnail-gap);
+
+    display: flex;
+    align-items: center;
+    gap: var(--ui-carousel-thumbnail-gap);
+    min-inline-size: 0;
+  }
+
   :where(ui-carousel, [data-ui~="carousel"])
-    [data-carousel-slot~="thumbs"]
-    [data-carousel-slot~="slide"] {
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="viewport"] {
+    flex: 1;
+    min-inline-size: 0;
+    border-radius: var(--ui-carousel-thumbnail-radius);
+    corner-shape: var(--ui-carousel-thumbnail-corner-shape);
+  }
+
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"] {
+    --_ring-width: 0px;
+    --_ring-fill: var(--color-ring);
+    --_carousel-thumbnail-cols: var(--ui-carousel-thumbnail-cols);
+    --_carousel-thumbnail-share: calc(
+      (100% - var(--ui-carousel-thumbnail-gap) * (var(--_carousel-thumbnail-cols) - 1)) /
+        var(--_carousel-thumbnail-cols)
+    );
+
+    appearance: none;
+    position: relative;
+    flex: 0 0 var(--_carousel-thumbnail-share, var(--ui-carousel-thumbnail-size));
+    display: grid;
+    place-items: center;
+    aspect-ratio: var(--ui-carousel-thumbnail-aspect);
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    cursor: pointer;
+    color: var(--color-muted-foreground);
+    font-size: var(--font-size-sm);
+    background: var(--color-muted);
+    border: var(--ui-carousel-thumbnail-border);
+    border-radius: var(--ui-carousel-thumbnail-radius);
+    corner-shape: var(--ui-carousel-thumbnail-corner-shape);
+    scroll-snap-align: var(--ui-carousel-snap-align);
+
+    /* transparent twin of the inset ring for forced-colors / high-contrast modes */
+    outline: 0 var(--outline-style) transparent;
+    outline-offset: calc(var(--outline-width) * -1);
+  }
+
+  @container (width < 40rem) {
+    :where(ui-carousel, [data-ui~="carousel"])
+      :where([data-carousel-dots-variant="thumbnails"])
+      [data-carousel-slot~="dot"] {
+      --_carousel-thumbnail-cols: min(4, var(--ui-carousel-thumbnail-cols));
+    }
+  }
+
+  /* along a vertical strip a share of the row means nothing */
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])[data-carousel-dots-axis="y"]
+    [data-carousel-slot~="dot"] {
     flex: 0 0 auto;
+    inline-size: var(--ui-carousel-thumbnail-size);
+  }
+
+  /* The inset ring paints on an overlay so it sits above the picture (an inset
+     box-shadow on the button itself would hide behind the img). */
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: inset 0 0 0 var(--_ring-width) var(--_ring-fill);
+    transition: box-shadow var(--default-transition-duration)
+      var(--default-transition-timing-function);
+  }
+
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"]:focus-visible {
+    --_ring-width: var(--ring-width);
+
+    outline-width: var(--outline-width);
+  }
+
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"]
+    img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: var(--ui-carousel-thumbnail-opacity);
+    transition:
+      opacity var(--default-transition-duration) var(--default-transition-timing-function),
+      transform var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+
+  @media (hover: hover) {
+    :where(ui-carousel, [data-ui~="carousel"])
+      :where([data-carousel-dots-variant="thumbnails"])
+      [data-carousel-slot~="dot"]:hover
+      img {
+      opacity: var(--ui-carousel-thumbnail-opacity--hover);
+    }
+  }
+
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"][data-carousel-state~="active"] {
+    color: var(--color-foreground);
+  }
+
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"][data-carousel-state~="active"]
+    img {
+    opacity: var(--ui-carousel-thumbnail-opacity--current);
+    transform: scale(var(--ui-carousel-thumbnail-scale--current));
+  }
+
+  :where(ui-carousel, [data-ui~="carousel"])
+    :where([data-carousel-dots-variant="thumbnails"])
+    [data-carousel-slot~="dot"]:focus-visible
+    img {
+    transform: none;
   }
 
   :where(ui-carousel, [data-ui~="carousel"])[data-carousel-align="center"] {

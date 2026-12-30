@@ -66,7 +66,7 @@
     --ui-button-border-color--current: initial;
     --ui-button-border-color--focus-visible: initial;
 
-    /* dual-mode: a scale number or a length */
+    /* lengths */
     --ui-button-gap: var(--spacing);
     --ui-button-py: var(--ui-field-py);
     --ui-button-px: var(--ui-field-px);
@@ -258,11 +258,11 @@
     flex-shrink: 0;
 
     --_gap-len: var(--_gap-resolved, var(--_button-gap, var(--ui-button-gap)));
-    --_gap-num: var(--_gap-resolved, var(--_button-gap, var(--ui-button-gap)));
+    --_gap-num: var(--_gap-resolved, 0);
     column-gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
 
     --_min-h-len: var(--_min-h-resolved, var(--_button-min-h, var(--ui-button-min-h)));
-    --_min-h-num: var(--_min-h-resolved, var(--_button-min-h, var(--ui-button-min-h)));
+    --_min-h-num: var(--_min-h-resolved, 0);
     /* the touch floor: 0 on a mouse; a variant or size that must stay small sets it to 0px */
     --_touch-floor: var(--_touch-min);
     min-block-size: max(
@@ -272,11 +272,11 @@
     min-inline-size: max-content;
 
     --_py-len: var(--_py-resolved, var(--_button-py, var(--ui-button-py)));
-    --_py-num: var(--_py-resolved, var(--_button-py, var(--ui-button-py)));
+    --_py-num: var(--_py-resolved, 0);
     padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
 
     --_px-len: var(--_px-resolved, var(--_button-px, var(--ui-button-px)));
-    --_px-num: var(--_px-resolved, var(--_button-px, var(--ui-button-px)));
+    --_px-num: var(--_px-resolved, 0);
     /* each inline side gains half of what the touch floor added to the height, so the
        label's margins grow evenly; the kbd ends below add it too */
     --_touch-px: max(
@@ -304,7 +304,7 @@
       )
     );
     --_radius-len: var(--_radius-resolved, var(--_button-radius, var(--ui-button-radius)));
-    --_radius-num: var(--_radius-resolved, var(--_button-radius, var(--ui-button-radius)));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

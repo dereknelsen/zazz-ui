@@ -39,6 +39,7 @@ export type RuleId =
   | "tier-unsupported"
   | "tier-without-base"
   | "dual-value"
+  | "hook-number"
   | "keyword-number"
   | "raw-shadows-utility"
   | "flattens-state"
@@ -53,7 +54,8 @@ export type RuleId =
   | "field-id-or-name"
   | "persist"
   | "resizable"
-  | "sidebar";
+  | "sidebar"
+  | "lightbox";
 
 export const RULE_IDS: readonly RuleId[] = [
   "unknown-utility",
@@ -64,6 +66,7 @@ export const RULE_IDS: readonly RuleId[] = [
   "tier-unsupported",
   "tier-without-base",
   "dual-value",
+  "hook-number",
   "keyword-number",
   "raw-shadows-utility",
   "flattens-state",
@@ -79,6 +82,7 @@ export const RULE_IDS: readonly RuleId[] = [
   "persist",
   "resizable",
   "sidebar",
+  "lightbox",
 ];
 
 /** `[start, end)` offsets into the `style` attribute's value. */
@@ -179,6 +183,50 @@ const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
 const DIMENSION =
   /^-?(\d+\.?\d*|\.\d+)(px|r?em|%|v[wh]|v[ib]|[sld]v[wh]|ch|ex|cap|ic|lh|rlh|cq[iwhb]|cqmin|cqmax|pt|cm|mm|in)$/;
 const FUNCTION = /^(calc|clamp|min|max|var|env|round|mod|rem|abs|sign)\(/;
+
+/** A `--ui-*` hook that holds a length, any state; the excluded sizes hold a font size, a count, and a layout name. */
+const LENGTH_HOOK =
+  /^--ui-[\w-]*?-(?:[pm][xytblr]?|gap(?:-[xy])?|inset|(?:min-|max-)?[wh]|(?<!(?:font|tab|mobile)-)size|radius)(?:--[\w-]+)?$/;
+/** The tokens that sit on the spacing and radius scales, by step. */
+const SPACE_STEPS: Record<string, string> = {
+  1: "2xs",
+  2: "xs",
+  4: "sm",
+  6: "md",
+  11: "lg",
+  24: "xl",
+  40: "2xl",
+};
+const RADIUS_STEPS: Record<string, string> = {
+  0.5: "2xs",
+  1: "xs",
+  1.5: "sm",
+  2.5: "md",
+  4.5: "lg",
+  7: "xl",
+  10: "2xl",
+};
+
+/**
+ * What is wrong with a scale number on a length hook, and the length it stood
+ * for: only utilities take numbers. Nothing for `0`, which is a length.
+ */
+export function hookNumber(
+  name: string,
+  value: string,
+): { message: string; length: string } | undefined {
+  if (!LENGTH_HOOK.test(name) || !NUMBER.test(value) || Number(value) === 0) return undefined;
+  const step = String(Number(value));
+  const radius = /-radius(?:--|$)/.test(name);
+  const token = (radius ? RADIUS_STEPS : SPACE_STEPS)[step];
+  const length = token
+    ? `var(--${radius ? "radius" : "space"}-${token})`
+    : `calc(var(--spacing) * ${step}${radius ? " * var(--radius-coefficient)" : ""})`;
+  return {
+    message: `\`${name}: ${value}\` is a scale number, which only utilities take; the hook drops it. Write \`${name}: ${length}\`.`,
+    length,
+  };
+}
 
 /** A typography role from before `data-font`, as a `data-ui` token (`text-sm`, `text-link`). */
 const RETIRED_ROLE = /^text-/;
@@ -444,6 +492,13 @@ export function auditNode(node: AuditNode, context: AuditContext): Finding[] {
         );
       } else if (!name.startsWith("--ui-")) {
         warn("unknown-utility", `\`${name}\` is an unknown utility.`);
+      } else {
+        const number = hookNumber(name, value);
+        if (number) {
+          const important = /!\s*important\s*$/i.test(declaration.raw) ? " !important" : "";
+          const text = `${name}: ${number.length}${important}`;
+          warn("hook-number", number.message, { description: `Write \`${text}\`.`, span, text });
+        }
       }
       continue;
     }
@@ -1039,6 +1094,122 @@ export function auditSidebar<T>(
     if (tagName(row).toLowerCase() === "summary" && linked.has(parent(details))) continue;
     const on = ["href", "type"].find((name) => attribute(row, name) !== null) ?? "id";
     warn(row, "This row has no icon, so it is blank when the sidebar is collapsed to icons.", on);
+  }
+  return found;
+}
+
+/** How {@link auditLightbox} reads an element, in the DOM or in parsed source. */
+export type LightboxReader<T> = ResizableReader<T>;
+
+/** Lightbox slots that are gone, with what replaces each. */
+const RETIRED_LIGHTBOX_SLOTS: Readonly<Record<string, string>> = {
+  dialog: 'Use `data-lightbox-slot="stage"`.',
+  gallery: "Remove it: any layout works inside the lightbox.",
+  slide:
+    'Use `data-lightbox-slot="trigger"` in the page, and `data-lightbox-slot="target"` in the stage.',
+  thumbs:
+    'Use `data-lightbox-slot="thumbnails"` in the stage, on a carousel\'s `dots` slot with `data-carousel-dots-variant="thumbnails"`.',
+  thumb: 'Use `data-carousel-slot="dot"` in the thumbnails.',
+  "thumb-content": 'Remove it: put the image in the `data-carousel-slot="dot"` button.',
+  "thumbs-prev": 'Remove it, or use `data-carousel-slot="prev"`.',
+  "thumbs-next": 'Remove it, or use `data-carousel-slot="next"`.',
+};
+
+/**
+ * Checks the lightboxes among `elements`, which are in document order: no slot from before the
+ * stage, a trigger that can be pressed and has a stage to open, a target id that is in the stage,
+ * and a stage with a name. `page` is false for a fragment, whose lightbox may be in another file.
+ */
+export function auditLightbox<T>(
+  elements: readonly T[],
+  { tagName, attribute, parent }: LightboxReader<T>,
+  page: boolean,
+): (Finding & { el: T; rule: "lightbox" })[] {
+  const found: (Finding & { el: T; rule: "lightbox" })[] = [];
+  const warn = (el: T, message: string, on: string) =>
+    found.push({ el, rule: "lightbox", message, attribute: on });
+  const tokens = (el: T, name: string) => (attribute(el, name) ?? "").split(/\s+/).filter(Boolean);
+  const tag = (el: T) => tagName(el).toLowerCase();
+  const SLOT = "data-lightbox-slot";
+  const ID = "data-lightbox-target-id";
+  const isLightbox = (el: T) =>
+    tag(el) === "ui-lightbox" || tokens(el, "data-ui").includes("lightbox");
+  const isStage = (el: T) => tag(el) === "dialog" && tokens(el, SLOT).includes("stage");
+  const closest = (el: T, test: (el: T) => boolean): T | null => {
+    for (let at: T | null = el; at !== null; at = parent(at)) if (test(at)) return at;
+    return null;
+  };
+
+  /** Each lightbox's stage, with the ids in it; `open` when an id comes from a template. */
+  const stages = new Map<T, { ids: Set<string>; open: boolean }>();
+  for (const el of elements) {
+    if (isStage(el)) {
+      const lightbox = closest(el, isLightbox);
+      if (lightbox !== null) stages.set(lightbox, { ids: new Set(), open: false });
+    }
+    const stage = closest(el, isStage);
+    const lightbox = stage === null ? null : closest(stage, isLightbox);
+    const known = lightbox === null ? undefined : stages.get(lightbox);
+    const id = attribute(el, "id");
+    // a template expression reads as spaces
+    if (known && id !== null) {
+      if (/^\S+$/.test(id)) known.ids.add(id);
+      else known.open = true;
+    }
+  }
+
+  for (const el of elements) {
+    const slots = tokens(el, SLOT);
+    for (const slot of slots) {
+      const replacement = Object.hasOwn(RETIRED_LIGHTBOX_SLOTS, slot)
+        ? RETIRED_LIGHTBOX_SLOTS[slot]
+        : undefined;
+      if (replacement) warn(el, `\`${SLOT}="${slot}"\` is gone. ${replacement}`, SLOT);
+    }
+    if (tokens(el, "data-carousel-slot").includes("thumbs")) {
+      warn(
+        el,
+        '`data-carousel-slot="thumbs"` is gone. Use `data-carousel-slot="dots"` with `data-carousel-dots-variant="thumbnails"`.',
+        "data-carousel-slot",
+      );
+    }
+    if (slots.includes("stage")) {
+      if (!isStage(el)) {
+        warn(
+          el,
+          "The stage is the `<dialog>` that shows the targets. Remove this slot from anything else.",
+          SLOT,
+        );
+      } else if (!["aria-label", "aria-labelledby", "title"].some((name) => attribute(el, name))) {
+        warn(el, "This stage has no name. Give the dialog an `aria-label`.", SLOT);
+      }
+    }
+    if (!slots.includes("trigger")) continue;
+    if (tag(el) !== "button" && !(tag(el) === "a" && attribute(el, "href") !== null)) {
+      warn(
+        el,
+        'A keyboard can\'t press this trigger. Use a `<button type="button">`, or an `<a href>`.',
+        SLOT,
+      );
+    }
+    const lightbox = closest(el, isLightbox);
+    if (lightbox === null) {
+      if (page) warn(el, "This trigger is not inside a `<ui-lightbox>`, so it does nothing.", SLOT);
+      continue;
+    }
+    const stage = stages.get(lightbox);
+    if (!stage) {
+      warn(
+        el,
+        'This lightbox has no `<dialog data-lightbox-slot="stage">`, so the trigger does nothing.',
+        SLOT,
+      );
+      continue;
+    }
+    const id = attribute(el, ID);
+    if (id && /^\S+$/.test(id) && !stage.open && !stage.ids.has(id)) {
+      warn(el, `Nothing in the stage has \`id="${id}"\`, so the trigger shows its own image.`, ID);
+    }
   }
   return found;
 }

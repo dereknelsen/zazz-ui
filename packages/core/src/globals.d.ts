@@ -110,5 +110,6 @@ interface Window {
   Carousel: {
     init: (scope?: Document | Element) => void;
     initRoot: (root: Element) => void;
+    destroyRoot: (root: Element) => void;
   };
 }

@@ -69,7 +69,7 @@
     --ui-card-border-color--active: initial;
     --ui-card-border-color--focus-visible: initial;
 
-    /* dual-mode: a scale number or a length */
+    /* lengths */
     --ui-card-gap: var(--space-sm);
     --ui-card-p: 0;
 
@@ -181,10 +181,10 @@
     place-content: var(--ui-card-place-content);
     grid-template-columns: minmax(0, 1fr);
     --_gap-len: var(--_gap-resolved, var(--ui-card-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-card-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     --_p-len: var(--_p-resolved, var(--_card-p, var(--ui-card-p)));
-    --_p-num: var(--_p-resolved, var(--_card-p, var(--ui-card-p)));
+    --_p-num: var(--_p-resolved, 0);
     --_card-inset: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
     padding: var(--_card-inset);
     color: var(--_text-resolved, var(--_card-text, var(--ui-card-text)));
@@ -214,7 +214,7 @@
       )
     );
     --_radius-len: var(--_radius-resolved, var(--_card-radius, var(--ui-card-radius)));
-    --_radius-num: var(--_radius-resolved, var(--_card-radius, var(--ui-card-radius)));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

@@ -37,12 +37,12 @@
 
 @layer variables {
   :root {
-    /* between items; dual-mode, like the other metrics: a scale number or a length */
+    /* between items */
     --ui-timeline-gap: var(--space-md);
 
     /* marker; its background is opaque, because the connector runs behind it */
-    --ui-timeline-marker-size: 6;
-    --ui-timeline-marker-dot-size: 2.5;
+    --ui-timeline-marker-size: calc(var(--spacing) * 6);
+    --ui-timeline-marker-dot-size: calc(var(--spacing) * 2.5);
     /* between the marker and the content */
     --ui-timeline-marker-gap: var(--space-sm);
     --ui-timeline-marker-bg: var(--color-background);
@@ -59,7 +59,7 @@
     --ui-timeline-connector-complete-border: 2px solid var(--color-primary);
 
     /* horizontal: the narrowest an item gets before the row overflows */
-    --ui-timeline-item-min-w: 40;
+    --ui-timeline-item-min-w: calc(var(--spacing) * 40);
   }
 }
 
@@ -96,7 +96,8 @@
   inherits: true;
 }
 
-/* Each metric's two readings: a length or a scale number. */
+/* Each metric as a length. The gap has a second reading, because a --gap utility may be a scale
+   number. */
 @property --_timeline-gap-len {
   syntax: "<length-percentage>";
   inherits: false;
@@ -115,22 +116,10 @@
   initial-value: 0px;
 }
 
-@property --_timeline-marker-size-num {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
 @property --_timeline-marker-gap-len {
   syntax: "<length-percentage>";
   inherits: false;
   initial-value: 0px;
-}
-
-@property --_timeline-marker-gap-num {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
 }
 
 @property --_timeline-dot-size-len {
@@ -139,22 +128,10 @@
   initial-value: 0px;
 }
 
-@property --_timeline-dot-size-num {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
 @property --_timeline-item-min-w-len {
   syntax: "<length-percentage>";
   inherits: false;
   initial-value: 0px;
-}
-
-@property --_timeline-item-min-w-num {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
 }
 
 /* The metrics as lengths, set on the list for its items and connectors. */
@@ -178,18 +155,12 @@
      list.css. */
   ol:where([data-ui~="timeline"]) {
     --_timeline-gap-len: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
-    --_timeline-gap-num: var(--_gap-y-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
+    --_timeline-gap-num: var(--_gap-y-resolved, var(--_gap-resolved, 0));
     --_timeline-gap: calc(var(--_timeline-gap-len) + var(--_timeline-gap-num) * var(--spacing));
     --_timeline-marker-size-len: var(--ui-timeline-marker-size);
-    --_timeline-marker-size-num: var(--ui-timeline-marker-size);
-    --_timeline-marker-size: calc(
-      var(--_timeline-marker-size-len) + var(--_timeline-marker-size-num) * var(--spacing)
-    );
+    --_timeline-marker-size: var(--_timeline-marker-size-len);
     --_timeline-marker-gap-len: var(--ui-timeline-marker-gap);
-    --_timeline-marker-gap-num: var(--ui-timeline-marker-gap);
-    --_timeline-marker-gap: calc(
-      var(--_timeline-marker-gap-len) + var(--_timeline-marker-gap-num) * var(--spacing)
-    );
+    --_timeline-marker-gap: var(--_timeline-marker-gap-len);
 
     /* the connectors sit below the items' content, and no lower than the list */
     isolation: isolate;
@@ -278,11 +249,7 @@
 
   :where(ol[data-ui~="timeline"] > li > [data-timeline-slot~="marker"]:empty)::before {
     --_timeline-dot-size-len: var(--ui-timeline-marker-dot-size);
-    --_timeline-dot-size-num: var(--ui-timeline-marker-dot-size);
-    --_dot: round(
-      var(--_timeline-dot-size-len) + var(--_timeline-dot-size-num) * var(--spacing),
-      2px
-    );
+    --_dot: round(var(--_timeline-dot-size-len), 2px);
     display: grid;
     align-content: center;
     box-sizing: border-box;
@@ -504,14 +471,10 @@
     /* A row of columns; each item subgrids the rows for the marker, the time, and the content */
     ol:where([data-ui~="timeline"][data-timeline-orientation="horizontal"]) {
       --_timeline-gap-len: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
-      --_timeline-gap-num: var(--_gap-x-resolved, var(--_gap-resolved, var(--ui-timeline-gap)));
+      --_timeline-gap-num: var(--_gap-x-resolved, var(--_gap-resolved, 0));
       --_timeline-item-min-w-len: var(--ui-timeline-item-min-w);
-      --_timeline-item-min-w-num: var(--ui-timeline-item-min-w);
       grid-auto-flow: column;
-      grid-auto-columns: minmax(
-        calc(var(--_timeline-item-min-w-len) + var(--_timeline-item-min-w-num) * var(--spacing)),
-        1fr
-      );
+      grid-auto-columns: minmax(var(--_timeline-item-min-w-len), 1fr);
       grid-template-columns: none;
       grid-template-rows: auto auto 1fr;
       row-gap: 0 !important;

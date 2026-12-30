@@ -42,7 +42,7 @@ State tokens (`data-<identity>-state="active open"`) are written by the kit's sc
 - **Two-handle `<ui-slider>`:** an `aria-label` and a `name` on each input, and a name on the group. Keyboard and forms work without the script; the fill and the rule that stops the handles crossing need it.
 - **`<ui-number-input data-ui="input-group">`:** around `<span data-number-input-slot="control">` with the native `<input type="number">` in it, and the `decrement` and `increment` buttons in addons, each `type="button"`, `tabindex="-1"`, and named after the field ("Increase quantity"). The shell is never a `<label>`; use `<label for>`. `min`, `max`, and `step` go on the input. `data-number-input-format="percent"` shows 0.25 as 25%, so for a value of 25 write `format="unit"` with `unit="percent"`. `inputmode="numeric"` or `"decimal"` only when `min` is 0 or more. From a script, set the element's `value`, not the input's.
 - **Input group with a button or text in it:** its `<label>` shell adds that text to the input's name. With a field label outside, give that label an `id` and the input `aria-labelledby`.
-- **`<ui-embed>`:** a `title` on the `iframe`. The `cover` is a real link to the same content.
+- **`<ui-embed>`:** a `title` on the `iframe`. The `cover` is a real link to the same content. Around a `<video>` with a `controls` slot, keep the `controls` attribute and name the `seek` input and every control. `mute` and `captions` are icon toggles; `play`, `pip`, and `fullscreen` are icon buttons.
 - **`data-ui="rich-text"`:** `aria-labelledby` on the content slot, since a `<label>` can't point at a `contenteditable`. Invalid is `aria-invalid="true"` there, which also shows the field's error text. It is styles only, so bring an editor.
 - **`<ui-codearea>`:** code to read (a `pre` and a `copy` button) or, with `data-codearea-variant="textarea"`, a `<textarea data-ui="textarea" spellcheck="false">` to write it in. The `idle` slot names the copy button, which works only in the tag form and over HTTPS. `data-codearea-theme` colors code only where the optional highlight font is loaded; use `off` around Shiki or Prism markup.
 - **`data-ui="list"`** with `data-list-marker="none"`: add `role="list"`, or Safari stops announcing a list.
@@ -151,10 +151,12 @@ Rules that bite:
 Every primitive reads `--ui-<identity>-<utility>` hooks that inherit and keep the primitive's own states. Where a primitive has a state, it also reads a state hook such as `--ui-button-bg--hover`; the editor lists exactly which hooks each primitive declares. Some state hooks ship unset (`--ui-button-bg--current`, the `--focus-visible` ones, a link card's `--hover`), and the element keeps its usual look until you set one.
 
 ```html
-<nav style="--ui-button-px: 2; --ui-button-bg--hover: var(--color-muted)">
+<nav style="--ui-button-px: var(--space-xs); --ui-button-bg--hover: var(--color-muted)">
   …every button inside…
 </nav>
 ```
+
+Hooks take CSS values, never a scale number: a token (`var(--space-xs)`) or a multiple (`calc(var(--spacing) * 2.5)`), with zero as `0px`. Only utilities take numbers. A number on a hook that holds a length is dropped (`--ui-table-cell-py: 4` removes the padding); the audit and the lint rule `hook-number` name the length to write.
 
 ### Don't restyle a primitive with utilities
 
@@ -166,8 +168,8 @@ To change an owned property, in order:
 
 1. **A preset**, if one already does it (`data-button-variant="outline"`).
 2. **Ask the scope** when the change came from a request rather than from a preset. Should it apply to this one instance or to every instance of the primitive? Don't guess.
-3. **One instance, or one region:** set the hook inline on the element or on the region's wrapper. Hooks take the same values as utilities, and the states keep working: `style="--ui-button-px: 2"`.
-4. **Every instance:** set the hook on `:root` in the theme stylesheet (`--ui-button-px: 2`), or change the token it defaults to.
+3. **One instance, or one region:** set the hook inline on the element or on the region's wrapper. The states keep working: `style="--ui-button-px: var(--space-xs)"`.
+4. **Every instance:** set the hook on `:root` in the theme stylesheet (`--ui-button-px: var(--space-xs)`), or change the token it defaults to.
 
 Size is not an instance change. Buttons and toggles have the default size and `icon`, and fields have one size. There is no small size, and a control in a row of others keeps the default. Never shrink or grow one control with hooks or utilities. A control that needs another size gets a size variant: a new `data-button-size` (and `data-toggle-size`) value. Ask the user where it lives: in the kit's stylesheets (the global primitives) or in the project's theme overrides. That value is the one `data-*` value you may add, and only once the user has named it and picked its scope.
 
@@ -214,7 +216,7 @@ If the page also runs htmx or a client router, put `data-navigation="off"` on th
 
 ## Tools
 
-- **`<ui-debug data-debug-domains="localhost">`** in development warns in the console about unknown utilities, wrong values, tiers without a base, flattened states, misplaced presets, retired `data-ui` tokens, and form fields with neither `id` nor `name`.
+- **`<ui-debug data-debug-domains="localhost">`** in development warns in the console about unknown utilities, wrong values, tiers without a base, flattened states, scale numbers on hooks, misplaced presets, retired `data-ui` tokens, and form fields with neither `id` nor `name`.
 - **Editor**: the Zazz VS Code extension (`packages/vscode`, also for Cursor) shows the `<ui-debug>` audit as you type, completes utilities (only the tiers each takes), values with resolved tokens, identities, presets, and hooks, and adds hover, inlay hints, highlighting, snippets, and page templates. Without it, `editor/zazz.html-data.json` and `editor/zazz.css-data.json` give flat completions (`"html.customData"`, `"css.customData"` in settings).
 - **Formatting**: the `zazz/style-format` ESLint rule puts each utility of a multi-utility `style` on its own line, in cascade order (family, then shorthands first, tiers after their base), and normalizes `--px:6` to `--px: 6`. VS Code applies it on save (`source.fixAll.zazz`, from the extension), the commit hook on staged HTML, and `vp run fmt:html` (repo root) on every file; `vp run ready` checks it.
 - **`StyleGuard`** (`primitives/style-guard`) restores utilities when legacy scripts overwrite `style`.

@@ -1,6 +1,6 @@
 ---
 title: "Embed"
-description: "A frame that keeps its ratio around an iframe, and can wait for a press to load it."
+description: "A frame that keeps its ratio around an iframe or a video, with a cover that loads on request and a video player's controls."
 section: Primitives
 sectionOrder: 5
 order: 0
@@ -35,7 +35,11 @@ A video player often loads scripts and sets cookies before anyone presses play. 
 
 ```html
 <ui-embed>
-  <a data-embed-slot="cover" href="https://example.com/watch/1">Play the tour</a>
+  <a data-embed-slot="cover" href="https://example.com/watch/1">
+    <img src="/tour.jpg" alt="" />
+    <span data-embed-slot="icon" aria-hidden="true"><svg>…</svg></span>
+    <span data-embed-slot="caption">Play the tour</span>
+  </a>
   <iframe data-embed-src="https://example.com/embed/1" title="A tour of the house"></iframe>
 </ui-embed>
 ```
@@ -43,6 +47,34 @@ A video player often loads scripts and sets cookies before anyone presses play. 
 Pressing the cover loads the `iframe` and moves focus to it. Nothing loads from the other site before that, unless the cover's own image comes from there, so host that image yourself.
 
 The cover has to be a real link. Without JavaScript it opens the page it points to, and so does a middle click or a press with a modifier key. Loading on request needs the tag form. With `data-ui="embed"` on another element the cover is only ever a link.
+
+Inside the cover, an `img` fills the frame, `icon` is a round badge in the middle, and `caption` sits at the bottom. All three are optional.
+
+To start a video with that one press, use the provider's own option in the address, such as `?autoplay=1`, and add `allow="autoplay"` to the `iframe`. Safari can still ask for a second press on the player.
+
+What the player draws inside the `iframe` belongs to the provider, and your CSS can't reach it. Its address options are the way to change it: on YouTube, `rel=0` drops the "More videos" button from a paused video.
+
+## Video player
+
+Around your own `<video>`, `controls` is a [toolbar](/api/primitives/toolbar/) of icon buttons, icon toggles, and a range input. Each control works by its slot, and you can leave any of them out or put them in another order.
+
+| Slot | Element | What it does |
+| --- | --- | --- |
+| `play` | button | Plays and pauses. Shows `paused` or `playing` inside it. |
+| `mute` | toggle | Turns the sound off and on. Swap its icon with `data-toggle-slot`. |
+| `time`, `remaining` | `span` | The time played and the time left |
+| `seek` | range input | Moves through the video. The arrow keys move five seconds. |
+| `captions` | toggle | Shows the first captions or subtitles track. Hidden when there is none. |
+| `pip` | button | Picture in picture. Hidden where the browser has none. |
+| `fullscreen` | button | Fills the screen with the whole frame, controls included |
+
+Keep the `controls` attribute on the `<video>`. The script removes it when it takes over, so without JavaScript the browser's own controls are there. Give the two icons inside `play` their own names, as the example does, so the button's name follows its state. A toggle keeps one `aria-label` on its input, since being checked already says it is on.
+
+The bar has the radius of a field, and its controls are inset from it by the bar's padding. Change `--ui-embed-controls-radius` or `--ui-embed-controls-p` and the controls follow.
+
+The bar fades while the video plays and the pointer rests, and stays while a control in it has keyboard focus. A frame narrower than 26rem drops `remaining` and `pip`.
+
+These controls are for a `<video>` only. A YouTube or Vimeo `iframe` keeps its provider's controls.
 
 ## Attributes
 

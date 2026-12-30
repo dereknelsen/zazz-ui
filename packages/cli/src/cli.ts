@@ -107,8 +107,10 @@ program
 
 program
   .command("codemod")
-  .description("rewrite your markup for a breaking kit change (data-font, small-sizes)")
-  .argument("<name>", "the codemod to run: data-font, small-sizes")
+  .description(
+    "rewrite your markup for a breaking kit change (data-font, small-sizes, hook-lengths)",
+  )
+  .argument("<name>", "the codemod to run: data-font, lightbox, small-sizes, hook-lengths")
   .argument(
     "[args...]",
     "files or directories to rewrite (default the whole project), and/or the kit version to update to first, @-prefixed (default @latest)",

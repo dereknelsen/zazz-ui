@@ -7,10 +7,10 @@
   "tags": [],
   "hooks": {
     "Layout & Positioning": {
-      "--ui-rating-gap": "1"
+      "--ui-rating-gap": "var(--spacing)"
     },
     "Box Model & Sizing": {
-      "--ui-rating-size": "6"
+      "--ui-rating-size": "calc(var(--spacing) * 6)"
     },
     "Color & Backgrounds": {
       "--ui-rating-fill-color": "var(--color-primary)"

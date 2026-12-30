@@ -235,7 +235,7 @@
     --ui-dialog-shadow: var(--shadow-md);
 
     --_w-len: var(--_w-resolved, var(--_dialog-w, var(--ui-dialog-w)));
-    --_w-num: var(--_w-resolved, var(--_dialog-w, var(--ui-dialog-w)));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
     /* The typed pair can't carry the hook's keyword. sign() adds nothing to the sum:
        its var() leaves --_dialog-h-typed unset without a --h, so the chain reaches the hook */
@@ -249,7 +249,7 @@
     color: var(--_text-resolved, var(--ui-dialog-text));
     box-shadow: var(--_shadow-resolved, var(--_dialog-shadow, var(--ui-dialog-shadow)));
     --_radius-len: var(--_radius-resolved, var(--_dialog-radius, var(--ui-dialog-radius)));
-    --_radius-num: var(--_radius-resolved, var(--_dialog-radius, var(--ui-dialog-radius)));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

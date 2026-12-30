@@ -207,8 +207,8 @@ describe("rating", () => {
     for (const attributes of [
       "",
       `data-rating-step="0.5"`,
-      `style="--ui-rating-size: 3"`,
-      `data-rating-step="0.5" style="--ui-rating-size: 3"`,
+      `style="--ui-rating-size: calc(var(--spacing) * 3)"`,
+      `data-rating-step="0.5" style="--ui-rating-size: calc(var(--spacing) * 3)"`,
     ]) {
       const root = mount(
         `<fieldset data-ui="rating" ${attributes}>${CLEAR}${radios(HALVES)}</fieldset>`,
@@ -224,7 +224,7 @@ describe("rating", () => {
     for (const star of stars(narrow)) expect(box(star).width).toBeCloseTo(24, 1);
   });
 
-  it("takes a scale number or a length for its size", () => {
+  it("takes a length for its size", () => {
     const height = (size: string) =>
       box(
         stars(
@@ -233,7 +233,7 @@ describe("rating", () => {
           ),
         )[0],
       ).height;
-    expect(height("10")).toBeCloseTo(scale(10), 1);
+    expect(height("calc(var(--spacing) * 10)")).toBeCloseTo(scale(10), 1);
     expect(height("50px")).toBeCloseTo(50, 1);
   });
 
@@ -277,7 +277,7 @@ describe("rating", () => {
 
   it("gives way to a utility on a caption and a hook on the root", () => {
     const root = mount(
-      `<fieldset data-ui="rating" data-rating-step="0.5" style="--ui-rating-size: 12; --ui-rating-fill-color: rgb(1, 2, 3)">` +
+      `<fieldset data-ui="rating" data-rating-step="0.5" style="--ui-rating-size: calc(var(--spacing) * 12); --ui-rating-fill-color: rgb(1, 2, 3)">` +
         `<input type="radio" name="s" checked /><span data-rating-slot="caption" style="--text: rgb(4, 5, 6); --font-size: 30px">a</span></fieldset>`,
     );
     const star = stars(root)[0];

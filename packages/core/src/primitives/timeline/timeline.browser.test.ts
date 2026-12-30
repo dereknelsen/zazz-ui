@@ -156,7 +156,11 @@ describe("timeline", () => {
     ["an avatar", AVATAR],
   ])("centers %s on the first line of text", async (_, marker) => {
     await atWidth(at("sm"));
-    for (const attributes of ["", `style="--ui-timeline-marker-size: 12"`, LAYOUTS.split]) {
+    for (const attributes of [
+      "",
+      `style="--ui-timeline-marker-size: calc(var(--spacing) * 12)"`,
+      LAYOUTS.split,
+    ]) {
       const list = mount(timeline([{ marker }, { marker, time: "" }], attributes));
       for (const li of list.children) {
         const first = part(li, "time") ?? li.querySelector("h3")!;
@@ -167,7 +171,12 @@ describe("timeline", () => {
   });
 
   it("fills the marker with an avatar", () => {
-    const list = mount(timeline([{ marker: AVATAR }], `style="--ui-timeline-marker-size: 10"`));
+    const list = mount(
+      timeline(
+        [{ marker: AVATAR }],
+        `style="--ui-timeline-marker-size: calc(var(--spacing) * 10)"`,
+      ),
+    );
     const avatar = list.querySelector("[data-ui=avatar]")!.getBoundingClientRect();
     expect(avatar.width).toBeCloseTo(scale(10), 1);
     expect(avatar.height).toBeCloseTo(scale(10), 1);
@@ -338,7 +347,7 @@ describe("timeline", () => {
       });
     };
     const utility = boxes("--gap: 3");
-    expect(utility).toEqual(boxes("--ui-timeline-gap: 3"));
+    expect(utility).toEqual(boxes("--ui-timeline-gap: calc(var(--spacing) * 3)"));
     expect(utility).not.toEqual(boxes(""));
   });
 

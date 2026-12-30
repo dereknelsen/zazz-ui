@@ -48,13 +48,9 @@ class UiCarouselElement extends ZazzElement {
   }
 
   protected teardown(): void {
-    // Aborting removes every listener and observer the engine bound and
-    // restores the markup (slide order, the template dot, state tokens).
-    this._carouselController?.abort();
-    delete this._carouselController;
-
-    // Allow re-initialization if the element is re-inserted.
-    this.removeAttribute("data-carousel-init");
+    // Removes every listener and observer, restores the markup, and lets the
+    // element start again if it is re-inserted.
+    Carousel.destroyRoot(this);
   }
 
   /**

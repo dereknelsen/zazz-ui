@@ -443,11 +443,11 @@ setup:
     [data-ui~="button"][data-button-size="compact"],
     [data-ui~="toggle"][data-toggle-size="compact"]
   ) {
-    --ui-button-min-h: 7;
-    --ui-button-px: 2.5;
+    --ui-button-min-h: calc(var(--spacing) * 7);
+    --ui-button-px: calc(var(--spacing) * 2.5);
     --ui-button-font-size: var(--font-size-xs);
-    --ui-toggle-min-h: 7;
-    --ui-toggle-px: 2.5;
+    --ui-toggle-min-h: calc(var(--spacing) * 7);
+    --ui-toggle-px: calc(var(--spacing) * 2.5);
     --ui-toggle-font-size: var(--font-size-xs);
   }
 }

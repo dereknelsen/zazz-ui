@@ -111,7 +111,7 @@
 @layer ui.components {
   :where(ui-tooltip, [data-ui~="tooltip"]) [data-tooltip-slot~="content"] {
     --ui-popover-shadow: var(--shadow-xs);
-    --ui-popover-min-w: 0; /* dual-mode: no minimum (fit-content cannot pass the typed pair) */
+    --ui-popover-min-w: 0; /* no minimum (fit-content cannot pass the typed pair) */
     --ui-popover-position-area: block-start span-all;
     --ui-popover-origin: bottom center;
   }
@@ -128,7 +128,7 @@
     background-color: var(--_bg-resolved, var(--ui-tooltip-bg));
     min-inline-size: unset;
     --_max-w-len: var(--_max-w-resolved, var(--ui-tooltip-max-w));
-    --_max-w-num: var(--_max-w-resolved, var(--ui-tooltip-max-w));
+    --_max-w-num: var(--_max-w-resolved, 0);
     max-inline-size: calc(var(--_max-w-len) + var(--_max-w-num) * var(--spacing));
     backdrop-filter: none;
 
@@ -141,10 +141,10 @@
   @supports (anchor-name: --zazz) {
     :where(ui-tooltip, [data-ui~="tooltip"]) :where([data-tooltip-slot~="content"]) {
       --_my-len: var(--_my-resolved, var(--ui-tooltip-my));
-      --_my-num: var(--_my-resolved, var(--ui-tooltip-my));
+      --_my-num: var(--_my-resolved, 0);
       margin-block: calc(var(--_my-len) + var(--_my-num) * var(--spacing));
       --_mx-len: var(--_mx-resolved, var(--ui-tooltip-mx));
-      --_mx-num: var(--_mx-resolved, var(--ui-tooltip-mx));
+      --_mx-num: var(--_mx-resolved, 0);
       margin-inline: calc(var(--_mx-len) + var(--_mx-num) * var(--spacing));
     }
   }
@@ -194,15 +194,15 @@
 
     align-items: center;
     --_gap-len: var(--_gap-resolved, var(--ui-tooltip-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-tooltip-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     inline-size: max-content;
 
     --_px-len: var(--_px-resolved, var(--ui-tooltip-px));
-    --_px-num: var(--_px-resolved, var(--ui-tooltip-px));
+    --_px-num: var(--_px-resolved, 0);
     padding-inline: calc(var(--_px-len) + var(--_px-num) * var(--spacing));
     --_py-len: var(--_py-resolved, var(--ui-tooltip-py));
-    --_py-num: var(--_py-resolved, var(--ui-tooltip-py));
+    --_py-num: var(--_py-resolved, 0);
     padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
 
     border-width: var(
@@ -223,7 +223,7 @@
       var(--_tooltip-border-width, var(--ui-tooltip-border-width))
     );
     --_radius-len: var(--_radius-resolved, var(--ui-tooltip-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-tooltip-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

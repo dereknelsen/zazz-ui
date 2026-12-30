@@ -1,6 +1,6 @@
 /**
  * @fileoverview The audit as diagnostics: every tag's findings plus the page's
- * `data-navigation-persist`, `<ui-resizable>`, and sidebar checks, on the same ranges
+ * `data-navigation-persist`, `<ui-resizable>`, sidebar, and `<ui-lightbox>` checks, on the same ranges
  * the lint rules report.
  */
 
@@ -10,6 +10,7 @@ import {
   attributeEdit,
   attributeOf,
   auditTag,
+  lightboxFindings,
   persistenceFindings,
   rangeOf,
   resizableFindings,
@@ -86,6 +87,9 @@ export function diagnose(parsed: ParsedHtml): ZazzDiagnostic[] {
   }
   for (const { message, range } of sidebarFindings(parsed.tags)) {
     found.push({ range, message, rule: "sidebar" });
+  }
+  for (const { message, range } of lightboxFindings(parsed.tags, parsed.root)) {
+    found.push({ range, message, rule: "lightbox" });
   }
   for (const { range, primitive, fix } of missingImports(parsed)) {
     found.push({

@@ -148516,6 +148516,50 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-carousel-thumbnail-aspect",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-border",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-cols",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-opacity",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-opacity--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-opacity--hover",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-scale--current",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-carousel-thumbnail-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-checkbox-bg",
       "description": "Primitive hook: the public override surface."
     },
@@ -149064,7 +149108,47 @@
       "description": "Primitive hook: the public override surface."
     },
     {
+      "name": "--ui-embed-caption-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-caption-p",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-controls-gap",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-controls-inset",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-controls-p",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-controls-radius",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
       "name": "--ui-embed-corner-shape",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-icon-size",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-overlay-bg",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-overlay-filter",
+      "description": "Primitive hook: the public override surface."
+    },
+    {
+      "name": "--ui-embed-overlay-text",
       "description": "Primitive hook: the public override surface."
     },
     {
@@ -149504,10 +149588,6 @@
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-aspect",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
       "name": "--ui-lightbox-img-border",
       "description": "Primitive hook: the public override surface."
     },
@@ -149544,59 +149624,35 @@
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-object-fit",
+      "name": "--ui-lightbox-target-corner-shape",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-slide-corner-shape",
+      "name": "--ui-lightbox-target-opacity--end",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-slide-opacity--end",
+      "name": "--ui-lightbox-target-opacity--start",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-slide-opacity--start",
+      "name": "--ui-lightbox-target-radius",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-slide-radius",
+      "name": "--ui-lightbox-target-scale--end",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-slide-scale--end",
+      "name": "--ui-lightbox-target-scale--start",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-slide-scale--start",
+      "name": "--ui-lightbox-trigger-corner-shape",
       "description": "Primitive hook: the public override surface."
     },
     {
-      "name": "--ui-lightbox-thumb-cols",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
-      "name": "--ui-lightbox-thumb-corner-shape",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
-      "name": "--ui-lightbox-thumb-gap",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
-      "name": "--ui-lightbox-thumb-opacity",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
-      "name": "--ui-lightbox-thumb-opacity--active",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
-      "name": "--ui-lightbox-thumb-radius",
-      "description": "Primitive hook: the public override surface."
-    },
-    {
-      "name": "--ui-lightbox-thumb-size",
+      "name": "--ui-lightbox-trigger-radius",
       "description": "Primitive hook: the public override surface."
     },
     {

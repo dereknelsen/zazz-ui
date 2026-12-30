@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * @fileoverview E2e for `zazz-ui codemod data-font` against the packed kit:
+ * @fileoverview E2e for `zazz-ui codemod hook-lengths` and `data-font` against the packed kit:
  * the markup rewrite, the primitives it vendors for what the markup uses, the
  * directories it stays out of, and the update it runs first on a kit that
  * predates `data-font` (the fixture kit, which never gains the primitive).
@@ -204,5 +204,39 @@ describe("zazz-ui codemod data-font (e2e, packed kit)", () => {
       if (previous === undefined) delete process.env.ZAZZ_UI_KIT;
       else process.env.ZAZZ_UI_KIT = previous;
     }
+  });
+});
+
+describe("zazz-ui codemod hook-lengths (e2e, packed kit)", () => {
+  const OLD = `<nav style="--ui-button-px: 2"></nav>\n`;
+  const NEW = `<nav style="--ui-button-px: var(--space-xs)"></nav>\n`;
+
+  it("rewrites the project and its edits to the vendored kit, and only those", async () => {
+    const dir = await project();
+    const badge = path.join(dir, "zazz/primitives/badge/badge.css");
+    const shipped = await readFile(badge, "utf8");
+    await writeFile(path.join(dir, "src/nav.html"), OLD);
+    await runCodemod("hook-lengths", [], {}, { cwd: dir, silent: true });
+    expect(await readFile(path.join(dir, "src/nav.html"), "utf8")).toBe(NEW);
+    // the kit as shipped has no scale number on a hook
+    expect(await readFile(badge, "utf8")).toBe(shipped);
+    expect(process.exitCode ?? 0).toBe(0);
+
+    await writeFile(badge, `${shipped}\n:root { --ui-badge-px: 3; }\n`);
+    await runCodemod("hook-lengths", [], {}, { cwd: dir, silent: true });
+    expect(await readFile(badge, "utf8")).toBe(
+      `${shipped}\n:root { --ui-badge-px: calc(var(--spacing) * 3); }\n`,
+    );
+  });
+
+  it("--dry-run writes nothing, and a value from script sets the exit code", async () => {
+    const dir = await tmpDir();
+    await writeFile(path.join(dir, "nav.html"), OLD);
+    await runCodemod("hook-lengths", [], { dryRun: true }, { cwd: dir, silent: true });
+    expect(await readFile(path.join(dir, "nav.html"), "utf8")).toBe(OLD);
+    await writeFile(path.join(dir, "nav.js"), `nav.style.setProperty("--ui-button-px", size);\n`);
+    await runCodemod("hook-lengths", [], {}, { cwd: dir, silent: true });
+    expect(await readFile(path.join(dir, "nav.html"), "utf8")).toBe(NEW);
+    expect(process.exitCode).toBe(2);
   });
 });

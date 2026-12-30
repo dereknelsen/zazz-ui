@@ -27,7 +27,7 @@
     --ui-list-display: grid;
     /* the indent the markers sit in */
     --ui-list-pl: var(--space-md);
-    /* between items, and above a list inside an item; dual-mode: a scale number or a length */
+    /* between items, and above a list inside an item */
     --ui-list-gap: 0.5lh;
     --ui-list-marker-color: currentcolor;
   }
@@ -52,10 +52,10 @@
     /* a long word or a code block scrolls or wraps instead of widening the list */
     grid-template-columns: var(--_template-cols-resolved, minmax(0, 1fr));
     --_gap-len: var(--_gap-resolved, var(--ui-list-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-list-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     --_pl-len: var(--_pl-resolved, var(--_list-pl, var(--ui-list-pl)));
-    --_pl-num: var(--_pl-resolved, var(--_list-pl, var(--ui-list-pl)));
+    --_pl-num: var(--_pl-resolved, 0);
     padding-inline-start: calc(var(--_pl-len) + var(--_pl-num) * var(--spacing));
     list-style-type: var(--_list-marker, disc);
   }

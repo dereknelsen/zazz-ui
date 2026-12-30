@@ -135,6 +135,18 @@ describe("@zazz-ui/eslint-plugin", () => {
     ]);
   });
 
+  it("rewrites a scale number on a hook as the length it stood for", () => {
+    const fixed = linter.verifyAndFix(
+      `<nav style="--ui-button-px: 2; --ui-table-cell-py: 3; --p: 4"></nav>`,
+      config,
+      "page.html",
+    );
+    expect(fixed.output).toBe(
+      `<nav style="--ui-button-px: var(--space-xs); --ui-table-cell-py: calc(var(--spacing) * 3); --p: 4"></nav>`,
+    );
+    expect(fixed.messages).toEqual([]);
+  });
+
   it("fixes whitespace before the colon and suggests the template form", () => {
     const fixed = linter.verifyAndFix(`<div style="--w  : 4"></div>`, config, "page.html");
     expect(fixed.output).toBe(`<div style="--w: 4"></div>`);
@@ -239,6 +251,17 @@ describe("@zazz-ui/eslint-plugin", () => {
     expect(findings(`<ui-resizable data-ui="sidebar-layout">${aside}</ui-resizable>`)).toEqual([
       ["sidebar", `data-ui="sidebar"`],
     ]);
+  });
+
+  it("checks lightboxes, and leaves a fragment's missing wrapper alone", () => {
+    const trigger = `<button type="button" data-lightbox-slot="trigger"></button>`;
+    expect(findings(trigger)).toEqual([]);
+    expect(findings(`<html><body>${trigger}</body></html>`)).toEqual([
+      ["lightbox", `data-lightbox-slot="trigger"`],
+    ]);
+    expect(findings(`<ui-lightbox><div data-lightbox-slot="gallery"></div></ui-lightbox>`)).toEqual(
+      [["lightbox", `data-lightbox-slot="gallery"`]],
+    );
   });
 
   it("recommends an error for a declaration that does nothing and a warning for the rest", () => {

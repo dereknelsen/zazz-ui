@@ -29,7 +29,7 @@ describe("accordion", () => {
       --ui-accordion-display: grid;
       --ui-accordion-item-display: grid;
       --ui-accordion-summary-justify: start;
-      --ui-accordion-summary-min-h: 10;
+      --ui-accordion-summary-min-h: calc(var(--spacing) * 10);
     }
   `);
 

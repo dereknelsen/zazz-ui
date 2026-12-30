@@ -35,7 +35,7 @@
     --ui-callout-border-style: solid;
     --ui-callout-border-color: var(--color-border);
 
-    /* dual-mode: a scale number or a length */
+    /* lengths */
     --ui-callout-gap: var(--space-xs);
     --ui-callout-p: var(--space-sm);
   }
@@ -63,10 +63,10 @@
     /* rows stay together at the top when a row of callouts stretches this one */
     align-content: start;
     --_gap-len: var(--_gap-resolved, var(--ui-callout-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-callout-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     --_p-len: var(--_p-resolved, var(--ui-callout-p));
-    --_p-num: var(--_p-resolved, var(--ui-callout-p));
+    --_p-num: var(--_p-resolved, 0);
     padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
     color: var(--_text-resolved, var(--_callout-text, var(--ui-callout-text)));
     background-color: var(--_bg-resolved, var(--_callout-bg, var(--ui-callout-bg)));
@@ -77,7 +77,7 @@
       var(--_callout-border-color, var(--ui-callout-border-color))
     );
     --_radius-len: var(--_radius-resolved, var(--ui-callout-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-callout-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

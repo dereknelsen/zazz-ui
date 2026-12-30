@@ -1,24 +1,51 @@
 Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under each version. The grouping is load-bearing: the `zazz-ui` CLI's `update` and `diff` print only the slice that touches the files you've vendored. Breaking entries are flagged **BREAKING** with a one-line migration note. During 0.x, a minor bump means at least one breaking entry (ADR-0010 has the full definition of "breaking").
 
-## 0.17.4 (unreleased)
+## 0.18.0 (unreleased)
 
 ### accordion
 
 - Opening animates in Safari too, for any `<details>` whose content after the `<summary>` is one element, inside an accordion or not. It jumped open there. Closing still jumps.
 - `will-change` is gone from `::details-content`, so open content is no longer its own stacking context or the containing block of `position: fixed` children.
 
+### base
+
+- **BREAKING**: hooks no longer take scale numbers; only style utilities do. A number on a hook that holds a length (`--ui-button-px: 2`, `--ui-card-radius: 2.5`) is now dropped. Some hooks already dropped it: `--ui-table-cell-py: 4` removed the padding. Migration: run `npx zazz-ui codemod hook-lengths`, or write `var(--space-xs)` or `calc(var(--spacing) * 3)` by hand. Hooks that are plain numbers, such as `--ui-carousel-slides`, are unchanged.
+
 ### base/colors
 
 - New roles for sidebars: `--color-sidebar`, `--color-sidebar-foreground`, `--color-sidebar-primary`, `--color-sidebar-primary-foreground`, `--color-sidebar-accent`, `--color-sidebar-accent-foreground`, `--color-sidebar-border`, and `--color-sidebar-ring`.
 
+### carousel
+
+- **BREAKING** The `thumbs` slot is gone. Thumbnails are a variant of the dots: `data-carousel-slot="thumbs"` is now `data-carousel-slot="dots" data-carousel-dots-variant="thumbnails"`, each `slide` in it is a `dot`, and `data-carousel-thumbs-*` is `data-carousel-dots-*`. Run `npx zazz-ui codemod lightbox`.
+- **BREAKING** Slides have space between them by default: `--ui-carousel-gap` is `var(--space-sm)`, not `0px`. A slide at rest still fills the viewport, also when the gap is set on `:root`, which used to shrink it. If your slides carry their own spacing, or a `--basis` that adds up to 100% (`50%`), set `--ui-carousel-gap: 0px`, or replace the basis with `--ui-carousel-slides`.
+- Thumbnails need no lightbox. Write each `dot`, or one empty `dot` that is cloned per slide and filled with the slide's image (or its `data-carousel-thumbnail-src`). A `viewport` and `container` inside make the strip scroll; without them it is a row.
+- New `--ui-carousel-thumbnail-*` hooks set their columns, size, gap, aspect ratio, corners, border, and opacity.
+- Each cloned dot has its own name: the template's `aria-label` and a number ("Go to slide 3"). They all had the same one. The current dot has `aria-current="true"`.
+- New in the API: `goToSlide(index, instant?)` and `selectedSlide()`, which count slides where `goTo()` and `selectedSnap()` count snaps, and `Carousel.destroyRoot(root)`.
+- Fix: a dialog's carousel that had been opened before could open at the first slide instead of the one asked for.
+- Fix: a looped carousel whose images have no `width` and `height` could start at the wrong slide, because it had no height until they loaded.
+- Fix: a mouse drag past the last slide could leave the carousel resting between slides, where the next drags did nothing. The pull past the end now shows, and springs back.
+- Fix: a looped carousel could jump to another slide after a drag, and quick drags in a row ran out of slides. A looped track now has no end to drag into.
+- Fix: a drag that caught the track on its way to a slide counted from the slide it had left, so quick drags could get lost. Each flick now moves on from the slide the track was going to.
+
 ### debug
 
-- New `resizable` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a handle with no name or with a button in it, a saved panel with no `id`, a saved name used twice, and a group where no panel takes the space left over.
+- New `lightbox` rule in `<ui-debug>`, the ESLint plugin, and the editor. It names what replaces each old lightbox slot and the carousel's `thumbs`, and finds a target id that isn't in the stage, a trigger a keyboard can't press, a trigger with no lightbox or no stage, and a stage with no name.
+- New `hook-number` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a scale number on a hook that holds a length and names the length to write. `<ui-debug>` checks the page's stylesheets too, and ESLint and the editor can fix it.
 - New `sidebar` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a sidebar with no `popover`, no name, no layout, or no close button, and a row with no icon in a sidebar that collapses to icons.
+- New `resizable` rule in `<ui-debug>`, the ESLint plugin, and the editor. It finds a handle with no name or with a button in it, a saved panel with no `id`, a saved name used twice, and a group where no panel takes the space left over.
 
 ### drawer
 
 - A drag that starts with a small sideways wobble, up to 6px, is no longer dropped. The carousel's mouse drag has the same fix.
+
+### embed
+
+- New `data-embed-slot="controls"` around a `<video controls>`: a bar of icon buttons, icon toggles, and a range input that play, mute, seek, show captions, and open picture in picture and fullscreen. Without JavaScript the browser's controls stay.
+- New `icon` and `caption` slots in the cover, for a play badge and a title over the image.
+- `--ui-embed-overlay-*`, `--ui-embed-icon-size`, `--ui-embed-caption-*`, and `--ui-embed-controls-*` set their look.
+- The example shows a poster, and one press starts the video.
 
 ### input-group
 
@@ -29,6 +56,16 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 
 - The example spaces its children with `--gap-y`. Its `--gap` also opened gaps between the band columns, so it overflowed.
 
+### lightbox
+
+- **BREAKING** `<ui-lightbox>` wraps any layout: a grid, an article, a carousel. Each `data-lightbox-slot="trigger"` inside opens its target in the `stage`, the `<dialog>`. The slots `dialog`, `gallery`, `slide`, `thumbs`, `thumb`, `thumb-content`, `thumbs-prev`, and `thumbs-next` are gone, and `stage` is the dialog instead of the page's carousel. Run `npx zazz-ui codemod lightbox`, then see [Upgrading a lightbox](https://zazz.sh/docs/concepts/upgrading-lightbox/).
+- **BREAKING** The page's images are no longer cropped to 3:2, and `--ui-lightbox-aspect` and `--ui-lightbox-object-fit` are gone. Put `--aspect: 3 / 2; --object-fit: cover` on the images.
+- **BREAKING** `--ui-lightbox-thumb-*` is now `--ui-carousel-thumbnail-*` (`-opacity--active` is `-opacity--current`), and `--ui-lightbox-slide-*` is `--ui-lightbox-target-*`.
+- A trigger needs no second copy of its image. It names a target in the stage (`data-lightbox-target-id`) or a file to load (`data-lightbox-target-src`, an image or a video), or its own image is shown. With no image, the stage shows a copy of the trigger with nothing in it to press.
+- The script opens the stage, so `command` and `commandfor` are optional, and a trigger can be a link. Triggers added later work.
+- With one target the stage hides its arrows and thumbnails. For a single picture it needs no carousel at all.
+- On close, only a carousel that holds the triggers moves. Focus returns to a trigger without scrolling the page. Videos pause when you leave them.
+
 ### number-input
 
 - New primitive. `<ui-number-input data-ui="input-group">` adds decrement and increment buttons to a native `<input type="number">`: one on each side, both at the end, or stacked with `data-number-input-variant="stacked"`. Hold one to repeat.
@@ -37,12 +74,6 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - Typing and pasting follow the locale: with `lang="de"`, `12,75` is 12.75 and `1.234,50 €` pastes as 1234.50.
 - `value`, `increment()`, `decrement()`, and `refresh()` are on the element, and `command="--number-input-increment"` and `"--number-input-decrement"` work from any button. Without JavaScript it is a plain number field.
 
-### rating
-
-- New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
-- `<meter data-ui="rating" max="5" value="4.2">` shows a score, at any fraction. Safari before 27.3 draws unfilled stars solid instead of outlined.
-- `--ui-rating-fill-mask` and `--ui-rating-outline-mask` swap the star for another icon in both; `--ui-rating-size`, `--ui-rating-gap`, `--ui-rating-fill-color`, `--ui-rating-outline-color`, and `--ui-rating-clear-mask` set the rest.
-
 ### resizable
 
 - New primitive. `<ui-resizable>` puts panels side by side or stacked, with a handle between them to drag. A panel's size and limits are the utilities `--flex`, `--min-w`, and `--max-w`, so the layout is right before the script runs, and without it.
@@ -50,6 +81,12 @@ Notable changes to `@zazz-ui/core`, grouped by primitive or base scope under eac
 - The keys are the ARIA window splitter's: arrows, Home, End, and Enter, and Shift with an arrow for a larger step.
 - `data-resizable-persist` saves the sizes in local storage or a cookie. `buildHead({ resizable: true })` adds an inline script that restores them before first paint, and `resizable-layout.js` has `parseLayout()` and `layoutStyle()` for a server.
 - Each panel's size is in `--ui-resizable-size`, and in `--ui-resizable-<panel id>-size` on the group. `zazz:resizable-resize` and `zazz:resizable-change` report it to a script.
+
+### rating
+
+- New primitive. `<fieldset data-ui="rating">` around native radios collects a score: each radio is a star, the stars fill up to the checked or hovered one, and it submits, resets, and validates with no script. `data-rating-step="0.5"` makes half stars from two radios each, `data-rating-slot="clear"` is a "No rating" radio, and `data-rating-slot="caption"` shows a word for the score.
+- `<meter data-ui="rating" max="5" value="4.2">` shows a score, at any fraction. Safari before 27.3 draws unfilled stars solid instead of outlined.
+- `--ui-rating-fill-mask` and `--ui-rating-outline-mask` swap the star for another icon in both; `--ui-rating-size`, `--ui-rating-gap`, `--ui-rating-fill-color`, `--ui-rating-outline-color`, and `--ui-rating-clear-mask` set the rest.
 
 ### sidebar
 

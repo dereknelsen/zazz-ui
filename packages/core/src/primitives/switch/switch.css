@@ -75,7 +75,7 @@
     --ui-switch-track-border-color--checked: var(--ui-field-border-color--hover);
     --ui-switch-track-border-color--checked-hover: var(--ui-field-border-color);
 
-    /* dual-mode hooks: a scale number or a length */
+    /* lengths */
     --ui-switch-radius: var(--radius-full);
     --ui-switch-corner-shape: var(--ui-field-corner-shape);
     --ui-switch-track-radius: var(--ui-switch-radius);
@@ -149,11 +149,7 @@
       block-size: calc(var(--ui-switch-thumb-h) + var(--_switch-grow-h));
       /* The thumb hangs off the label, out of reach of a --radius on the input,
          so it reads the hook alone */
-      --_radius-len: var(--ui-switch-thumb-radius);
-      --_radius-num: var(--ui-switch-thumb-radius);
-      border-radius: calc(
-        var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
-      );
+      border-radius: var(--ui-switch-thumb-radius);
       --_switch-thumb-shape: if(
         style(--ui-switch-thumb-corner-shape: round) or
           style(--ui-switch-thumb-corner-shape: squircle) or
@@ -242,10 +238,10 @@
     --_switch-w: calc(var(--ui-switch-track-w) * var(--ui-switch-w-coefficient));
     --_switch-h: calc(var(--ui-switch-track-h) * var(--ui-switch-h-coefficient));
     --_w-len: var(--_w-resolved, var(--_switch-w));
-    --_w-num: var(--_w-resolved, var(--_switch-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
     --_h-len: var(--_h-resolved, var(--_switch-h));
-    --_h-num: var(--_h-resolved, var(--_switch-h));
+    --_h-num: var(--_h-resolved, 0);
     block-size: calc(var(--_h-len) + var(--_h-num) * var(--spacing));
 
     background-color: var(--_bg-resolved, var(--ui-switch-track-bg));
@@ -253,7 +249,7 @@
     border-style: var(--_border-style-resolved, var(--ui-switch-track-border-style));
     border-color: var(--_border-color-resolved, var(--ui-switch-track-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-switch-track-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-switch-track-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

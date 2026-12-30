@@ -44,7 +44,7 @@
 
 @layer variables {
   :root {
-    /* between rows; dual-mode: a scale number or a length */
+    /* between rows */
     --ui-tree-gap: var(--ui-field-option-gap);
 
     /* group: a nested list. Its indent, from the guide line under the parent's marker */
@@ -54,8 +54,8 @@
        another adds to it */
     --ui-tree-group-bg--checked: color-mix(in oklch, var(--color-muted) 50%, transparent);
 
-    /* row: the summary, link, button, label, or span. min-h is dual-mode; px and gap are
-       lengths, because the label offset and the guide line are measured from them */
+    /* row: the summary, link, button, label, or span. px and gap must be
+       lengths, not percentages, because the label offset and the guide line are measured from them */
     --ui-tree-row-min-h: calc(var(--spacing) * 8);
     --ui-tree-row-px: calc(var(--spacing) * 2);
     --ui-tree-row-gap: calc(var(--spacing) * 1.5);
@@ -93,7 +93,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     --_gap-len: var(--_gap-resolved, var(--ui-tree-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-tree-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
   }
 
@@ -123,20 +123,14 @@
     );
     --_lead: calc(var(--_toggle) + var(--ui-tree-row-gap));
 
-    /* the height of the row, of a button in it, and of a badge in it. The three pairs only read
-       a scale number or a length here: the item sets none of these properties */
+    /* the height of the row, of a button in it, and of a badge in it. The three registered
+       lengths only read the hooks here: the item sets none of these properties */
     --_min-h-len: var(--ui-tree-row-min-h);
-    --_min-h-num: var(--ui-tree-row-min-h);
     --_max-h-len: var(--ui-tree-actions-min-h);
-    --_max-h-num: var(--ui-tree-actions-min-h);
     --_h-len: var(--ui-badge-h);
-    --_h-num: var(--ui-badge-h);
-    --_row-h: max(calc(var(--_min-h-len) + var(--_min-h-num) * var(--spacing)), var(--_touch-min));
-    --_action-h: max(
-      calc(var(--_max-h-len) + var(--_max-h-num) * var(--spacing)),
-      var(--_touch-min)
-    );
-    --_badge-size: calc(var(--_h-len) + var(--_h-num) * var(--spacing));
+    --_row-h: max(var(--_min-h-len), var(--_touch-min));
+    --_action-h: max(var(--_max-h-len), var(--_touch-min));
+    --_badge-size: var(--_h-len);
     /* the space around a button: above, below, and at the row's end */
     --_action-inset: max(0px, (var(--_row-h) - var(--_action-h)) / 2);
     /* far from the row's edge a concentric corner would be square; this is the least it gets */
@@ -182,13 +176,13 @@
     cursor: pointer;
 
     --_gap-len: var(--_gap-resolved, var(--ui-tree-row-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-tree-row-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     --_px-len: var(--_px-resolved, var(--ui-tree-row-px));
-    --_px-num: var(--_px-resolved, var(--ui-tree-row-px));
+    --_px-num: var(--_px-resolved, 0);
     padding-inline: calc(var(--_px-len) + var(--_px-num) * var(--spacing));
     --_min-h-len: var(--_min-h-resolved, var(--ui-tree-row-min-h));
-    --_min-h-num: var(--_min-h-resolved, var(--ui-tree-row-min-h));
+    --_min-h-num: var(--_min-h-resolved, 0);
     min-block-size: max(
       calc(var(--_min-h-len) + var(--_min-h-num) * var(--spacing)),
       var(--_touch-min)

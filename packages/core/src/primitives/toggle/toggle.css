@@ -70,7 +70,7 @@
     --ui-toggle-border-color--checked-hover: var(--color-border);
     --ui-toggle-border-color--checked-active: var(--color-border);
 
-    /* dual-mode hooks: a scale number or a length */
+    /* lengths */
     --ui-toggle-gap: var(--ui-button-gap);
     --ui-toggle-py: var(--ui-button-py);
     --ui-toggle-px: var(--ui-button-px);
@@ -291,11 +291,11 @@
 
     /* dual-mode metrics go through the registered typed pair */
     --_gap-len: var(--_gap-resolved, var(--_toggle-gap, var(--ui-toggle-gap)));
-    --_gap-num: var(--_gap-resolved, var(--_toggle-gap, var(--ui-toggle-gap)));
+    --_gap-num: var(--_gap-resolved, 0);
     column-gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
 
     --_min-h-len: var(--_min-h-resolved, var(--_toggle-min-h, var(--ui-toggle-min-h)));
-    --_min-h-num: var(--_min-h-resolved, var(--_toggle-min-h, var(--ui-toggle-min-h)));
+    --_min-h-num: var(--_min-h-resolved, 0);
     /* the touch floor: 0 on a mouse; a size that must stay small sets it to 0px */
     --_touch-floor: var(--_touch-min);
     min-block-size: max(
@@ -305,11 +305,11 @@
     min-inline-size: max-content;
 
     --_py-len: var(--_py-resolved, var(--_toggle-py, var(--ui-toggle-py)));
-    --_py-num: var(--_py-resolved, var(--_toggle-py, var(--ui-toggle-py)));
+    --_py-num: var(--_py-resolved, 0);
     padding-block: calc(var(--_py-len) + var(--_py-num) * var(--spacing));
 
     --_px-len: var(--_px-resolved, var(--_toggle-px, var(--ui-toggle-px)));
-    --_px-num: var(--_px-resolved, var(--_toggle-px, var(--ui-toggle-px)));
+    --_px-num: var(--_px-resolved, 0);
     /* each inline side gains half of what the touch floor added to the height, so the
        label's margins grow evenly; the kbd ends below add it too */
     --_touch-px: max(
@@ -334,7 +334,7 @@
       )
     );
     --_radius-len: var(--_radius-resolved, var(--_toggle-radius, var(--ui-toggle-radius)));
-    --_radius-num: var(--_radius-resolved, var(--_toggle-radius, var(--ui-toggle-radius)));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

@@ -16,8 +16,8 @@
  * - `prev` / `next`: Navigation buttons (optional)
  * - `pause`: A button that stops and starts autoplay or auto-scroll (optional; see below)
  * - `playing` / `paused`: Inside `pause`, what it shows while the carousel plays or is stopped
- * - `dots` / `dot`: Dot pagination container and template dot (optional)
- * - `thumbs`: Linked thumb strip (optional), with its own viewport, container, and slides
+ * - `dots` / `dot`: Dot pagination container and template dot (optional). The script copies the
+ *   template for each snap and numbers its `aria-label` ("Go to slide" becomes "Go to slide 3")
  *
  * Configuration (on the carousel root):
  * - `data-carousel-loop`: `"true"` wraps from the last slide to the first (needs three slides)
@@ -35,7 +35,7 @@
  *   `direction` (`forward` | `backward`)
  * - both plugins: `…-play-on-init` (`"false"` waits for `play()`), `…-stop-on-interaction`
  *   (`"false"` holds during a drag, a scroll, or slide focus and resumes after; Prev/Next,
- *   the dots, the thumbs, and the arrow keys restart the delay; by default any of those
+ *   the dots, and the arrow keys restart the delay; by default any of those
  *   stops it for good), `…-stop-on-mouse-enter`
  * - Right to left: no option; the track follows the inherited `dir`
  *
@@ -53,16 +53,22 @@
  * - Auto-scroll starts stopped for a reader who prefers reduced motion, and so does the button.
  * - It is hidden without a plugin, and until the script runs.
  *
- * Thumb strip (on `data-carousel-slot="thumbs"`):
- * - `data-carousel-thumbs-*`: the options above for the strip (default: `snap="free"`)
+ * Thumbnails (`data-carousel-dots-variant="thumbnails"` on the `dots` slot):
+ * - One dot per slide, with a picture in it, and a press goes to that slide.
+ * - Write one `dot` per slide, or a single empty one as a template. Each copy is filled from
+ *   its slide: `data-carousel-thumbnail-src` on the slide, else its first image, else a
+ *   video's poster, else its number.
+ * - For a row that scrolls, put the dots in a `viewport` and a `container` inside `dots`.
+ * - `data-carousel-dots-*`: the options above for that strip (default: `snap="free"`), such as
+ *   `data-carousel-dots-axis="y"`
  *
  * Lifecycle and dialog start index:
  * - `data-carousel-init`: Set by script when a carousel is initialized
- * - `data-carousel-start`: On a trigger; slide index to open to (pairs with commandfor)
+ * - `data-carousel-start`: On a trigger; index of the slide to open to (pairs with commandfor)
  * - `data-carousel-start-index`: Set on root by script; consumed when dialog opens
  *
  * State (`data-carousel-state` tokens, set by script): `snapped` and `in-view` on slides,
- * `active` on the current dot and thumb, `dragging` on the viewport during a mouse drag,
+ * `active` on the current dot, `dragging` on the viewport during a mouse drag,
  * `playing` on the root while autoplay or auto-scroll is on, and `playing` or `paused` on the
  * pause button. The root dispatches
  * `zazz:carousel-select` (`detail.index`) when the current snap changes.
@@ -94,7 +100,7 @@
  * </div>
  */
 
-import { createCarousel, linkThumbs, ownParts } from "./carousel-scroll.ts";
+import { createCarousel, linkThumbnails, ownParts, THUMBNAILS } from "./carousel-scroll.ts";
 import { registerRefresh } from "./zazz-element.ts";
 
 /** Carousel roots, in tag and attribute form. */
@@ -104,10 +110,10 @@ const ROOT = ':is(ui-carousel, [data-ui~="carousel"])';
 
 /**
  * @description Initializes a single carousel root: starts the engine from its
- * `data-carousel-*` attributes, links a thumb strip when it has one, and
+ * `data-carousel-*` attributes, links its thumbnails when it has them, and
  * stores the API on `root._carousel`. Idempotent: skips roots that are already
  * initialized, inside a closed dialog (no measurable viewport until open), or
- * that are another carousel's thumb strip (its owner runs it).
+ * that are another carousel's thumbnail strip (its owner runs it).
  *
  * Called by `initCarousels()` for attribute-form markup and by the
  * `<ui-carousel>` web component on connect.
@@ -117,11 +123,10 @@ const ROOT = ':is(ui-carousel, [data-ui~="carousel"])';
 function initCarouselRoot(root: Element): void {
   if (root.hasAttribute("data-carousel-init")) return;
   if (root.closest("dialog:not([open])")) return;
-  if (root.matches('[data-carousel-slot~="thumbs"]')) return;
+  if (root.matches('[data-carousel-slot~="dots"]')) return;
 
-  const thumbsNode = ownParts(root, '[data-carousel-slot~="thumbs"]')[0];
   const viewport = ownParts(root, '[data-carousel-slot~="viewport"]').find(
-    (node) => !thumbsNode?.contains(node),
+    (node) => !node.closest('[data-carousel-slot~="dots"]'),
   );
   if (!viewport) return;
 
@@ -134,7 +139,23 @@ function initCarouselRoot(root: Element): void {
   const controller = new AbortController();
   root._carouselController = controller;
   const api = createCarousel(root, viewport, controller.signal);
-  if (api && thumbsNode) linkThumbs(api, root, thumbsNode, controller.signal);
+  if (!api) return;
+  for (const dots of ownParts(root, THUMBNAILS)) {
+    linkThumbnails(api, root, viewport, dots, controller.signal);
+  }
+}
+
+/**
+ * @description Stops a carousel and restores its markup (slide order, the
+ * template dot, state tokens), so `initRoot` can start it again. Call it before
+ * adding or removing slides.
+ *
+ * @param root - The carousel root element.
+ */
+function destroyCarouselRoot(root: Element): void {
+  root._carouselController?.abort();
+  delete root._carouselController;
+  root.removeAttribute("data-carousel-init");
 }
 
 /**
@@ -173,7 +194,7 @@ function initDialogOpenSubscription(): void {
     for (const root of dialog.querySelectorAll(ROOT)) {
       const startIndex = root.getAttribute("data-carousel-start-index");
       if (startIndex != null && root._carousel) {
-        root._carousel.goTo(Number(startIndex), true);
+        root._carousel.goToSlide(Number(startIndex), true);
         root.removeAttribute("data-carousel-start-index");
       }
       const viewport = root.querySelector('[data-carousel-slot~="viewport"]');
@@ -252,7 +273,8 @@ function initKeyboardNav(): void {
  */
 function initStartLinks(): void {
   document.addEventListener("click", (event) => {
-    if (!(event.target instanceof HTMLElement)) return;
+    // an Element, not an HTMLElement: the press may land on an icon
+    if (!(event.target instanceof Element)) return;
     const trigger = event.target.closest(
       "[data-carousel-start], [data-carousel-slot~='slide'][commandfor]",
     );
@@ -261,14 +283,17 @@ function initStartLinks(): void {
     let index = trigger.getAttribute("data-carousel-start");
     if (index == null) {
       const source = trigger.closest(ROOT)?._carousel;
-      if (source) index = String(source.selectedSnap());
+      if (source) index = String(source.selectedSlide());
     }
 
     const dialogId = trigger.getAttribute("commandfor");
-    const root = dialogId ? document.getElementById(dialogId)?.querySelector(ROOT) : null;
+    const dialog = dialogId ? document.getElementById(dialogId) : null;
+    const root = dialog?.querySelector(ROOT);
     if (!root || index == null) return;
 
-    if (root._carousel) root._carousel.goTo(Number(index), true);
+    // a closed dialog's viewport has no size to scroll, even if the carousel ran before
+    if (root._carousel && !dialog?.matches("dialog:not([open])"))
+      root._carousel.goToSlide(Number(index), true);
     else root.setAttribute("data-carousel-start-index", index);
   });
 }
@@ -279,10 +304,12 @@ function initStartLinks(): void {
  *
  * @property init - Initializes all carousels within a scope.
  * @property initRoot - Initializes a single carousel root (used by `<ui-carousel>`).
+ * @property destroyRoot - Stops a carousel and restores its markup.
  */
 const Carousel = {
   init: initCarousels,
   initRoot: initCarouselRoot,
+  destroyRoot: destroyCarouselRoot,
 };
 
 // Auto-initialize when DOM is ready (only in browser environment)

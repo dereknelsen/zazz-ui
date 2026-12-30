@@ -39,6 +39,15 @@ describe("ui-debug stylesheet reading", () => {
     expect(fontRole(`<p data-font="sm">a</p>`)).toHaveLength(1);
   });
 
+  it("reports a hook a stylesheet sets to a scale number, once", async () => {
+    added.push(await addStyle(`:root, nav { --ui-button-px: 2; --ui-card-p: 1rem; }`));
+    document.body.innerHTML = `<div><p>a</p><p>b</p></div>`;
+    const found = audit(document.body.firstElementChild!).filter((w) => w.rule === "hook-number");
+    expect(found.map((w) => w.message)).toEqual([
+      expect.stringMatching(/^In a stylesheet: `--ui-button-px: 2`.*var\(--space-xs\)/),
+    ]);
+  });
+
   it("finds the roles in an @imported sheet", async () => {
     // a blob: URL is same-origin; WebKit treats a data: sheet as cross-origin and won't let it be read
     const url = URL.createObjectURL(

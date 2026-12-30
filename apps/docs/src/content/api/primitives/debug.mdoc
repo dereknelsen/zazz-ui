@@ -23,6 +23,8 @@ When you upgrade, the audit also reports `data-ui` tokens the kit has retired an
 
 It checks `data-font` too. The value has to be exactly one role the page's stylesheets define. The audit warns on `data-font="huge"` and lists the real roles, warns on `data-font="sm lg"` that only one role applies, and tells you to write `sm` for the old spelling `data-font="text-sm"`. It also warns when a page sets `data-font` without loading `primitives/font/font.css`. The audit finds the roles by reading the page's stylesheets, following `@import`, and it skips this check when it finds no roles and couldn't read every sheet, since `font.css` may be the one it couldn't read (a cross-origin sheet without `crossorigin`).
 
+A scale number on a hook that holds a length (`--ui-button-px: 2`) does nothing, because only utilities take numbers. The audit reports it on elements and in the page's stylesheets, and names the length to write instead (`var(--space-xs)`).
+
 ## Behavior
 
 {% behavior primitive="debug" /%}

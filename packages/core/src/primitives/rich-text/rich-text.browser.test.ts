@@ -104,7 +104,7 @@ describe("rich text", () => {
       height(root.querySelector("input")!),
       0,
     );
-    const tall = mount(field("", "--ui-rich-text-min-h: 40"));
+    const tall = mount(field("", "--ui-rich-text-min-h: calc(var(--spacing) * 40)"));
     expect(height(contentOf(tall))).toBeCloseTo(scale(40) - 2, 0);
     const capped = mount(field("", "--ui-rich-text-max-h: 100px", "<p>x</p>".repeat(20)));
     expect(height(contentOf(capped))).toBeCloseTo(100, 0);

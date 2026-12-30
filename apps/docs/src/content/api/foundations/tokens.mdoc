@@ -11,7 +11,7 @@ Tokens are custom properties on `:root` in `base/_variables.css`. Primitives rea
 Three places to change how something looks, narrowest last:
 
 1. **A token on `:root`**: `--radius-coefficient: 0` squares every scaled radius (`--radius-full` and `--radius-none` stay fixed); `--color-primary: light-dark(…, …)` recolors every primary surface.
-2. **A hook on a subtree**: `<nav style="--ui-button-px: 2">` retunes every button inside. Hooks are listed on each primitive's page.
+2. **A hook on a subtree**: `<nav style="--ui-button-px: var(--space-xs)">` retunes every button inside. A hook takes a CSS value, not a scale number. Hooks are listed on each primitive's page.
 3. **A utility on one element**: `--bg: var(--color-muted)`, which also flattens the element's states.
 
 ## Color roles

@@ -78,6 +78,17 @@ describe("diagnostics", () => {
       ["sidebar", `data-ui="sidebar"`],
     ]);
   });
+
+  it("checks a lightbox's target ids, unless the stage's come from a template", () => {
+    const trigger = `<button type="button" data-lightbox-slot="trigger" data-lightbox-target-id="b"></button>`;
+    const page = (id: string) =>
+      `<ui-lightbox>${trigger}<dialog data-lightbox-slot="stage" aria-label="Photos"><div id="${id}" data-lightbox-slot="target"></div></dialog></ui-lightbox>`;
+    const rules = (text: string) =>
+      diagnose(parseHtml(text)).map((d) => [d.rule, slice(text, d.range)]);
+    expect(rules(page("a"))).toEqual([["lightbox", `data-lightbox-target-id="b"`]]);
+    expect(rules(page("b"))).toEqual([]);
+    expect(rules(page("     "))).toEqual([]);
+  });
 });
 
 describe("format", () => {

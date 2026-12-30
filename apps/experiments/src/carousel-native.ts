@@ -1,6 +1,6 @@
 /**
  * @fileoverview Carousel playground: one carousel per configuration (loop,
- * alignment, free scrolling, RTL, vertical, thumbs, autoplay, auto-scroll), for
+ * alignment, free scrolling, RTL, vertical, thumbnails, autoplay, auto-scroll), for
  * checking the feel by hand. Slides are links, to check that a drag never
  * also follows one.
  */
@@ -16,7 +16,7 @@ interface Row {
   slides: number;
   rtl?: boolean;
   vertical?: boolean;
-  thumbs?: boolean;
+  thumbnails?: boolean;
 }
 
 const ROWS: Row[] = [
@@ -42,7 +42,7 @@ const ROWS: Row[] = [
     rtl: true,
   },
   { title: "Vertical", attrs: 'data-carousel-axis="y"', basis: "100%", slides: 5, vertical: true },
-  { title: "Thumbs", attrs: "", basis: "100%", slides: 8, thumbs: true },
+  { title: "Thumbnails", attrs: "", basis: "100%", slides: 8, thumbnails: true },
   {
     title: "Autoplay (holds on hover, focus, and drag)",
     attrs:
@@ -64,13 +64,13 @@ const slide = (i: number, basis: string) => `
     <span style="--display: grid; --place-items: center; --h: 40; --rounded: lg; --bg: muted; --font-size: var(--font-size-h3)">${i + 1}</span>
   </a>`;
 
-const thumbs = (count: number) => `
-  <div data-carousel-slot="thumbs" style="--pt: 3">
+const thumbnails = (count: number) => `
+  <div data-carousel-slot="dots" data-carousel-dots-variant="thumbnails" style="--pt: 3">
     <div data-carousel-slot="viewport">
       <div data-carousel-slot="container" style="--gap: 2">
         ${Array.from(
           { length: count },
-          (_, i) => `<button type="button" data-carousel-slot="slide" data-ui="button"
+          (_, i) => `<button type="button" data-carousel-slot="dot" data-ui="button"
             data-button-variant="muted" aria-label="Slide ${i + 1}">${i + 1}</button>`,
         ).join("")}
       </div>
@@ -81,11 +81,11 @@ const carousel = (row: Row) => `
   <div style="--min-w: 0" ${row.rtl ? 'dir="rtl"' : ""}>
     <div data-ui="carousel" ${row.attrs}>
       <div data-carousel-slot="viewport" ${row.vertical ? 'style="--h: 40"' : ""}>
-        <div data-carousel-slot="container">
+        <div data-carousel-slot="container" style="--gap: 0">
           ${Array.from({ length: row.slides }, (_, i) => slide(i, row.basis)).join("")}
         </div>
       </div>
-      ${row.thumbs ? thumbs(row.slides) : ""}
+      ${row.thumbnails ? thumbnails(row.slides) : ""}
       <div style="--display: flex; --gap: 2; --pt: 3; --items: center">
         <button type="button" data-ui="button" data-button-variant="muted" data-carousel-slot="prev">Prev</button>
         <button type="button" data-ui="button" data-button-variant="muted" data-carousel-slot="next">Next</button>

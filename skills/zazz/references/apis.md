@@ -49,7 +49,7 @@ so the `data-ui`, preset, slot, and utility markup inside them keeps working.
 | `<ui-slider>`        | `slider.js`         | A range with two handles                              | Two range inputs, `data-slider-slot="start"` and `"end"`, each with its own `name` and `aria-label`                                                                                                                                                                                |
 | `<ui-stepper>`       | `stepper.js`        | A form split into steps                               | One `<form>` around it; `href="#id"` on each trigger names its panel; `previous`, `next`, and `submit` slots                                                                                                                                                                       |
 | `<ui-codearea>`      | `codearea.js`       | Code to copy, or a textarea to write it in            | Copies the text of its `pre`, else its textarea's value; `idle` and `copied` slots in the button                                                                                                                                                                                   |
-| `<ui-embed>`         | `embed.js`          | An iframe that loads on request                       | `cover` link plus `data-embed-src` on the iframe                                                                                                                                                                                                                                   |
+| `<ui-embed>`         | `embed.js`          | An iframe that loads on request, or a video player    | `cover` link plus `data-embed-src` on the iframe                                                                                                                                                                                                                                   |
 | `<ui-toaster>`       | `toaster.js`        | Stacked toast notifications (top layer)               | Needs `popover="manual"`; fire via `command="--toast"` on any button (content from `data-toaster-title`, `-description`, `-variant`, `-duration`, `-close-button`) or `window.Toaster.toast()/success()/…`. Toasts swipe to dismiss (finger or mouse); timers pause during a swipe |
 | `<ui-drawer-indent>` | `drawer.js`         | A page wrapper that scales back behind an open drawer | Not a registered element: the script finds it (or `data-ui="drawer-indent"`) by selector. Wrap the page content, not the drawers. `position: fixed` children move with the page while it is indented                                                                               |
 
@@ -60,7 +60,7 @@ Behavior that isn't in the markup:
 
 - `<ui-slider>`: the script draws the fill between the two handles and stops them crossing. Without it both still work with the keyboard and submit.
 - `<ui-codearea>`: the copy button stays hidden without the script or off HTTPS. `data-ui="codearea"` has the styles alone.
-- `<ui-embed>`: with a `cover` link and `data-embed-src` on the iframe, nothing loads from the other site until the cover is pressed.
+- `<ui-embed>`: with a `cover` link and `data-embed-src` on the iframe, nothing loads from the other site until the cover is pressed. Around a `<video controls>`, a `controls` slot replaces the browser's controls: icon buttons for `play`, `pip`, and `fullscreen`, icon toggles for `mute` and `captions`, a range input for `seek`, and text for `time` and `remaining`.
 - `<ui-combobox>`: `required` on the visible input follows the selection; change it from a script with the element's `required` property.
 
 ### Reveal — `reveal.js` (`window.Reveal`)
@@ -116,15 +116,20 @@ example), wrap it: put the reveal on an outer `div` and keep `--transition` on t
 
 A native scroll-snap carousel with no dependency: the viewport is a real scroll container, so
 touch, trackpad, and wheel scroll it natively and it still scrolls without JavaScript. The
-script adds mouse drag, loop, controls, thumbs, autoplay, and state.
+script adds mouse drag, loop, controls, thumbnails, autoplay, and state.
 
 The root is `<ui-carousel>` (or `data-ui="carousel"`); put config on that element. Mark up
 child roles as slots: `data-carousel-slot="<role>"`. A lightbox element doubles as a carousel
-role by carrying both slot attributes (`data-lightbox-slot="slide" data-carousel-slot="slide"`).
+role by carrying both slot attributes (`data-lightbox-slot="target" data-carousel-slot="slide"`).
 
 **Role slots:** `viewport` (required) · `container` · `slide` · `prev` · `next` · `dots` ·
-`dot` (template, cloned per snap) · `thumbs` (linked thumb strip) · `pause` (a button for autoplay
-and auto-scroll, with `playing` and `paused` child slots; hidden without a plugin).
+`dot` (template, cloned per snap) · `pause` (a button for autoplay and auto-scroll, with `playing`
+and `paused` child slots; hidden without a plugin).
+
+**Thumbnails:** `data-carousel-dots-variant="thumbnails"` on `dots`: one dot per slide, with the
+slide's picture. Write one empty `dot` button to have it cloned, or write them all. Put a `viewport`
+and `container` inside `dots` when the strip should scroll. A slide's
+`data-carousel-thumbnail-src` sets its picture; else its first image is used.
 
 **Slides in view:** `--ui-carousel-slides: 1.2; --ui-carousel-slides--md: 3` on the root, gap
 included. Give every carousel that moves by itself a `pause` button.
@@ -144,21 +149,44 @@ included. Give every carousel that moves by itself a `pause` button.
 | `data-carousel-plugins`                              | `"autoplay"` or `"auto-scroll"`       | timed steps, or continuous scrolling                               |
 | `data-carousel-autoplay-*`                           | `data-carousel-autoplay-delay="3000"` | `delay` (ms), `stop-on-last-snap`                                  |
 | `data-carousel-auto-scroll-*`                        | `data-carousel-auto-scroll-speed="2"` | `speed` (px per frame), `start-delay` (ms), `direction="backward"` |
-| `data-carousel-thumbs-*` (on the `thumbs` slot)      | `data-carousel-thumbs-axis="y"`       | the same options for the thumb strip (default: `snap="free"`)      |
+| `data-carousel-dots-*` (on scrolling thumbnails)     | `data-carousel-dots-axis="y"`         | the same options for the strip (default: `snap="free"`)            |
 | `data-carousel-start` (on a trigger w/ `commandfor`) | `data-carousel-start="2"`             | open a dialog carousel at slide N                                  |
 
 Right to left needs no option: the track follows the inherited `dir`. Arrow keys step the
 focused carousel (Left/Right, mirrored in RTL; Up/Down when vertical).
 
-A drag, a scroll, slide focus, Prev/Next, the dots, the thumbs, and the arrow keys stop autoplay and auto-scroll. Add `data-carousel-autoplay-stop-on-interaction="false"` to keep it running: a drag or focus holds it and resumes after, and a manual step restarts its delay. `…-play-on-init="false"` leaves it stopped until `play()`; `…-stop-on-mouse-enter="true"` pauses on hover. Both pause while the carousel is off screen or the tab is hidden, and auto-scroll does not start on its own under reduced motion.
+A drag, a scroll, slide focus, Prev/Next, the dots, and the arrow keys stop autoplay and auto-scroll. Add `data-carousel-autoplay-stop-on-interaction="false"` to keep it running: a drag or focus holds it and resumes after, and a manual step restarts its delay. `…-play-on-init="false"` leaves it stopped until `play()`; `…-stop-on-mouse-enter="true"` pauses on hover. Both pause while the carousel is off screen or the tab is hidden, and auto-scroll does not start on its own under reduced motion.
 
 Script-managed (don't set by hand): `data-carousel-init`,
-`data-carousel-start-index`, and `data-carousel-state` (`active` on the current dot/thumb;
+`data-carousel-start-index`, and `data-carousel-state` (`active` on the current dot;
 `in-view` and `snapped` on slides; `dragging` on the viewport; `playing` on the root). The root
 dispatches `zazz:carousel-select` (`detail.index`). The script stores its API on the root as
-`_carousel` (`<ui-carousel>.api`): `goTo(index, instant?)`, `goToNext()`, `goToPrev()`,
-`selectedSnap()`, `play()`, `stop()`, `isPlaying()`. `<ui-carousel>` initializes on connect,
+`_carousel` (`<ui-carousel>.api`): `goTo(index, instant?)`, `goToSlide(index, instant?)`, `goToNext()`, `goToPrev()`,
+`selectedSnap()`, `selectedSlide()`, `play()`, `stop()`, `isPlaying()`. `<ui-carousel>` initializes on connect,
 defers while inside a closed `<dialog>`, and tears down on disconnect.
+
+### Lightbox — `lightbox.js`
+
+`<ui-lightbox>` wraps any layout. Every `data-lightbox-slot="trigger"` in it (a
+`<button type="button">` or an `<a href>`) opens its target in the stage, a
+`<dialog data-ui="dialog" data-lightbox-slot="stage" data-dialog-size="bleed" aria-label="…">` that is
+also inside. The script opens it; `command` is not needed.
+
+A trigger's target, first match wins:
+
+1. `data-lightbox-target-id="<id>"`: a `data-lightbox-slot="target"` in the stage
+2. `data-lightbox-target-src="<url>"`: an image or a video to load. `data-lightbox-target-type="image"`
+   or `"video"` settles a URL with no file extension
+3. its own `<img>` or `<picture>`, at full size
+4. an inert copy of the trigger
+
+- **Gallery:** put a `<ui-carousel>` with an empty `container` in the stage. Targets become its slides,
+  in the triggers' order. Add `prev`, `next`, and thumbnails, each with its lightbox and carousel slot.
+- **One item:** leave the carousel out. The stage's `data-dialog-slot="content"` can be empty.
+- **Name** each trigger's image with `alt`: it names the target too.
+- Don't set `data-lightbox-state`; the script does.
+
+Coming from 0.17 or older: `references/lightbox-upgrade.md`.
 
 ### Drawer — `drawer.js`
 

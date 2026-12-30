@@ -77,6 +77,10 @@ are additive.
 - **Moving to `data-font`:** `npx zazz-ui codemod data-font` rewrites `data-ui="text-sm"` to
   `data-font="sm"` and `data-ui="text-link"` to `data-ui="link"` across a project, and updates a
   vendored kit first. Run it with `--dry-run` to see the changes.
+- **Numbers on hooks (0.18):** hooks take lengths only. `npx zazz-ui codemod hook-lengths`
+  rewrites `--ui-button-px: 2` to `var(--space-xs)`, in a vendored kit's edited files too.
+- **Lightbox and carousel thumbnails (0.18):** the slots changed. Follow
+  `references/lightbox-upgrade.md`, which starts with `npx zazz-ui codemod lightbox`.
 - **CLI:** `npx zazz-ui diff` shows what would change and prints the changelog slice for the
   primitives you vendored. Then `npx zazz-ui update` (or `update @0.9.0`, or
   `update @0.9.0 button` for one primitive). Files you never edited take the new version; edited
@@ -118,7 +122,7 @@ In development, load the debug primitive (`npx zazz-ui add debug`, or
 `https://zazz.sh/api/primitives/debug/`) and put
 `<ui-debug data-debug-domains="localhost"></ui-debug>` at the end of `<body>`. It logs console
 warnings for unknown utilities, tiers without a base, flattened states, misplaced presets,
-unnamed form fields, retired `data-ui` tokens, and `data-font` values that aren't exactly one
+unnamed form fields, scale numbers on hooks, retired `data-ui` tokens, and `data-font` values that aren't exactly one
 kit role, and removes itself on any other hostname.
 
 ## How Zazz thinks
@@ -256,11 +260,11 @@ one more thing `zazz-ui update` has to merge.
    there are no bare `--primary`-style inputs. The type scale and spacing are fluid; tune them
    with their controls (`--typeset-*`, `--spacing-min`/`-max`), not the computed sizes
    (0.9 and later; earlier releases use fixed `clamp()` sizes).
-2. **Subtree**: set a hook on a region, inline (`<nav style="--ui-button-px: 2">`) or in a
+2. **Subtree**: set a hook on a region, inline (`<nav style="--ui-button-px: var(--space-xs)">`) or in a
    stylesheet (`.sidebar { --ui-button-radius: var(--radius-full) }`). The shared `--ui-field-*`
    family is the widest lever: inputs, selects, and textareas read it directly, and button,
    toggle, tabs, checkbox, radio, and badge metrics default to it.
-3. **Instance**: a preset, or the hook inline on the element (`style="--ui-button-px: 2"`).
+3. **Instance**: a preset, or the hook inline on the element (`style="--ui-button-px: var(--space-xs)"`).
    Never a bare utility for something the primitive owns.
 
 ### Don't restyle a primitive with utilities
@@ -283,7 +287,7 @@ When an owned property has to change:
 2. Don't change it unless the user asked. When they ask, **ask them first** whether it's for
    this one instance or for every instance of the primitive. Don't pick for them.
 3. For one instance (or one region), set the hook inline on the element (or the region's
-   wrapper): `style="--ui-button-px: 2"`. Hooks take the same values as utilities. Size is
+   wrapper): `style="--ui-button-px: var(--space-xs)"`. Hooks take CSS values, never a scale number: a token (`var(--space-xs)`) or a multiple (`calc(var(--spacing) * 2.5)`), with zero as `0px`. Only utilities take numbers. Size is
    the exception: a control that needs another size gets a size variant, never a hook on one
    control (`PATTERNS.md`, "Control sizes").
 4. For every instance, set the hook on `:root` in the theme stylesheet, or change the token
@@ -315,7 +319,7 @@ breadcrumbs are a utility composition (copy the fragment). A card can be a link 
 (`<a data-ui="card" href>`), with `--ui-card-*--hover` hooks and its own focus ring. Tables are `data-ui="table"` on a semantic `<table>`. Rich text goes in
 `data-ui="prose"`; the frame for an editor that writes it is `data-ui="rich-text"`, styles only.
 A list with markers outside prose is `data-ui="list"`, code to copy or edit is `<ui-codearea>`,
-and a video or map in an iframe is `<ui-embed>`.
+and a video or map in an iframe, or a video player of your own, is `<ui-embed>`.
 Dated items on a line (activity, order status, a roadmap) are `<ol role="list" data-ui="timeline">`.
 Numbered steps through a task are `data-ui="stepper"` on a `<nav>` (a checkout across pages), or
 `<ui-stepper>` around a form split into parts, which checks each part before the next.

@@ -8,7 +8,7 @@
  * registered in the file that uses it; its example fragments carry only
  * `data-ui*`, `data-<name>-*`, and utilities; and its scripts never touch `class`.
  * Kit-wide: stylesheets read theme colors through the `--color-*`
- * aliases, never a bare Shadcn role name.
+ * aliases, never a bare Shadcn role name, and hooks hold lengths, never scale numbers.
  */
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import { UTILITIES } from "./base/utilities.ts";
 import { BASE_CSS_POST, PRIMITIVES } from "./manifest.ts";
+import { hookNumber } from "./primitives/debug/audit-core.ts";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 
@@ -267,6 +268,27 @@ describe("theme colors", () => {
       for (const m of stripComments(read(path)).matchAll(bare))
         offenders.push(`${path}: ${m[0].trim()}`);
     }
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("hooks", () => {
+  it("no stylesheet or example sets a length hook to a scale number", () => {
+    const examples = Object.values(PRIMITIVES).flatMap((entry) => entry.examples);
+    const offenders = [...stylesheetsUnder(SRC), ...examples].flatMap((path) =>
+      [...stripComments(read(path)).matchAll(/(--ui-[\w-]+)\s*:\s*([^;{}"]*)/g)]
+        .filter(([, hook, value]) => hookNumber(hook!, value!.trim()))
+        .map((m) => `${path}: ${m[0]}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("the number half of a typed pair never reads a hook", () => {
+    const offenders = stylesheetsUnder(SRC).flatMap((path) =>
+      [...stripComments(read(path)).matchAll(/--_[\w-]+-num:\s*([^;]+);/g)]
+        .filter(([, value]) => value!.includes("--ui-"))
+        .map((m) => `${path}: ${m[0]}`),
+    );
     expect(offenders).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@
  * @fileoverview Carousel: `data-carousel-slot` parts lay out the track in tag
  * and attribute form, a dual-mode `--gap` utility on the container spaces the
  * slides, only identified roots initialize, and autoplay follows the kit's
- * interaction rules. The engine itself (drag, loop, RTL, vertical, thumbs,
+ * interaction rules. The engine itself (drag, loop, RTL, vertical, thumbnails,
  * auto-scroll) is covered in base/carousel-scroll.browser.test.ts.
  */
 
@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import { Carousel } from "../../base/carousel.ts";
 // registers <ui-carousel>
 import "./carousel.ts";
+import "../../base/dialog-lifecycle.ts";
 import { at, atWidth, below, frame, mount, scale, style, useKit } from "../../../test/browser.ts";
 import { drag } from "../../../test/pointer.ts";
 
@@ -87,17 +88,26 @@ describe("carousel", () => {
     const width = (el: Element) => el.getBoundingClientRect().width;
     const slideOf = (el: Element) => el.querySelector("[data-carousel-slot='slide']")!;
 
-    it("keeps the resting basis: the viewport less the :root gap", () => {
+    it("fills the viewport with one slide, with space before the next", () => {
       const root = mount(`<div style="width: 600px">
         <ui-carousel>${track(3)}</ui-carousel>
         <ui-carousel style="--ui-carousel-gap: 20px">${track(3)}</ui-carousel>
+        <ui-carousel style="--ui-carousel-gap: 0px">${track(3)}</ui-carousel>
       </div>`);
-      const [plain, gap] = root.querySelectorAll("ui-carousel");
+      const [plain, gap, none] = root.querySelectorAll("ui-carousel");
+      const space = (el: Element) => {
+        const [a, b] = el.querySelectorAll("[data-carousel-slot='slide']");
+        return b!.getBoundingClientRect().left - a!.getBoundingClientRect().right;
+      };
+      expect(space(plain!)).toBeGreaterThan(5);
+      expect(space(gap!)).toBeCloseTo(20, 1);
+      expect(space(none!)).toBeCloseTo(0, 1);
       expect(width(slideOf(plain!))).toBeCloseTo(600, 1);
       expect(width(slideOf(gap!))).toBeCloseTo(600, 1);
       document.documentElement.style.setProperty("--ui-carousel-gap", "20px");
       try {
-        expect(width(slideOf(plain!))).toBeCloseTo(580, 1);
+        expect(space(plain!)).toBeCloseTo(20, 1);
+        expect(width(slideOf(plain!))).toBeCloseTo(600, 1);
       } finally {
         document.documentElement.style.removeProperty("--ui-carousel-gap");
       }
@@ -160,21 +170,21 @@ describe("carousel", () => {
       expect(width(slideOf(own!))).toBeCloseTo(150, 1);
     });
 
-    it("leaves thumbs alone, and a nested carousel reads its own gap", () => {
+    it("a nested carousel reads its own gap", () => {
       const root = mount(`<div style="width: 600px"><ui-carousel style="--ui-carousel-slides: 2">
         <div data-carousel-slot="viewport"><div data-carousel-slot="container" style="--gap: 40px">
           <div data-carousel-slot="slide"><ui-carousel>${track(3)}</ui-carousel></div>
           <div data-carousel-slot="slide">2</div>
         </div></div>
-        <div data-carousel-slot="thumbs">${track(3, "", 'style="width: 50px"')}</div>
       </ui-carousel></div>`);
-      const thumb = root.querySelector(
-        "[data-carousel-slot='thumbs'] [data-carousel-slot='slide']",
-      )!;
-      expect(width(thumb)).toBeCloseTo(50, 1);
       const nested = root.querySelector("ui-carousel ui-carousel")!;
       expect(width(nested)).toBeCloseTo(280, 1);
-      expect(width(slideOf(nested))).toBeCloseTo(140, 1);
+      // two of the 280px, less the default gap, not the outer 40px
+      const gap = Number.parseFloat(
+        style(nested.querySelector("[data-carousel-slot='container']")!, "column-gap"),
+      );
+      expect(gap).toBeLessThan(40);
+      expect(width(slideOf(nested))).toBeCloseTo((280 - gap) / 2, 1);
     });
 
     it("counts along a vertical track with its row gap", () => {
@@ -185,6 +195,73 @@ describe("carousel", () => {
           <div data-carousel-slot="slide">3</div></div></div></div>`);
       expect(slideOf(root).getBoundingClientRect().height).toBeCloseTo(200, 1);
     });
+  });
+
+  describe("thumbnails", () => {
+    const strip = (
+      attrs = "",
+    ) => `<div data-carousel-slot="dots" data-carousel-dots-variant="thumbnails" ${attrs}>
+      <div data-carousel-slot="viewport"><div data-carousel-slot="container">
+        <button type="button" data-carousel-slot="dot" data-carousel-state="active"><img alt="" /></button>
+        <button type="button" data-carousel-slot="dot"><img alt="" /></button>
+      </div></div></div>`;
+    const dot = (root: Element) => root.querySelector("[data-carousel-slot='dot']")!;
+
+    it("shares the row by --ui-carousel-thumbnail-cols, four at most in a narrow container", () => {
+      const root = mount(`<div style="--ui-carousel-thumbnail-gap: 10px">
+        <div style="inline-size: 50rem; container-type: inline-size"><ui-carousel>${strip()}</ui-carousel></div>
+        <div style="inline-size: 30rem; container-type: inline-size"><ui-carousel>${strip()}</ui-carousel></div>
+        <div style="inline-size: 50rem; container-type: inline-size"><ui-carousel
+          style="--ui-carousel-thumbnail-cols: initial; --ui-carousel-thumbnail-size: 50px">${strip()}</ui-carousel></div>
+        <div style="inline-size: 50rem; container-type: inline-size"><ui-carousel
+          style="--ui-carousel-thumbnail-size: 50px">${strip('data-carousel-dots-axis="y"')}</ui-carousel></div>
+      </div>`);
+      const widths = [...root.children].map((el) => dot(el).getBoundingClientRect().width);
+      expect(widths[0]).toBeCloseTo((800 - 50) / 6, 0);
+      expect(widths[1]).toBeCloseTo((480 - 30) / 4, 0);
+      expect(widths[2]).toBeCloseTo(50, 1);
+      expect(widths[3]).toBeCloseTo(50, 1);
+    });
+
+    it("shows the current one at full opacity, in both forms", () => {
+      const root = mount(
+        `<div><ui-carousel>${strip()}</ui-carousel><div data-ui="carousel">${strip()}</div></div>`,
+      );
+      root.append(
+        Object.assign(document.createElement("style"), { textContent: "img { transition: none }" }),
+      );
+      for (const box of [root.children[0]!, root.children[1]!]) {
+        const [on, off] = box.querySelectorAll("img");
+        expect(style(on!, "opacity")).toBe("1");
+        expect(style(off!, "opacity")).toBe(style(box, "--ui-carousel-thumbnail-opacity").trim());
+      }
+    });
+  });
+
+  it("opens a dialog's carousel at the slide, the first time and every time after", async () => {
+    const root = mount(`<div>
+      <button type="button" data-carousel-start="1" commandfor="start-dialog"><svg width="10" height="10"></svg></button>
+      <button type="button" data-carousel-start="2" commandfor="start-dialog">3</button>
+      <dialog id="start-dialog" style="width: 300px; transition: none"><ui-carousel>
+        <div data-carousel-slot="viewport"><div data-carousel-slot="container">${[1, 2, 3]
+          .map((n) => `<div data-carousel-slot="slide">${n}</div>`)
+          .join("")}</div></div></ui-carousel></dialog>
+    </div>`);
+    const dialog = root.querySelector("dialog")!;
+    const carousel = root.querySelector("ui-carousel")!;
+    const [icon, text] = [root.querySelector("svg")!, root.querySelectorAll("button")[1]!];
+    for (const [target, index] of [
+      [icon, 1],
+      [text, 2],
+      [icon, 1],
+    ] as const) {
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      dialog.showModal();
+      await wait(60);
+      expect(carousel._carousel!.selectedSlide()).toBe(index);
+      dialog.close();
+      await wait(60);
+    }
   });
 
   it("initializes identified roots only, and <ui-carousel> exposes the API", () => {
@@ -450,7 +527,8 @@ describe("carousel", () => {
       );
       const viewport = el.querySelector("[data-carousel-slot='viewport']")!;
       api.goTo(1, true);
-      expect(viewport.scrollLeft).toBe(300);
+      expect(viewport.scrollLeft).toBe(viewport.scrollWidth - viewport.clientWidth);
+      expect(viewport.scrollLeft).toBeGreaterThan(200);
       button.click();
       await until(() => viewport.scrollLeft < 200);
       expect(button.innerText.trim()).toBe("Pause");

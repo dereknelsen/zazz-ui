@@ -25,7 +25,7 @@
 
 @layer variables {
   :root {
-    /* dual-mode: a scale number or a length */
+    /* a length */
     --ui-avatar-size: calc(var(--spacing) * 10);
     --ui-avatar-radius: var(--radius-full);
     --ui-avatar-corner-shape: round;
@@ -58,7 +58,7 @@
     vertical-align: middle;
     overflow: clip;
     --_size-len: var(--_size-resolved, var(--ui-avatar-size));
-    --_size-num: var(--_size-resolved, var(--ui-avatar-size));
+    --_size-num: var(--_size-resolved, 0);
     inline-size: calc(var(--_size-len) + var(--_size-num) * var(--spacing));
     block-size: calc(var(--_size-len) + var(--_size-num) * var(--spacing));
 
@@ -67,7 +67,7 @@
     border-style: var(--_border-style-resolved, var(--ui-avatar-border-style));
     border-color: var(--_border-color-resolved, var(--ui-avatar-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-avatar-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-avatar-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

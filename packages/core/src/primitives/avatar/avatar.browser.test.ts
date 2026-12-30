@@ -35,23 +35,25 @@ async function center(el: HTMLElement): Promise<[number, number, number]> {
 describe("avatar", () => {
   useKit();
 
-  it("sizes from the hook, a scale number or a length, or from a --size utility", () => {
+  it("sizes from the hook or from a --size utility", () => {
     const width = (el: Element) => el.getBoundingClientRect().width;
     expect(width(avatar())).toBeCloseTo(lengthPx("var(--ui-avatar-size)"), 1);
-    expect(width(avatar(`style="--ui-avatar-size: 12"`))).toBeCloseTo(scale(12), 1);
+    expect(width(avatar(`style="--ui-avatar-size: calc(var(--spacing) * 12)"`))).toBeCloseTo(
+      scale(12),
+      1,
+    );
     expect(width(avatar(`style="--ui-avatar-size: 30px"`))).toBe(30);
     const sized = avatar(`style="--size: 8"`);
     expect(width(sized)).toBeCloseTo(scale(8), 1);
     expect(sized.getBoundingClientRect().height).toBeCloseTo(scale(8), 1);
   });
 
-  it("rounds fully by default, and takes a number on the hook or a --radius utility", () => {
+  it("rounds fully by default, and takes the hook or a --radius utility", () => {
     const corner = (el: Element) => style(el, "border-start-start-radius");
     expect(corner(avatar())).toBe(`${lengthPx("var(--radius-full)")}px`);
-    expect(Number.parseFloat(corner(avatar(`style="--ui-avatar-radius: 2"`)))).toBeCloseTo(
-      scale(2),
-      1,
-    );
+    expect(
+      Number.parseFloat(corner(avatar(`style="--ui-avatar-radius: calc(var(--spacing) * 2)"`))),
+    ).toBeCloseTo(scale(2), 1);
     expect(Number.parseFloat(corner(avatar(`style="--radius: 1"`)))).toBeCloseTo(scale(1), 1);
   });
 

@@ -1,0 +1,141 @@
+---
+title: "Upgrading a lightbox"
+description: "Move a lightbox or a carousel's thumbnails from 0.17 to the stage in 0.18."
+section: "Concepts"
+sectionOrder: 1
+order: 3
+---
+
+In 0.18 a [lightbox](/api/primitives/lightbox/) wraps any layout. Each trigger inside it opens a target in one dialog, the stage. Thumbnails moved to the [carousel](/api/primitives/carousel/), as a variant of its dots.
+
+You need this page if your markup has a `data-lightbox-slot`, or a carousel with `data-carousel-slot="thumbs"`. The old slots do nothing in 0.18.
+
+## 1. Run the codemod
+
+```sh
+npx zazz-ui codemod lightbox --dry-run
+npx zazz-ui codemod lightbox
+```
+
+In a vendored project it updates the kit first if yours is older. If you load the kit from npm or a CDN, update that yourself.
+
+The codemod converts a whole lightbox or leaves it exactly as it was. When it leaves one, it prints the file, the line, and the reason, and exits with code 2. It leaves a lightbox when:
+
+- a loop or a template writes the slides
+- the page and the dialog have different numbers of slides
+- the dialog has no `id`
+- the wrapper, the slides, or the dialog are in different files
+
+Convert those by hand with the steps below.
+
+## 2. Check what looks different
+
+- **Crop.** The lightbox cropped the page's images to 3:2. It no longer does. Add `--aspect: 3 / 2; --object-fit: cover` to the image in each trigger to keep that.
+- **Spacing.** The gap above the page's thumbnails is yours to set: `--mt: 3` on the `dots` element.
+- **Name.** Add an `aria-label` to the stage, such as `aria-label="Photos of the lake"`. Screen readers announce it when the stage opens.
+
+## Before and after
+
+One slide of each, shortened. Before:
+
+```html
+<ui-lightbox>
+  <div data-lightbox-slot="gallery">
+    <ui-carousel data-lightbox-slot="stage">
+      <div data-carousel-slot="viewport">
+        <div data-carousel-slot="container">
+          <button data-lightbox-slot="slide" data-carousel-slot="slide" type="button" command="show-modal" commandfor="photos">
+            <figure data-lightbox-slot="content"><img src="lake.jpg" alt="Lake" /></figure>
+          </button>
+        </div>
+      </div>
+      <div data-lightbox-slot="thumbs" data-carousel-slot="thumbs">…</div>
+    </ui-carousel>
+  </div>
+  <dialog id="photos" data-ui="dialog" data-lightbox-slot="dialog" data-dialog-size="bleed">
+    <div data-dialog-slot="content">
+      <ui-carousel>
+        <div data-carousel-slot="viewport">
+          <div data-carousel-slot="container">
+            <div data-lightbox-slot="slide" data-carousel-slot="slide">
+              <figure data-lightbox-slot="content"><img src="lake-large.jpg" alt="Lake" /></figure>
+            </div>
+          </div>
+        </div>
+        <div data-lightbox-slot="thumbs" data-carousel-slot="thumbs">…</div>
+      </ui-carousel>
+    </div>
+  </dialog>
+</ui-lightbox>
+```
+
+After, written by hand. The page's part can now be any layout, and the script fills the stage:
+
+```html
+<ui-lightbox>
+  <div style="--display: grid; --grid-cols: 3; --gap: 2">
+    <button type="button" data-lightbox-slot="trigger" data-lightbox-target-src="lake-large.jpg">
+      <img src="lake.jpg" alt="Lake" style="--aspect: 3 / 2; --object-fit: cover" />
+    </button>
+  </div>
+  <dialog data-ui="dialog" data-lightbox-slot="stage" data-dialog-size="bleed" data-theme="dark" closedby="any" aria-label="Photos">
+    <div data-dialog-slot="content">
+      <ui-carousel>
+        <div data-carousel-slot="viewport">
+          <div data-carousel-slot="container"></div>
+        </div>
+        <div data-lightbox-slot="thumbnails" data-carousel-slot="dots" data-carousel-dots-variant="thumbnails">
+          <div data-carousel-slot="viewport">
+            <div data-carousel-slot="container">
+              <button type="button" data-carousel-slot="dot" aria-label="Show item"></button>
+            </div>
+          </div>
+        </div>
+      </ui-carousel>
+    </div>
+  </dialog>
+</ui-lightbox>
+```
+
+The codemod keeps your slides in the dialog and connects them by `id`, so its result is longer than this. Both work.
+
+## Convert a loop by hand
+
+A loop in the page and a second one in the dialog become one loop.
+
+1. In the page's loop, change `data-lightbox-slot="slide"` to `trigger`. Remove `command`, `commandfor`, and the inner `data-lightbox-slot="content"`.
+2. Add `data-lightbox-target-src` with the large image's URL. Leave it off if the trigger's own image is large enough, or has a `srcset`.
+3. Delete the loop in the dialog and leave the carousel's `container` empty.
+4. Keep the dialog's loop only if a slide has more than an image, such as a caption. Then make each slide a `target` with an `id`, and give its trigger the same `data-lightbox-target-id`. Use the item's own id or index, so the two always match.
+5. Delete the thumbnail loops. Leave one empty `dot` button, which is cloned for each slide.
+
+## Slots
+
+| Before | After |
+| --- | --- |
+| `data-lightbox-slot="dialog"` | `stage` |
+| `gallery`, and `stage` on the page's carousel | Remove them. |
+| `slide` in the page | `trigger`, with `data-lightbox-target-id` or `data-lightbox-target-src` if it needs one |
+| `content` in the page | Remove it. It stays in the stage. |
+| `slide` in the dialog | `target`, with an `id` if a trigger names it |
+| `thumbs` | `thumbnails` in the stage. Remove it in the page. |
+| `thumb`, `thumb-content`, `thumbs-prev`, `thumbs-next` | Remove them. |
+| `data-carousel-slot="thumbs"` | `data-carousel-slot="dots" data-carousel-dots-variant="thumbnails"` |
+| `data-carousel-slot="slide"` inside `thumbs` | `data-carousel-slot="dot"` |
+| `data-carousel-thumbs-*` | `data-carousel-dots-*` |
+
+## Hooks
+
+| Before | After |
+| --- | --- |
+| `--ui-lightbox-thumb-size`, `-gap`, `-cols`, `-radius`, `-corner-shape`, `-opacity` | `--ui-carousel-thumbnail-*`, the same ends |
+| `--ui-lightbox-thumb-opacity--active` | `--ui-carousel-thumbnail-opacity--current` |
+| `--ui-lightbox-slide-*` | `--ui-lightbox-target-*` |
+| `--ui-lightbox-aspect`, `--ui-lightbox-object-fit` | `--aspect` and `--object-fit` on the images |
+
+## Check the result
+
+- Search the project for `data-lightbox-slot="slide"` and `data-carousel-slot="thumbs"`. There should be none.
+- Open the page with [`<ui-debug>`](/docs/tooling/editor-and-linting/). Its `lightbox` rule reports old slots, a target id that isn't in the stage, a trigger a keyboard can't press, and a stage with no name.
+- Press the first and the last trigger. Each should open its own image.
+- Close the stage with Escape. Focus should be back on a trigger.

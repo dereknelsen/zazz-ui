@@ -168,16 +168,16 @@
     gap: var(--ui-select-option-gap);
 
     --_w-len: var(--_w-resolved, var(--ui-select-w));
-    --_w-num: var(--_w-resolved, var(--ui-select-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
     --_min-w-len: var(--_min-w-resolved, var(--ui-select-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-select-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
     --_h-len: var(--_h-resolved, var(--ui-field-h));
-    --_h-num: var(--_h-resolved, var(--ui-field-h));
+    --_h-num: var(--_h-resolved, 0);
     /* never shorter than one line plus --ui-select-py and the border above and below (see input.css) */
     --_py-len: var(--_py-resolved, var(--ui-select-py));
-    --_py-num: var(--_py-resolved, var(--ui-select-py));
+    --_py-num: var(--_py-resolved, 0);
     block-size: max(
       calc(var(--_h-len) + var(--_h-num) * var(--spacing)),
       var(--_touch-min),
@@ -195,10 +195,10 @@
       (var(--_touch-min) - calc(var(--_h-len) + var(--_h-num) * var(--spacing))) / 2
     );
     --_pl-len: var(--_pl-resolved, var(--ui-select-pl));
-    --_pl-num: var(--_pl-resolved, var(--ui-select-pl));
+    --_pl-num: var(--_pl-resolved, 0);
     padding-inline-start: calc(var(--_pl-len) + var(--_pl-num) * var(--spacing) + var(--_touch-px));
     --_pr-len: var(--_pr-resolved, var(--ui-select-pr));
-    --_pr-num: var(--_pr-resolved, var(--ui-select-pr));
+    --_pr-num: var(--_pr-resolved, 0);
     padding-inline-end: calc(var(--_pr-len) + var(--_pr-num) * var(--spacing) + var(--_touch-px));
 
     font-size: var(--_font-size-resolved, var(--ui-select-font-size));
@@ -212,7 +212,7 @@
     border-style: var(--_border-style-resolved, var(--ui-select-border-style));
     border-color: var(--_border-color-resolved, var(--ui-select-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-select-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-select-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
@@ -306,7 +306,7 @@
     color: var(--color-popover-foreground);
     border: 1px solid var(--ui-popover-border-color);
     --_radius-len: var(--_radius-resolved, var(--ui-popover-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-popover-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );
@@ -406,10 +406,10 @@
     anchor-scope: --ui-multiselect-trigger;
     display: block;
     --_w-len: var(--_w-resolved, var(--ui-select-w));
-    --_w-num: var(--_w-resolved, var(--ui-select-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
     --_min-w-len: var(--_min-w-resolved, var(--ui-select-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-select-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
   }
 

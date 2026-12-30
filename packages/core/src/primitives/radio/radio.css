@@ -74,7 +74,7 @@
     appearance: none;
     flex-shrink: 0;
     --_size-len: var(--_size-resolved, var(--ui-radio-size));
-    --_size-num: var(--_size-resolved, var(--ui-radio-size));
+    --_size-num: var(--_size-resolved, 0);
     inline-size: calc(var(--_size-len) + var(--_size-num) * var(--spacing));
     block-size: calc(var(--_size-len) + var(--_size-num) * var(--spacing));
     min-inline-size: var(--spacing-control-min);
@@ -93,7 +93,7 @@
     border-style: var(--_border-style-resolved, var(--ui-radio-border-style));
     border-color: var(--_border-color-resolved, var(--ui-radio-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-radio-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-radio-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

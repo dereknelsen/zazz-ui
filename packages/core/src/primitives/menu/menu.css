@@ -17,7 +17,6 @@
   :root {
     --ui-menu-button-radius: var(--radius-sm);
     --ui-menu-button-corner-shape: var(--radius-corner-shape);
-    /* a scale number or a length */
     --ui-menu-min-w: calc(var(--spacing) * 52);
     --ui-menu-gap: var(--ui-field-option-gap);
     --ui-menu-shadow: var(--shadow-sm);
@@ -39,7 +38,7 @@
     anchor-scope: --ui-menu-trigger;
     display: grid;
     --_gap-len: var(--_gap-resolved, var(--ui-menu-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-menu-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
   }
 
@@ -50,7 +49,7 @@
   :where(ui-menu, [data-ui~="menu"]) [data-menu-slot~="popover"] {
     position-anchor: --ui-menu-trigger;
     --_min-w-len: var(--_min-w-resolved, var(--ui-menu-min-w));
-    --_min-w-num: var(--_min-w-resolved, var(--ui-menu-min-w));
+    --_min-w-num: var(--_min-w-resolved, 0);
     min-inline-size: calc(var(--_min-w-len) + var(--_min-w-num) * var(--spacing));
     box-shadow: var(--_shadow-resolved, var(--ui-menu-shadow));
   }

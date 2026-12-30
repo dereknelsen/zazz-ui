@@ -2,6 +2,11 @@
 
 Notable changes to the `zazz-ui` CLI. The CLI versions independently of `@zazz-ui/core` (ADR-0010); the kit's own changelog is the one `update` and `diff` print.
 
+## 0.3.6 (unreleased)
+
+- New codemod: `codemod lightbox [@version] [paths...]`, for `@zazz-ui/core` 0.18, where the lightbox's slots became `trigger`, `stage`, and `target` and the carousel's `thumbs` a variant of its dots. It updates an older vendored kit first, converts each lightbox whole, and lists the ones it leaves as written, such as slides from a loop (exit code 2).
+- New codemod: `codemod hook-lengths [paths...]`, for `@zazz-ui/core` 0.18, where `--ui-*` hooks stop taking scale numbers. `--ui-button-px: 2` becomes `var(--space-xs)`, and a number between steps becomes `calc(var(--spacing) * 3)`. It rewrites markup, stylesheets, quoted object keys, and `setProperty()` calls, and your edits inside a vendored kit. It lists values built by a template or a script, leaves them as written, and exits with code 2. It takes no `@version` and does not update the kit. `--dry-run` writes nothing.
+
 ## 0.3.5 (2026-12-29)
 
 - `add --font` also vendors a primitive's optional font and imports its stylesheet in `index.css`. `codearea` has one, Geist Mono Highlight (0.9 MB). It works on a primitive you already have, and `add` mentions the font when you leave it out. `update` and `diff` then keep the font with its primitive.

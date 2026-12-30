@@ -9,21 +9,36 @@
   ],
   "hooks": {
     "Layout & Positioning": {
-      "--ui-carousel-gap": "0px",
+      "--ui-carousel-gap": "var(--space-sm)",
       "--ui-carousel-slide-basis": "initial",
       "--ui-carousel-slides": "initial",
       "--ui-carousel-slides--2xl": "initial",
       "--ui-carousel-slides--lg": "initial",
       "--ui-carousel-slides--md": "initial",
       "--ui-carousel-slides--sm": "initial",
-      "--ui-carousel-slides--xl": "initial"
+      "--ui-carousel-slides--xl": "initial",
+      "--ui-carousel-thumbnail-cols": "6",
+      "--ui-carousel-thumbnail-gap": "calc(var(--spacing) * 1.5)"
     },
     "Box Model & Sizing": {
-      "--ui-carousel-slide-min-w": "0"
+      "--ui-carousel-slide-min-w": "0",
+      "--ui-carousel-thumbnail-aspect": "4 / 3",
+      "--ui-carousel-thumbnail-size": "calc(var(--spacing) * 16)"
+    },
+    "Borders & Outlines": {
+      "--ui-carousel-thumbnail-border": "1px solid var(--color-faded)",
+      "--ui-carousel-thumbnail-corner-shape": "var(--radius-corner-shape)",
+      "--ui-carousel-thumbnail-radius": "var(--radius-md)"
+    },
+    "Visual Effects": {
+      "--ui-carousel-thumbnail-opacity": "0.5",
+      "--ui-carousel-thumbnail-opacity--current": "1",
+      "--ui-carousel-thumbnail-opacity--hover": "1"
     },
     "Transforms & Animation": {
       "--ui-carousel-settle-duration": "calc(var(--default-transition-duration) * 2)",
-      "--ui-carousel-settle-ease": "var(--default-transition-timing-function)"
+      "--ui-carousel-settle-ease": "var(--default-transition-timing-function)",
+      "--ui-carousel-thumbnail-scale--current": "1.1"
     },
     "Interaction & UI": {
       "--ui-carousel-cursor--grabbing": "grabbing",
@@ -39,6 +54,12 @@
     "data-carousel-axis": [
       "y"
     ],
+    "data-carousel-dots-axis": [
+      "y"
+    ],
+    "data-carousel-dots-variant": [
+      "thumbnails"
+    ],
     "data-carousel-draggable": [
       "false"
     ],
@@ -48,9 +69,7 @@
     "data-carousel-plugins": [],
     "data-carousel-start": [],
     "data-carousel-start-index": [],
-    "data-carousel-thumbs-axis": [
-      "y"
-    ]
+    "data-carousel-thumbnail-src": []
   },
   "slots": {
     "data-carousel-slot": [
@@ -63,7 +82,6 @@
       "playing",
       "prev",
       "slide",
-      "thumbs",
       "viewport"
     ]
   },
@@ -76,6 +94,7 @@
       "in-view",
       "jumping",
       "playing",
+      "pulled",
       "settling",
       "snapped"
     ]
@@ -95,6 +114,7 @@
     ],
     "examples": [
       "primitives/carousel/carousel.html",
+      "primitives/carousel/carousel-thumbnails.html",
       "primitives/carousel/carousel-autoplay.html"
     ]
   }

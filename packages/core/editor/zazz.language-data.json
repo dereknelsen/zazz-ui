@@ -490,8 +490,9 @@
         ],
         "uses": [
           "data-carousel attributes — the viewport is a native scroll-snap container; base/carousel.js adds mouse drag, loop, controls, and state",
-          "data-carousel-state on the viewport — free | gliding | settling | jumping | dragging, written by base/carousel-scroll.js",
+          "data-carousel-state on the viewport — free | gliding | settling | jumping | dragging | pulled, written by base/carousel-scroll.js",
           "@container (width >= 40rem …) on the slide — the --ui-carousel-slides--sm … --2xl tiers. No part of the carousel is a container, so they follow the nearest one around it (the page, a layout band), like the slide's own --basis--md",
+          "corner-shape — superellipse corners on thumbnails; unsupported browsers keep plain rounded corners",
           "round() — a fractional --ui-carousel-slides counts every gap in view"
         ],
         "tokens": [
@@ -674,11 +675,13 @@
           "variables, components"
         ],
         "requires": [
-          "_layers.css, _variables.css, _properties.css (--_*-resolved)"
+          "_layers.css, _variables.css, _properties.css (--_*-resolved), and for the video controls fields.css, button.css, toggle.css, and slider.css"
         ],
         "uses": [
-          "embed.js — loads the iframe when its cover is pressed",
+          "embed.js — loads the iframe when its cover is pressed, and runs the video controls",
           "aspect-ratio — holds the space before the iframe loads",
+          "backdrop-filter — frosts the controls and the cover's icon; without it they are the same translucent dark",
+          "@container — a narrow frame drops the time left and picture in picture",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
         ],
         "tokens": [
@@ -831,7 +834,7 @@
       }
     },
     "primitives/lightbox/lightbox.css": {
-      "summary": "lightbox.css — Lightbox gallery (ui-lightbox | [data-ui~=\"lightbox\"])",
+      "summary": "lightbox.css — Lightbox (ui-lightbox | [data-ui~=\"lightbox\"]): triggers in any layout that open their targets in a fullscreen stage",
       "tags": {
         "layer": [
           "variables, components"
@@ -840,10 +843,10 @@
           "_layers.css, _variables.css, dialog.css, carousel.css, button.css"
         ],
         "uses": [
-          "command=\"show-modal\" — Invoker Commands open fullscreen dialog (no JS)",
-          "@container — thumb column count at narrow widths",
-          "@starting-style — dialog slide scale/opacity on snap",
-          "carousel sync — requires base/carousel.js for carousel behaviour",
+          "data-lightbox-target-id / -src / -type on a trigger, read by lightbox.js, which opens the stage and makes the targets that aren't in the markup",
+          "data-lightbox-state — single | active | generated, written by lightbox.js",
+          "data-carousel-state on a target — a slide's picture fades in once it is snapped; without a running carousel it shows at once",
+          "@starting-style — target media scale/opacity as the stage opens",
           "corner-shape — superellipse corners; unsupported browsers keep plain rounded corners"
         ],
         "tokens": [
@@ -2176,7 +2179,7 @@
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-gap": {
-      "value": "0px",
+      "value": "var(--space-sm)",
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-carousel-settle-duration": {
@@ -2221,6 +2224,50 @@
     },
     "--ui-carousel-snap-align": {
       "value": "start",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-aspect": {
+      "value": "4 / 3",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-border": {
+      "value": "1px solid var(--color-faded)",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-cols": {
+      "value": "6",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-corner-shape": {
+      "value": "var(--radius-corner-shape)",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-gap": {
+      "value": "calc(var(--spacing) * 1.5)",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-opacity": {
+      "value": "0.5",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-opacity--current": {
+      "value": "1",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-opacity--hover": {
+      "value": "1",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-radius": {
+      "value": "var(--radius-md)",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-scale--current": {
+      "value": "1.1",
+      "file": "primitives/carousel/carousel.css"
+    },
+    "--ui-carousel-thumbnail-size": {
+      "value": "calc(var(--spacing) * 16)",
       "file": "primitives/carousel/carousel.css"
     },
     "--ui-checkbox-bg": {
@@ -2771,8 +2818,48 @@
       "value": "var(--color-muted)",
       "file": "primitives/embed/embed.css"
     },
+    "--ui-embed-caption-gap": {
+      "value": "calc(var(--spacing) * 0.5)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-caption-p": {
+      "value": "calc(var(--spacing) * 5)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-controls-gap": {
+      "value": "calc(var(--spacing) * 1)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-controls-inset": {
+      "value": "calc(var(--spacing) * 3)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-controls-p": {
+      "value": "calc(var(--spacing) * 1)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-controls-radius": {
+      "value": "var(--ui-field-radius)",
+      "file": "primitives/embed/embed.css"
+    },
     "--ui-embed-corner-shape": {
       "value": "var(--radius-corner-shape)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-icon-size": {
+      "value": "calc(var(--spacing) * 16)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-overlay-bg": {
+      "value": "var(--color-shade-600)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-overlay-filter": {
+      "value": "blur(16px) saturate(1.5)",
+      "file": "primitives/embed/embed.css"
+    },
+    "--ui-embed-overlay-text": {
+      "value": "var(--color-white)",
       "file": "primitives/embed/embed.css"
     },
     "--ui-embed-radius": {
@@ -3211,10 +3298,6 @@
       "value": "[layout-bleed-start] var(--ui-layout-gutters) [layout-full-start] minmax(0, 1fr) [layout-2xl-start] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-xl)) / 2), calc((var(--layout-2xl) - var(--layout-xl)) / 2) ) [layout-xl-start] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-lg)) / 2), calc((var(--layout-xl) - var(--layout-lg)) / 2) ) [layout-lg-start] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-md)) / 2), calc((var(--layout-lg) - var(--layout-md)) / 2) ) [layout-md-start] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-sm)) / 2), calc((var(--layout-md) - var(--layout-sm)) / 2) ) [layout-sm-start] clamp(0rem, var(--ui-layout-available), var(--layout-sm)) [layout-sm-end] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-sm)) / 2), calc((var(--layout-md) - var(--layout-sm)) / 2) ) [layout-md-end] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-md)) / 2), calc((var(--layout-lg) - var(--layout-md)) / 2) ) [layout-lg-end] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-lg)) / 2), calc((var(--layout-xl) - var(--layout-lg)) / 2) ) [layout-xl-end] clamp( 0rem, calc((var(--ui-layout-available) - var(--layout-xl)) / 2), calc((var(--layout-2xl) - var(--layout-xl)) / 2) ) [layout-2xl-end] minmax(0, 1fr) [layout-full-end] var(--ui-layout-gutters) [layout-bleed-end]",
       "file": "primitives/layout/layout.css"
     },
-    "--ui-lightbox-aspect": {
-      "value": "3 / 2",
-      "file": "primitives/lightbox/lightbox.css"
-    },
     "--ui-lightbox-img-border": {
       "value": "1px solid var(--color-faded)",
       "file": "primitives/lightbox/lightbox.css"
@@ -3251,60 +3334,36 @@
       "value": "var(--default-transition-timing-function)",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-object-fit": {
-      "value": "cover",
-      "file": "primitives/lightbox/lightbox.css"
-    },
-    "--ui-lightbox-slide-corner-shape": {
+    "--ui-lightbox-target-corner-shape": {
       "value": "var(--radius-corner-shape)",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-slide-opacity--end": {
+    "--ui-lightbox-target-opacity--end": {
       "value": "1",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-slide-opacity--start": {
+    "--ui-lightbox-target-opacity--start": {
       "value": "0",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-slide-radius": {
+    "--ui-lightbox-target-radius": {
       "value": "var(--radius-lg)",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-slide-scale--end": {
+    "--ui-lightbox-target-scale--end": {
       "value": "1",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-slide-scale--start": {
+    "--ui-lightbox-target-scale--start": {
       "value": "0.9",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-thumb-cols": {
-      "value": "6",
-      "file": "primitives/lightbox/lightbox.css"
-    },
-    "--ui-lightbox-thumb-corner-shape": {
+    "--ui-lightbox-trigger-corner-shape": {
       "value": "var(--radius-corner-shape)",
       "file": "primitives/lightbox/lightbox.css"
     },
-    "--ui-lightbox-thumb-gap": {
-      "value": "calc(var(--spacing) * 1.5)",
-      "file": "primitives/lightbox/lightbox.css"
-    },
-    "--ui-lightbox-thumb-opacity": {
-      "value": "0.5",
-      "file": "primitives/lightbox/lightbox.css"
-    },
-    "--ui-lightbox-thumb-opacity--active": {
-      "value": "1",
-      "file": "primitives/lightbox/lightbox.css"
-    },
-    "--ui-lightbox-thumb-radius": {
-      "value": "var(--radius-md)",
-      "file": "primitives/lightbox/lightbox.css"
-    },
-    "--ui-lightbox-thumb-size": {
-      "value": "calc(var(--spacing) * 16)",
+    "--ui-lightbox-trigger-radius": {
+      "value": "var(--radius-lg)",
       "file": "primitives/lightbox/lightbox.css"
     },
     "--ui-link-text--current": {
@@ -3940,7 +3999,7 @@
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-gap": {
-      "value": "1",
+      "value": "var(--spacing)",
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-outline-color": {
@@ -3952,7 +4011,7 @@
       "file": "primitives/rating/rating.css"
     },
     "--ui-rating-size": {
-      "value": "6",
+      "value": "calc(var(--spacing) * 6)",
       "file": "primitives/rating/rating.css"
     },
     "--ui-resizable-collapsed-size": {
@@ -5000,7 +5059,7 @@
       "file": "primitives/timeline/timeline.css"
     },
     "--ui-timeline-item-min-w": {
-      "value": "40",
+      "value": "calc(var(--spacing) * 40)",
       "file": "primitives/timeline/timeline.css"
     },
     "--ui-timeline-marker-bg": {
@@ -5028,7 +5087,7 @@
       "file": "primitives/timeline/timeline.css"
     },
     "--ui-timeline-marker-dot-size": {
-      "value": "2.5",
+      "value": "calc(var(--spacing) * 2.5)",
       "file": "primitives/timeline/timeline.css"
     },
     "--ui-timeline-marker-gap": {
@@ -5036,7 +5095,7 @@
       "file": "primitives/timeline/timeline.css"
     },
     "--ui-timeline-marker-size": {
-      "value": "6",
+      "value": "calc(var(--spacing) * 6)",
       "file": "primitives/timeline/timeline.css"
     },
     "--ui-timeline-marker-text": {

@@ -85,6 +85,12 @@ describe("typography roles", () => {
     expect(found?.fix).toBeUndefined();
   });
 
+  it("offers the length for a scale number on a hook", () => {
+    const [found] = diagnose(parseHtml(`<nav style="--ui-button-px: 2"></nav>`));
+    expect(found?.rule).toBe("hook-number");
+    expect(found?.fix?.newText).toBe("--ui-button-px: var(--space-xs)");
+  });
+
   it("flags a data-font value that is not a role", () => {
     const rules = (text: string) => diagnose(parseHtml(text)).map((d) => d.rule);
     expect(rules(`<p data-font="huge">a</p>`)).toEqual(["font-role"]);

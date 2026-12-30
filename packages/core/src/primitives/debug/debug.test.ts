@@ -123,6 +123,60 @@ describe("sidebars", () => {
   });
 });
 
+describe("lightboxes", () => {
+  const STAGE = `<dialog data-lightbox-slot="stage" aria-label="Photos"><div id="a" data-lightbox-slot="target"></div></dialog>`;
+  const trigger = (attributes = "") =>
+    `<button type="button" data-lightbox-slot="trigger" ${attributes}></button>`;
+  const lightbox = (inner: string) => `<ui-lightbox>${inner}</ui-lightbox>`;
+
+  it("has nothing to say about a sound lightbox", () => {
+    const link = `<a href="/a.jpg" data-lightbox-slot="trigger"></a>`;
+    const triggers = trigger() + trigger('data-lightbox-target-id="a"') + link;
+    expect(warningsFor(lightbox(`<div>${triggers}</div>${STAGE}`))).toEqual([]);
+  });
+
+  it.each(["dialog", "gallery", "slide", "thumbs", "thumb", "thumb-content", "thumbs-prev"])(
+    "names what replaces the %s slot",
+    (slot) => {
+      const old = `<div data-lightbox-slot="${slot}"></div>`;
+      expect(warningsFor(lightbox(old + STAGE)).join()).toMatch(/is gone\. (Use|Remove)/);
+    },
+  );
+
+  it("flags the carousel's thumbs slot, in a lightbox or not", () => {
+    const old = `<div data-ui="carousel"><div data-carousel-slot="thumbs"></div></div>`;
+    expect(warningsFor(old).join()).toContain('data-carousel-dots-variant="thumbnails"');
+  });
+
+  it("flags a target id that is not in this lightbox's stage", () => {
+    const elsewhere = `<p id="b"></p>`;
+    const markup = lightbox(elsewhere + trigger('data-lightbox-target-id="b"') + STAGE);
+    expect(warningsFor(markup).join()).toContain('Nothing in the stage has `id="b"`');
+  });
+
+  it("flags a trigger a keyboard can't press", () => {
+    const image = `<img alt="" data-lightbox-slot="trigger" />`;
+    const anchor = `<a data-lightbox-slot="trigger"></a>`;
+    expect(warningsFor(lightbox(image + STAGE)).join()).toContain("can't press");
+    expect(warningsFor(lightbox(anchor + STAGE)).join()).toContain("can't press");
+  });
+
+  it("flags a trigger with no lightbox or no stage", () => {
+    expect(warningsFor(trigger()).join()).toContain("not inside a `<ui-lightbox>`");
+    expect(warningsFor(lightbox(trigger())).join()).toContain("has no `<dialog");
+    // an outer stage is not the inner lightbox's
+    expect(warningsFor(lightbox(lightbox(trigger()) + STAGE)).join()).toContain("has no `<dialog");
+  });
+
+  it("flags a stage with no name, and one that is not a dialog", () => {
+    const unnamed = STAGE.replace(' aria-label="Photos"', "");
+    expect(warningsFor(lightbox(unnamed)).join()).toContain("no name");
+    expect(warningsFor(lightbox(`<div data-lightbox-slot="stage"></div>`)).join()).toContain(
+      "The stage is the `<dialog>`",
+    );
+  });
+});
+
 describe("stateHooks", () => {
   const css = `:root {
     --ui-button-bg--hover: red;
@@ -328,6 +382,23 @@ describe("audit warnings", () => {
   it("flags an unknown utility name", () => {
     expect(warningsFor(`<div style="--foo: 1"></div>`)).toEqual([expect.stringContaining("--foo")]);
     expect(warningsFor(`<div style="--foo: 1"></div>`)[0]).toMatch(/unknown/);
+  });
+
+  it("flags a scale number on a length hook, with the length to write", () => {
+    const messages = (style: string) => warningsFor(`<div style="${style}"></div>`);
+    expect(messages("--ui-table-cell-py: 4")).toEqual([
+      expect.stringContaining("Write `--ui-table-cell-py: var(--space-sm)`"),
+    ]);
+    expect(messages("--ui-button-min-h: 7")[0]).toContain("calc(var(--spacing) * 7)");
+    expect(messages("--ui-card-radius: 2.5")[0]).toContain("var(--radius-md)");
+    expect(messages("--ui-card-radius--hover: 3")[0]).toContain(
+      "calc(var(--spacing) * 3 * var(--radius-coefficient))",
+    );
+    expect(
+      messages(
+        "--ui-card-p: 0; --ui-button-px: 2px; --ui-button-leading: 1; --ui-codearea-tab-size: 4; --ui-carousel-slides: 3; --px: 4",
+      ),
+    ).toEqual([]);
   });
 
   it("flags a wrong mode: a stray word on a dual utility, a number on a keyword utility", () => {

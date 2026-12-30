@@ -102,7 +102,7 @@
     border: var(--ui-otp-cell-border-width) var(--ui-otp-cell-border-style)
       var(--ui-otp-cell-border-color);
     --_radius-len: var(--_radius-resolved, var(--ui-otp-cell-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-otp-cell-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

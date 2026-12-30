@@ -76,13 +76,13 @@
     flex-wrap: var(--_flex-wrap-resolved, var(--ui-input-group-flex-wrap));
     align-items: var(--_items-resolved, var(--ui-input-group-items));
     --_gap-len: var(--_gap-resolved, var(--ui-input-group-gap));
-    --_gap-num: var(--_gap-resolved, var(--ui-input-group-gap));
+    --_gap-num: var(--_gap-resolved, 0);
     gap: calc(var(--_gap-len) + var(--_gap-num) * var(--spacing));
     --_w-len: var(--_w-resolved, var(--ui-input-group-w));
-    --_w-num: var(--_w-resolved, var(--ui-input-group-w));
+    --_w-num: var(--_w-resolved, 0);
     inline-size: calc(var(--_w-len) + var(--_w-num) * var(--spacing));
     --_min-h-len: var(--_min-h-resolved, var(--ui-input-group-min-h));
-    --_min-h-num: var(--_min-h-resolved, var(--ui-input-group-min-h));
+    --_min-h-num: var(--_min-h-resolved, 0);
     min-block-size: max(
       calc(var(--_min-h-len) + var(--_min-h-num) * var(--spacing)),
       var(--_touch-min)
@@ -93,7 +93,7 @@
       (var(--_touch-min) - calc(var(--_min-h-len) + var(--_min-h-num) * var(--spacing))) / 2
     );
     --_p-len: var(--_p-resolved, var(--ui-input-group-p));
-    --_p-num: var(--_p-resolved, var(--ui-input-group-p));
+    --_p-num: var(--_p-resolved, 0);
     padding: calc(var(--_p-len) + var(--_p-num) * var(--spacing));
 
     /* 1 where the input keeps its own padding: an edge with no addon (below) */
@@ -108,7 +108,7 @@
     background-color: var(--_bg-resolved, var(--ui-field-bg));
     border: 1px solid var(--_border-color-resolved, var(--ui-field-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-field-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-field-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

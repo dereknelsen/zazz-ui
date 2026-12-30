@@ -136,7 +136,7 @@
     border-style: var(--_border-style-resolved, var(--ui-codearea-border-style));
     border-color: var(--_border-color-resolved, var(--ui-codearea-border-color));
     --_radius-len: var(--_radius-resolved, var(--ui-codearea-radius));
-    --_radius-num: var(--_radius-resolved, var(--ui-codearea-radius));
+    --_radius-num: var(--_radius-resolved, 0);
     border-radius: calc(
       var(--_radius-len) + var(--_radius-num) * var(--spacing) * var(--radius-coefficient)
     );

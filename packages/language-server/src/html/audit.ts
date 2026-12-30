@@ -6,6 +6,7 @@
  */
 
 import {
+  auditLightbox,
   auditNode,
   auditPersistence,
   auditResizable,
@@ -156,6 +157,14 @@ export function sidebarFindings(
   tags: readonly Tag[],
 ): { tag: Tag; message: string; range: [number, number] }[] {
   return auditSidebar(inOrder(tags), TAG_READER).map(located);
+}
+
+/** The findings for a file's lightboxes; a fragment (no `<html>`) may leave the wrapper to another file. */
+export function lightboxFindings(
+  tags: readonly Tag[],
+  root: Tag | undefined,
+): { tag: Tag; message: string; range: [number, number] }[] {
+  return auditLightbox(inOrder(tags), TAG_READER, root !== undefined).map(located);
 }
 
 /** The indent a style is laid out under: the attribute's line, one step in when the tag starts there. */

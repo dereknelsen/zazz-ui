@@ -75,7 +75,7 @@ Swap the star with `--ui-rating-fill-mask` and `--ui-rating-outline-mask`. Set b
 
 The default star's line is 1px at every size, because its path has `vector-effect="non-scaling-stroke"`. For another width, copy both masks and change `stroke-width` in each.
 
-`--ui-rating-size` takes a scale number or a length. For gold stars, set `--ui-rating-fill-color`, and check it against the page: a light gold on white falls short of the 3:1 contrast an icon needs.
+`--ui-rating-size` takes a length, such as `var(--space-sm)`. For gold stars, set `--ui-rating-fill-color`, and check it against the page: a light gold on white falls short of the 3:1 contrast an icon needs.
 
 The default icons are `data:` images, so a Content Security Policy has to allow `data:` in `img-src`.
 
